@@ -314,20 +314,22 @@ pub foo - use {core::exception, core::exception::assertion,
 
 The path described in a \token{use} statement can be more complex, describing a
 tree of modules to use. For example, you may want to use the modules
-\token{std::io}, \token{std::fs::path}, and \token{std::fs::file}. This can
-be done in a single line.
+\token{std::io}, \token{std::fs}, \token{std::encoding::base64}, and
+\token{std::encoding::hex}. This can be done in a single line.
 
 \begin{lstlisting}[style=coloredverbatim]
 in foo;
 
-use std::{io, fs::{path, file}};
+use std::{io, fs, encoding::{base64, hex}};
 
 fn printFile(name: [c8]) {
   {
-    let dmut f = File::open(Path(name)); // std::fs::file, std::fs::path
-    println(f:.readAll()); // std::io
+    let dmut f = File::open(Path(name)); // std::fs
+    let content = f:.readAll();
+    println(base64::encode(content)); // std::encoding::base64
+    println(hex::encode(content)); // std::encoding::hex
   } catch {
-    _ => println("cannot read ", name);
+    _ => println("cannot read ", name); // std::io
   }
 }
 \end{lstlisting}

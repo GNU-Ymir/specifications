@@ -639,7 +639,7 @@ it throws itself, and \token{CastFailure}, which the conversion \token{to} may
 throw and which \token{main} does not catch.
 
 \begin{lstlisting}[style=coloredverbatim, caption=The most complex main function prototype]
-use std::{io, conv, conv::errors}; // for string to int conversion
+use std::{io, conv}; // for string to int conversion
 
 @unsafe
 fn main(args: [[c8]])-> i32

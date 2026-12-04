@@ -125,7 +125,7 @@ The operator \token{:.} calls a method that modifies its object, here the file;
 it is specified with custom types in Chapter~\ref{chap:custom_types}.
 
 \begin{lstlisting}[style=coloredverbatim]
-use std::fs::{file, path, errors}; // File, Path, FsError
+use std::fs; // File, Path, FsError
 
 let dmut f = File::create(Path("file.txt"), write-> true);
 {
