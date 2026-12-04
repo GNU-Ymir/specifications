@@ -21,7 +21,7 @@ book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
 | I    |  3 | Control flow                               | =chapters/course/control=     | =chap:control=     | reviewed                |
 | I    |  4 | Functions                                  | =chapters/course/functions=   | =chap:functions=   | not reviewed            |
 | I    |  5 | Compound types and collections             | =chapters/course/collections= | =chap:collections= | not reviewed            |
-| I    |  6 | Memory, mutability and references          | =chapters/course/mutability=  | =chap:mutability=  | drafted in PR #17       |
+| I    |  6 | Memory, mutability and references          | =chapters/course/mutability=  | =chap:mutability=  | not reviewed            |
 | I    |  7 | Program structure                          |                               |                    | missing                 |
 | I    |  8 | Comprehensions                             |                               |                    | missing                 |
 | I    |  9 | Structures and custom types                |                               |                    | missing                 |
@@ -30,22 +30,22 @@ book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
 | I    | 12 | Memory layout and execution                |                               |                    | missing                 |
 | I    | 13 | Asynchronous programming                   |                               |                    | missing                 |
 | I    | 14 | Concurrency                                |                               |                    | missing                 |
-| II   |  4 | Notation                                   | =chapters/spec/notation=      | =chap:notation=    | not reviewed            |
-| II   |  5 | Native scalar types                        | =chapters/spec/scalars=       | =chap:scalars=     | reviewed                |
-| II   |  6 | Native compound types                      | =chapters/spec/compound=      | =chap:compound=    | reviewed                |
-| II   |  7 | Control flows                              | =chapters/spec/flow=          | =chap:flow=        | rewritten, not reviewed |
-| II   |  8 | Variables and memory management            | =chapters/spec/memory=        | =chap:memory=      | not reviewed            |
-| II   |  9 | Global constructions                       | =chapters/spec/global=        | =chap:global=      | reviewed                |
-| II   | 10 | Comprehensions                             | =chapters/spec/compr=         | =chap:compr=       | not reviewed            |
-| II   | 11 | Error handling                             | =chapters/spec/error=         | =chap:error=       | not reviewed            |
-| II   | 12 | Laziness                                   | =chapters/spec/lazy=          | =chap:lazy=        | not reviewed            |
+| II   |  7 | Notation                                   | =chapters/spec/notation=      | =chap:notation=    | not reviewed            |
+| II   |  8 | Native scalar types                        | =chapters/spec/scalars=       | =chap:scalars=     | reviewed                |
+| II   |  9 | Native compound types                      | =chapters/spec/compound=      | =chap:compound=    | reviewed                |
+| II   | 10 | Control flows                              | =chapters/spec/flow=          | =chap:flow=        | rewritten, not reviewed |
+| II   | 11 | Variables and memory management            | =chapters/spec/memory=        | =chap:memory=      | not reviewed            |
+| II   | 12 | Global constructions                       | =chapters/spec/global=        | =chap:global=      | reviewed                |
+| II   | 13 | Comprehensions                             | =chapters/spec/compr=         | =chap:compr=       | not reviewed            |
+| II   | 14 | Error handling                             | =chapters/spec/error=         | =chap:error=       | not reviewed            |
+| II   | 15 | Laziness                                   | =chapters/spec/lazy=          | =chap:lazy=        | not reviewed            |
 |------+----+--------------------------------------------+-------------------------------+--------------------+-------------------------|
 
 Each specification chapter answers the course chapter on the same subject, but
 Part II is ordered by the language rather than by the course: /Control flows/
 comes after /Native compound types/. Part II has no chapter yet for
 Part I chapters 9 and 12 to 14 (=BOOK_PLAN.md=). LaTeX numbers chapters across
-the whole book, so Part II starts at 4. Its first chapter, /Notation/, answers
+the whole book, so Part II starts at 7. Its first chapter, /Notation/, answers
 no course chapter: it holds the conventions every other chapter of the part
 uses.
 
@@ -285,11 +285,12 @@ CLOSED: [2026-09-28 Mon]
 No editorial pass yet.
 
 ** START Memory, mutability and references
-=chapters/course/mutability.tex=, on branch =BOOK-21-memory= (PR #17), not merged.
+=chapters/course/mutability.tex=, merged from PR #17 on 2026-12-04.
 =copy= / =alias= / =dcopy=, =mut= / =dmut= levels, references, =ref= and =mut=
 iterators. Counterpart: Part II Variables and memory management.
-Checked against =ymirc= 1.16 on 2026-12-04: one listing to fix for E4329, one
-quote of E4247, and the 1.11 material to add (=BOOK_PLAN.md=, order of work).
+Checked against =ymirc= 1.16 on 2026-12-04: its listing broken by E4329 and its
+quote of E4247 are fixed; the 1.11 material is still to add (=BOOK_PLAN.md=,
+order of work).
 *** DONE List of content
 *** DONE Basic version
 Ten sections: where values are kept, two names for the same elements, two

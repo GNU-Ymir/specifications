@@ -121,7 +121,7 @@ special_header.tex    preamble: packages, fonts, listing styles, macros
 chapters/
   preamble.tex        introduction to the book
   course/             Part I, one chapter per label topic (basics, types, control,
-                      functions, collections)
+                      functions, collections, mutability)
   spec/               Part II (notation, scalars, flow, compound, memory, global,
                       compr, error, lazy)
     flow.tex          chapter title, intro text, and \input of its sections
@@ -148,19 +148,21 @@ Part I, Learning Ymir:
 3. Control flow
 4. Functions
 5. Compound types and collections
+6. Memory, mutability and references
 
 Part II, Language specification:
 
-4. Native scalar types
-5. Control flows
-6. Native compound types
-7. Variables and memory management
-8. Global constructions
-9. Comprehensions
-10. Error handling
-11. Laziness
+7. Notation
+8. Native scalar types
+9. Native compound types
+10. Control flows
+11. Variables and memory management
+12. Global constructions
+13. Comprehensions
+14. Error handling
+15. Laziness
 
-Chapters 6 to 14 of Part I are planned, and so are their missing Part II
+Chapters 7 to 14 of Part I are planned, and so are their missing Part II
 counterparts; see `BOOK_PLAN.md` and `progress.org`.
 
 ## Contributing

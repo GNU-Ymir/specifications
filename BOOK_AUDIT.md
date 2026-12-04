@@ -34,6 +34,19 @@ make check GYC=/path/to/gyc   # override the reference compiler
 
 ### Current numbers
 
+With `ymirc` built for 1.16, after Part I *Memory, mutability and references*
+(2026-12-04, §1.12):
+
+```
+304/310 plain listings compile; 109/109 error demos fail as intended; 462 skipped.
+failures by cause:
+     6  undefined-symbol
+```
+
+The chapter added 34 listings, 16 of them read from `examples/`, 5 error demos
+and 1 skipped fragment. The 6 failures are those of §2.3. The figures below are
+from before it.
+
 With `ymirc` built for 1.16, after the 1.16 port (2026-12-04, §1.11):
 
 ```
@@ -576,6 +589,24 @@ shares the language's version number (Midgard is at 4.x). The error code pages
 were regenerated: 100 new codes, 3 retired (E3002, E3013, and E4282, "`await`
 not supported"), and five new themes in `tools/error_themes.txt` (versions,
 the collector and `@nogc`, tags, pragmas, async).
+
+### 1.12 Part I *Memory, mutability and references* (2026-12-04, BOOK-21)
+
+Drafted on 2026-09-29 against gyc 1.8 (PR #17), merged into master after the
+1.16 port. Checked with `ymirc` on the merge: every error demo was compiled and
+fails with the code its prose quotes, every code quoted in prose was compared
+with the compiler's `docs/errors/` page, and the 16 programs of
+`examples/mutability/` were run and their output compared with the
+transcripts the chapter prints (`life.yr`'s elides generations 2 and 3 on
+purpose). Two fixes:
+
+- The `dcopy cube` listing of `section6.tex` declared `cube` `dmut` and only
+  read it (E4329, since 1.11): it is now a `let`.
+- `section9.tex` quoted E4247 as "aliasing the value \<\> to create a constant
+  borrowing is prohibited"; the message is "aliasing the value **of type** \<\> …".
+
+The chapter does not yet teach what 1.11 adds to its subject (`BOOK_PLAN.md`,
+order of work, step 3).
 
 ## 2. Conflicts, drift and non-issues
 
