@@ -11,7 +11,9 @@ A listing in `style=coloredverbatimError` must FAIL to compile: it is a
 deliberate error demo, and the style is what badges it "Invalid Ymir" in the
 PDF.  A `\\lstinputlisting` reads its body from a file of `examples/`, the
 programs distributed with the book; an example file that no listing shows is
-compiled as is.  Listings can also be annotated in the .tex source, on the line
+compiled as is.  A directory of `examples/` holding a `gyllir.toml` is a Gyllir
+project: it is built and its tests compiled with `gyllir`, and a listing showing
+one of its files passes when the project does.  Listings can also be annotated in the .tex source, on the line
 *before* `\\begin{lstlisting}`:
 
     %% check: error    -- must FAIL to compile (deliberate error demo)
@@ -135,6 +137,36 @@ def extract(paths):
                 source = BOOK_ROOT / source
                 body = source.read_text(encoding="utf-8") if source.is_file() else None
             yield path, line, opts, body, directive, source
+
+
+def project_of(file):
+    """The Gyllir project of `examples/` holding `file`, or None."""
+    for parent in Path(file).resolve().parents:
+        if parent == EXAMPLES_DIR or EXAMPLES_DIR not in parent.parents:
+            return None
+        if (parent / "gyllir.toml").exists():
+            return parent
+    return None
+
+
+COMPILER_LINE_RE = re.compile(r'^compiler\s*=.*$', re.M)
+
+
+def build_project(compiler, project, workdir):
+    """Build a Gyllir project with `compiler`, and compile its tests if it has any."""
+    copy = Path(workdir) / "projects" / project.name
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(project, copy, ignore=shutil.ignore_patterns(".target", "*.test"))
+    toml = copy / "gyllir.toml"
+    toml.write_text(COMPILER_LINE_RE.sub(f'compiler = "{compiler}"', toml.read_text()))
+    out = ""
+    cmds = [["build"]] + ([["test", "--dry"]] if (copy / "test").is_dir() else [])
+    for cmd in cmds:
+        proc = subprocess.run(["gyllir", *cmd], cwd=copy, capture_output=True, text=True, timeout=600)
+        out += ANSI_RE.sub("", proc.stdout + proc.stderr)
+        if proc.returncode != 0:
+            return proc.returncode, out
+    return 0, out
 
 
 def input_files(paths):
@@ -291,7 +323,14 @@ def main():
     ok = failed = skipped = xfail_ok = xfail_bad = 0
     problems = []
 
+    projects = {}
+
     with tempfile.TemporaryDirectory() as workdir:
+        def project_result(project):
+            if project not in projects:
+                projects[project] = build_project(args.compiler, project, workdir)
+            return projects[project]
+
         for n, (path, line, opts, body, directive, source) in enumerate(extract(paths)):
             rel = path.relative_to(BOOK_ROOT)
             if directive == "skip":
@@ -302,6 +341,15 @@ def main():
                 problems.append((rel, line, "input file not found", "missing-file", ""))
                 continue
             expect_error = expects_error(body, opts, directive)
+            project = project_of(BOOK_ROOT / source) if source else None
+            if project:
+                code, out = project_result(project)
+                if code == 0:
+                    ok += 1
+                else:
+                    failed += 1
+                    problems.append((rel, line, f"project {project.name} failed to build", classify(out), out))
+                continue
             modname = module_name(body) or f"lst{n:04d}"
             link = source is not None
             code, out = run(args.compiler, build_unit(body), workdir, modname, link)
@@ -346,6 +394,15 @@ def main():
             shown = input_files(sorted((BOOK_ROOT / "chapters").rglob("*.tex")))
             for file in sorted(EXAMPLES_DIR.rglob("*.yr")):
                 if file.resolve() in shown:
+                    continue
+                project = project_of(file)
+                if project:
+                    if project not in projects:
+                        extra += 1
+                        code, out = project_result(project)
+                        if code != 0:
+                            failed += 1
+                            problems.append((project.relative_to(BOOK_ROOT), 1, "project failed to build", classify(out), out))
                     continue
                 extra += 1
                 code, out = run(args.compiler, file.read_text(encoding="utf-8"), workdir, file.stem, link=True)
