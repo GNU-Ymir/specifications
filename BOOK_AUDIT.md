@@ -2,7 +2,8 @@
 
 Audit date: 2026-08-08. Second pass the same day (§1.4 onward, plus the tooling
 in §3.4) continued the work left mid-flight. Re-audited with `ymirc` on
-2026-09-26 (§1.7, and §2 rewritten against it).
+2026-09-26 (§1.7, and §2 rewritten against it), and brought to gyc 1.16 on
+2026-12-04 (§1.11).
 
 Reference compiler: `ymirc` (`~/.local/bin/ymirc`), which runs the in-development
 `~/ymir/ymir-dev/target/bin/gyc` with its own standard library. The book documents
@@ -32,6 +33,20 @@ make check GYC=/path/to/gyc   # override the reference compiler
 ```
 
 ### Current numbers
+
+With `ymirc` built for 1.16, after the 1.16 port (2026-12-04, §1.11):
+
+```
+270/276 plain listings compile; 104/104 error demos fail as intended; 461 skipped.
+failures by cause:
+     6  undefined-symbol
+```
+
+Before the port, the same compiler gave 256/277: 1.11 to 1.16 had broken 15
+listings (§1.11). One listing moved to the skipped ones, as it needs a
+`foo/` directory on disk, and the regenerated error code pages added 104
+skipped examples. The 6 failures are those of §2.3. The figures below
+are from before it, with the 1.8 compiler.
 
 With `ymirc`, after Part I *Compound types and collections* (2026-09-28, §1.10):
 
@@ -537,9 +552,34 @@ documents each as it is.
 
 ---
 
+### 1.11 Port to gyc 1.16 (2026-12-04)
+
+`ymirc`, rebuilt from the bootstrap head of 2026-12-04 (it still prints
+1.15.0), broke 15 listings that compiled under 1.8. All are fixed, each against
+the compiler's `docs/errors/` page and `test_resources/`:
+
+- **9 listings declared `dmut` and never mutated** (E4329, a warning that
+  stops the compilation since 1.11). Where the listing shows that `dmut` data
+  moves without an explicit `alias` (`spec/flow/section3.tex`,
+  `spec/flow/section4.tex`, `spec/memory/section6.tex`,
+  `spec/global/section4.tex`, `spec/error/section2.tex`), it now writes through
+  the variable. Where the variable is only read (`spec/compr/section1.tex` ×3,
+  one in `spec/global/section4.tex`), it is declared with `let`.
+- **2 `mod` declarations had no root** (E2019, since 1.11): §2.1 item 8.
+- **3 listings used std 3 module paths** (§2.2).
+- **1 listing recursed through default values** (E4340, since 1.11): §2.1
+  item 10.
+
+The harness also learnt two retries (§3.4). `GYC_VERSION` is now 1.16.0 and
+`GYLLIR_VERSION` 1.15.0. The preamble no longer says the standard library
+shares the language's version number (Midgard is at 4.x). The error code pages
+were regenerated: 100 new codes, 3 retired (E3002, E3013, and E4282, "`await`
+not supported"), and five new themes in `tools/error_themes.txt` (versions,
+the collector and `@nogc`, tags, pragmas, async).
+
 ## 2. Conflicts, drift and non-issues
 
-### 2.1 Book vs. compiler — all resolved (2026-09-26)
+### 2.1 Book vs. compiler — all resolved (2026-09-26, 2026-12-04)
 
 **The compiler is the source of truth** (author's decision, 2026-09-26): where
 the book and `ymirc` disagree, the book is wrong. Every conflict found by the
@@ -580,6 +620,20 @@ confirmed by direct test. All are now fixed in the book.
 7. **Mutable iterators are allowed in comprehensions.** The error demo of
    `spec/compr/section1.tex` §Mutable and reference value iterators is now a
    valid listing of a mutable iterator, and the rule follows `for` loops.
+8. **A `mod` declares where its file is** (1.11, YMI-195): `mod ::bar;` for a
+   child, `mod .baz;` for a sibling, and a bare `mod bar;` is E2019.
+   `spec/global/section1.tex` § File module said the compiler looked for both
+   files and refused the declaration when both existed; it now gives the two
+   roots, and its listings use them. Module names are unchanged (`foo::bar`,
+   `baz`), checked on a two-file package.
+9. **Mutability declared and never used is refused** (1.11, E4329). §1.11.
+10. **A default value cannot call its own function**, directly or through the
+    default value of another function, even with the parameter given
+    (`bar(a-> 1)`): E4340, "used before its prototype is validated".
+    `spec/global/section2.tex` § Recursive optional parameter presented
+    `bar(a-> 1)` as the fix; it now says the prototypes form a cycle, and shows
+    instead a default value calling a function whose body calls back, which
+    compiles and prints 14.
 
 Still a compiler bug, reported here for the compiler's authors: an unused
 iterator poisons the type of the enclosing expression. In
@@ -593,8 +647,16 @@ type error and {i32}", on the wrong line.
 problem of the first audit is gone; the `stale-stdlib` class is still in the
 harness but matches nothing.
 
-The one listing using an API that no longer exists, the exit guard closing a
-`File` (`spec/error/section1.tex`), now imports `std::fs::{file, path, errors}`,
+Std 4 (Midgard 2.0 onward) keeps one type per module and makes those modules
+private, the parent re-exporting the type: `std::fs::File`, `std::fs::Path`,
+`std::fs::FsError`, `std::conv::CastFailure` (2026-12-04). The exit guard
+listing of `spec/error/section1.tex` now writes `use std::fs;`, the `main` of
+`spec/global/section2.tex` `use std::{io, conv};`, and the `use` tree of
+`spec/global/section1.tex` reads a file through `std::fs` and encodes it with
+`std::encoding::{base64, hex}`, whose submodules are still public.
+
+Before that, the one listing using an API that no longer existed, the exit guard closing a
+`File` (`spec/error/section1.tex`), imported `std::fs::{file, path, errors}`,
 creates the file from a `Path`, and calls `write` and `close` with `:.`, which
 the prose introduces in one sentence and defers to Custom types. Run with
 `ymirc`: the write after `close` throws `FsError (FILE_CLOSED)`, as the comment
@@ -683,7 +745,10 @@ Unresolved section refs pointing at unwritten material:
 
 ### 3.2 Language features implemented but undocumented
 
-Found by diffing `keys.yr` against the book's keyword list:
+Found by diffing `keys.yr` against the book's keyword list. The features
+added by 1.9 to 1.16 (async, tags, mocks, `let ... else`, extractors, impls
+outside the type, …) are placed chapter by chapter in `BOOK_PLAN.md`,
+"Ymir 1.16".
 
 - **`async` / `await` / `yield`** — present in the compiler
   (`syntax/expression/control/await_.yr`, `syntax/expression/instruction/yield_.yr`).
@@ -747,6 +812,12 @@ types, and both define a table captioned "Escape characters"
   %% check: skip  -- narrative fragment / not compilable standalone
   %% check: error -- must fail to compile
   ```
+
+  A synthesised `main` declares the exceptions the first compilation reports
+  as undeclared. Since std 4 the compiler may name one by a private path
+  (`std::fs::fs_error::FsError`); the harness then retries with the short
+  name, which the parent module re-exports. The unused `use std::io` retry
+  runs again after those, as the warning may only appear once `main` compiles.
 
 - **`tools/check_refs.py`** — undefined references, duplicate labels, and
   (with `--unused`) labels nothing points at. Skips LaTeX comments, so a
