@@ -1,0 +1,17 @@
+use std::io;
+
+fn adder(n: i32)-> dg(i32)-> i32 {
+  copy |x: i32| => x + n
+}
+
+fn applyTwice(f: dg(i32)-> i32, x: i32)-> i32 {
+  f(f(x))
+}
+
+fn main() {
+  let addTen = adder(10);
+  let addOne = adder(1);
+  println(addTen(5), " ", addOne(5));
+  println(applyTwice(addTen, 0));
+  println(applyTwice(|x| => x * 3, 2));
+}

@@ -106,6 +106,21 @@ such as \textit{That day is a Sunday.} for July 20th, 1969. Reuse the functions 
 Listing~\ref{lst:functions:calendar} that you need, and make sure that the day
 typed exists in the month typed.
 
+\subsection*{Exercise 10}
+
+Write a function \token{sumOf(f: dg(i32)-> i32, n: i32)-> i32} that returns
+\token{f(1) + f(2) + ... + f(n)}. Use it to print the sum of the squares of the
+numbers from 1 to 10, with a lambda, then the sum of the first 10 multiples of a
+number \token{k} read from the user, with a closure.
+
+\subsection*{Exercise 11}
+
+Write a function \token{compose} that takes two functions \token{f} and
+\token{g} of type \token{dg(i32)-> i32}, and returns the function that applies
+\token{g} to its argument, then \token{f} to the result. With \token{double}
+and \token{next}, two lambdas that double their argument and add 1 to it, what
+do \token{compose(double, next)(5)} and \token{compose(next, double)(5)} give?
+
 \vfill%
 \pagebreak
 
@@ -259,3 +274,34 @@ Month: 7
 Day: 20
 That day is a Sunday.
 \end{lstlisting}
+
+\subsection*{Exercise 10}
+
+The first call gives \token{sumOf} a lambda, which needs nothing but its
+parameter. The second needs \token{k}, a variable of \token{main}, and gives a
+closure that encloses a copy of it.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 10, \textit{examples/functions/solutions/sum\_of.yr}}]{examples/functions/solutions/sum_of.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./sum_of
+385
+k = 3
+165
+\end{lstlisting}
+
+\subsection*{Exercise 11}
+
+The function returned is a closure, which encloses copies of \token{f} and
+\token{g}: \token{compose} has returned by the time it is called.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 11, \textit{examples/functions/solutions/compose.yr}}]{examples/functions/solutions/compose.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+12 11
+10
+\end{lstlisting}
+
+\token{compose(double, next)} adds 1 first, then doubles: $(5 + 1) \times 2 =
+12$. The other order doubles first: $5 \times 2 + 1 = 11$. The order matters.
+The last line composes \token{a} with itself: $a(1) = 4$, then $a(4) = 10$.

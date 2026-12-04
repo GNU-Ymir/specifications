@@ -1,0 +1,15 @@
+use std::io;
+
+fn sumOf(f: dg(i32)-> i32, n: i32)-> i32 {
+  let mut total = 0;
+  for i in 1 ... n {
+    total += f(i);
+  }
+  total
+}
+
+fn main() {
+  println(sumOf(|i| => i * i, 10));
+  let k = read!i32(ask-> "k = ");
+  println(sumOf(copy |i| => i * k, 10));
+}

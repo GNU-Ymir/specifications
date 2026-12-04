@@ -1,0 +1,139 @@
+\vfill\pagebreak
+\section{Functions as values}
+\label{sec:functions:lambdas}
+
+A function can be given to another function, as a number or a string is. The
+function that receives it calls it without knowing which one it is, and the
+caller decides. The next program prints a table of values for three functions,
+with a single function \token{table} that knows how to print a table, but not
+what to compute.
+
+\lstinputlisting[style=coloredverbatim, caption={One function given to another, \textit{examples/functions/table.yr}}, label=lst:functions:table]{examples/functions/table.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1 4 9 16 25 36
+1 8 27 64 125 216
+3 5 7 9 11 13
+\end{lstlisting}
+
+The parameter \token{f} of line~11 has the type \token{fn(i32)-> i32}: a
+function that takes one \token{i32} and returns an \token{i32}. The body of
+\token{table} calls it on line~13 as it would call a function declared with
+\token{fn}. The call of line~19 gives it \token{\&square}: the \token{\&} in
+front of the name says that the function is passed, and not called. Without it,
+\token{square} alone would need arguments. \token{square} and \token{cube} have
+the same type, \token{fn(i32)-> i32}, so both can be passed for \token{f}; a
+function of another type, such as \token{fn(f64)-> f64}, is refused.
+
+\subsection{Lambdas}
+
+Declaring a function with a name, only to pass it once, is a lot of ceremony
+for \token{2 * x + 1}. The call of line~21 writes the function where it is
+used, without a name: \token{|x| => 2 * x + 1} is a \textit{lambda}, a function
+written as an expression. Its parameters are between the two bars, and its
+body follows the arrow \token{=>}. The type of \token{x} is not written: the
+compiler takes it from the parameter \token{f}, which expects a function of an
+\token{i32}.
+
+A lambda can also be kept in a variable, and called through it. Its parameters
+then need their types, since nothing else says what they are. A body of more
+than one expression is a block, whose value is the result of the lambda.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn main() {
+  let half = |x: f64| => x / 2.0;
+  let describe = |n: i32| => {
+    if n % 2 == 0 { "even" } else { "odd" }
+  };
+  println(half(5.0), " ", describe(7));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2.5 odd
+\end{lstlisting}
+
+\subsection{Closures}
+
+A lambda is a function like any other. Its body sees its parameters and the
+functions of the program, but not the variables of the function it is written
+in: a lambda written in \token{main} does not see the variables of
+\token{main}.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A lambda that reads a variable of the function around it]
+use std::io;
+
+fn main() {
+  let rate = 2;
+  let scale = |x: i32| => x * @\hb{rate}@; // error
+  println(scale(10));
+}
+\end{lstlisting}
+
+The compiler says \errmsg{E4203}{template specialization fails with
+  \{i32\}}, and the note under it gives the reason, \textit{undefined symbol
+  rate}. A lambda written with \token{copy} in front of it does see them: it
+takes a copy of each variable that its body reads, at the moment it is created,
+and keeps the copies with it. Such a lambda is called a \textit{closure}, since
+it encloses the values it needs.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn main() {
+  let mut rate = 2;
+  let scale = copy |x: i32| => x * rate;
+  rate = 3;
+  println(scale(10), " ", rate);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+20 3
+\end{lstlisting}
+
+\token{scale} copied \token{rate} when it was 2, and changing the variable
+afterwards does not change the copy. The copy is a constant: a closure whose
+body assigns \token{rate} is refused, with a note saying that \textit{rate is
+  enclosed, and cannot be used as a lvalue}.
+
+A closure has a type of its own, \token{dg(i32)-> i32}, where \token{dg} stands
+for \textit{delegate}: a function, and the values it carries. A parameter of
+type \token{fn(i32)-> i32}, such as that of \token{table}, accepts a function or
+a lambda, but refuses a closure, which needs its copies to run, with
+\errmsg{E4226}{the call operator is not defined for \errhole{} and
+  \errhole{}} and the note \textit{incompatible types fn (i32)-> i32 and dg
+  (i32)-> i32}. A parameter of type \token{dg(i32)-> i32} accepts all three. A
+function that receives a function is therefore best written with \token{dg}:
+its callers can then give it a closure.
+
+\subsection{Functions that make functions}
+
+A closure is a value, and a function can return one. The next program
+builds functions that add a given number to their argument.
+
+\lstinputlisting[style=coloredverbatim, caption={Closures returned by a function, \textit{examples/functions/adder.yr}}, label=lst:functions:adder]{examples/functions/adder.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+15 6
+20
+18
+\end{lstlisting}
+
+Each call of \token{adder} creates a new closure, holding its own copy of
+\token{n}: \token{addTen} adds 10 and \token{addOne} adds 1, although both come
+from the same line~4. The copy is what lets the closure outlive the call that
+made it. The parameter \token{n} disappears when \token{adder} returns, but the
+closure does not need it any more.
+
+\token{applyTwice} calls the function it receives on the result of a first call.
+Its parameter is a \token{dg}, so the call of line~15 gives it a closure, and
+that of line~16 a lambda.
+
+\notebox{Functions that receive or return functions are what the standard
+  library builds on to sort, filter or transform collections, and the following
+  chapters meet them again: comprehensions in Chapter~\ref{chap:comprehensions},
+  and lazy values, which are closures in disguise, in
+  Chapter~\ref{chap:generators}.}

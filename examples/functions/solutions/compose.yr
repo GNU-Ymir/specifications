@@ -1,0 +1,14 @@
+use std::io;
+
+fn compose(f: dg(i32)-> i32, g: dg(i32)-> i32)-> dg(i32)-> i32 {
+  copy |x: i32| => f(g(x))
+}
+
+fn main() {
+  let double = |x: i32| => x * 2;
+  let next = |x: i32| => x + 1;
+  let a = compose(double, next);
+  let b = compose(next, double);
+  println(a(5), " ", b(5));
+  println(compose(a, a)(1));
+}

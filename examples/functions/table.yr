@@ -1,0 +1,22 @@
+use std::io;
+
+fn square(x: i32)-> i32 {
+  x * x
+}
+
+fn cube(x: i32)-> i32 {
+  x * x * x
+}
+
+fn table(f: fn(i32)-> i32, from: i32, to: i32) {
+  for x in from ... to {
+    print(f(x), " ");
+  }
+  println();
+}
+
+fn main() {
+  table(&square, 1, 6);
+  table(&cube, 1, 6);
+  table(|x| => 2 * x + 1, 1, 6);
+}
