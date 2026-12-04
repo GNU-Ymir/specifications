@@ -90,12 +90,46 @@ if let Ok(i) = find(primes, n) {
 }
 \end{lstlisting}
 
+Since Ymir 1.16, the opposite case has a form of its own. \token{let Ok(i) =
+  o else \{ ... \};} declares \token{i} when the option holds a value, and runs
+the block after \token{else} otherwise. That block must leave, with
+\token{return}, \token{break} or \token{continue}, since the lines after the
+\token{let} use \token{i}. A function can thus deal with the missing value at
+once, and go on as if the value were always there.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn find(values: [i32], wanted: i32)-> usize? {
+  for i, v in values if v == wanted {
+    return i?;
+  }
+  none
+}
+
+fn rank(values: [i32], wanted: i32)-> usize {
+  let Ok(i) = find(values, wanted) else {
+    return 0us;
+  };
+  i + 1us
+}
+
+fn main() {
+  let primes = copy [2, 3, 5, 7, 11, 13, 17, 19];
+  println(rank(primes, 7), " ", rank(primes, 8));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+4 0
+\end{lstlisting}
+
 \token{o.hasValue} is \token{true} when the option \token{o} holds a value, for
 a test that does not need the value itself.
 
 An option also has a field \token{o.value}, which reads the value directly. When
 the option holds nothing, it does not panic but throws an \textit{exception},
-which a later chapter of the course presents, and Part II in
+which Chapter~\ref{chap:exceptions} presents, and Part II in
 Chapter~\ref{chap:error}. Until then, \token{match} and \token{if let} do the
 same work safely.
 

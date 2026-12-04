@@ -163,6 +163,45 @@ length is unknown, so it can only be a slice, and must be copied,
 \token{copy days[0 .. n]}, for the reason given in
 Section~\ref{sec:collections:copy}.
 
+\subsection{Several elements at once}
+\label{sec:collections:several_indices}
+
+Since Ymir 1.11, the brackets also accept several indices, separated by commas:
+\token{days[5, 6, 7]} is an array of the three elements at those indices, in
+that order. And a part of an array or a slice whose elements can change can be
+assigned at once, from an array or a slice of the same length.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn main() {
+  let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  println(days[5, 6, 7]);
+  let dmut scores = copy [12, 15, 9, 18, 14];
+  scores[0 .. 2] = [0, 0];
+  println(scores);
+  scores[1 .. 5] = scores[0 .. 4];
+  println(scores);
+  scores[0, 4] = [7, 7];
+  println(scores);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[30, 31, 31]
+[0, 0, 9, 18, 14]
+[0, 0, 0, 9, 18]
+[7, 0, 0, 9, 7]
+\end{lstlisting}
+
+\token{scores[0 .. 2] = [0, 0];} replaces the first two scores. The second
+assignment moves every score one place to the right: the values on the right are
+all read before any is written, so that \token{scores[0 .. 4]} still holds the
+old scores when they are written one place further. The last assignment writes
+the elements at indices 0 and 4. The two sides must have the same length:
+assigning three values to a part of two is refused with \errmsg{E4324}{a part
+  of 2 elements cannot be affected from 3 elements}.
+
 \subsection{Expanding part of a slice}
 \label{sec:collections:expand_slice}
 
