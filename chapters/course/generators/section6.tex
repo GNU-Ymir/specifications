@@ -1,0 +1,57 @@
+\vfill\pagebreak
+\section{Twin primes}
+\label{sec:generators:twins}
+
+Two primes that differ by 2, such as 11 and 13, are called \textit{twin primes}.
+Nobody knows whether there are infinitely many of them, but they become rare as
+numbers grow. A program that looks for the first eight pairs cannot know in
+advance how many primes it must test. With generators, it does not need to.
+
+\lstinputlisting[style=coloredverbatim, caption={Twin primes, \textit{examples/generators/twins.yr}}, label=lst:generators:twins]{examples/generators/twins.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 and 5
+5 and 7
+11 and 13
+17 and 19
+29 and 31
+41 and 43
+59 and 61
+71 and 73
+\end{lstlisting}
+
+\subsection{The pipeline}
+
+Four generators are chained, each doing one thing.
+
+\begin{enumerate}
+\item \token{primes}, line~17, yields the primes, without end, by testing every
+  number from 2 with \token{isPrime}.
+\item \token{consecutive}, line~27, yields each pair of consecutive primes. It
+  remembers the previous value between two \token{yield}, in a variable that
+  keeps its value while the generator is suspended.
+\item The generator comprehension of line~49 keeps the pairs whose values differ
+  by 2.
+\item \token{take}, line~37, yields the first \token{n} pairs, and ends: its
+  \token{return}, on line~43, ends the generator, as the end of its body would.
+\end{enumerate}
+
+The loop of line~51 asks \token{take} for a pair; \token{take} asks the
+comprehension, which asks \token{consecutive} for pairs until one differs by 2,
+and \token{consecutive} asks \token{primes} for primes. When \token{take} has
+yielded eight pairs, it ends, the loop ends, and nobody asks \token{primes} for
+anything more: it has tested the numbers up to 73, and not one further.
+
+\subsection{Pairs as values}
+
+\token{consecutive} yields tuples, \token{(i64, i64)}, and the loop of line~51
+takes each tuple apart into \token{a} and \token{b}, as a loop over a map takes
+its pairs apart. The comprehension reads the fields of the pair with
+\token{pair.0} and \token{pair.1}.
+
+\subsection{Changing the question}
+
+Each stage can be replaced without touching the others. The first eight pairs
+of primes that differ by 4 change only the filter, and the first pairs above
+1000 add a stage that skips the smaller ones. Written with slices, each of these
+questions would need its own estimate of how many primes to compute first.

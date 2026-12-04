@@ -1,0 +1,18 @@
+use std::io;
+
+fn orDefault(value: i32?, lazy fallback: i32)-> i32 {
+  match value {
+    Ok(v) => v
+    _ => fallback
+  }
+}
+
+fn slowDefault()-> i32 {
+  println("  (computing the default)");
+  -1
+}
+
+fn main() {
+  println(orDefault((7)?, lazy slowDefault()));
+  println(orDefault(none, lazy slowDefault()));
+}

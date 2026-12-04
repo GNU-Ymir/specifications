@@ -1,0 +1,23 @@
+use std::io;
+
+yield words(text: [c8])-> [c8] {
+  let mut start = 0us;
+  for i, c in text if c == ' ' {
+    if i > start {
+      yield text[start .. i];
+    }
+    start = i + 1us;
+  }
+  if start < text.len {
+    yield text[start .. $];
+  }
+}
+
+fn main() {
+  let text = "the quick  brown fox jumps over the lazy dog";
+  for w in words(text) {
+    print("[", w, "] ");
+  }
+  println();
+  println(copy [w for w in words(text) if w.len > 4us]);
+}

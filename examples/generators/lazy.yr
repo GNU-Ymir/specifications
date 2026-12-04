@@ -1,0 +1,13 @@
+use std::io;
+
+fn expensive()-> i32 {
+  println("  (computing)");
+  42
+}
+
+fn main() {
+  let lazy answer = lazy expensive();
+  println("declared");
+  println(answer);
+  println(answer + 1);
+}

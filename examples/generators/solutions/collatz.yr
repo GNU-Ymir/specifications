@@ -1,0 +1,29 @@
+use std::io;
+
+yield collatz(start: i64)-> i64 {
+  let mut n = start;
+  yield n;
+  while n != 1i64 {
+    n = if n % 2i64 == 0i64 { n / 2i64 } else { 3i64 * n + 1i64 };
+    yield n;
+  }
+}
+
+fn length(g: yield-> i64)-> i32 {
+  let mut count = 0;
+  for _ in g {
+    count += 1;
+  }
+  count
+}
+
+fn main() {
+  println(copy [n for n in collatz(6i64)]);
+  let mut best = 1i64;
+  for n in 1i64 .. 100i64 {
+    if length(collatz(n)) > length(collatz(best)) {
+      best = n;
+    }
+  }
+  println(best, " takes ", length(collatz(best)) - 1, " steps");
+}

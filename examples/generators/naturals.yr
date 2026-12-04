@@ -1,0 +1,33 @@
+use std::io;
+
+yield naturals()-> i64 {
+  let mut n = 0i64;
+  loop {
+    yield n;
+    n += 1i64;
+  }
+}
+
+yield multiplesOf(k: i64, g: yield-> i64)-> i64 {
+  for x in g if x % k == 0i64 {
+    yield x;
+  }
+}
+
+fn main() {
+  for n in multiplesOf(7i64, naturals()) {
+    if n > 50i64 {
+      break;
+    }
+    print(n, " ");
+  }
+  println();
+  let squares = (yield x * x for x in naturals());
+  for s in squares {
+    if s > 50i64 {
+      break;
+    }
+    print(s, " ");
+  }
+  println();
+}

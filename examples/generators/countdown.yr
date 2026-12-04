@@ -1,0 +1,17 @@
+use std::io;
+
+yield countdown(from: i32)-> i32 {
+  for i in (1 ... from).reverse() {
+    println("  (yielding ", i, ")");
+    yield i;
+  }
+}
+
+fn main() {
+  for i in countdown(3) {
+    println(i);
+  }
+  println(copy [i * 10 for i in countdown(2)]);
+  let g = countdown(2);
+  println(g.next(), " ", g.next(), " ", g.next());
+}

@@ -1,0 +1,64 @@
+\vfill\pagebreak
+\section{Chaining generators}
+\label{sec:generators:chains}
+
+A generator can take another as a parameter, of type \token{yield-> T}, and
+yield some of its values, or values computed from them. Chained this way,
+generators form a \textit{pipeline}: each one asks the previous one for a value
+when the next one asks it for one.
+
+\lstinputlisting[style=coloredverbatim, caption={A pipeline of generators, \textit{examples/generators/naturals.yr}}, label=lst:generators:naturals]{examples/generators/naturals.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0 7 14 21 28 35 42 49
+0 1 4 9 16 25 36 49
+\end{lstlisting}
+
+\token{multiplesOf}, line~11, goes through the values of the generator it
+receives, and yields those divisible by \token{k}. The loop of line~18 asks it
+for a value, and it asks \token{naturals} for values until one is a multiple
+of 7. Neither generator knows where the sequence will stop: the \token{break}
+of line~20 stops the loop, and with it, the whole pipeline.
+
+\subsection{Generator comprehensions}
+
+A comprehension between parentheses, starting with \token{yield}, is a
+generator written as an expression, on line~25: it yields the value before the
+\token{for} for each value of what it goes through, and accepts a filter. Where
+\token{copy [...]} builds a slice of all the values at once,
+\token{(yield ...)} computes them one by one, as they are asked for, and can
+therefore go through a sequence without end, as \token{naturals()} is. The
+generator encloses copies of the variables it reads, as a closure does, so that
+a function can return one.
+
+\subsection{A generator in a generator}
+
+A generator can also yield every value of another, with \token{yield in}.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+yield upTo(n: i32)-> i32 {
+  for i in 1 ... n {
+    yield i;
+  }
+}
+
+yield upAndDown(n: i32)-> i32 {
+  yield in upTo(n);
+  for i in (1 .. n).reverse() {
+    yield i;
+  }
+}
+
+fn main() {
+  println(copy [x for x in upAndDown(4)]);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[1, 2, 3, 4, 3, 2, 1]
+\end{lstlisting}
+
+\token{yield in upTo(n)} yields 1 to 4, then the loop of \token{upAndDown}
+continues with its own values.

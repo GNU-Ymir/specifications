@@ -1,0 +1,39 @@
+\vfill\pagebreak
+\section{Lazy parameters}
+\label{sec:generators:parameters}
+
+An argument is computed before the call, whether the function uses it or not.
+A parameter declared \token{lazy} receives a lazy value instead, which the
+function computes if, and when, it reads it.
+
+\lstinputlisting[style=coloredverbatim, caption={A lazy parameter, \textit{examples/generators/report.yr}}, label=lst:generators:report]{examples/generators/report.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+warning
+  (gathering the details)
+warning: disk 93% full
+\end{lstlisting}
+
+\token{report} prints the details only when it is asked to be verbose. Its
+parameter \token{text} is lazy, on line~8: the first call never computes it, and
+\token{details} does not run. The second call reads it, on line~10, and
+\token{details} runs then, inside \token{report}.
+
+The call must say \token{lazy} too, in front of the argument, as on lines 17
+and 18. Without it, the call is refused: \token{report} cannot receive
+\token{details()} as it is, since that would compute it, and the note of the
+compiler says \textit{cannot construct a lazy value of type [c8] implicitly}.
+The keyword at the call tells its reader that \token{details} may run later,
+or never, which matters if it prints, or changes anything.
+
+\subsection{Why it matters}
+
+Lazy parameters let a function choose what is computed. A function that logs
+messages only when a setting asks for them, a function that returns a value
+from a map or computes a default when the key is missing, a function that
+checks a condition and computes an error message only when it fails: each
+receives a value that is often useless, and should cost nothing when it is.
+
+\tipbox{Ymir's own \token{??} works this way: in \token{x ?? compute()}, the
+  default is computed only when \token{x} has no value. A lazy parameter gives
+  the same power to functions written by the program.}

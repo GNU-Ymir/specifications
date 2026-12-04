@@ -1,0 +1,34 @@
+\vfill\pagebreak
+\section{Generator methods}
+\label{sec:generators:methods}
+
+The playlist of Section~\ref{sec:custom:iteration} needed a second class, a
+cursor, and five methods, for a \token{for} loop to go through its songs. A
+method can be a generator, declared with \token{yield} in place of \token{fn},
+and the same loop then needs a single method of a few lines.
+
+\lstinputlisting[style=coloredverbatim, caption={Generator methods, \textit{examples/generators/playlist.yr}}, label=lst:generators:playlist]{examples/generators/playlist.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Intro
+Ballad
+Finale
+[Intro]
+\end{lstlisting}
+
+\token{songs}, on line~10, yields the songs one by one, and the loop of line~25
+goes through \token{list.songs()}. A class can have several generator methods,
+each a different way of going through it: \token{shortSongs} yields only the
+songs whose name is at most \token{limit} characters long. The cursor of
+Chapter~\ref{chap:custom} is still there, but the compiler writes it: the
+state of the generator, its position in the slice, is what the cursor kept.
+
+A cursor written by hand remains useful when the loop must go through the class
+itself, \token{for song in list}, or when the position must be read or changed
+from outside. In all the other cases, a generator method is shorter, and harder
+to get wrong.
+
+\notebox{A generator keeps its variables between two values, which raises the
+  question of where they are kept, since the call that created it has
+  returned. Chapter~\ref{chap:layout} answers it, with closures and lazy values,
+  which keep their copies in the same kind of place.}

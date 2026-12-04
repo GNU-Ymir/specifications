@@ -1,0 +1,29 @@
+use std::io;
+
+class Playlist {
+  let _songs: [[c8]];
+
+  pub self(songs: [[c8]])
+    with _songs = songs
+  {}
+
+  pub yield songs(self)-> [c8] {
+    for song in self._songs {
+      yield song;
+    }
+  }
+
+  pub yield shortSongs(self, limit: usize)-> [c8] {
+    for song in self._songs if song.len <= limit {
+      yield song;
+    }
+  }
+}
+
+fn main() {
+  let list = copy Playlist(copy ["Intro", "Ballad", "Finale"]);
+  for song in list.songs() {
+    println(song);
+  }
+  println(copy [song for song in list.shortSongs(5us)]);
+}

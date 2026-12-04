@@ -1,0 +1,30 @@
+\chapter{Laziness and generators}
+\label{chap:generators}
+
+A program computes its values in the order its lines say, whether they turn out
+to be needed or not. A function that receives the details of a report computes
+them before it is called, even if it prints only the title. A program that looks
+for the first eight pairs of primes that differ by 2 must decide in advance how
+many primes to compute, since a slice must hold them all before the search
+starts.
+
+This chapter shows how to compute a value only when, and if, it is needed.
+\textit{Lazy} values are computed the first time they are read, and lazy
+parameters let a function decide whether its argument is computed at all.
+\textit{Generators} are functions that produce a sequence one element at a time,
+as their caller asks for them, which makes sequences without end possible. Both
+build on the closures of Section~\ref{sec:functions:lambdas}. The chapter ends
+with a chain of generators that finds pairs of primes, without ever deciding
+how many primes it needs.
+
+Part II covers laziness as a specification, in Chapter~\ref{chap:lazy}.
+
+\minitoc%
+
+\input{chapters/course/generators/section1}
+\input{chapters/course/generators/section2}
+\input{chapters/course/generators/section3}
+\input{chapters/course/generators/section4}
+\input{chapters/course/generators/section5}
+\input{chapters/course/generators/section6}
+\input{chapters/course/generators/section7}

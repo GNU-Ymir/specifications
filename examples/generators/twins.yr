@@ -1,0 +1,54 @@
+use std::io;
+
+fn isPrime(n: i64)-> bool {
+  if n < 2i64 {
+    return false;
+  }
+  let mut d = 2i64;
+  while d * d <= n {
+    if n % d == 0i64 {
+      return false;
+    }
+    d += 1i64;
+  }
+  true
+}
+
+yield primes()-> i64 {
+  let mut n = 2i64;
+  loop {
+    if isPrime(n) {
+      yield n;
+    }
+    n += 1i64;
+  }
+}
+
+yield consecutive(g: yield-> i64)-> (i64, i64) {
+  let mut previous = 0i64;
+  for p in g {
+    if previous != 0i64 {
+      yield (previous, p);
+    }
+    previous = p;
+  }
+}
+
+yield take(g: yield-> (i64, i64), n: i32)-> (i64, i64) {
+  let mut count = 0;
+  for x in g {
+    yield x;
+    count += 1;
+    if count == n {
+      return;
+    }
+  }
+}
+
+fn main() {
+  let twins = (yield pair for pair in consecutive(primes())
+                          if pair.1 - pair.0 == 2i64);
+  for a, b in take(twins, 8) {
+    println(a, " and ", b);
+  }
+}

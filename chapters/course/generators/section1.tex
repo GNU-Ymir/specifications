@@ -1,0 +1,62 @@
+\section{Lazy values}
+\label{sec:generators:lazy}
+
+The global variables of Section~\ref{sec:modules:globals} are built the first
+time they are read. A local variable can be too, if it is declared
+\token{lazy}: its value is then computed at the first read, and kept for the
+next ones.
+
+\lstinputlisting[style=coloredverbatim, caption={A lazy variable, \textit{examples/generators/lazy.yr}}, label=lst:generators:lazy]{examples/generators/lazy.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+declared
+  (computing)
+42
+43
+\end{lstlisting}
+
+The declaration of line~9 has two \token{lazy}. The first, after \token{let},
+makes the variable lazy. The second, in front of the value, makes the value
+lazy: \token{lazy expensive()} is not a call to \token{expensive}, but the
+promise of one, made when it is needed. Both are required, so that the reader of
+the line sees that \token{expensive} will not be called there. The output shows
+it: ``declared'' comes first, and \token{expensive} runs at the first read, on
+line~11. The second read, on line~12, uses the value already computed.
+
+\subsection{A lazy value is a closure}
+
+A lazy value is a closure, as in Section~\ref{sec:functions:lambdas}, that the
+program calls the first time the value is read, and whose result it keeps. Like
+a closure, it encloses copies of the variables it reads, taken when it is
+created.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn expensive()-> i32 {
+  println("  (computing)");
+  42
+}
+
+fn main() {
+  let mut k = 1;
+  let lazy x = lazy (k * expensive());
+  k = 2;
+  println(x, " ", k);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+  (computing)
+42 2
+\end{lstlisting}
+
+The value is computed after \token{k} became 2, but with the copy of \token{k}
+taken when the lazy value was created, which was 1. A lazy value computes what
+the program would have computed at its declaration, only later.
+
+A value that costs nothing to compute gains nothing from being lazy:
+\token{lazy k * 10} is refused, with \errmsg{E4249}{the construction of a lazy
+  value has no effect}. Making a value lazy has a cost of its own, a closure in
+the heap, and is worth it for values that are expensive, or may not be needed
+at all.

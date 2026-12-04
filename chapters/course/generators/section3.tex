@@ -1,0 +1,89 @@
+\vfill\pagebreak
+\section{Generators}
+\label{sec:generators:yield}
+
+A function returns one value, once. A \textit{generator} returns several, one
+at a time: it is declared with \token{yield} instead of \token{fn}, and its body
+gives each value with a \token{yield} statement. A \token{for} loop goes through
+the values of a generator as it goes through the elements of a slice.
+
+\lstinputlisting[style=coloredverbatim, caption={A generator, \textit{examples/generators/countdown.yr}}, label=lst:generators:countdown]{examples/generators/countdown.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+  (yielding 3)
+3
+  (yielding 2)
+2
+  (yielding 1)
+1
+  (yielding 2)
+  (yielding 1)
+[20, 10]
+  (yielding 2)
+  (yielding 1)
+Ok(2) Ok(1) Err()
+\end{lstlisting}
+
+\subsection{One value at a time}
+
+The output of the first loop alternates between the generator and the loop. The
+call \token{countdown(3)}, on line~11, does not run the body of the generator:
+it creates it, ready to start. The loop then asks it for a value. The generator
+runs until its first \token{yield}, line~6, which hands 3 to the loop and
+\textit{suspends} the generator, where it is. The loop runs its body, prints 3,
+and asks for the next value: the generator \textit{resumes} after its
+\token{yield}, goes round its own loop, and yields 2. When the body of the
+generator ends, the sequence ends, and so does the loop.
+
+The values are never all in memory at once. The generator keeps only its own
+state, here the position in its range, between two values, and computes each
+value when it is asked for it. A generator is lazy, as the values of
+Section~\ref{sec:generators:lazy} are, but for a whole sequence.
+
+\subsection{Consuming a generator}
+
+A comprehension consumes a generator as a loop does, on line~14. A generator
+can also be consumed by hand: \token{g.next()}, on line~16, resumes it until its
+next \token{yield}, and returns the value in an option. When the generator has
+ended, \token{next} returns nothing. The two calls of the comprehension and of
+the last line each create a generator of their own, which starts again from 2:
+a generator is consumed once.
+
+The type of a generator that yields integers is \token{yield-> i32}, which a
+parameter can take, as the next section does.
+
+\subsection{Sequences without an end}
+
+A generator need not end. The next one yields the natural numbers, one after
+the other, in a \token{loop} that never stops.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+yield naturals()-> i64 {
+  let mut n = 0i64;
+  loop {
+    yield n;
+    n += 1i64;
+  }
+}
+
+fn main() {
+  for n in naturals() {
+    if n * n > 50i64 {
+      break;
+    }
+    print(n * n, " ");
+  }
+  println();
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0 1 4 9 16 25 36 49
+\end{lstlisting}
+
+A slice of all the natural numbers cannot exist. A generator of them can,
+since it computes each one only when it is asked for it, and the loop stops
+asking. The consumer decides when the sequence ends, and the generator does not
+need to know.

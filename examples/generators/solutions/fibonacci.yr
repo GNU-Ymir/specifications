@@ -1,0 +1,28 @@
+use std::io;
+
+yield fibonacci()-> i64 {
+  let mut a = 0i64;
+  let mut b = 1i64;
+  loop {
+    yield a;
+    let next = a + b;
+    a = b;
+    b = next;
+  }
+}
+
+fn main() {
+  let mut count = 0;
+  for f in fibonacci() {
+    if count == 15 {
+      break;
+    }
+    print(f, " ");
+    count += 1;
+  }
+  println();
+  for f in fibonacci() if f > 1000i64 {
+    println("the first above 1000 is ", f);
+    break;
+  }
+}

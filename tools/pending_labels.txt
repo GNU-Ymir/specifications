@@ -7,7 +7,6 @@
 chap:conditional_compilation
 chap:custom_types
 chap:documentation
-chap:generators
 chap:layout
 chap:macros
 chap:std_and_core_runtime

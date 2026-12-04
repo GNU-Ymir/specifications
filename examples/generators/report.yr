@@ -1,0 +1,19 @@
+use std::io;
+
+fn details()-> [c8] {
+  println("  (gathering the details)");
+  "disk 93% full"
+}
+
+fn report(verbose: bool, title: [c8], lazy text: [c8]) {
+  if verbose {
+    println(title, ": ", text);
+  } else {
+    println(title);
+  }
+}
+
+fn main() {
+  report(false, "warning", lazy details());
+  report(true, "warning", lazy details());
+}
