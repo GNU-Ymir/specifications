@@ -235,56 +235,54 @@ bar::foo(); // ok, no need to have access to prvInBar from here because foo has 
 
 \subsubsection*{Recursive optional parameter}
 
-An optional parameter can be constructed by a function, and it can even be
-constructed by calling the function in which it is a parameter. However, since
-simply calling the function without changing the value of this default parameter
-would result in an infinite recursion, in such contexts default values might be
-disabled and made mandatory. For example, in the following source code the
-validation of the function \token{foo} fails because the parameter \token{a}
-is self-dependent. For the same reason, the functions \token{bar} and
-\token{baz} are not allowed.
+An optional parameter can be constructed by a function call. Calling a function
+needs its prototype, and the default values are part of the prototype. A
+default value therefore cannot call the function whose parameter it initializes,
+directly or through the default value of another function: the prototype would
+depend on itself, and the compiler raises \errmsg{E4340}{\errhole{} is used before its prototype is
+validated}. Setting the parameter in the
+recursive call, as in \token{foo(a-> 1)}, does not change this, as the cycle is
+between the prototypes, not between the calls. In the following source code,
+the three functions are refused.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
-fn foo(a: i32 = @\hb{foo()}@)-> i32 { // error, /a/ is needed to call /foo/
+fn foo(a: i32 = @\hb{foo()}@)-> i32 { // error, the prototype of /foo/ calls /foo/
   a + 1
 }
 
-fn bar(a: i32 = @\hb{baz()}@)-> i32 { // error, /a/ is needed to call /baz/
+fn bar(a: i32 = @\hb{baz()}@)-> i32 { // error, the prototype of /baz/ calls /bar/
   a + 1
 }
 
-fn baz(a: i32 = @\hb{bar()}@)-> i32 { // error, /a/ is needed to call /bar/
+fn baz(a: i32 = @\hb{bar(a-> 1)}@)-> i32 { // error, even with /a/ given
   a - 1
 }
 \end{lstlisting}
 
-To solve this problem, the value of the parameter \token{a} can be set inside
-the recursive calls. For example, the following code shows a solution for the
-functions \token{bar} and \token{baz}. This fix may seem abrupt, and one could
-argue that only one of the two functions needs to stop the infinite recursion.
-However, it was decided to force this, as it seems to be a fairly niche problem
-that needs to be avoided anyway.
+The body of a function is validated after its prototype, so it can call the
+function again. In the following example, the default value of \token{bar}
+calls \token{baz}, whose body calls \token{bar} back. The program prints
+\token{14}.
 
 \begin{lstlisting}[style=coloredverbatim]
-// setting the optional parameter a in baz, to stop the infinite recursion
-fn bar(a: i32 = baz(a-> 1))-> i32 {
-  a + 1
+fn bar(a: i32 = baz())-> i32 {
+  if a > 10 { a } else { baz(a-> a + 1) }
 }
 
-// setting the optional parameter a in bar, to stop the infinite recursion
-fn baz(a: i32 = bar(a-> 1))-> i32 {
-  a - 1
+fn baz(a: i32 = 0)-> i32 {
+  bar(a-> a * 2)
 }
 
-bar();
+println(bar());
 \end{lstlisting}
 
-The above source code produces the following YIL result.
+The default values are evaluated by the caller. The call \token{bar()} above
+produces the following YIL result.
 
 \begin{lstlisting}[style=lyilVerb]
 let YI_1(#1) : i32;
 let YI_2(#2) : i32;
-YI_1(#1) = _Y4main3bazFi32Zi32(1);
+YI_1(#1) = _Y4main3bazFi32Zi32(0);
 YI_2(#2) = _Y4main3barFi32Zi32(YI_1(#1));
 \end{lstlisting}
 
