@@ -1,0 +1,19 @@
+use std::{io, time, concurrency};
+
+async countdown(name: [c8], from: i32, step: u64) {
+  for i in (1 ... from).reverse() {
+    println(name, " ", i);
+    await delay(millis(step));
+  }
+  println(name, " done");
+}
+
+fn main() {
+  let dmut pool = copy TaskPool(nbThreads-> 1u32);
+  let dmut handles = pool:.submitAll(copy [countdown("fast", 3, 10u64),
+                                           countdown("slow", 2, 25u64)]);
+  for i in 0us .. handles.len {
+    handles[i]:.wait();
+  }
+  pool:.dispose();
+}

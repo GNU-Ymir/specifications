@@ -1,0 +1,37 @@
+use std::io;
+
+class Ticks {
+  let mut _left: i32;
+
+  pub self(n: i32)
+    with _left = n
+  {}
+
+  pub fn poll(mut self, waker: dg ()-> void)-> i32? {
+    if self._left == 0 {
+      return 42?;
+    }
+    println("  not yet, ", self._left, " left");
+    self._left -= 1;
+    waker();
+    none
+  }
+}
+
+async answer()-> i32 {
+  let dmut ticks = copy Ticks(2);
+  let value = await alias ticks;
+  value + 1
+}
+
+fn main() {
+  let h = answer();
+  let waker = || => println("  (woken)");
+  let mut polls = 1;
+  let mut result = h.poll(waker);
+  while !result.hasValue {
+    polls += 1;
+    result = h.poll(waker);
+  }
+  println(result, " after ", polls, " polls");
+}

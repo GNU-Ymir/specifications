@@ -1,0 +1,49 @@
+\section{Async functions}
+\label{sec:async:functions}
+
+An \textit{async} function is declared with \token{async} in place of
+\token{fn}. Calling it does not run its body: the call returns a value that
+stands for the work to do, as the call of a generator does
+(Section~\ref{sec:generators:yield}). The work is done when something
+\textit{drives} that value.
+
+\lstinputlisting[style=coloredverbatim, caption={Two async functions, \textit{examples/async/brew.yr}}, label=lst:async:brew]{examples/async/brew.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+nothing has run yet
+brewing 2 cups
+  boiling 400 ml
+pouring 400 ml
+coffee is ready
+\end{lstlisting}
+
+The call \token{brew(2)}, on line~17, prints nothing: its value, \token{pending},
+has the type \token{async-> [c8]}, an async that will produce a string. The
+second line of \token{main} runs before the body of \token{brew}, as the output
+shows. \token{pending.run()}, on line~19, drives it to the end: it runs the body
+of \token{brew} until it completes, and returns its result.
+
+\subsection{Awaiting}
+
+Inside an async, \token{await} waits for another async, and gives its result:
+\token{await boil(cups * 200)}, on line~11, runs \token{boil} and gives the
+water it boiled. The difference with a plain call lies in the waiting.
+\token{boil} itself awaits \token{delay}, on line~5, an async of the module
+\token{std::time} that completes once 30 milliseconds have passed. While it
+waits, \token{boil} does not hold the thread: it \textit{suspends}, and
+\token{brew}, which awaits it, suspends with it. Whatever drives them is free
+to do something else, and resumes them when the delay is over.
+
+Here, \token{run} has nothing else to do, and simply waits. The point of
+suspending appears when several asyncs share a thread, in
+Section~\ref{sec:async:pool}.
+
+\subsection{Where await is allowed}
+
+\token{await} is only written inside an async: a plain function has no way to
+suspend, and \token{await} in \token{main} is refused with
+\errmsg{E4344}{await statement is not within an async}. \token{main} cannot be
+async itself. It drives the asyncs with \token{run}, or hands them to a driver
+that runs many, as the next sections do. \token{run} can be called inside an
+async too, but it then blocks the thread until the inner async completes, which
+defeats the purpose.

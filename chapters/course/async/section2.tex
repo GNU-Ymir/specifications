@@ -1,0 +1,48 @@
+\vfill\pagebreak
+\section{Failures in an async}
+\label{sec:async:failures}
+
+An async does not throw. Its body runs piece by piece, driven by code that did
+not call it, and an exception leaving it would have nowhere sensible to go: the
+caller that created the async may have moved on long ago. An async whose body
+calls a function that may throw is refused, with the E4206 of
+Section~\ref{sec:exceptions:throwing}, as a function without \token{throws}
+would be. The failure becomes a value instead, an option, with the tools of
+Section~\ref{sec:exceptions:options}.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, conv};
+
+async parse(text: [c8])-> i32? {
+  text.to!i32()?
+}
+
+async total(texts: [[c8]])-> i32 {
+  let mut sum = 0;
+  for t in texts {
+    sum += (await parse(t)) ?? 0;
+  }
+  sum
+}
+
+fn main() {
+  println(total(copy ["12", "x", "30"]).run());
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+42
+\end{lstlisting}
+
+\token{parse} returns an \token{i32?}, empty when the text is not a number, and
+\token{total} gives it a default of 0 with \token{??}. The asyncs of the standard
+library work the same way: receiving a message from the network gives an option,
+which is empty if the connection was lost.
+
+\subsection{Giving way}
+
+An async that computes for a long time without awaiting anything keeps the
+thread for itself. \token{await;}, alone, suspends it on purpose: it lets
+whatever drives it run something else, and come back to it at once. A long loop
+that writes \token{await;} at each iteration shares its thread with the asyncs
+around it, as the next section shows.

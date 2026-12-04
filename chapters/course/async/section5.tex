@@ -1,0 +1,31 @@
+\vfill\pagebreak
+\section{Async methods and lambdas}
+\label{sec:async:lambdas}
+
+A method can be async, as it can be a generator, and so can a lambda.
+
+\lstinputlisting[style=coloredverbatim, caption={An async method and an async lambda, \textit{examples/async/oven.yr}}, label=lst:async:oven]{examples/async/oven.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+180
+done waiting 10 ms
+done waiting 20 ms
+done waiting 30 ms
+30 10 20
+\end{lstlisting}
+
+\token{heat}, on line~10, is a method declared with \token{async} in place of
+\token{fn}: \token{oven.heat()} creates an async, which line~18 runs. The lambda
+of line~19 starts with \token{async}, and each call creates an async that waits
+the given number of milliseconds, then returns it.
+
+\token{submitAll}, on line~26, hands the pool a whole slice of asyncs, and
+returns a slice of handles, in the same order. The asyncs complete in the order
+of their delays, as the first lines of the output show, but the loop of line~27
+waits for the handles in the order of the slice, and prints the results in that
+order.
+
+Like a generator, an async keeps its variables between two suspensions, in a
+frame that outlives the call that created it. It therefore cannot take a
+parameter by reference, nor a lazy parameter: the variable they refer to could
+be gone by the time the async resumes.

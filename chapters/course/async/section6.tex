@@ -1,0 +1,55 @@
+\vfill\pagebreak
+\section{An echo server}
+\label{sec:async:echo}
+
+A server is a program that waits for clients to connect over the network, and
+answers them. An \textit{echo} server sends each message back, which is the
+simplest service there is, and enough to show the structure of a real one. The
+next program runs the server and two clients in the same pool of one worker, and
+the three talk over the network of the machine itself, at the address
+127.0.0.1, port 9090.
+
+\lstinputlisting[style=coloredverbatim, caption={An echo server and two clients, \textit{examples/async/echo.yr}}, label=lst:async:echo]{examples/async/echo.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+  server, client 1: hello
+  server, client 2: hi
+alice got: echo hello
+bob got: echo hi
+  server, client 1: how are you?
+alice got: echo how are you?
+\end{lstlisting}
+
+\subsection{The server}
+
+\token{main} opens a \token{TcpListener}, line~51, which reserves the port and
+accepts connections on it, and submits \token{serve}. \token{serve} awaits a
+client with \token{accept}, line~21, and as soon as one connects, submits an
+\token{echo} for it, line~24, and goes back to waiting for the next. It does not
+wait for the client to finish: the conversation with each client is an async of
+its own, and the pool runs them all.
+
+\token{echo} awaits a message, line~5, prints it, and sends it back with
+\token{"echo "} in front, line~12, until the client says \token{"bye"}.
+\token{receive} and \token{send} are asyncs of the standard library: while a
+message has not arrived, \token{echo} is suspended, and the worker serves the
+others. Their results are options, empty when the connection fails, and
+\token{echo} stops then, with \token{let ... else} and \token{if let}.
+
+\subsection{The clients}
+
+\token{talk} connects to the server, line~30, sends its messages one by one, and
+prints each answer. Connecting may throw, which an async cannot let pass: the
+\token{catch} gives up on the client. Alice has two messages and Bob one; the
+output shows them taking turns, and the server answering Bob's ``hi'' between
+Alice's two messages. Nobody waits for anybody: whichever message has arrived
+is handled.
+
+\subsection{One thread, many clients}
+
+The whole program runs on the single worker of the pool, yet serves two clients
+at once, and would serve a thousand the same way: a client that says nothing
+costs a suspended async, a frame of a few dozen bytes, and no thread. That is
+the strength of asynchronous programming for programs that mostly wait, servers
+first among them. The server here stops after two clients, so that the program
+ends; a real one would loop forever.

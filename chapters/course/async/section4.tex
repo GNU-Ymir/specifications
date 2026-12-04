@@ -1,0 +1,51 @@
+\vfill\pagebreak
+\section{Polls and wakers}
+\label{sec:async:poll}
+
+\token{run} and \token{TaskPool} drive asyncs, and a program rarely needs to
+know how. Knowing it explains what \token{await} costs, and lets a program
+write things that an async can await. An async is driven by \textit{polls}:
+\token{h.poll(waker)} runs it until it completes or suspends, and returns an
+option, its result, or nothing while it is still \textit{pending}.
+
+\lstinputlisting[style=coloredverbatim, caption={Polling by hand, \textit{examples/async/ticks.yr}}, label=lst:async:ticks]{examples/async/ticks.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+  not yet, 2 left
+  (woken)
+  not yet, 1 left
+  (woken)
+Ok(43) after 3 polls
+\end{lstlisting}
+
+\subsection{The driver}
+
+\token{main} is a driver at its simplest: it polls \token{h} until it has a
+result, on lines 31 to 35. Each poll resumes \token{answer} where it suspended,
+as \token{next} resumes a generator, and the async is indeed compiled as a
+generator is (Section~\ref{sec:layout:generators}): a frame for its variables,
+and a function that resumes it at the right point.
+
+The \textit{waker}, a delegate \token{dg ()-> void} given to each poll, is how
+an async says when it is worth polling again. A pending async keeps it, and calls
+it once it can make progress: when its delay expires, when a message arrives.
+\token{main} ignores it and polls at once, which works here, but would spin for
+nothing on a real wait. \token{TaskPool} does better: a pending async is put
+aside, and polled again only once its waker is called. A worker with nothing to
+poll sleeps, and costs nothing.
+
+\subsection{Awaiting an object}
+
+An async can await an object whose class has a method \token{poll}, taking a
+waker and returning an option, as \token{Ticks} does on line~10. \token{await
+  alias ticks}, on line~23, polls it each time \token{answer} is polled, until
+it returns a value; the \token{alias} is required since \token{poll} changes the
+object. \token{Ticks} answers ``not yet'' twice, calling the waker each time to
+be polled again at once, then 42.
+
+This is how the asyncs of the standard library are built. \token{delay} awaits
+an object whose \token{poll} checks the time, and arranges for its waker to be
+called when the delay expires. The network functions await an object whose
+\token{poll} tries to read the connection, and asks the system to call the waker
+when data arrives. The part of the standard library that waits for the system on
+behalf of all the asyncs, and calls their wakers, is the \textit{reactor}.

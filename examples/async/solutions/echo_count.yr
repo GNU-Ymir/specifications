@@ -1,0 +1,63 @@
+use std::{io, conv, concurrency, net, net::tcp};
+
+async echo(dmut client: &TcpStream, number: i32) {
+  let mut count = 0;
+  loop {
+    let Ok(message) = await client:.receive!{[c8]}() else {
+      break;
+    };
+    if message == "bye" {
+      break;
+    }
+    count += 1;
+    println("  server, client ", number, ": ", message);
+    let answer = "echo " ~ message ~ " (message " ~ count.to![c8]() ~ ")";
+    if let Err() = await client:.send(answer) {
+      break;
+    }
+  }
+  client:.dispose();
+}
+
+async serve(dmut listener: &TcpListener, dmut pool: &TaskPool, clients: i32) {
+  for number in 1 ... clients {
+    let Ok(dmut client) = alias (await listener:.accept()) else {
+      return;
+    };
+    pool:.submit(echo(alias client, number));
+  }
+}
+
+async talk(name: [c8], messages: [[c8]]) {
+  let dmut stream = {
+    copy TcpStream::connect(SockAddr("127.0.0.1", 9090u16))
+  } catch {
+    _ => return;
+  };
+  for m in messages {
+    if let Err() = await stream:.send(m) {
+      return;
+    }
+    let Ok(answer) = await stream:.receive!{[c8]}() else {
+      return;
+    };
+    println(name, " got: ", answer);
+  }
+  await stream:.send("bye");
+  stream:.dispose();
+}
+
+fn main()
+  throws TcpError, CastFailure
+{
+  let dmut pool = copy TaskPool(nbThreads-> 1u32);
+  let dmut listener = copy TcpListener(SockAddr("127.0.0.1", 9090u16));
+  let dmut server = pool:.submit(serve(alias listener, alias pool, 2));
+  let dmut alice = pool:.submit(talk("alice", copy ["hello", "how are you?"]));
+  let dmut bob = pool:.submit(talk("bob", copy ["hi"]));
+  alice:.wait();
+  bob:.wait();
+  server:.wait();
+  listener:.dispose();
+  pool:.dispose();
+}

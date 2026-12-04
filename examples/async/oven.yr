@@ -1,0 +1,32 @@
+use std::{io, time, concurrency};
+
+class Oven {
+  let _degrees: i32;
+
+  pub self(degrees: i32)
+    with _degrees = degrees
+  {}
+
+  pub async heat(self)-> i32 {
+    await delay(millis(10u64));
+    self._degrees
+  }
+}
+
+fn main() {
+  let oven = copy Oven(180);
+  println(oven.heat().run());
+  let wait = async |ms: u64| => {
+    await delay(millis(ms));
+    println("done waiting ", ms, " ms");
+    ms
+  };
+  let dmut pool = copy TaskPool(nbThreads-> 1u32);
+  let waits = copy [wait(30u64), wait(10u64), wait(20u64)];
+  let dmut handles = pool:.submitAll(waits);
+  for i in 0us .. handles.len {
+    print(handles[i]:.wait(), " ");
+  }
+  println();
+  pool:.dispose();
+}

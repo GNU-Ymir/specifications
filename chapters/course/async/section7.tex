@@ -1,0 +1,149 @@
+\vfill%
+\pagebreak
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\subsection*{Exercise 1}
+
+What does the following program print? Work it out by hand, then check your
+answer by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+async say(word: [c8])-> usize {
+  println(word);
+  word.len
+}
+
+async both()-> usize {
+  let a = say("one");
+  let b = say("three");
+  println("created");
+  (await b) + (await a)
+}
+
+fn main() {
+  let h = both();
+  println("start");
+  println(h.run());
+}
+\end{lstlisting}
+
+\subsection*{Exercise 2}
+
+The following program contains three errors. Find them, correct them, and
+compile the program to test your corrections.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::{io, conv, time};
+
+async parse(text: [c8])-> i32 {
+  text.to!i32()
+}
+
+fn pause() {
+  await delay(millis(10u64));
+}
+
+async main() {
+  pause();
+  println(parse("4").run());
+}
+\end{lstlisting}
+
+\subsection*{Exercise 3}
+
+Write an async \token{countdown(name: [c8], from: i32, step: u64)} that counts
+down from \token{from} to 1, printing each number with the name, and awaiting
+\token{step} milliseconds between two numbers. Run a fast countdown from 3, with
+a step of 10, and a slow one from 2, with a step of 25, in a pool of one worker.
+Predict the order of the lines before running it.
+
+\subsection*{Exercise 4}
+
+Change the server of Section~\ref{sec:async:echo} so that each answer also gives
+the number of the message in the conversation with its client:
+\texttt{echo how are you? (message 2)}.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\subsection*{Exercise 1}
+
+\begin{lstlisting}[style=bashVerb]
+start
+created
+three
+one
+8
+\end{lstlisting}
+
+Nothing runs before \token{run}, so ``start'' comes first. Creating \token{a}
+and \token{b} runs neither, so ``created'' comes next. The asyncs run when they
+are awaited, \token{b} first.
+
+\subsection*{Exercise 2}
+
+\token{parse} calls \token{to}, which may throw, and an async cannot throw: it
+returns an option instead. \token{pause} awaits, so it must be an async itself,
+and \token{main} cannot be async (\errmsg{E4343}{the main function cannot be
+  async}): it runs \token{pause} instead of calling it.
+
+\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
+use std::{io, conv, time};
+
+async parse(text: [c8])-> i32@\hcb{?}@ {
+  text.to!i32()@\hcb{?}@
+}
+
+@\hcb{async}@ pause() {
+  await delay(millis(10u64));
+}
+
+@\hcb{fn}@ main() {
+  pause()@\hcb{.run()}@;
+  println(parse("4").run());
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(4)
+\end{lstlisting}
+
+\subsection*{Exercise 3}
+
+The fast countdown prints at 0, 10 and 20 milliseconds, the slow one at 0 and
+25: their lines interleave in that order.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/async/solutions/countdowns.yr}}]{examples/async/solutions/countdowns.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+fast 3
+slow 2
+fast 2
+fast 1
+slow 1
+fast done
+slow done
+\end{lstlisting}
+
+\subsection*{Exercise 4}
+
+Each \token{echo} counts its own messages, in a variable of its frame: the two
+conversations have a count each, since each client has an async of its own.
+
+\lstinputlisting[style=coloredverbatim, firstline=3, lastline=20, caption={Solution for exercise 4, the new \token{echo} of \textit{examples/async/solutions/echo\_count.yr}}]{examples/async/solutions/echo_count.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+  server, client 1: hello
+  server, client 2: hi
+alice got: echo hello (message 1)
+bob got: echo hi (message 1)
+  server, client 1: how are you?
+alice got: echo how are you? (message 2)
+\end{lstlisting}

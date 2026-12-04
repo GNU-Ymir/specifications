@@ -1,0 +1,27 @@
+\chapter{Asynchronous programming}
+\label{chap:async}
+
+A program spends much of its time waiting: for a file to be read, a message to
+arrive from the network, a timer to expire. A function that waits
+\textit{blocks}: nothing else happens in its thread until the wait is over. A
+server that waits for its first client this way cannot answer the second,
+however long the first one takes to speak.
+
+This chapter presents \textit{asynchronous} functions, which wait without
+blocking. An async function can suspend itself where it would wait, as a
+generator suspends at a \token{yield}, and let another one run in the meantime.
+Everything still runs on a single thread, one piece at a time, so the program
+needs none of the precautions of the next chapter. The chapter shows how to
+declare and call async functions, how one awaits another, how several of them
+share a thread, and what drives them underneath. It ends with a server that
+answers several clients at once.
+
+\minitoc%
+
+\input{chapters/course/async/section1}
+\input{chapters/course/async/section2}
+\input{chapters/course/async/section3}
+\input{chapters/course/async/section4}
+\input{chapters/course/async/section5}
+\input{chapters/course/async/section6}
+\input{chapters/course/async/section7}

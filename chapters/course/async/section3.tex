@@ -1,0 +1,58 @@
+\vfill\pagebreak
+\section{Several asyncs on one thread}
+\label{sec:async:pool}
+
+A cook does not watch the soup simmer: while it does, they prepare the cake. An
+async that awaits a delay is in the same situation, and a driver that holds
+several asyncs runs another while one waits. The standard library provides such
+a driver, \token{TaskPool}, in the module \token{std::concurrency}.
+
+\lstinputlisting[style=coloredverbatim, caption={Two asyncs sharing a thread, \textit{examples/async/kitchen.yr}}, label=lst:async:kitchen]{examples/async/kitchen.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+soup: step 1
+cake: step 1
+soup: step 2
+soup: step 3
+cake: step 2
+soup and cake are served
+\end{lstlisting}
+
+The pool of line~12 has a single thread of its own, its \textit{worker}, given
+by the named argument \token{nbThreads}. \token{submit}, on lines 13 and 14,
+hands it an async, and returns a \textit{handle}, through which \token{main}
+waits for the result, on line~15. \token{dispose} stops the worker once all is
+done.
+
+\subsection{Taking turns}
+
+The worker starts the soup, which prints its first step and awaits a delay of
+20 milliseconds. The soup is suspended, and the worker starts the cake, which
+prints its first step, and awaits 50 milliseconds. The worker has nothing to
+run, and sleeps until a delay expires. The soup's expires first: the worker
+resumes the soup, which prints its second step, then its third 20 milliseconds
+later, and completes. The cake resumes at 50 milliseconds. The two dishes took
+as long as the longer of them, not the sum of both.
+
+The two asyncs never run at the same time: the worker runs one until it
+awaits, then another. An async is therefore never interrupted between two of
+its lines by another async, only at its \token{await}, which the reader sees.
+Two asyncs that change the same variable cannot get in each other's way
+halfway through a change, the problem that Chapter~\ref{chap:concurrency}
+shows with threads.
+
+\subsection{Do not block the worker}
+
+An async that waits without \token{await}, such as one that calls a function
+which blocks, holds the worker for as long as it waits, and every other async
+of the pool waits with it. \token{await delay(...)} is the way an async sleeps,
+and the standard library offers async versions of the operations that wait,
+such as receiving from the network, used in Section~\ref{sec:async:echo}. A
+long computation without any wait holds the worker as well; an \token{await;}
+from time to time lets the others run.
+
+\tipbox{A pool can have several workers, \token{TaskPool(nbThreads-> 4u32)},
+  or as many as the machine has processors, with no argument. The asyncs then
+  really run at the same time, on several threads, which brings back the
+  questions of Chapter~\ref{chap:concurrency}. A single worker is the simplest
+  case, and often enough when the program spends its time waiting.}

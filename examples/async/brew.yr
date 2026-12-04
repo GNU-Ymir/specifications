@@ -1,0 +1,20 @@
+use std::{io, time};
+
+async boil(water: i32)-> i32 {
+  println("  boiling ", water, " ml");
+  await delay(millis(30u64));
+  water
+}
+
+async brew(cups: i32)-> [c8] {
+  println("brewing ", cups, " cups");
+  let water = await boil(cups * 200);
+  println("pouring ", water, " ml");
+  "coffee"
+}
+
+fn main() {
+  let pending = brew(2);
+  println("nothing has run yet");
+  println(pending.run(), " is ready");
+}
