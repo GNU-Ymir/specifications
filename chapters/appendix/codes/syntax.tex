@@ -18,6 +18,9 @@
 \hyperref[sec:codes:e2013]{E2013} & missing the value moved by the operator & \pageref{sec:codes:e2013}\\
 \hyperref[sec:codes:e2014]{E2014} & attribute \errhole{} takes no argument & \pageref{sec:codes:e2014}\\
 \hyperref[sec:codes:e2015]{E2015} & attribute \errhole{} takes \errhole{} argument(s), but \errhole{} were given & \pageref{sec:codes:e2015}\\
+\hyperref[sec:codes:e2016]{E2016} & the value of the previous arm was read as the operand of the operator \errhole{} & \pageref{sec:codes:e2016}\\
+\hyperref[sec:codes:e2017]{E2017} & a comma only ends an arm whose value is a simple expression, neither a block nor a statement & \pageref{sec:codes:e2017}\\
+\hyperref[sec:codes:e2018]{E2018} & the filter of a for loop cannot have an else branch & \pageref{sec:codes:e2018}\\
 \bottomrule
 \end{longtable}
 
@@ -50,11 +53,6 @@ Error[E2001] : block is never closed
  3  ~\lstbox{\textSFxi{}}~ ~\lstbox{\textSFxi{}}~     let a = 12;
  4  ~\lstbox{\textSFxi{}}~ ~\lstbox{\textSFxi{}}~     foo (a);
     ~\lstbox{\textSFv{}}~ ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~^
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E2009] : read (, but expected {
- --> test_resources/diagnostics/test87.yr:(2,9)
- 2  ~\lstbox{\textSFxi{}}~ fn main () {
-    ~\lstbox{\textSFv{}}~         ^  note: when reading template symbol
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -182,23 +180,21 @@ The parser read a token that cannot appear at that point of the grammar and had 
 
 \subsubsection*{Example}
 
-\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test3.yr}:
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test169.yr}:
 
 %% check: skip
 \begin{lstlisting}[style=coloredverbatimError]
-class Foo {
-    @final let x: i32;
-    pub self (x: i32) with x = x {}
-}
+// a parameter list left open where the body starts
+fn foo ( {}
 
 fn main () {}
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E2007] : unexpected @
- --> test_resources/diagnostics/test3.yr:(2,5)
- 2  ~\lstbox{\textSFxi{}}~     @final let x: i32;
-    ~\lstbox{\textSFv{}}~     ^  note: when reading template symbol
+Error[E2007] : unexpected {
+ --> test_resources/diagnostics/test169.yr:(2,10)
+ 2  ~\lstbox{\textSFxi{}}~ fn foo ( {}
+    ~\lstbox{\textSFv{}}~          ^
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -230,16 +226,13 @@ fn main () {}
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E2008] : unexpected attribute list {final}
- --> test_resources/diagnostics/test3.yr:(2,5)
+Note : invalid syntax inside a declaration block
+ --> test_resources/diagnostics/test3.yr:(1,11)
+ 1  ~\lstbox{\textSFxi{}}~ class Foo {
+    ~\lstbox{\textSFv{}}~           ^
  2  ~\lstbox{\textSFxi{}}~     @final let x: i32;
-    ~\lstbox{\textSFv{}}~     ^
-    ~\lstbox{\textSFxi{}}~ Note :
-    ~\lstbox{\textSFxi{}}~  --> test_resources/diagnostics/test3.yr:(2,12)
-    ~\lstbox{\textSFxi{}}~  2  ~\lstbox{\textSFxi{}}~     @final let x: i32;
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFv{}}~            ^^^
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFvii{}}~~\lstbox{\textSFx{}}~
+    ~\lstbox{\textSFv{}}~     -      ---  error: unexpected attribute list {final}
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -363,7 +356,7 @@ Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}AT
 
 \subsubsection*{What it means}
 
-An attribute declares how many arguments it takes, and most take none. The set of attributes is closed, so this is checked as the name is read, next to the error raised for an attribute that does not exist at all.
+An attribute declares how many arguments it takes, and most take none. This is checked as a known attribute is read; any other name is read with its arguments, whatever their number, and rejected by the declaration it is applied to.
 
 Only \tokennolst{@parameters} takes an argument today.
 
@@ -421,3 +414,135 @@ Error[E2015] : attribute parameters takes 1 argument(s), but 0 were given
 \subsubsection*{How to fix it}
 
 Give the attribute the arguments it takes. \tokennolst{@parameters} takes the one value producing the parameter sets of the test.
+
+\errorcode{E2016}{the value of the previous arm was read as the operand of the operator \errhole{}}
+\label{sec:codes:e2016}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}ARM\_\allowbreak{}READ\_\allowbreak{}AS\_\allowbreak{}OPERAND} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+Nothing ends an arm whose value is a simple expression, so when the pattern of the next arm opens with a \tokennolst{(} or a \tokennolst{[}, it is read as the argument list of a call, or an index, applied to that value. The parser then meets the \tokennolst{=\textgreater{}} (or the \tokennolst{if} of a guard) of the next arm where it expected a pattern.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test150.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn describe (day: i32, month: i32)-> [c8] {
+    match (day, month) {
+        (25, 12) => "Christmas"
+        (1, 1) => "New Year's Day"
+        _ => "an ordinary day"
+    }
+}
+
+fn main () {
+    let _d_ = describe (25, 12);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2016] : the value of the previous arm was read as the operand of the operator ()
+ --> test_resources/diagnostics/test150.yr:(5,16)
+ 5  ~\lstbox{\textSFxi{}}~         (1, 1) => "New Year's Day"
+    ~\lstbox{\textSFv{}}~         -      ^^  note: the pattern of the arm was read as its arguments, end the previous arm with a comma or put its value in braces
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+End the previous arm with a comma, \tokennolst{(25, 12) =\textgreater{} "Christmas",}, or put its value in braces, \tokennolst{(25, 12) =\textgreater{} \{ "Christmas" \}}. A \tokennolst{;} is not a fix: it makes the arm a statement, whose value is \tokennolst{void}.
+
+\errorcode{E2017}{a comma only ends an arm whose value is a simple expression, neither a block nor a statement}
+\label{sec:codes:e2017}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}ARM\_\allowbreak{}COMMA} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A comma ends the arm of a \tokennolst{match} or a \tokennolst{catch} whose value is a simple expression, so that the pattern of the next arm cannot be read into it. An arm whose value is a block, a control expression (\tokennolst{if}, \tokennolst{match}, a loop, ...), or a statement ended by \tokennolst{;} is already closed, and a comma after it is refused.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test151.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn foo (a: i32)-> i32 {
+    match a {
+        0 => { 1 },
+        _ => 2
+    }
+}
+
+fn main () {
+    let _b_ = foo (1);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2017] : a comma only ends an arm whose value is a simple expression, neither a block nor a statement
+ --> test_resources/diagnostics/test151.yr:(4,19)
+ 4  ~\lstbox{\textSFxi{}}~         0 => { 1 },
+    ~\lstbox{\textSFv{}}~                   ^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Drop the comma, or the braces around a value that does not need them: \tokennolst{0 =\textgreater{} 1,}.
+
+\errorcode{E2018}{the filter of a for loop cannot have an else branch}
+\label{sec:codes:e2018}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}FOR\_\allowbreak{}FILTER\_\allowbreak{}ELSE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The content of a \tokennolst{for} loop is a block, a nested \tokennolst{for}, a \tokennolst{match}, or an \tokennolst{if} or \tokennolst{if let} filter guarding a block: \tokennolst{for i in 0 .. 10 if i \% 2 == 0 \{ ... \}}, \texttt{for k in keys if let Ok(v) = m[k] \{ ... \}}. The filter selects the iterations the block runs for, it is not a conditional, and there is no iteration left for an \tokennolst{else} to run.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test152.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn main () {
+    let mut sum = 0;
+    for i in 0 .. 4 if i % 2 == 0 {
+        sum += i;
+    } else {
+        sum -= i;
+    }
+
+    let _s_ = sum;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2018] : the filter of a for loop cannot have an else branch
+ --> test_resources/diagnostics/test152.yr:(5,7)
+ 3  ~\lstbox{\textSFxi{}}~     for i in 0 .. 4 if i % 2 == 0 {
+    ~\lstbox{\textSFv{}}~                     --  note: filter of the loop
+ 4  ~\lstbox{\textSFxi{}}~         sum += i;
+ 5  ~\lstbox{\textSFxi{}}~     } else {
+    ~\lstbox{\textSFv{}}~       ^^^^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Put the conditional inside the braces of the loop:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+for i in 0 .. 4 {
+    if i % 2 == 0 {
+        sum += i;
+    } else {
+        sum -= i;
+    }
+}
+\end{lstlisting}

@@ -9,6 +9,7 @@ The book's chapter \textit{Control flows} specifies the rules behind these codes
 
 \begin{longtable}{@{}l p{0.78\linewidth} r@{}}
 \toprule Code & Message & Page\\ \midrule \endhead
+\hyperref[sec:codes:e2024]{E2024} & the value of a let cannot end with a block before its else & \pageref{sec:codes:e2024}\\
 \hyperref[sec:codes:e4006]{E4006} & array pattern match len \errhole{} never matches the value len \errhole{} & \pageref{sec:codes:e4006}\\
 \hyperref[sec:codes:e4007]{E4007} & break statement is not within a loop & \pageref{sec:codes:e4007}\\
 \hyperref[sec:codes:e4008]{E4008} & cannot break loop inside a scope guard & \pageref{sec:codes:e4008}\\
@@ -34,8 +35,67 @@ The book's chapter \textit{Control flows} specifies the rules behind these codes
 \hyperref[sec:codes:e4268]{E4268} & conditional test is always evaluated to true, branch is always entered & \pageref{sec:codes:e4268}\\
 \hyperref[sec:codes:e4269]{E4269} & useless runtime assertion for a test that is always true & \pageref{sec:codes:e4269}\\
 \hyperref[sec:codes:e4318]{E4318} & the pattern matching over \errhole{} has no default case, so it must cover each of its members & \pageref{sec:codes:e4318}\\
+\hyperref[sec:codes:e4390]{E4390} & cannot match a value of type \errhole{} with the extractor \errhole{} & \pageref{sec:codes:e4390}\\
+\hyperref[sec:codes:e4391]{E4391} & the function opMatch of an extractor must return an option, not a value of type \errhole{} & \pageref{sec:codes:e4391}\\
+\hyperref[sec:codes:e4392]{E4392} & the function opMatch of an extractor cannot throw, it returns an empty option for a value it does not match & \pageref{sec:codes:e4392}\\
+\hyperref[sec:codes:e4393]{E4393} & the extractor \errhole{} produces a value of type \errhole{}, it cannot be matched by \errhole{} patterns & \pageref{sec:codes:e4393}\\
+\hyperref[sec:codes:e4394]{E4394} & the extractor \errhole{} binds copies of the value it produces, its patterns cannot bind references & \pageref{sec:codes:e4394}\\
+\hyperref[sec:codes:e4395]{E4395} & a call pattern names either all of its patterns, matching fields, or none of them, calling an extractor & \pageref{sec:codes:e4395}\\
+\hyperref[sec:codes:e4396]{E4396} & the else block of a let must leave the scope, by a return, a throw, a break, a continue or a panic & \pageref{sec:codes:e4396}\\
 \bottomrule
 \end{longtable}
+
+\errorcode{E2024}{the value of a let cannot end with a block before its else}
+\label{sec:codes:e2024}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}LET\_\allowbreak{}ELSE\_\allowbreak{}BLOCK\_\allowbreak{}VALUE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A \tokennolst{let} whose pattern can fail is followed by an \tokennolst{else} block leaving the scope when the value does not match: \tokennolst{let Ok (x) = foo () else \{ return; \};}. A value ending with a block -- an \tokennolst{if}, a \tokennolst{match}, a block -- puts two blocks side by side, and in \tokennolst{if c \{ a \} else \{ b \} else \{ return; \}} nothing but the count of the \tokennolst{else} tells which one belongs to the \tokennolst{if}. The parser refuses to guess.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test173.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The value of a let ... else cannot end with a block, a reader would take it for the
+// else block.
+
+fn foo ()-> (i32)?;
+
+fn main (c : bool) {
+    let Ok (x : i32) = if c { foo () } else { none } else { return; };
+    let _ = x;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2009] : read (, but expected =
+ --> test_resources/diagnostics/test173.yr:(7,12)
+ 7  ~\lstbox{\textSFxi{}}~     let Ok (x : i32) = if c { foo () } else { none } else { return; };
+    ~\lstbox{\textSFv{}}~            ^  note: failed to read standard variable declaration
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E2024] : the value of a let cannot end with a block before its else
+ --> test_resources/diagnostics/test173.yr:(7,54)
+ 7  ~\lstbox{\textSFxi{}}~     let Ok (x : i32) = if c { foo () } else { none } else { return; };
+    ~\lstbox{\textSFv{}}~                                                    - ^^^^
+    ~\lstbox{\textSFxi{}}~                                                    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: the value ends here, wrap it in parentheses
+    ~\lstbox{\textSFxi{}}~                                                         ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: failed to read pattern variable declaration
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+The pattern is tried as a single variable declaration first, which is the other error listed.
+
+\subsubsection*{How to fix it}
+
+Wrap the value in parentheses:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+let Ok (x : i32) = (if c { foo () } else { none }) else { return; };
+\end{lstlisting}
 
 \errorcode{E4006}{array pattern match len \errhole{} never matches the value len \errhole{}}
 \label{sec:codes:e4006}
@@ -259,7 +319,7 @@ Error[E4059] : expected a name expression
 
 \subsubsection*{How to fix it}
 
-Write the field name. A pattern matching by position rather than by name uses the tuple form instead.
+Write the field name. A pattern matching by position rather than by name uses the tuple form instead, or an extractor: a module of the same name, its companion, declaring a function \tokennolst{opMatch} that returns the fields as a tuple option (\hyperref[sec:codes:e4390]{E4390}).
 
 \errorcode{E4067}{decorators are forbidden for index iterator, on \errhole{} iteration}
 \label{sec:codes:e4067}
@@ -419,6 +479,8 @@ Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbrea
 
 A pattern matching used as an expression has no default case, so a value not covered by any pattern would have nothing to produce.
 
+An extractor is opaque: what its function \tokennolst{opMatch} accepts is known only at runtime, so a match whose arms call extractors is never complete without a default case, whatever extractors they call (\textit{test\_\allowbreak{}resources/\allowbreak{}extractor/\allowbreak{}test20.yr}).
+
 \subsubsection*{Example}
 
 \textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test52.yr}:
@@ -447,6 +509,16 @@ Error[E4123] : the pattern matching has no default case, so each branch must pro
 \subsubsection*{How to fix it}
 
 Add a default case producing a value of the same type, or make the match a statement by having its branches produce nothing.
+
+A match over an option needs no default case once its arms cover each of its states, which the diagnostic notes when one is left out: \tokennolst{Ok} covers the option holding a value, \tokennolst{Err (e)} the empty one holding an error, and \tokennolst{Err ()} every empty one, holding an error or not. An arm whose inner pattern or guard can fail covers nothing.
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+let x : i32 = match foo () {
+    Ok (x) => { x }
+    Err () => { 0 }
+};
+\end{lstlisting}
 
 A match over a sealed type -- a union or an enum -- is not reported here: it must cover the type whatever its arms produce, and is reported by \hyperref[sec:codes:e4318]{E4318} instead.
 
@@ -565,13 +637,22 @@ fn main () {
 Error[E4193] : the pattern Ok(x: i32) with value test8::foo () is refutable
  --> test_resources/control_flow/test8.yr:(4,5)
  4  ~\lstbox{\textSFxi{}}~     let Ok (x : i32) = foo (); // error, refutable since it may fail if /foo/ returns /none/
-    ~\lstbox{\textSFv{}}~     ^^^
+    ~\lstbox{\textSFv{}}~     ^^^  note: write let ... = ... else { ... } to leave the scope when the value does not match
+    ~\lstbox{\textSFxi{}}~
+    = when validating test8::main -- (test_resources/control_flow/test8.yr:(3,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
 
-Use a pattern that always matches, or move the destructuring into a \tokennolst{match} with a default case.
+Give the \tokennolst{let} an \tokennolst{else} block leaving the scope when the value does not match, the variables of the pattern being declared after the statement:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+let Ok (x : i32) = foo () else { return; };
+\end{lstlisting}
+
+Or use a pattern that always matches, or move the destructuring into a \tokennolst{match} with a default case.
 
 \errorcode{E4197}{return statement is not within a function}
 \label{sec:codes:e4197}
@@ -600,17 +681,6 @@ Error[E4197] : return statement is not within a function
     ~\lstbox{\textSFv{}}~                  ^^^^^^
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test69.yr:(1,6))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test69::X has errors
- --> test_resources/diagnostics/test69.yr:(3,14)
- 1  ~\lstbox{\textSFxi{}}~ lazy X : i32 = { return 1; };
-    ~\lstbox{\textSFv{}}~                  ------  error: return statement is not within a function
- 2  ~\lstbox{\textSFxi{}}~
- 3  ~\lstbox{\textSFxi{}}~ fn main () { X; }
-    ~\lstbox{\textSFv{}}~              ^
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test69.yr:(1,6))
-    = when validating test69::main -- (test_resources/diagnostics/test69.yr:(3,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -779,7 +849,7 @@ Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbrea
 
 \subsubsection*{What it means}
 
-A pattern in a \tokennolst{match} is covered by an earlier one, so it can never run. A default case raises it too when the arms before it already cover every member of the union, or every field of the enum, being matched.
+A pattern in a \tokennolst{match} is covered by an earlier one, so it can never run. A default case raises it too when the arms before it already cover every member of the union, every field of the enum, or every state of the option being matched.
 
 \subsubsection*{How to fix it}
 
@@ -900,9 +970,11 @@ Error[E4268] : conditional test is always evaluated to true, branch is always en
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
+A \tokennolst{let ... else} whose pattern always matches raises it too: its \tokennolst{else} block is never entered.
+
 \subsubsection*{How to fix it}
 
-Remove the condition, or fix it.
+Remove the condition, or fix it. A \tokennolst{let} whose pattern always matches needs no \tokennolst{else} block.
 
 \errorcode{E4269}{useless runtime assertion for a test that is always true}
 \label{sec:codes:e4269}
@@ -1009,3 +1081,383 @@ Note : the member test83::Y is never matched
 \subsubsection*{How to fix it}
 
 Add an arm for each member or field the notes name, or a default case (\tokennolst{\_ =\textgreater{}}) when leaving them out is deliberate.
+
+\errorcode{E4390}{cannot match a value of type \errhole{} with the extractor \errhole{}}
+\label{sec:codes:e4390}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTRACTOR} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A call pattern whose patterns are positional, \tokennolst{E (p1, p2)}, names an extractor: it calls the function \tokennolst{opMatch} of the module \tokennolst{E} on the matched value, and matches the content of the option it returns. This error reports that the call could not be made: the module declares no \tokennolst{opMatch}, none of its overloads accepts the matched value, or the one called does not return an option (\hyperref[sec:codes:e4391]{E4391}) or throws (\hyperref[sec:codes:e4392]{E4392}). The reason is the error noted under it.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}extractor/\allowbreak{}test18.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The function opMatch of an extractor accepts the matched value.
+
+mod Email {
+    pub fn opMatch (s: [c8])-> ([c8], [c8])? {
+        for i, c in s {
+            if (c == '@') {
+                return (s[0us .. i], s[i + 1us .. $])?;
+            }
+        }
+
+        none
+    }
+}
+
+fn domain (x: i32)-> i32 {
+    match x {
+        Email (_, _) => { 1 }
+        _ => { 0 }
+    }
+}
+
+fn main () {
+    let _ : i32 = domain (1);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4390] : cannot match a value of type i32 with the extractor Email
+ --> test_resources/extractor/test18.yr:(17,9)
+17  ~\lstbox{\textSFxi{}}~         Email (_, _) => { 1 }
+    ~\lstbox{\textSFv{}}~         ^^^^^ -  error: the call operator is not defined for test18::Email::opMatch (s: [c8])-> (([c8], [c8]))? and {#_value: i32}
+ --> test_resources/extractor/test18.yr:(4,12)
+ 4  ~\lstbox{\textSFxi{}}~     pub fn opMatch (s: [c8])-> ([c8], [c8])? {
+    ~\lstbox{\textSFv{}}~            -------  note: candidate test18::Email::opMatch (s: [c8])-> (([c8], [c8]))?
+    ~\lstbox{\textSFxi{}}~                  ~\lstbox{\textSFviii{}}~~\lstbox{\textSFx{}}~ error: incompatible types [c8] and i32
+    ~\lstbox{\textSFxi{}}~                  ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: for parameter s: [c8]
+    ~\lstbox{\textSFxi{}}~
+    = when validating pattern matching with value x of type i32 -- (test_resources/extractor/test18.yr:(16,5))
+    = when validating test18::domain -- (test_resources/extractor/test18.yr:(15,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Declare in the module a function \tokennolst{opMatch} taking the type of the matched value and returning an option, or match the value against another pattern.
+
+\errorcode{E4391}{the function opMatch of an extractor must return an option, not a value of type \errhole{}}
+\label{sec:codes:e4391}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTRACTOR\_\allowbreak{}NOT\_\allowbreak{}OPTION} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The function \tokennolst{opMatch} of an extractor tells whether the pattern matches through the option it returns: an option with a value matches, its content being matched by the patterns of the extractor, and an empty one does not. A function returning anything else cannot say that the value does not match. It is reported under \hyperref[sec:codes:e4390]{E4390}.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}extractor/\allowbreak{}test12.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The function opMatch of an extractor returns an option.
+
+mod Digit {
+    pub fn opMatch (c: c8)-> c8 {
+        c
+    }
+}
+
+fn value (c: c8)-> c8 {
+    match c {
+        Digit (n) => { n }
+        _ => { ' ' }
+    }
+}
+
+fn main () {
+    let _ : c8 = value ('7');
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4390] : cannot match a value of type c8 with the extractor Digit
+ --> test_resources/extractor/test12.yr:(11,9)
+11  ~\lstbox{\textSFxi{}}~         Digit (n) => { n }
+    ~\lstbox{\textSFv{}}~         ^^^^^
+ --> test_resources/extractor/test12.yr:(4,12)
+ 4  ~\lstbox{\textSFxi{}}~     pub fn opMatch (c: c8)-> c8 {
+    ~\lstbox{\textSFv{}}~            -------           --
+    ~\lstbox{\textSFxi{}}~                  ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: calling test12::Digit::opMatch (c: c8)-> c8
+    ~\lstbox{\textSFxi{}}~                               ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ error: the function opMatch of an extractor must return an option, not a value of type c8
+    ~\lstbox{\textSFxi{}}~
+    = when validating pattern matching with value c of type c8 -- (test_resources/extractor/test12.yr:(10,5))
+    = when validating test12::value -- (test_resources/extractor/test12.yr:(9,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Return an option, empty for a value the extractor does not match.
+
+\errorcode{E4392}{the function opMatch of an extractor cannot throw, it returns an empty option for a value it does not match}
+\label{sec:codes:e4392}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTRACTOR\_\allowbreak{}THROWS} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A pattern either matches or does not, it never fails: a value the extractor does not match is reported by the empty option \tokennolst{opMatch} returns, not by an exception. It is reported under \hyperref[sec:codes:e4390]{E4390}, with the exceptions the function declares.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}extractor/\allowbreak{}test11.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The function opMatch of an extractor cannot throw.
+
+mod Digit {
+    pub fn opMatch (c: c8)-> c8?
+        throws AssertError
+    {
+        assert (c >= '0');
+        (c)?
+    }
+}
+
+fn value (c: c8)-> c8 {
+    match c {
+        Digit (n) => { n }
+        _ => { ' ' }
+    }
+}
+
+fn main () {
+    let _ : c8 = value ('7');
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4390] : cannot match a value of type c8 with the extractor Digit
+ --> test_resources/extractor/test11.yr:(14,9)
+14  ~\lstbox{\textSFxi{}}~         Digit (n) => { n }
+    ~\lstbox{\textSFv{}}~         ^^^^^
+ --> test_resources/extractor/test11.yr:(4,12)
+ 4  ~\lstbox{\textSFxi{}}~     pub fn opMatch (c: c8)-> c8?
+    ~\lstbox{\textSFv{}}~            -------  error: the function opMatch of an extractor cannot throw, it returns an empty option for a value it does not match
+    ~\lstbox{\textSFxi{}}~                  ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: calling test11::Digit::opMatch (c: c8)-> (c8)?
+ 5  ~\lstbox{\textSFxi{}}~         throws AssertError
+    ~\lstbox{\textSFv{}}~                -----------  note: core::exception::assertion::AssertError
+    ~\lstbox{\textSFxi{}}~
+    = when validating pattern matching with value c of type c8 -- (test_resources/extractor/test11.yr:(13,5))
+    = when validating test11::value -- (test_resources/extractor/test11.yr:(12,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Catch the exceptions inside \tokennolst{opMatch}, and return an empty option instead.
+
+\errorcode{E4393}{the extractor \errhole{} produces a value of type \errhole{}, it cannot be matched by \errhole{} patterns}
+\label{sec:codes:e4393}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTRACTOR\_\allowbreak{}ARITY} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A single pattern matches the whole content of the option \tokennolst{opMatch} returns, whatever its type. Several patterns match the fields of a tuple, one each: the content must be a tuple of as many fields as the extractor has patterns.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}extractor/\allowbreak{}test13.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// An extractor has as many patterns as the tuple it produces has fields.
+
+mod Email {
+    pub fn opMatch (s: [c8])-> ([c8], [c8])? {
+        for i, c in s {
+            if (c == '@') {
+                return (s[0us .. i], s[i + 1us .. $])?;
+            }
+        }
+
+        none
+    }
+}
+
+fn domain (addr: [c8])-> [c8] {
+    match addr {
+        Email (_, _, d) => { d }
+        _ => { "" }
+    }
+}
+
+fn main () {
+    let _ : [c8] = domain ("root@ymir");
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4393] : the extractor Email produces a value of type ([c8], [c8]), it cannot be matched by 3 patterns
+ --> test_resources/extractor/test13.yr:(17,15)
+17  ~\lstbox{\textSFxi{}}~         Email (_, _, d) => { d }
+    ~\lstbox{\textSFv{}}~               ^
+    ~\lstbox{\textSFxi{}}~
+    = when validating pattern matching with value addr of type [c8] -- (test_resources/extractor/test13.yr:(16,5))
+    = when validating test13::domain -- (test_resources/extractor/test13.yr:(15,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write one pattern per field of the tuple, or a single pattern matching the whole tuple.
+
+\errorcode{E4394}{the extractor \errhole{} binds copies of the value it produces, its patterns cannot bind references}
+\label{sec:codes:e4394}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTRACTOR\_\allowbreak{}REF} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The patterns of an extractor match what \tokennolst{opMatch} returned, a value of its own and not a part of the matched value. A reference to it would not alias the matched value, so no pattern of an extractor, at any depth, declares a \tokennolst{ref} variable.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}extractor/\allowbreak{}test16.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The patterns of an extractor bind copies of what it produces, never references.
+
+mod Email {
+    pub fn opMatch (s: [c8])-> ([c8], [c8])? {
+        for i, c in s {
+            if (c == '@') {
+                return (s[0us .. i], s[i + 1us .. $])?;
+            }
+        }
+
+        none
+    }
+}
+
+fn domain (addr: [c8])-> [c8] {
+    match addr {
+        Email (_, ref d) => { d }
+        _ => { "" }
+    }
+}
+
+fn main () {
+    let _ : [c8] = domain ("root@ymir");
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4394] : the extractor Email binds copies of the value it produces, its patterns cannot bind references
+ --> test_resources/extractor/test16.yr:(17,19)
+17  ~\lstbox{\textSFxi{}}~         Email (_, ref d) => { d }
+    ~\lstbox{\textSFv{}}~                   ^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating pattern matching with value addr of type [c8] -- (test_resources/extractor/test16.yr:(16,5))
+    = when validating test16::domain -- (test_resources/extractor/test16.yr:(15,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Bind the variable without \tokennolst{ref}.
+
+\errorcode{E4395}{a call pattern names either all of its patterns, matching fields, or none of them, calling an extractor}
+\label{sec:codes:e4395}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}CALL\_\allowbreak{}PATTERN\_\allowbreak{}MIXED} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A call pattern whose patterns are named, \tokennolst{T (field-\textgreater{} p)}, matches the fields of the type \tokennolst{T}; one whose patterns are positional, \tokennolst{E (p)}, calls the extractor \tokennolst{E}. A pattern mixing both forms is neither.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}extractor/\allowbreak{}test17.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A call pattern either names all of its patterns or none of them.
+
+class Pair {
+    pub let a: i32;
+    pub let b: i32;
+
+    pub self (a: i32, b: i32)
+        with a = a, b = b
+    {}
+}
+
+fn first (p: &Pair)-> i32 {
+    match p {
+        Pair (a-> x, y) => { x + y }
+        _ => { 0 }
+    }
+}
+
+fn main () {
+    let _ : i32 = first (copy Pair (1, 2));
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4395] : a call pattern names either all of its patterns, matching fields, or none of them, calling an extractor
+ --> test_resources/extractor/test17.yr:(14,14)
+14  ~\lstbox{\textSFxi{}}~         Pair (a-> x, y) => { x + y }
+    ~\lstbox{\textSFv{}}~              ^
+    ~\lstbox{\textSFxi{}}~
+    = when validating pattern matching with value p of type &(test17::Pair) -- (test_resources/extractor/test17.yr:(13,5))
+    = when validating test17::first -- (test_resources/extractor/test17.yr:(12,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Name every pattern to match fields, or none to call an extractor.
+
+\errorcode{E4396}{the else block of a let must leave the scope, by a return, a throw, a break, a continue or a panic}
+\label{sec:codes:e4396}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}LET\_\allowbreak{}ELSE\_\allowbreak{}COMPLETES} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The \tokennolst{else} block of \tokennolst{let pattern = value else \{ ... \};} is evaluated when the value does not match the pattern. The variables of the pattern are then unset, so the statements after the \tokennolst{let} cannot be reached: the block has to leave the scope instead of completing.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}pattern\_\allowbreak{}match/\allowbreak{}test42.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The else block of a let ... else cannot complete, the variables of the pattern
+// would be unset after the statement.
+
+fn foo ()-> (i32)?;
+
+fn main () {
+    let Ok (x : i32) = foo () else { let _ = 1; };
+    let _ = x;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4396] : the else block of a let must leave the scope, by a return, a throw, a break, a continue or a panic
+ --> test_resources/pattern_match/test42.yr:(7,36)
+ 7  ~\lstbox{\textSFxi{}}~     let Ok (x : i32) = foo () else { let _ = 1; };
+    ~\lstbox{\textSFv{}}~                                    ^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test42::main -- (test_resources/pattern_match/test42.yr:(6,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+End the block with a \tokennolst{return}, a \tokennolst{throw} or a \tokennolst{panic}, or with a \tokennolst{break} or a \tokennolst{continue} inside a loop. To go on with a default value instead, use a \tokennolst{match} or an \tokennolst{if let ... else} producing it.

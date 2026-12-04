@@ -2,7 +2,7 @@
 %% edit the compiler's pages or tools/error_themes.txt, then rerun it.
 
 \clearpage
-\section{Unit tests}
+\section{Unit tests and mocks}
 \label{sec:codes:tests}
 
 \begin{longtable}{@{}l p{0.78\linewidth} r@{}}
@@ -12,6 +12,20 @@
 \hyperref[sec:codes:e4287]{E4287} & the @parameters attribute produces values for a unit test that takes no parameter & \pageref{sec:codes:e4287}\\
 \hyperref[sec:codes:e4288]{E4288} & the parameters of a unit test are produced as \errhole{}, but a generator was expected & \pageref{sec:codes:e4288}\\
 \hyperref[sec:codes:e4289]{E4289} & the parameters of a unit test are produced as \errhole{}, but the test takes \errhole{} parameters & \pageref{sec:codes:e4289}\\
+\hyperref[sec:codes:e4376]{E4376} & \errhole{} names several functions, the mock selects the one it replaces with its prototype & \pageref{sec:codes:e4376}\\
+\hyperref[sec:codes:e4377]{E4377} & the constructor \errhole{} has no returns slot, it initializes an object allocated before it runs & \pageref{sec:codes:e4377}\\
+\hyperref[sec:codes:e4378]{E4378} & \errhole{} is already replaced by the mock \errhole{} & \pageref{sec:codes:e4378}\\
+\hyperref[sec:codes:e4379]{E4379} & \errhole{} is a \errhole{}, it is mocked \errhole{} & \pageref{sec:codes:e4379}\\
+\hyperref[sec:codes:e4380]{E4380} & \errhole{} has no \errhole{} matching the one the mock declares & \pageref{sec:codes:e4380}\\
+\hyperref[sec:codes:e4381]{E4381} & no function named \errhole{} has the prototype of the mock & \pageref{sec:codes:e4381}\\
+\hyperref[sec:codes:e4382]{E4382} & \errhole{} has no slot named \errhole{} & \pageref{sec:codes:e4382}\\
+\hyperref[sec:codes:e4383]{E4383} & the mock \errhole{} is only reachable from a unit test or another mock & \pageref{sec:codes:e4383}\\
+\hyperref[sec:codes:e4384]{E4384} & \errhole{} cannot be mocked, only a function, a record, a class or a module can & \pageref{sec:codes:e4384}\\
+\hyperref[sec:codes:e4385]{E4385} & \errhole{} is a template, only its instances can be mocked & \pageref{sec:codes:e4385}\\
+\hyperref[sec:codes:e4386]{E4386} & the mock \errhole{} is used while its target is resolved & \pageref{sec:codes:e4386}\\
+\hyperref[sec:codes:e4387]{E4387} & \errhole{} is declared \errhole{}, the frame its call creates is resumed later and cannot be mocked & \pageref{sec:codes:e4387}\\
+\hyperref[sec:codes:e4388]{E4388} & a type mock declares methods and constructors with a body and without template parameters & \pageref{sec:codes:e4388}\\
+\hyperref[sec:codes:e4389]{E4389} & the throws clause of the mock differs from the one of \errhole{} & \pageref{sec:codes:e4389}\\
 \bottomrule
 \end{longtable}
 
@@ -202,3 +216,605 @@ Error[E4289] : the parameters of a unit test are produced as (i32, [c8]), but th
 \subsubsection*{How to fix it}
 
 Give the tuple a field per parameter of the test, or take as many parameters as the tuple has fields.
+
+\errorcode{E4376}{\errhole{} names several functions, the mock selects the one it replaces with its prototype}
+\label{sec:codes:e4376}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}AMBIGUOUS\_\allowbreak{}TARGET} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A mock written without a prototype, \tokennolst{\_\_mock Name for f;}, replaces the function \tokennolst{f} names. When \tokennolst{f} names several overloads, nothing tells which of them the mock replaces.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test23.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn parse (x: i32)-> i32 {
+    x
+}
+
+fn parse (x: f64)-> i32 {
+    cast!i32 (x)
+}
+
+__mock Parse for parse;
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4376] : parse names several functions, the mock selects the one it replaces with its prototype
+ --> test_resources/mock/test23.yr:(12,18)
+12  ~\lstbox{\textSFxi{}}~ __mock Parse for parse;
+    ~\lstbox{\textSFv{}}~                  ^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test23::Parse -- (test_resources/mock/test23.yr:(12,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the prototype of the overload to replace after the target, with or without a body: \tokennolst{\_\_mock Name for f (x: i32)-\textgreater{} i32;}.
+
+\errorcode{E4377}{the constructor \errhole{} has no returns slot, it initializes an object allocated before it runs}
+\label{sec:codes:e4377}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}CTOR\_\allowbreak{}RETURNS} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The \tokennolst{returns} slot of a mocked function or method holds the function a test swaps in for it. A constructor returns nothing to replace: it initializes an object that is allocated before it runs, so a mocked constructor only records its calls, in its \tokennolst{calls} slot.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test37.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+pub record Git {
+    let _cwd: [c8];
+
+    pub self (cwd: [c8])
+        with _cwd = cwd
+    {}
+}
+
+__mock Spy for Git;
+
+__test ctor_returns {
+    Spy::self.returns = |cwd| => Git ("/tmp");
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4377] : the constructor test37::Spy::self has no returns slot, it initializes an object allocated before it runs
+ --> test_resources/mock/test37.yr:(15,23)
+15  ~\lstbox{\textSFxi{}}~     Spy::self.returns = |cwd| => Git ("/tmp");
+    ~\lstbox{\textSFv{}}~                       ^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Change what the constructor does by declaring it in the body of the type mock, \texttt{\_\_mock Name for T \{ self (...) with ... \{\} \}}, where it can delegate to a real constructor with \tokennolst{self (...)} or \tokennolst{super (...)}.
+
+\errorcode{E4378}{\errhole{} is already replaced by the mock \errhole{}}
+\label{sec:codes:e4378}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}DUPLICATE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A function, a record or a class is replaced by a single mock in a program: the mock frame takes the name of its target, so two mocks of the same target would define that name twice. The mocks of a type and of its methods count as the same target, and a type mock declares at most one member for each method and constructor of its type.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test18.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn run (_: [c8], code: i32)-> i32 {
+    code
+}
+
+__mock Run for run;
+
+__mock NoRun for run (cmd: [c8], code: i32)-> i32 {
+    0
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4378] : test18::run is already replaced by the mock test18::Run
+ --> test_resources/mock/test18.yr:(10,8)
+ 8  ~\lstbox{\textSFxi{}}~ __mock Run for run;
+    ~\lstbox{\textSFv{}}~        ---  note: declared here
+ 9  ~\lstbox{\textSFxi{}}~
+10  ~\lstbox{\textSFxi{}}~ __mock NoRun for run (cmd: [c8], code: i32)-> i32 {
+    ~\lstbox{\textSFv{}}~        ^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test18::NoRun -- (test_resources/mock/test18.yr:(10,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Keep one mock per target. Tests that need different behaviours share it, and swap the function it runs through its \tokennolst{returns} slot.
+
+\errorcode{E4379}{\errhole{} is a \errhole{}, it is mocked \errhole{}}
+\label{sec:codes:e4379}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}FORM} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The form of a mock follows its target. A function is mocked with its prototype, \tokennolst{\_\_mock Name for f (x: i32)-\textgreater{} i32 \{ ... \}}, or without anything for a transparent mock; a record or a class is mocked with a body declaring its members, \texttt{\_\_mock Name for T \{ fn m (self) \{ ... \} \}}; a module is mocked without a body. The mock is written in the form of another kind of target.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test24.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn run (_: [c8], code: i32)-> i32 {
+    code
+}
+
+__mock Run for run {
+    fn run (self)-> i32 { 0 }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4379] : run is a function, it is mocked with its prototype
+ --> test_resources/mock/test24.yr:(8,16)
+ 8  ~\lstbox{\textSFxi{}}~ __mock Run for run {
+    ~\lstbox{\textSFv{}}~                ^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test24::Run -- (test_resources/mock/test24.yr:(8,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the mock in the form its target takes, as the message says.
+
+\errorcode{E4380}{\errhole{} has no \errhole{} matching the one the mock declares}
+\label{sec:codes:e4380}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}NO\_\allowbreak{}MEMBER} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A member declared in the body of a type mock replaces the member of the target with the same name and the same prototype: the same parameters, the same return type, the same mutability of \tokennolst{self} for a method, the same name for a constructor. The target has no such member.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test20.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+pub record Git {
+    pub self () {}
+    pub fn pull (self)-> i32 { 1 }
+}
+
+__mock OfflineGit for Git {
+    fn push (self)-> i32 { 0 }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4380] : test20::Git has no method matching the one the mock declares
+ --> test_resources/mock/test20.yr:(10,8)
+10  ~\lstbox{\textSFxi{}}~     fn push (self)-> i32 { 0 }
+    ~\lstbox{\textSFv{}}~        ^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test20::OfflineGit -- (test_resources/mock/test20.yr:(9,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Declare the member with the name and the prototype it has in the target. A mock adds no member to its target.
+
+\errorcode{E4381}{no function named \errhole{} has the prototype of the mock}
+\label{sec:codes:e4381}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}NO\_\allowbreak{}OVERLOAD} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The prototype of a function mock selects the overload it replaces: the parameters, their types and their decorators, and the return type must be those of one of the functions its target names. The notes list the candidates.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test22.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn parse (x: i32)-> i32 {
+    x
+}
+
+fn parse (x: f64)-> i32 {
+    cast!i32 (x)
+}
+
+__mock FakeParse for parse (x: [c8])-> i32 {
+    0
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4381] : no function named parse has the prototype of the mock
+ --> test_resources/mock/test22.yr:(12,22)
+12  ~\lstbox{\textSFxi{}}~ __mock FakeParse for parse (x: [c8])-> i32 {
+    ~\lstbox{\textSFv{}}~                      ^^^^^
+ --> test_resources/mock/test22.yr:(4,4)
+ 4  ~\lstbox{\textSFxi{}}~ fn parse (x: i32)-> i32 {
+    ~\lstbox{\textSFv{}}~    -----  note: candidate test22::parse (x: i32)-> i32
+   ...
+ 8  ~\lstbox{\textSFxi{}}~ fn parse (x: f64)-> i32 {
+    ~\lstbox{\textSFv{}}~    -----  note: candidate test22::parse (x: f64)-> i32
+    ~\lstbox{\textSFxi{}}~
+    = when validating test22::FakeParse -- (test_resources/mock/test22.yr:(12,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the prototype of the function to replace, as listed in the notes.
+
+\errorcode{E4382}{\errhole{} has no slot named \errhole{}}
+\label{sec:codes:e4382}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}NO\_\allowbreak{}SLOT} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A test reaches what a mock records through its slots: \tokennolst{calls}, the arguments of every call, and \tokennolst{returns}, the function a test swaps in. A function mock has them, and so has each member of a type mock, reached as \tokennolst{Name::member.calls}. A mock of a module replaces nothing, so it has no slot, and a type mock has none of its own either.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test31.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+mod ::toolchain;
+
+__mock T for test31::toolchain;
+
+__test module_slots {
+    assert (T.calls.len == 0us);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4382] : test31::T has no slot named calls
+ --> test_resources/mock/test31.yr:(9,14)
+ 9  ~\lstbox{\textSFxi{}}~     assert (T.calls.len == 0us);
+    ~\lstbox{\textSFv{}}~              ^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Reach the slots of the member through its name, \tokennolst{Name::member.calls}, or mock the function itself rather than its module.
+
+\errorcode{E4383}{the mock \errhole{} is only reachable from a unit test or another mock}
+\label{sec:codes:e4383}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}OUTSIDE\_\allowbreak{}TEST} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A mock exists only in a unittest build, so only the code of the tests, a \tokennolst{\_\_test} block, and other mocks may name it. The code of the program keeps calling its target, which the mock replaces in a unittest build anyway. Outside of them a mock is no candidate at all: another function or module of its name is selected there, and the error is only reported when the mock is the only symbol the name refers to.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test27.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn run (_: [c8], code: i32)-> i32 {
+    code
+}
+
+__mock Run for run;
+
+pub fn build ()-> i32 {
+    Run ("gcc", 1)
+}
+
+pub fn count ()-> usize {
+    Run.calls.len
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4383] : the mock test27::Run is only reachable from a unit test or another mock
+ --> test_resources/mock/test27.yr:(11,5)
+11  ~\lstbox{\textSFxi{}}~     Run ("gcc", 1)
+    ~\lstbox{\textSFv{}}~     ^^^
+ --> test_resources/mock/test27.yr:(8,8)
+ 8  ~\lstbox{\textSFxi{}}~ __mock Run for run;
+    ~\lstbox{\textSFv{}}~        ---  note: declared here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test27::build -- (test_resources/mock/test27.yr:(10,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E4383] : the mock test27::Run is only reachable from a unit test or another mock
+ --> test_resources/mock/test27.yr:(15,5)
+15  ~\lstbox{\textSFxi{}}~     Run.calls.len
+    ~\lstbox{\textSFv{}}~     ^^^
+ --> test_resources/mock/test27.yr:(8,8)
+ 8  ~\lstbox{\textSFxi{}}~ __mock Run for run;
+    ~\lstbox{\textSFv{}}~        ---  note: declared here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test27::count -- (test_resources/mock/test27.yr:(14,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Call the target instead of the mock, or move the code reading the mock into a test.
+
+\errorcode{E4384}{\errhole{} cannot be mocked, only a function, a record, a class or a module can}
+\label{sec:codes:e4384}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}TARGET\_\allowbreak{}KIND} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A mock replaces code: a function, the methods and constructors of a record or a class, or names the private members of a module. An enum, a global variable, an alias or a trait holds no code of its own to replace.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test29.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+enum Mirror
+| ORIGIN = "origin";
+
+lazy mut COUNTER = 0;
+
+__mock M for Mirror;
+
+__mock C for COUNTER;
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4384] : test29::Mirror cannot be mocked, only a function, a record, a class or a module can
+ --> test_resources/mock/test29.yr:(9,14)
+ 9  ~\lstbox{\textSFxi{}}~ __mock M for Mirror;
+    ~\lstbox{\textSFv{}}~              ^^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test29::M -- (test_resources/mock/test29.yr:(9,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E4384] : COUNTER cannot be mocked, only a function, a record, a class or a module can
+ --> test_resources/mock/test29.yr:(11,14)
+11  ~\lstbox{\textSFxi{}}~ __mock C for COUNTER;
+    ~\lstbox{\textSFv{}}~              ^^^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test29::C -- (test_resources/mock/test29.yr:(11,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Mock the functions that use the value instead.
+
+\errorcode{E4385}{\errhole{} is a template, only its instances can be mocked}
+\label{sec:codes:e4385}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}TEMPLATE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A template is not code until it is instantiated, so a mock replaces one of its instances, written with its template arguments.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test26.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+pub record Stack {T} {
+    pub self () {}
+    pub fn len (self)-> usize { 0us }
+}
+
+pub fn twice {T} (x: T)-> T {
+    x + x
+}
+
+__mock FullStack for Stack {
+    fn len (self)-> usize { 10us }
+}
+
+__mock SameTwice for twice (x: i32)-> i32 {
+    x
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4385] : Stack is a template, only its instances can be mocked
+ --> test_resources/mock/test26.yr:(13,22)
+13  ~\lstbox{\textSFxi{}}~ __mock FullStack for Stack {
+    ~\lstbox{\textSFv{}}~                      ^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test26::FullStack -- (test_resources/mock/test26.yr:(13,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E4385] : twice is a template, only its instances can be mocked
+ --> test_resources/mock/test26.yr:(17,22)
+17  ~\lstbox{\textSFxi{}}~ __mock SameTwice for twice (x: i32)-> i32 {
+    ~\lstbox{\textSFv{}}~                      ^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test26::SameTwice -- (test_resources/mock/test26.yr:(17,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Name the instance to replace: \tokennolst{\_\_mock Name for Stack!\{i32\} \{ ... \}}, or \texttt{\_\_mock Name for twice!\{i32\} (x: i32)-\textgreater{} i32 \{ ... \}}.
+
+\errorcode{E4386}{the mock \errhole{} is used while its target is resolved}
+\label{sec:codes:e4386}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}CYCLE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The target of a mock is resolved before the mock can be used, its slots and members depending on it. The target is named through the mock itself.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test45.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+mod ::toolchain;
+
+__mock T for T::toolchain::run;
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4386] : the mock test45::T is used while its target is resolved
+ --> test_resources/mock/test45.yr:(6,8)
+ 6  ~\lstbox{\textSFxi{}}~ __mock T for T::toolchain::run;
+    ~\lstbox{\textSFv{}}~        ^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test45::T -- (test_resources/mock/test45.yr:(6,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Name the target from the module that declares it, not through the mock.
+
+\errorcode{E4387}{\errhole{} is declared \errhole{}, the frame its call creates is resumed later and cannot be mocked}
+\label{sec:codes:e4387}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}RESUMABLE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The call of a generator (\tokennolst{yield}) or of an async does not run its body: it creates a frame that runs once resumed, by a loop or by \tokennolst{await}. A mock replaces the frame a call runs, so it has nothing to replace there. The generators and asyncs of a mocked record or class are left out the same way, and keep running the real method.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test46.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+yield count (n: i32)-> i32 {
+    for i in 0 .. n {
+        yield i;
+    }
+}
+
+__mock Count for count;
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4387] : test46::count is declared yield, the frame its call creates is resumed later and cannot be mocked
+ --> test_resources/mock/test46.yr:(15,18)
+15  ~\lstbox{\textSFxi{}}~ __mock Count for count;
+    ~\lstbox{\textSFv{}}~                  ^^^^^
+ --> test_resources/mock/test46.yr:(5,7)
+ 5  ~\lstbox{\textSFxi{}}~ yield count (n: i32)-> i32 {
+    ~\lstbox{\textSFv{}}~       -----  note: declared here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test46::Count -- (test_resources/mock/test46.yr:(15,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Mock the functions the generator or the async calls, which run as any other call once it is resumed.
+
+\errorcode{E4388}{a type mock declares methods and constructors with a body and without template parameters}
+\label{sec:codes:e4388}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}MEMBER\_\allowbreak{}FORM} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+Each member of the mock of a record or a class replaces one method or one constructor of the type, found by its name and its prototype. A template method names no single method to replace, and the default constructor \tokennolst{self;} has no body to run in place of the real one.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test48.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+pub record Conn {
+    pub self () {}
+
+    pub fn send (self, n: i32)-> i32 { n }
+}
+
+__mock Default for Conn {
+    self;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4388] : a type mock declares methods and constructors with a body and without template parameters
+ --> test_resources/mock/test48.yr:(11,5)
+11  ~\lstbox{\textSFxi{}}~     self;
+    ~\lstbox{\textSFv{}}~     ^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test48::Default -- (test_resources/mock/test48.yr:(10,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the constructor with its parameters and its body, \tokennolst{self () \{\}}, and the method with the types of the instance of the template it replaces. A member the mock does not declare keeps running the real one.
+
+\errorcode{E4389}{the throws clause of the mock differs from the one of \errhole{}}
+\label{sec:codes:e4389}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}MOCK\_\allowbreak{}THROWERS} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A function mock written with a prototype repeats the one of the function it replaces, its \tokennolst{throws} clause included: the code calling the function catches what the function throws, and the mock runs in its place. A mock throwing less than its target, or more, is refused, as is one that leaves the clause out when the target has one.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}mock/\allowbreak{}test55.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn fetch (url: [c8])-> i32
+    throws Timeout
+{
+    if url.len == 0us throw copy Timeout ();
+    200
+}
+
+__mock NoThrows for fetch (url: [c8])-> i32 {
+    cast!{i32} (url.len)
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4389] : the throws clause of the mock differs from the one of test55::fetch
+ --> test_resources/mock/test55.yr:(19,21)
+19  ~\lstbox{\textSFxi{}}~ __mock NoThrows for fetch (url: [c8])-> i32 {
+    ~\lstbox{\textSFv{}}~                     ^^^^^
+ --> test_resources/mock/test55.yr:(8,4)
+ 8  ~\lstbox{\textSFxi{}}~ fn fetch (url: [c8])-> i32
+    ~\lstbox{\textSFv{}}~    -----  note: declared here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test55::NoThrows -- (test_resources/mock/test55.yr:(19,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Repeat the \tokennolst{throws} clause of the target, or mock it without a prototype, \tokennolst{\_\_mock Fetch for fetch;}, the mock then taking the prototype of its target.

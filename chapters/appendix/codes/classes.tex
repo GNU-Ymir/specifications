@@ -7,6 +7,7 @@
 
 \begin{longtable}{@{}l p{0.78\linewidth} r@{}}
 \toprule Code & Message & Page\\ \midrule \endhead
+\hyperref[sec:codes:e2025]{E2025} & an impl inside a type cannot name a type with for & \pageref{sec:codes:e2025}\\
 \hyperref[sec:codes:e3001]{E3001} & a class cannot be both abstract and final & \pageref{sec:codes:e3001}\\
 \hyperref[sec:codes:e3006]{E3006} & the ctor built from the fields is already declared & \pageref{sec:codes:e3006}\\
 \hyperref[sec:codes:e3007]{E3007} & the ctor built from the fields is implicit in a data record & \pageref{sec:codes:e3007}\\
@@ -14,6 +15,9 @@
 \hyperref[sec:codes:e3015]{E3015} & a record cannot be both overlaid and packed & \pageref{sec:codes:e3015}\\
 \hyperref[sec:codes:e3030]{E3030} & unexpected declaration inside an impl block & \pageref{sec:codes:e3030}\\
 \hyperref[sec:codes:e3033]{E3033} & unexpected declaration inside a trait & \pageref{sec:codes:e3033}\\
+\hyperref[sec:codes:e3043]{E3043} & the companion module \errhole{} is not named after a class, a record or an entity of module \errhole{} & \pageref{sec:codes:e3043}\\
+\hyperref[sec:codes:e3046]{E3046} & a trait cannot be implemented for a type inside a template & \pageref{sec:codes:e3046}\\
+\hyperref[sec:codes:e3047]{E3047} & a blanket impl cannot be written for the variadic template parameter \errhole{} & \pageref{sec:codes:e3047}\\
 \hyperref[sec:codes:e4011]{E4011} & cannot cast derived type \errhole{} to base class type \errhole{} in that context & \pageref{sec:codes:e4011}\\
 \hyperref[sec:codes:e4017]{E4017} & field \errhole{} has not yet been validated & \pageref{sec:codes:e4017}\\
 \hyperref[sec:codes:e4018]{E4018} & class type \errhole{} does not implement trait \errhole{} & \pageref{sec:codes:e4018}\\
@@ -64,8 +68,65 @@
 \hyperref[sec:codes:e4253]{E4253} & the field \errhole{} has no initial value & \pageref{sec:codes:e4253}\\
 \hyperref[sec:codes:e4319]{E4319} & method \errhole{} must be a generator to override the generator \errhole{} & \pageref{sec:codes:e4319}\\
 \hyperref[sec:codes:e4320]{E4320} & generator \errhole{} cannot override the non generator method \errhole{} & \pageref{sec:codes:e4320}\\
+\hyperref[sec:codes:e4321]{E4321} & method \errhole{} cannot be used while the methods of \errhole{} are being validated & \pageref{sec:codes:e4321}\\
+\hyperref[sec:codes:e4371]{E4371} & enum \errhole{} has no field named \errhole{} & \pageref{sec:codes:e4371}\\
+\hyperref[sec:codes:e4397]{E4397} & trait \errhole{} can be implemented for \errhole{} only in the module of the trait or in the module of the type & \pageref{sec:codes:e4397}\\
+\hyperref[sec:codes:e4398]{E4398} & trait \errhole{} can be implemented for class \errhole{} only in the body of the class & \pageref{sec:codes:e4398}\\
+\hyperref[sec:codes:e4399]{E4399} & \errhole{} implements trait \errhole{} more than once & \pageref{sec:codes:e4399}\\
+\hyperref[sec:codes:e4400]{E4400} & \errhole{} does not implement trait \errhole{} & \pageref{sec:codes:e4400}\\
+\hyperref[sec:codes:e4401]{E4401} & the impl of trait \errhole{} for \errhole{} gives no body to some methods of the trait & \pageref{sec:codes:e4401}\\
+\hyperref[sec:codes:e4402]{E4402} & the method \errhole{} of trait \errhole{}, implemented for \errhole{}, is callable by method syntax only where the module of the trait is in scope & \pageref{sec:codes:e4402}\\
+\hyperref[sec:codes:e4403]{E4403} & a blanket impl of trait \errhole{} belongs in the module of the trait & \pageref{sec:codes:e4403}\\
 \bottomrule
 \end{longtable}
+
+\errorcode{E2025}{an impl inside a type cannot name a type with for}
+\label{sec:codes:e2025}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}IMPL\_\allowbreak{}FOR\_\allowbreak{}IN\_\allowbreak{}TYPE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+An \tokennolst{impl} written in the body of a class, a record, an enum or a union implements its trait for the type declaring it, which it does not name. The form naming the type, \tokennolst{impl Trait for Type}, is written at the top level of a module only.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test39.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// An impl in the body of a type is written for that type, it cannot name another one.
+
+in test39;
+
+trait Describe {
+    pub fn describe (self)-> [c8];
+}
+
+record Point {
+    pub let x : i32 = 0;
+    pub self () {}
+
+    impl Describe for i32 {
+        pub over describe (self)-> [c8] { "an int" }
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Note : invalid syntax inside a declaration block
+ --> test_resources/implement/test39.yr:(9,14)
+ 9  ~\lstbox{\textSFxi{}}~ record Point {
+    ~\lstbox{\textSFv{}}~              ^
+ --> test_resources/implement/test39.yr:(13,19)
+13  ~\lstbox{\textSFxi{}}~     impl Describe for i32 {
+    ~\lstbox{\textSFv{}}~                   ---  error: an impl inside a type cannot name a type with for
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Drop \tokennolst{for Type} to implement the trait for the type whose body holds the impl, or move the impl to the top level of the module of the trait or of the type.
 
 \errorcode{E3001}{a class cannot be both abstract and final}
 \label{sec:codes:e3001}
@@ -372,6 +433,154 @@ Error[E3033] : unexpected declaration inside a trait
 
 Move the declaration out of the trait. A trait cannot hold fields: the state a method needs belongs to the type implementing it.
 
+\errorcode{E3043}{the companion module \errhole{} is not named after a class, a record or an entity of module \errhole{}}
+\label{sec:codes:e3043}
+
+Raised during \textbf{declaration}, from \texttt{DeclareErrorMessage::\allowbreak{}COMPANION\_\allowbreak{}WITHOUT\_\allowbreak{}TYPE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}declarator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A module declared \tokennolst{@companion} accesses the private and protected members of the type it is named after, and that type must be declared in the same module as the companion -- a class, a record or an entity, template or not. The template parameters of either side play no part: only the name pairs them.
+
+Here no type of the module is named \tokennolst{Y}, the class being \tokennolst{X}.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}companion/\allowbreak{}test7.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+in test7;
+
+class X {
+    prv let _x: i32;
+
+    pub self (x: i32)
+        with _x = x
+    {}
+}
+
+@companion
+mod Y {
+    pub fn get (x: &X)-> i32 {
+        x._x
+    }
+}
+
+fn main () {
+    let _ : i32 = Y::get (copy X (1));
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E3043] : the companion module Y is not named after a class, a record or an entity of module test7
+ --> test_resources/companion/test7.yr:(12,5)
+12  ~\lstbox{\textSFxi{}}~ mod Y {
+    ~\lstbox{\textSFv{}}~     ^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Rename the module after the type it is the companion of, and declare it next to that type. Without the \tokennolst{@companion} attribute, a module sees only the public members of the types it uses.
+
+\errorcode{E3046}{a trait cannot be implemented for a type inside a template}
+\label{sec:codes:e3046}
+
+Raised during \textbf{validation}, from \texttt{DeclareErrorMessage::\allowbreak{}EXTERNAL\_\allowbreak{}IMPL\_\allowbreak{}IN\_\allowbreak{}TEMPLATE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}declarator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+An \tokennolst{impl Trait for Type} written at the top level of a module is global: a type implements a trait at most once, wherever the trait is used. Inside a template, each specialization would declare the impl again, once per set of template arguments, so the impl is refused there, including in the modules nested in a template.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test35.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A trait is not implemented for a type inside a template: an impl of a template module
+// would be declared again by each of its specializations.
+
+in test35;
+
+trait Describe {
+    pub fn describe (self)-> [c8];
+}
+
+mod wrapped {T} {
+    pub fn get (x : T)-> T { x }
+
+    impl Describe for (T, T) {
+        pub over describe (self)-> [c8] { "a pair" }
+    }
+}
+
+fn main () {
+    let _ = wrapped!{i32}::get (1);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4236] : undefined template call for test35::wrapped {T} with {i32}
+ --> test_resources/implement/test35.yr:(19,20)
+19  ~\lstbox{\textSFxi{}}~     let _ = wrapped!{i32}::get (1);
+    ~\lstbox{\textSFv{}}~                    ^
+ --> test_resources/implement/test35.yr:(10,5)
+10  ~\lstbox{\textSFxi{}}~ mod wrapped {T} {
+    ~\lstbox{\textSFv{}}~     -------  error: template specialization for test35::wrapped {T} fails with {T=> i32}
+   ...
+13  ~\lstbox{\textSFxi{}}~     impl Describe for (T, T) {
+    ~\lstbox{\textSFv{}}~     ----  error: a trait cannot be implemented for a type inside a template
+    ~\lstbox{\textSFxi{}}~
+    = when validating test35::main -- (test_resources/implement/test35.yr:(18,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Move the impl out of the template. When it is written for types that depend on the parameters of the template, make it a generic impl, \tokennolst{impl \{T\} Describe for (T, T) \{ ... \}}, at the top level of the module of the trait or of the type.
+
+\errorcode{E3047}{a blanket impl cannot be written for the variadic template parameter \errhole{}}
+\label{sec:codes:e3047}
+
+Raised during \textbf{declaration}, from \texttt{DeclareErrorMessage::\allowbreak{}BLANKET\_\allowbreak{}IMPL} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}declarator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A blanket impl is written for one of its template parameters, \tokennolst{impl \{T impl Show\} Describe for T}, and implements the trait for every type satisfying the constraint of that parameter. A variadic template parameter, \tokennolst{T...}, stands for a list of types, not for one type: an impl cannot be written for it.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test46.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The type of an impl cannot be its variadic template parameter.
+
+in test46;
+
+trait Describe {
+    pub fn describe (self)-> [c8];
+}
+
+impl {T...} Describe for T {
+    pub over describe (self)-> [c8] { "many" }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E3047] : a blanket impl cannot be written for the variadic template parameter T
+ --> test_resources/implement/test46.yr:(9,26)
+ 9  ~\lstbox{\textSFxi{}}~ impl {T...} Describe for T {
+    ~\lstbox{\textSFv{}}~       -                  ^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the blanket impl for a template parameter that is not variadic, or a generic impl for a tuple of the types, \tokennolst{impl \{T, U\} Describe for (T, U)}.
+
 \errorcode{E4011}{cannot cast derived type \errhole{} to base class type \errhole{} in that context}
 \label{sec:codes:e4011}
 
@@ -662,17 +871,6 @@ Error[E4024] : colliding method definitions test6::Foo::self and test6::Foo::sel
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/default_ctor/test6.yr:(3,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test6::Foo has errors
- --> test_resources/default_ctor/test6.yr:(11,18)
-11  ~\lstbox{\textSFxi{}}~     let a = copy Foo (1);
-    ~\lstbox{\textSFv{}}~                  ^^^
- --> test_resources/default_ctor/test6.yr:(6,8)
- 6  ~\lstbox{\textSFxi{}}~    pub self (x: i32) with x = x + 1 {}
-    ~\lstbox{\textSFv{}}~        ----  error: colliding method definitions test6::Foo::self and test6::Foo::self
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/default_ctor/test6.yr:(3,7))
-    = when validating test6::main -- (test_resources/default_ctor/test6.yr:(10,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4224] : undefined operator . for types error and x
  --> test_resources/default_ctor/test6.yr:(12,6)
 12  ~\lstbox{\textSFxi{}}~     a.x;
@@ -841,17 +1039,6 @@ Error[E4044] : field must have a referenceable name
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test100.yr:(2,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test100::Point has errors
- --> test_resources/diagnostics/test100.yr:(8,18)
- 8  ~\lstbox{\textSFxi{}}~     let _ = copy Point ();
-    ~\lstbox{\textSFv{}}~                  ^^^^^
- --> test_resources/diagnostics/test100.yr:(3,9)
- 3  ~\lstbox{\textSFxi{}}~     let _ : i32 = 1;
-    ~\lstbox{\textSFv{}}~         -         -  error: field must have a referenceable name
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test100.yr:(2,7))
-    = when validating test100::main -- (test_resources/diagnostics/test100.yr:(7,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -949,18 +1136,6 @@ Error[E4060] : field access method must return a value
     = when validating test34::Foo::bar -- (test_resources/diagnostics/test34.yr:(3,19))
     = when validating -- (test_resources/diagnostics/test34.yr:(1,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test34::Foo has errors
- --> test_resources/diagnostics/test34.yr:(6,27)
- 6  ~\lstbox{\textSFxi{}}~ fn main () { let f = copy Foo (); f.bar; }
-    ~\lstbox{\textSFv{}}~                           ^^^
- --> test_resources/diagnostics/test34.yr:(3,6)
- 3  ~\lstbox{\textSFxi{}}~     @field pub fn bar (self) {}
-    ~\lstbox{\textSFv{}}~      -----     --  error: field access method must return a value
-    ~\lstbox{\textSFxi{}}~
-    = when validating test34::Foo::bar -- (test_resources/diagnostics/test34.yr:(3,19))
-    = when validating -- (test_resources/diagnostics/test34.yr:(1,7))
-    = when validating test34::main -- (test_resources/diagnostics/test34.yr:(6,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4224] : undefined operator . for types error and bar
  --> test_resources/diagnostics/test34.yr:(6,36)
  6  ~\lstbox{\textSFxi{}}~ fn main () { let f = copy Foo (); f.bar; }
@@ -1007,18 +1182,6 @@ Error[E4062] : field assign method must be mutable
     = when validating test35::Foo::bar -- (test_resources/diagnostics/test35.yr:(4,19))
     = when validating -- (test_resources/diagnostics/test35.yr:(1,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test35::Foo has errors
- --> test_resources/diagnostics/test35.yr:(7,32)
- 7  ~\lstbox{\textSFxi{}}~ fn main () { let dmut f = copy Foo (); f:.bar = 1; }
-    ~\lstbox{\textSFv{}}~                                ^^^
- --> test_resources/diagnostics/test35.yr:(4,6)
- 4  ~\lstbox{\textSFxi{}}~     @field pub fn bar (self, v: i32) { self.x = v; }
-    ~\lstbox{\textSFv{}}~      -----     --  error: field assign method must be mutable
-    ~\lstbox{\textSFxi{}}~
-    = when validating test35::Foo::bar -- (test_resources/diagnostics/test35.yr:(4,19))
-    = when validating -- (test_resources/diagnostics/test35.yr:(1,7))
-    = when validating test35::main -- (test_resources/diagnostics/test35.yr:(7,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4015] : alias operator :. is only usable on class, record, entity, map or generator types, not f
  --> test_resources/diagnostics/test35.yr:(7,40)
  7  ~\lstbox{\textSFxi{}}~ fn main () { let dmut f = copy Foo (); f:.bar = 1; }
@@ -1064,18 +1227,6 @@ Error[E4063] : field assign method must not return a value
     ~\lstbox{\textSFxi{}}~
     = when validating test36::Foo::bar -- (test_resources/diagnostics/test36.yr:(4,19))
     = when validating -- (test_resources/diagnostics/test36.yr:(1,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test36::Foo has errors
- --> test_resources/diagnostics/test36.yr:(7,32)
- 7  ~\lstbox{\textSFxi{}}~ fn main () { let dmut f = copy Foo (); f:.bar = 1; }
-    ~\lstbox{\textSFv{}}~                                ^^^
- --> test_resources/diagnostics/test36.yr:(4,6)
- 4  ~\lstbox{\textSFxi{}}~     @field pub fn bar (mut self, v: i32)-> i32 { self.x = v; v }
-    ~\lstbox{\textSFv{}}~      -----     --  error: field assign method must not return a value
-    ~\lstbox{\textSFxi{}}~
-    = when validating test36::Foo::bar -- (test_resources/diagnostics/test36.yr:(4,19))
-    = when validating -- (test_resources/diagnostics/test36.yr:(1,7))
-    = when validating test36::main -- (test_resources/diagnostics/test36.yr:(7,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4015] : alias operator :. is only usable on class, record, entity, map or generator types, not f
  --> test_resources/diagnostics/test36.yr:(7,40)
@@ -1178,18 +1329,6 @@ Error[E4066] : field method cannot have more than one parameter
     = when validating test37::Foo::bar -- (test_resources/diagnostics/test37.yr:(3,19))
     = when validating -- (test_resources/diagnostics/test37.yr:(1,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test37::Foo has errors
- --> test_resources/diagnostics/test37.yr:(6,27)
- 6  ~\lstbox{\textSFxi{}}~ fn main () { let f = copy Foo (); f.bar; }
-    ~\lstbox{\textSFv{}}~                           ^^^
- --> test_resources/diagnostics/test37.yr:(3,6)
- 3  ~\lstbox{\textSFxi{}}~     @field pub fn bar (self, a: i32, b: i32)-> i32 { a + b }
-    ~\lstbox{\textSFv{}}~      -----     --  error: field method cannot have more than one parameter
-    ~\lstbox{\textSFxi{}}~
-    = when validating test37::Foo::bar -- (test_resources/diagnostics/test37.yr:(3,19))
-    = when validating -- (test_resources/diagnostics/test37.yr:(1,7))
-    = when validating test37::main -- (test_resources/diagnostics/test37.yr:(6,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4224] : undefined operator . for types error and bar
  --> test_resources/diagnostics/test37.yr:(6,36)
  6  ~\lstbox{\textSFxi{}}~ fn main () { let f = copy Foo (); f.bar; }
@@ -1237,17 +1376,6 @@ Error[E4079] : the field _x is not public, and has no initial value to be constr
     ~\lstbox{\textSFv{}}~             ^^
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/data_record/ctors/test3.yr:(2,8))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test3::Foo has errors
- --> test_resources/data_record/ctors/test3.yr:(8,13)
- 8  ~\lstbox{\textSFxi{}}~     let a = Foo(1);
-    ~\lstbox{\textSFv{}}~             ^^^
- --> test_resources/data_record/ctors/test3.yr:(3,13)
- 3  ~\lstbox{\textSFxi{}}~     prv let _x: i32;
-    ~\lstbox{\textSFv{}}~             --  error: the field _x is not public, and has no initial value to be constructed from
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/data_record/ctors/test3.yr:(2,8))
-    = when validating test3::main -- (test_resources/data_record/ctors/test3.yr:(7,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4224] : undefined operator . for types error and y
  --> test_resources/data_record/ctors/test3.yr:(9,6)
@@ -1301,17 +1429,6 @@ Error[E4090] : method test42::B::foo ()-> void implicitly overrides method test4
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test42.yr:(6,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test42::B has errors
- --> test_resources/diagnostics/test42.yr:(11,27)
-11  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy B (); }
-    ~\lstbox{\textSFv{}}~                           ^
- --> test_resources/diagnostics/test42.yr:(3,12)
- 3  ~\lstbox{\textSFxi{}}~     pub fn foo (self) {}
-    ~\lstbox{\textSFv{}}~            ---  error: method test42::B::foo ()-> void implicitly overrides method test42::A::foo ()-> void
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test42.yr:(6,7))
-    = when validating test42::main -- (test_resources/diagnostics/test42.yr:(11,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -1363,20 +1480,6 @@ Error[E4091] : implicit override of method test107::Base::area by trait impl
     ~\lstbox{\textSFv{}}~            ----
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test107.yr:(11,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test107::Square has errors
- --> test_resources/diagnostics/test107.yr:(17,18)
-17  ~\lstbox{\textSFxi{}}~     let _ = copy Square ();
-    ~\lstbox{\textSFv{}}~                  ^^^^^^
- --> test_resources/diagnostics/test107.yr:(3,12)
- 3  ~\lstbox{\textSFxi{}}~     pub fn area (self)-> i32 { 1 }
-    ~\lstbox{\textSFv{}}~            ----
-   ...
-13  ~\lstbox{\textSFxi{}}~     impl Shape;
-    ~\lstbox{\textSFv{}}~     ----  error: implicit override of method test107::Base::area by trait impl
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test107.yr:(11,7))
-    = when validating test107::main -- (test_resources/diagnostics/test107.yr:(16,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -1495,17 +1598,6 @@ Error[E4101] : the base class test45::A is marked as final
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test45.yr:(4,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test45::B has errors
- --> test_resources/diagnostics/test45.yr:(6,27)
- 4  ~\lstbox{\textSFxi{}}~ class B over A { pub self () {} }
-    ~\lstbox{\textSFv{}}~              -  error: the base class test45::A is marked as final
- 5  ~\lstbox{\textSFxi{}}~
- 6  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy B (); }
-    ~\lstbox{\textSFv{}}~                           ^
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test45.yr:(4,7))
-    = when validating test45::main -- (test_resources/diagnostics/test45.yr:(6,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -1541,17 +1633,6 @@ Error[E4102] : the base of a class must be a class, not a test46::R
     ~\lstbox{\textSFv{}}~              ^
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test46.yr:(3,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test46::B has errors
- --> test_resources/diagnostics/test46.yr:(5,27)
- 3  ~\lstbox{\textSFxi{}}~ class B over R { pub self () {} }
-    ~\lstbox{\textSFv{}}~              -  error: the base of a class must be a class, not a test46::R
- 4  ~\lstbox{\textSFxi{}}~
- 5  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy B (); }
-    ~\lstbox{\textSFv{}}~                           ^
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test46.yr:(3,7))
-    = when validating test46::main -- (test_resources/diagnostics/test46.yr:(5,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -1590,18 +1671,6 @@ Error[E4103] : method test47::A::foo cannot be inline as it is virtual(overridab
     ~\lstbox{\textSFxi{}}~
     = when validating test47::A::foo -- (test_resources/diagnostics/test47.yr:(3,20))
     = when validating -- (test_resources/diagnostics/test47.yr:(1,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test47::A has errors
- --> test_resources/diagnostics/test47.yr:(6,27)
- 6  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy A (); }
-    ~\lstbox{\textSFv{}}~                           ^
- --> test_resources/diagnostics/test47.yr:(3,6)
- 3  ~\lstbox{\textSFxi{}}~     @inline pub fn foo (self) {}
-    ~\lstbox{\textSFv{}}~      ------  error: method test47::A::foo cannot be inline as it is virtual(overridable or inherited)
-    ~\lstbox{\textSFxi{}}~
-    = when validating test47::A::foo -- (test_resources/diagnostics/test47.yr:(3,20))
-    = when validating -- (test_resources/diagnostics/test47.yr:(1,7))
-    = when validating test47::main -- (test_resources/diagnostics/test47.yr:(6,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -1750,7 +1819,7 @@ Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbrea
 
 \subsubsection*{What it means}
 
-A type is used where an ancestor of another type is required, and it is not one of its ancestors.
+A type is used where an ancestor of another type is required, and it is not one of its ancestors. A \tokennolst{throw} requires its value to be an exception: an instance of \tokennolst{Exception} itself, or of one of its descendants.
 
 \subsubsection*{Example}
 
@@ -2039,17 +2108,6 @@ Error[E4181] : method test64::B::foo ()-> void must have a body to override test
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test64.yr:(6,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test64::B has errors
- --> test_resources/diagnostics/test64.yr:(11,27)
-11  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy B (); }
-    ~\lstbox{\textSFv{}}~                           ^
- --> test_resources/diagnostics/test64.yr:(8,14)
- 8  ~\lstbox{\textSFxi{}}~     pub over foo (self);
-    ~\lstbox{\textSFv{}}~              ---  error: method test64::B::foo ()-> void must have a body to override test64::A::foo ()-> void
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test64.yr:(6,7))
-    = when validating test64::main -- (test_resources/diagnostics/test64.yr:(11,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -2107,20 +2165,6 @@ Error[E4182] : method test3::B::foo ()-> i32 must be a field method to override 
     ~\lstbox{\textSFv{}}~      -----
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/lit_class/methods/test3.yr:(12,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test3::B has errors
- --> test_resources/lit_class/methods/test3.yr:(21,23)
-21  ~\lstbox{\textSFxi{}}~     let b : &A = copy B ();
-    ~\lstbox{\textSFv{}}~                       ^
- --> test_resources/lit_class/methods/test3.yr:(8,6)
- 8  ~\lstbox{\textSFxi{}}~     @field
-    ~\lstbox{\textSFv{}}~      -----
-   ...
-15  ~\lstbox{\textSFxi{}}~     pub over foo (self)-> i32 {
-    ~\lstbox{\textSFv{}}~              ---  error: method test3::B::foo ()-> i32 must be a field method to override test3::A::foo ()-> i32
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/lit_class/methods/test3.yr:(12,7))
-    = when validating test3::main -- (test_resources/lit_class/methods/test3.yr:(20,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4224] : undefined operator . for types error and foo
  --> test_resources/lit_class/methods/test3.yr:(22,16)
@@ -2180,17 +2224,6 @@ Error[E4183] : cannot override final method test65::A::foo ()-> void
     ~\lstbox{\textSFv{}}~              ---
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test65.yr:(6,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test65::B has errors
- --> test_resources/diagnostics/test65.yr:(11,27)
-11  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy B (); }
-    ~\lstbox{\textSFv{}}~                           ^
- --> test_resources/diagnostics/test65.yr:(3,19)
- 3  ~\lstbox{\textSFxi{}}~     @final pub fn foo (self) {}
-    ~\lstbox{\textSFv{}}~                   ---  error: cannot override final method test65::A::foo ()-> void
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test65.yr:(6,7))
-    = when validating test65::main -- (test_resources/diagnostics/test65.yr:(11,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -2298,17 +2331,6 @@ Error[E4185] : the protection prv of the overriding method test66::B::foo ()-> v
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test66.yr:(6,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test66::B has errors
- --> test_resources/diagnostics/test66.yr:(11,27)
-11  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy B (); }
-    ~\lstbox{\textSFv{}}~                           ^
- --> test_resources/diagnostics/test66.yr:(3,12)
- 3  ~\lstbox{\textSFxi{}}~     pub fn foo (self) {}
-    ~\lstbox{\textSFv{}}~            ---  error: the protection prv of the overriding method test66::B::foo ()-> void does not match the definition in the ancestor class pub
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test66.yr:(6,7))
-    = when validating test66::main -- (test_resources/diagnostics/test66.yr:(11,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -2355,20 +2377,6 @@ Error[E4186] : the throwers of the overriding method test67::B::foo ()-> void ar
     ~\lstbox{\textSFv{}}~                                -----------  error: the method might throw an exception of type core::exception::assertion::AssertError, but that is not covered by the method of the ancestor class
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test67.yr:(6,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test67::B has errors
- --> test_resources/diagnostics/test67.yr:(13,27)
-13  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy B (); }
-    ~\lstbox{\textSFv{}}~                           ^
- --> test_resources/diagnostics/test67.yr:(3,12)
- 3  ~\lstbox{\textSFxi{}}~     pub fn foo (self) {}
-    ~\lstbox{\textSFv{}}~            ---  error: the throwers of the overriding method test67::B::foo ()-> void are not compatible with the throwers of the ancestor method test67::A::foo ()-> void
-   ...
- 8  ~\lstbox{\textSFxi{}}~     pub over foo (self) throws AssertError {
-    ~\lstbox{\textSFv{}}~                                -----------  error: the method might throw an exception of type core::exception::assertion::AssertError, but that is not covered by the method of the ancestor class
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test67.yr:(6,7))
-    = when validating test67::main -- (test_resources/diagnostics/test67.yr:(13,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -2419,17 +2427,6 @@ Error[E4187] : trait method impl::area ()-> i32 was already overridden
     ~\lstbox{\textSFv{}}~                  ----
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test119.yr:(6,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test119::Square has errors
- --> test_resources/diagnostics/test119.yr:(16,18)
-16  ~\lstbox{\textSFxi{}}~     let _ = copy Square ();
-    ~\lstbox{\textSFv{}}~                  ^^^^^^
- --> test_resources/diagnostics/test119.yr:(10,18)
-10  ~\lstbox{\textSFxi{}}~         pub over area (self)-> i32 { 1 }
-    ~\lstbox{\textSFv{}}~                  ----  error: trait method impl::area ()-> i32 was already overridden
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test119.yr:(6,7))
-    = when validating test119::main -- (test_resources/diagnostics/test119.yr:(15,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -2483,17 +2480,6 @@ Error[E4188] : cannot override a non trait method test120::Square::side ()-> i32
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test120.yr:(6,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test120::Square has errors
- --> test_resources/diagnostics/test120.yr:(17,18)
-17  ~\lstbox{\textSFxi{}}~     let _ = copy Square ();
-    ~\lstbox{\textSFv{}}~                  ^^^^^^
- --> test_resources/diagnostics/test120.yr:(8,12)
- 8  ~\lstbox{\textSFxi{}}~     pub fn side (self)-> i32 { 1 }
-    ~\lstbox{\textSFv{}}~            ----  error: cannot override a non trait method test120::Square::side ()-> i32 with impl::side ()-> i32 inside impl
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test120.yr:(6,7))
-    = when validating test120::main -- (test_resources/diagnostics/test120.yr:(16,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -2530,17 +2516,6 @@ Error[E4189] : method test68::A::foo overrides nothing
     ~\lstbox{\textSFv{}}~              ^^^
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test68.yr:(1,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test68::A has errors
- --> test_resources/diagnostics/test68.yr:(6,27)
- 6  ~\lstbox{\textSFxi{}}~ fn main () { let _ = copy A (); }
-    ~\lstbox{\textSFv{}}~                           ^
- --> test_resources/diagnostics/test68.yr:(3,14)
- 3  ~\lstbox{\textSFxi{}}~     pub over foo (self) {}
-    ~\lstbox{\textSFv{}}~              ---  error: method test68::A::foo overrides nothing
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test68.yr:(1,7))
-    = when validating test68::main -- (test_resources/diagnostics/test68.yr:(6,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -2590,17 +2565,6 @@ Error[E4190] : field method test121::Derived::size ()-> i32 cannot override the 
     ~\lstbox{\textSFv{}}~              ----
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test121.yr:(7,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test121::Derived has errors
- --> test_resources/diagnostics/test121.yr:(15,18)
-15  ~\lstbox{\textSFxi{}}~     let _ = copy Derived ();
-    ~\lstbox{\textSFv{}}~                  ^^^^^^^
- --> test_resources/diagnostics/test121.yr:(10,6)
-10  ~\lstbox{\textSFxi{}}~     @field
-    ~\lstbox{\textSFv{}}~      -----  error: field method test121::Derived::size ()-> i32 cannot override the non field method test121::Base::size ()-> i32
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test121.yr:(7,7))
-    = when validating test121::main -- (test_resources/diagnostics/test121.yr:(14,4))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -2680,27 +2644,13 @@ fn main () {
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E4104] : symbol test136::Node has errors
- --> test_resources/diagnostics/test136.yr:(2,17)
- 2  ~\lstbox{\textSFxi{}}~ class Node over Node {
-    ~\lstbox{\textSFv{}}~       ----      ^^^^  error: ancestor cycle found when validating test136::Node
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test136.yr:(2,7))
-    = when validating -- (test_resources/diagnostics/test136.yr:(2,7))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test136::Node has errors
- --> test_resources/diagnostics/test136.yr:(7,18)
- 7  ~\lstbox{\textSFxi{}}~     let _ = copy Node ();
-    ~\lstbox{\textSFv{}}~                  ^^^^
+Error[E4196] : ancestor cycle found when validating test136::Node
  --> test_resources/diagnostics/test136.yr:(2,7)
  2  ~\lstbox{\textSFxi{}}~ class Node over Node {
-    ~\lstbox{\textSFv{}}~       ----      ----
-    ~\lstbox{\textSFxi{}}~          ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ error: ancestor cycle found when validating test136::Node
-    ~\lstbox{\textSFxi{}}~                    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ error: symbol test136::Node has errors
+    ~\lstbox{\textSFv{}}~       ^^^^
     ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test136.yr:(2,7))
-    = when validating -- (test_resources/diagnostics/test136.yr:(2,7))
-    = when validating test136::main -- (test_resources/diagnostics/test136.yr:(6,4))
+    = when validating test136::Node -- (test_resources/diagnostics/test136.yr:(2,7))
+    = when validating test136::Node -- (test_resources/diagnostics/test136.yr:(2,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -2848,20 +2798,6 @@ Error[E4319] : method test85::B::f ()-> (yield-> i32) must be a generator to ove
     ~\lstbox{\textSFxi{}}~
     = when validating test85::B -- (test_resources/generators/test85.yr:(14,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test85::B has errors
- --> test_resources/generators/test85.yr:(23,13)
-23  ~\lstbox{\textSFxi{}}~     let _ = B ();
-    ~\lstbox{\textSFv{}}~             ^
- --> test_resources/generators/test85.yr:(9,15)
- 9  ~\lstbox{\textSFxi{}}~     pub yield f (self)-> i32 {
-    ~\lstbox{\textSFv{}}~               -
-   ...
-17  ~\lstbox{\textSFxi{}}~     pub over f (self)-> (yield-> i32) {
-    ~\lstbox{\textSFv{}}~              -  error: method test85::B::f ()-> (yield-> i32) must be a generator to override the generator test85::A::f ()-> (yield-> i32)
-    ~\lstbox{\textSFxi{}}~
-    = when validating test85::B -- (test_resources/generators/test85.yr:(14,7))
-    = when validating test85::main -- (test_resources/generators/test85.yr:(22,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -2920,22 +2856,490 @@ Error[E4320] : generator test86::B::f ()-> (yield-> i32) cannot override the non
     ~\lstbox{\textSFxi{}}~
     = when validating test86::B -- (test_resources/generators/test86.yr:(14,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test86::B has errors
- --> test_resources/generators/test86.yr:(23,13)
-23  ~\lstbox{\textSFxi{}}~     let _ = B ();
-    ~\lstbox{\textSFv{}}~             ^
- --> test_resources/generators/test86.yr:(9,12)
- 9  ~\lstbox{\textSFxi{}}~     pub fn f (self)-> (yield-> i32) {
-    ~\lstbox{\textSFv{}}~            -
-   ...
-17  ~\lstbox{\textSFxi{}}~     pub over yield f (self)-> i32 {
-    ~\lstbox{\textSFv{}}~                    -  error: generator test86::B::f ()-> (yield-> i32) cannot override the non generator method test86::A::f ()-> (yield-> i32)
-    ~\lstbox{\textSFxi{}}~
-    = when validating test86::B -- (test_resources/generators/test86.yr:(14,7))
-    = when validating test86::main -- (test_resources/generators/test86.yr:(22,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
 
 Declare the overriding method as an ordinary method, with \tokennolst{over}.
+
+\errorcode{E4321}{method \errhole{} cannot be used while the methods of \errhole{} are being validated}
+\label{sec:codes:e4321}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}CLASS\_\allowbreak{}METHOD\_\allowbreak{}NOT\_\allowbreak{}VALIDATED\_\allowbreak{}YET} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The prototypes of the methods of a class are validated together, to lay out its vtable, so none of its methods -- declared in the class or inherited -- can be called from one of them, e.g. in a \tokennolst{typeof} of a return type. Its fields are validated before, so \tokennolst{typeof (self.x)} is accepted, cf. \hyperref[sec:codes:e4017]{E4017} for a field used before it is validated.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test156.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// the prototype of a method reads another method of its own class
+class A {
+    pub self () {}
+
+    pub fn size (self)-> i64 {
+        1
+    }
+
+    pub fn get (self)-> typeof (self.size ()) {
+        self.size ()
+    }
+}
+
+fn main () {
+    let _ = copy A ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Note : when using uniform function call syntax
+ --> test_resources/diagnostics/test156.yr:(9,38)
+ 9  ~\lstbox{\textSFxi{}}~     pub fn get (self)-> typeof (self.size ()) {
+    ~\lstbox{\textSFv{}}~                                      ^^^^  error: test156::A::size is a method and must be called from an instance
+ --> test_resources/diagnostics/test156.yr:(5,12)
+ 5  ~\lstbox{\textSFxi{}}~     pub fn size (self)-> i64 {
+    ~\lstbox{\textSFv{}}~            ----  note: defined here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test156::A::get -- (test_resources/diagnostics/test156.yr:(9,12))
+    = when validating test156::A -- (test_resources/diagnostics/test156.yr:(2,7))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E4321] : method size cannot be used while the methods of test156::A are being validated
+ --> test_resources/diagnostics/test156.yr:(9,38)
+ 9  ~\lstbox{\textSFxi{}}~     pub fn get (self)-> typeof (self.size ()) {
+    ~\lstbox{\textSFv{}}~                                      ^^^^
+ --> test_resources/diagnostics/test156.yr:(5,12)
+ 5  ~\lstbox{\textSFxi{}}~     pub fn size (self)-> i64 {
+    ~\lstbox{\textSFv{}}~            ----  note: declared here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test156::A::get -- (test_resources/diagnostics/test156.yr:(9,12))
+    = when validating test156::A -- (test_resources/diagnostics/test156.yr:(2,7))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the return type explicitly, or take the \tokennolst{typeof} of a field, or of an expression that does not go through a method of the class.
+
+\errorcode{E4371}{enum \errhole{} has no field named \errhole{}}
+\label{sec:codes:e4371}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}UNDEFINED\_\allowbreak{}ENUM\_\allowbreak{}NAME} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+\tokennolst{E::\_\_valueOf\_\_ (name)} returns the field of the enum \tokennolst{E} named \tokennolst{name}, wrapped in an option. When the name is known at compile time, the call is replaced by the field itself, so a name naming no field of the enum is rejected there instead of producing \tokennolst{none} at run time. The fields a tag appends to the enum are fields like the others.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}enumeration/\allowbreak{}test38.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A name known at compile time naming no field of the enum is an error.
+
+enum Color
+| RED = 0
+| GREEN = 1;
+
+fn main () {
+    let _ = Color::__valueOf__ ("BLUE");
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4371] : enum test38::Color has no field named BLUE
+ --> test_resources/enumeration/test38.yr:(8,33)
+ 8  ~\lstbox{\textSFxi{}}~     let _ = Color::__valueOf__ ("BLUE");
+    ~\lstbox{\textSFv{}}~                                 ^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test38::main -- (test_resources/enumeration/test38.yr:(7,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Name one of the fields of the enum, \tokennolst{E::\_\_names\_\_} holding all of them. A name known only at run time is looked up when the program runs, and the call returns \tokennolst{none} when it names no field.
+
+\errorcode{E4397}{trait \errhole{} can be implemented for \errhole{} only in the module of the trait or in the module of the type}
+\label{sec:codes:e4397}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTERNAL\_\allowbreak{}IMPL\_\allowbreak{}ORPHAN} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+An \tokennolst{impl Trait for Type} written outside of the type is declared in the module declaring the trait, or in the one declaring the type: only the owner of one of the two decides how the type behaves with the trait. A primitive, a slice, a tuple, an option or a pointer has no module of its own, so its impls are written in the module of the trait. An impl in any other module is an orphan. It would not even be found: an impl is looked up in the module of the trait and in the module of the type.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test17.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// An impl declared in a module owning neither the trait nor the type is an orphan.
+
+in test17;
+
+mod ::traits;
+
+use test17::traits;
+
+impl Describe for i32 {
+    pub over describe (self)-> [c8] { "an int" }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4397] : trait test17::traits::Describe can be implemented for i32 only in the module of the trait or in the module of the type
+ --> test_resources/implement/test17.yr:(9,19)
+ 9  ~\lstbox{\textSFxi{}}~ impl Describe for i32 {
+    ~\lstbox{\textSFv{}}~                   ^^^
+ --> test_resources/implement/test17/traits.yr:(3,11)
+ 3  ~\lstbox{\textSFxi{}}~ pub trait Describe {
+    ~\lstbox{\textSFv{}}~           --------  note: declared here
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Move the impl to the module of the trait or to the one of the type. When neither is yours, wrap the type in a record of your own and implement the trait for the record, or in its body.
+
+\errorcode{E4398}{trait \errhole{} can be implemented for class \errhole{} only in the body of the class}
+\label{sec:codes:e4398}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTERNAL\_\allowbreak{}IMPL\_\allowbreak{}CLASS} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The methods an impl gives to a class go into its vtable, and are dispatched on the dynamic type of the instance. An impl written outside of the class would be dispatched on the static type: a \tokennolst{\&Shape} holding a \tokennolst{Rectangle} would call the impl for \tokennolst{Shape}. A class implements its traits in its body only. Records, enums, unions and the other types have no subclass, and are implemented outside of their body.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test20.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A trait is implemented for a class in its body, never outside of it, even in its own
+// module.
+
+in test20;
+
+trait Describe {
+    pub fn describe (self)-> [c8];
+}
+
+class A {
+    pub self () {}
+}
+
+impl Describe for &A {
+    pub over describe (self)-> [c8] { "a class" }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4398] : trait test20::Describe can be implemented for class &(test20::A) only in the body of the class
+ --> test_resources/implement/test20.yr:(14,19)
+14  ~\lstbox{\textSFxi{}}~ impl Describe for &A {
+    ~\lstbox{\textSFv{}}~                   ^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write \tokennolst{impl Describe \{ ... \}} in the body of the class. For a class of another package, wrap it in a record of your own and implement the trait for the record.
+
+\errorcode{E4399}{\errhole{} implements trait \errhole{} more than once}
+\label{sec:codes:e4399}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTERNAL\_\allowbreak{}IMPL\_\allowbreak{}CONFLICT} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A type implements a trait through a single impl, so that a template instance like \tokennolst{show!\{i32\}} means the same thing in every module. Two impls of the same trait conflict when they are written for the same type, in the same module or in the module of the trait and the one of the type, or when a record implementing the trait in its body is implemented again outside of it.
+
+When several impls match a type, the most specific one is used, as the most specific overload of a function: an impl that is not generic wins over a generic one, which wins over a blanket one (\tokennolst{impl \{T impl Show\} Describe for T}), and among generic ones the one whose template specialization scores the highest wins. Two generic impls matching a same type with the same score, or two blanket impls matching it, are reported where the type is used with the trait.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test18.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A type implements a trait at most once: a second impl in the same module conflicts
+// with the first one.
+
+in test18;
+
+trait Describe {
+    pub fn describe (self)-> [c8];
+}
+
+impl Describe for i32 {
+    pub over describe (self)-> [c8] { "an int" }
+}
+
+impl Describe for i32 {
+    pub over describe (self)-> [c8] { "another int" }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4399] : i32 implements trait test18::Describe more than once
+ --> test_resources/implement/test18.yr:(10,1)
+10  ~\lstbox{\textSFxi{}}~ impl Describe for i32 {
+    ~\lstbox{\textSFv{}}~ ^^^^
+ --> test_resources/implement/test18.yr:(14,1)
+14  ~\lstbox{\textSFxi{}}~ impl Describe for i32 {
+    ~\lstbox{\textSFv{}}~ ----  note: other impl of the trait
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E4399] : i32 implements trait test18::Describe more than once
+ --> test_resources/implement/test18.yr:(14,1)
+14  ~\lstbox{\textSFxi{}}~ impl Describe for i32 {
+    ~\lstbox{\textSFv{}}~ ^^^^
+ --> test_resources/implement/test18.yr:(10,1)
+10  ~\lstbox{\textSFxi{}}~ impl Describe for i32 {
+    ~\lstbox{\textSFv{}}~ ----  note: other impl of the trait
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Keep a single impl. When two generic impls overlap, make their patterns disjoint, or write an impl for the types they share, which wins over both. The same holds for two blanket impls whose constraints a type both satisfies.
+
+\errorcode{E4400}{\errhole{} does not implement trait \errhole{}}
+\label{sec:codes:e4400}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}TYPE\_\allowbreak{}NOT\_\allowbreak{}IMPL} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A template parameter \tokennolst{T impl Trait} accepts a type implementing the trait: a class or a record implementing it in its body, a union whose members all implement it, or a type for which an impl of the trait is written, in the module of the trait or in the one of the type. The type given implements none.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test23.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A type with no impl of a trait does not satisfy its constraint, nor gets its
+// methods.
+
+in test23;
+
+trait Describe {
+    pub fn describe (self)-> [c8];
+}
+
+impl Describe for i32 {
+    pub over describe (self)-> [c8] { "an int" }
+}
+
+fn show {T impl Describe} (x : T)-> [c8] {
+    x.describe ()
+}
+
+fn main () {
+    let _ = show (1.0);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4226] : the call operator is not defined for test23::show {T impl Describe}(x: T)-> [c8] and {1d: f64}
+ --> test_resources/implement/test23.yr:(19,18)
+19  ~\lstbox{\textSFxi{}}~     let _ = show (1.0);
+    ~\lstbox{\textSFv{}}~                  ^
+ --> test_resources/implement/test23.yr:(14,4)
+14  ~\lstbox{\textSFxi{}}~ fn show {T impl Describe} (x : T)-> [c8] {
+    ~\lstbox{\textSFv{}}~    ----  -  note: candidate test23::show {T impl Describe}(x: T)-> [c8]
+    ~\lstbox{\textSFxi{}}~       ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ error: f64 does not implement trait Describe
+    ~\lstbox{\textSFxi{}}~
+    = when validating test23::main -- (test_resources/implement/test23.yr:(18,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Implement the trait for the type, \tokennolst{impl Describe for f64 \{ ... \}}, in the module of the trait or in the one of the type, or call the function with a type implementing it.
+
+\errorcode{E4401}{the impl of trait \errhole{} for \errhole{} gives no body to some methods of the trait}
+\label{sec:codes:e4401}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTERNAL\_\allowbreak{}IMPL\_\allowbreak{}INCOMPLETE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The methods of a trait without a body are given one by each impl of the trait. An impl written outside of a type has no abstract counterpart, every method of the trait must have a body once the impl is applied to the type. The notes name the methods left empty.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test22.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// An impl must give a body to every method of the trait that has none, and only
+// overrides methods of the trait.
+
+in test22;
+
+trait Describe {
+    pub fn describe (self)-> [c8];
+    pub fn name (self)-> [c8];
+    pub fn twice (self)-> [c8] { self.describe () ~ self.describe () }
+}
+
+impl Describe for i32 {
+    pub over describe (self)-> [c8] { "an int" }
+}
+
+impl Describe for f64 {
+    pub over describe (self)-> [c8] { "a float" }
+    pub over name (self)-> [c8] { "f64" }
+    pub over other (self)-> [c8] { "other" }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4401] : the impl of trait test22::Describe for i32 gives no body to some methods of the trait
+ --> test_resources/implement/test22.yr:(12,1)
+12  ~\lstbox{\textSFxi{}}~ impl Describe for i32 {
+    ~\lstbox{\textSFv{}}~ ^^^^
+ --> test_resources/implement/test22.yr:(8,12)
+ 8  ~\lstbox{\textSFxi{}}~     pub fn name (self)-> [c8];
+    ~\lstbox{\textSFv{}}~            ----  note: test22::Describe::name (self: i32)-> [c8] is empty
+    ~\lstbox{\textSFxi{}}~
+    = when validating impl test22::Describe for i32 -- (test_resources/implement/test22.yr:(12,1))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E4189] : method test22::Describe::other overrides nothing
+ --> test_resources/implement/test22.yr:(19,14)
+19  ~\lstbox{\textSFxi{}}~     pub over other (self)-> [c8] { "other" }
+    ~\lstbox{\textSFv{}}~              ^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating impl test22::Describe for f64 -- (test_resources/implement/test22.yr:(16,1))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Override the methods the notes name in the impl, \tokennolst{pub over name (self)-\textgreater{} [c8] \{ ... \}}, or give them a default body in the trait.
+
+\errorcode{E4402}{the method \errhole{} of trait \errhole{}, implemented for \errhole{}, is callable by method syntax only where the module of the trait is in scope}
+\label{sec:codes:e4402}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}EXTERNAL\_\allowbreak{}IMPL\_\allowbreak{}NOT\_\allowbreak{}IN\_\allowbreak{}SCOPE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The impls of a type are global, but the methods they give it are called by method syntax, \tokennolst{x.describe ()}, only where the trait is reachable by its name, its module being used, as a free function is callable as a method only where its module is. Here the module of the trait is loaded by another module, but not used by the one calling the method.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test24.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The methods of an impl are called by method syntax only where the module of its
+// trait is in scope: here it is loaded, but not used.
+
+in test24;
+
+mod ::traits;
+mod ::middle;
+
+use test24::middle;
+
+fn main () {
+    let _ = (3).describe ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Note : when using uniform function call syntax
+ --> test_resources/implement/test24.yr:(12,17)
+12  ~\lstbox{\textSFxi{}}~     let _ = (3).describe ();
+    ~\lstbox{\textSFv{}}~                 ^^^^^^^^  error: undefined symbol describe
+    ~\lstbox{\textSFxi{}}~
+    = help: did you mean describeIt from module test24::middle
+    ~\lstbox{\textSFxi{}}~
+12  -     let _ = (3).describe ();
+12  +     let _ = (3).describeIt ();
+    ~\lstbox{\textSFxi{}}~
+    = when validating test24::main -- (test_resources/implement/test24.yr:(11,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+Error[E4402] : the method describe of trait test24::traits::Describe, implemented for i32, is callable by method syntax only where the module of the trait is in scope
+ --> test_resources/implement/test24.yr:(12,17)
+12  ~\lstbox{\textSFxi{}}~     let _ = (3).describe ();
+    ~\lstbox{\textSFv{}}~                 ^^^^^^^^
+ --> test_resources/implement/test24/traits.yr:(8,14)
+ 8  ~\lstbox{\textSFxi{}}~     pub over describe (self)-> [c8] { "an int" }
+    ~\lstbox{\textSFv{}}~              --------
+    ~\lstbox{\textSFxi{}}~
+    = when validating test24::main -- (test_resources/implement/test24.yr:(11,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Use the module of the trait, \tokennolst{use test24::traits;}. A function constrained by the trait, \tokennolst{fn f \{T impl Describe\} (x: T)}, also calls the method, the constraint naming the trait.
+
+\errorcode{E4403}{a blanket impl of trait \errhole{} belongs in the module of the trait}
+\label{sec:codes:e4403}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}BLANKET\_\allowbreak{}IMPL\_\allowbreak{}ORPHAN} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A blanket impl, \tokennolst{impl \{T impl Show\} Describe for T}, is written for every type satisfying its constraint, so it names no type whose module could own it: only the module of the trait may declare it. This keeps every impl of a trait that is not written for a named type in one place, where the impls it competes with are known.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test45.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A blanket impl is written for types that have no owner: it is declared in the module
+// of the trait only.
+
+in test45;
+
+mod ::traits;
+
+use test45::traits;
+
+impl {T impl Show} Describe for T {
+    pub over describe (self)-> [c8] { self.show () }
+}
+\end{lstlisting}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}implement/\allowbreak{}test45/\allowbreak{}traits.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+in traits;
+
+pub trait Show {
+    pub fn show (self)-> [c8];
+}
+
+pub trait Describe {
+    pub fn describe (self)-> [c8];
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4403] : a blanket impl of trait Describe belongs in the module of the trait
+ --> test_resources/implement/test45.yr:(10,20)
+10  ~\lstbox{\textSFxi{}}~ impl {T impl Show} Describe for T {
+    ~\lstbox{\textSFv{}}~                    ^^^^^^^^
+ --> test_resources/implement/test45/traits.yr:(7,11)
+ 7  ~\lstbox{\textSFxi{}}~ pub trait Describe {
+    ~\lstbox{\textSFv{}}~           --------  note: declared here
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Move the blanket impl to the module of the trait. When the trait is not yours, write an impl for each of your types instead, or a function constrained by the other trait, \tokennolst{fn describe \{T impl Show\} (x: T)}.

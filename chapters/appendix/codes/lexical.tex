@@ -736,7 +736,7 @@ Raised during \textbf{lexing}, from \texttt{LexingErrorMessage::\allowbreak{}MIS
 
 \subsubsection*{What it means}
 
-A \tokennolst{\#if} directive is not followed by the version identifier it should test.
+A \tokennolst{\#if} or \tokennolst{\#else if} directive is not followed by the version identifier it should test, or an operator of its condition (\tokennolst{|}, \tokennolst{\&}, \tokennolst{!}, \tokennolst{(}) lacks an operand. The note, if any, points at that operator.
 
 \subsubsection*{Example}
 
@@ -759,7 +759,7 @@ Error[E1024] : missing version condition: expected identifier or backquoted iden
 
 \subsubsection*{How to fix it}
 
-Name the version to test after the directive, as in \tokennolst{\#if linux}. An identifier that is not a plain word has to be backquoted.
+Name the version to test after the directive, as in \tokennolst{\#if linux}, and give each operator its operand on the line of the directive, as in \tokennolst{\#if (linux | macos) \& !android}. An identifier that is not a plain word has to be backquoted.
 
 \errorcode{E1025}{undefined version directive; expecting if, else or end}
 \label{sec:codes:e1025}

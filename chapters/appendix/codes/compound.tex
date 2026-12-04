@@ -21,6 +21,9 @@ The book's chapter \textit{Native compound types} specifies the rules behind the
 \hyperref[sec:codes:e4213]{E4213} & tuple left affectation is only defined for the operator \errhole{} & \pageref{sec:codes:e4213}\\
 \hyperref[sec:codes:e4214]{E4214} & tuple access out of bound(\errhole{}), tuple arity is \errhole{} & \pageref{sec:codes:e4214}\\
 \hyperref[sec:codes:e4267]{E4267} & operator \errhole{} is useless, the left operand of type \errhole{} always has a value & \pageref{sec:codes:e4267}\\
+\hyperref[sec:codes:e4322]{E4322} & the affectation of a part of \errhole{} is only defined for the operator \errhole{} & \pageref{sec:codes:e4322}\\
+\hyperref[sec:codes:e4323]{E4323} & a part of \errhole{} cannot be affected from a value of type \errhole{}, an array or a slice was expected & \pageref{sec:codes:e4323}\\
+\hyperref[sec:codes:e4324]{E4324} & a part of \errhole{} elements cannot be affected from \errhole{} elements & \pageref{sec:codes:e4324}\\
 \bottomrule
 \end{longtable}
 
@@ -472,3 +475,102 @@ Error[E4267] : operator ?? is useless, the left operand of type i32 always has a
 \subsubsection*{How to fix it}
 
 Remove the operator and use the value directly.
+
+\errorcode{E4322}{the affectation of a part of \errhole{} is only defined for the operator \errhole{}}
+\label{sec:codes:e4322}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}PART\_\allowbreak{}AFFECT\_\allowbreak{}OPERATOR} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A part of an array or a slice -- a range \tokennolst{a [x .. y]} or several indices \tokennolst{a [i, j]} -- was affected with an operator other than the plain one. The affectation of a part is defined for \tokennolst{=} alone.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}index\_\allowbreak{}ops/\allowbreak{}test12.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn main () {
+    let dmut a = [1, 2, 3];
+    a [0 .. 2] += [1, 1];
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4322] : the affectation of a part of mut [mut i32 ; 3us] is only defined for the operator =
+ --> test_resources/index_ops/test12.yr:(5,7)
+ 5  ~\lstbox{\textSFxi{}}~     a [0 .. 2] += [1, 1];
+    ~\lstbox{\textSFv{}}~       ^           -
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Affect each element with the compound operator, or compute the new part and affect it with \tokennolst{=}.
+
+\errorcode{E4323}{a part of \errhole{} cannot be affected from a value of type \errhole{}, an array or a slice was expected}
+\label{sec:codes:e4323}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}PART\_\allowbreak{}AFFECT\_\allowbreak{}TYPE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A part of an array or a slice -- a range \tokennolst{a [x .. y]} or several indices \tokennolst{a [i, j]} -- is affected element by element from an array or a slice of the same length. Any other value is rejected, a single value is not repeated over the part.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}index\_\allowbreak{}ops/\allowbreak{}test16.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn main () {
+    let dmut a = [1, 2, 3];
+    a [0 .. 2] = 1;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4323] : a part of mut [mut i32 ; 3us] cannot be affected from a value of type i32, an array or a slice was expected
+ --> test_resources/index_ops/test16.yr:(5,7)
+ 5  ~\lstbox{\textSFxi{}}~     a [0 .. 2] = 1;
+    ~\lstbox{\textSFv{}}~       ^          -
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Affect an array or a slice holding one value per element of the part, or affect the elements one by one.
+
+\errorcode{E4324}{a part of \errhole{} elements cannot be affected from \errhole{} elements}
+\label{sec:codes:e4324}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}PART\_\allowbreak{}AFFECT\_\allowbreak{}LENGTH} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A part of an array or a slice -- a range \tokennolst{a [x .. y]} or several indices \tokennolst{a [i, j]} -- was affected from an array or a slice of another length, both lengths being known at compile time. When one of them is only known at run-time, the lengths are compared at run-time instead, and a mismatch panics as an out of bounds access does.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}index\_\allowbreak{}ops/\allowbreak{}test9.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn main () {
+    let dmut a = [1, 2, 3];
+    a [0 .. 2] = [9, 12, 15];
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4324] : a part of 2 elements cannot be affected from 3 elements
+ --> test_resources/index_ops/test9.yr:(5,7)
+ 5  ~\lstbox{\textSFxi{}}~     a [0 .. 2] = [9, 12, 15];
+    ~\lstbox{\textSFv{}}~       ^          -
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Make the part and the affected value the same length.

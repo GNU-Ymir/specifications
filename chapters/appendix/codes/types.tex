@@ -243,31 +243,30 @@ record C {
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4172] : record or entity type test1::A has no size due to forward references
+ --> test_resources/struct/test1.yr:(3,8)
+ 3  ~\lstbox{\textSFxi{}}~ record A {
+    ~\lstbox{\textSFv{}}~        ^
+ 4  ~\lstbox{\textSFxi{}}~     let a : A;
+    ~\lstbox{\textSFv{}}~         -  note: for the field a
+    ~\lstbox{\textSFxi{}}~         ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: within type test1::A
+    ~\lstbox{\textSFxi{}}~
+    = when validating test1::A -- (test_resources/struct/test1.yr:(3,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4218] : temporary type error has no size
  --> test_resources/struct/test1.yr:(8,9)
  8  ~\lstbox{\textSFxi{}}~     let c : C;
-    ~\lstbox{\textSFv{}}~         ^
-    ~\lstbox{\textSFxi{}}~ Note : for the field c
-    ~\lstbox{\textSFxi{}}~  --> test_resources/struct/test1.yr:(8,9)
-    ~\lstbox{\textSFxi{}}~  8  ~\lstbox{\textSFxi{}}~     let c : C;
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFv{}}~         ^
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~ Note : within type test1::B
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~  --> test_resources/struct/test1.yr:(7,8)
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~  7  ~\lstbox{\textSFxi{}}~ record B {
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFv{}}~        ^
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFvii{}}~~\lstbox{\textSFx{}}~
-    ~\lstbox{\textSFxi{}}~ Note : for the field b
-    ~\lstbox{\textSFxi{}}~  --> test_resources/struct/test1.yr:(12,9)
-    ~\lstbox{\textSFxi{}}~ 12  ~\lstbox{\textSFxi{}}~     let b : B;
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFv{}}~         ^
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~ Note : within type test1::C
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~  --> test_resources/struct/test1.yr:(11,8)
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~ 11  ~\lstbox{\textSFxi{}}~ record C {
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFv{}}~        ^
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-    ~\lstbox{\textSFxi{}}~     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFvii{}}~~\lstbox{\textSFx{}}~
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFvii{}}~~\lstbox{\textSFx{}}~
+    ~\lstbox{\textSFv{}}~         ^  note: for the field c
+    ~\lstbox{\textSFxi{}}~         ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: within type test1::B
+ --> test_resources/struct/test1.yr:(12,9)
+12  ~\lstbox{\textSFxi{}}~     let b : B;
+    ~\lstbox{\textSFv{}}~         -  note: for the field b
+    ~\lstbox{\textSFxi{}}~         ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: within type test1::C
+    ~\lstbox{\textSFxi{}}~
+    = when validating test1::C -- (test_resources/struct/test1.yr:(11,8))
+    = when validating c -- (test_resources/struct/test1.yr:(8,9))
+    = when validating test1::B -- (test_resources/struct/test1.yr:(7,8))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}

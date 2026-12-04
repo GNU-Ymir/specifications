@@ -43,6 +43,8 @@ The book's chapter \textit{Variables and memory management} specifies the rules 
 \hyperref[sec:codes:e4248]{E4248} & aliasing the value of type \errhole{} to call begin and end iterator constant methods is useless & \pageref{sec:codes:e4248}\\
 \hyperref[sec:codes:e4251]{E4251} & the move has no effect & \pageref{sec:codes:e4251}\\
 \hyperref[sec:codes:e4252]{E4252} & referencing the value has no effect & \pageref{sec:codes:e4252}\\
+\hyperref[sec:codes:e4329]{E4329} & the variable \errhole{} is declared mutable but never mutated & \pageref{sec:codes:e4329}\\
+\hyperref[sec:codes:e4330]{E4330} & the variable \errhole{} is only rebound, its type \errhole{} can be \errhole{} & \pageref{sec:codes:e4330}\\
 \bottomrule
 \end{longtable}
 
@@ -968,6 +970,8 @@ Error[E4153] : x is a value iterator, and cannot be used as a lvalue
 
 Iterate by reference so the loop yields the elements themselves, or collect the new values into a result.
 
+Writing the elements an iterator borrows is not using it as an lvalue: \tokennolst{for ref mut y in ref x} is accepted when the elements of \tokennolst{x} are mutable.
+
 \errorcode{E4154}{\errhole{} is a lazy variable, and cannot be used as a lvalue}
 \label{sec:codes:e4154}
 
@@ -1073,6 +1077,8 @@ Error[E4156] : x is a value parameter, and cannot be used as a lvalue
 \subsubsection*{How to fix it}
 
 Declare the parameter \tokennolst{ref} if the caller's value has to be written, or bind the value to a local variable.
+
+Writing the elements a parameter borrows is not using it as an lvalue: \tokennolst{for ref mut x in ref values} is accepted when the elements of \tokennolst{values} are mutable, e.g. a \tokennolst{dmut values: [i32]}.
 
 \errorcode{E4157}{value of type \errhole{} is not a lvalue}
 \label{sec:codes:e4157}
@@ -1301,3 +1307,78 @@ Error[E4252] : referencing the value has no effect
 \subsubsection*{How to fix it}
 
 Drop the reference.
+
+\errorcode{E4329}{the variable \errhole{} is declared mutable but never mutated}
+\label{sec:codes:e4329}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}DECLARED\_\allowbreak{}MUT\_\allowbreak{}NOT\_\allowbreak{}MUTATED} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A local variable was declared \tokennolst{mut} or \tokennolst{dmut}, but nothing ever mutates it: it is never rebound, none of its elements is written, and it is never handed out by \tokennolst{alias}, \tokennolst{ref}, \tokennolst{\&} or \tokennolst{move}. Mutability is a permission the declaration grants, and one granted for nothing hides the variables that really change.
+
+A single reachable mutation is enough, even in one branch only. A parameter is never reported, its mutability being part of the signature, and neither is a variable initialized by a literal, that \tokennolst{mut} keeps from being folded at compile time.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}warnings/\allowbreak{}test36.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn main () {
+    let dmut c = copy [1, 2, 3];
+    c;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Warning[E4329] : the variable c is declared mutable but never mutated
+ --> test_resources/warnings/test36.yr:(11,9)
+11  ~\lstbox{\textSFxi{}}~     let dmut c = copy [1, 2, 3];
+    ~\lstbox{\textSFv{}}~         ^^^^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Remove the decorator. When the type of the variable is written with inner mutable levels (\tokennolst{let mut a : [mut i32]}), remove them as well.
+
+\errorcode{E4330}{the variable \errhole{} is only rebound, its type \errhole{} can be \errhole{}}
+\label{sec:codes:e4330}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}DECLARED\_\allowbreak{}DMUT\_\allowbreak{}NOT\_\allowbreak{}MUTATED} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A local variable was declared deeply mutable, with \tokennolst{dmut} or a type with inner mutable levels, but it is only ever rebound: none of its elements is written, and it is never handed out by \tokennolst{alias}, \tokennolst{ref}, \tokennolst{\&} or \tokennolst{move}. Rebinding needs \tokennolst{mut} alone, the levels below are mutability granted for nothing.
+
+A reference is not reported, it keeps the mutability of what it refers to.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}warnings/\allowbreak{}test36.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn main () {
+    let dmut b = copy [1, 2, 3];
+    b = copy [1];
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Warning[E4330] : the variable b is only rebound, its type mut [mut i32] can be mut [i32]
+ --> test_resources/warnings/test36.yr:(8,9)
+ 8  ~\lstbox{\textSFxi{}}~     let dmut b = copy [1, 2, 3];
+    ~\lstbox{\textSFv{}}~         ^^^^
+    ~\lstbox{\textSFxi{}}~
+    = help: declare it mut
+    ~\lstbox{\textSFxi{}}~
+ 8  -     let dmut b = copy [1, 2, 3];
+ 8  +     let mut b = copy [1, 2, 3];
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Declare the variable \tokennolst{mut} instead of \tokennolst{dmut}, or give it the type the message names.

@@ -15,11 +15,11 @@ The book's chapter \textit{Laziness} specifies the rules behind these codes.
 \hyperref[sec:codes:e4249]{E4249} & the construction of a lazy value has no effect & \pageref{sec:codes:e4249}\\
 \hyperref[sec:codes:e4291]{E4291} & yield statement is not within a generator & \pageref{sec:codes:e4291}\\
 \hyperref[sec:codes:e4292]{E4292} & a yield statement must yield a value of type \errhole{} & \pageref{sec:codes:e4292}\\
-\hyperref[sec:codes:e4293]{E4293} & cannot yield inside a try block, a catch or a scope guard & \pageref{sec:codes:e4293}\\
+\hyperref[sec:codes:e4293]{E4293} & cannot \errhole{} inside a try block, a catch or a scope guard & \pageref{sec:codes:e4293}\\
 \hyperref[sec:codes:e4294]{E4294} & a generator cannot return a value, its values are yielded & \pageref{sec:codes:e4294}\\
 \hyperref[sec:codes:e4295]{E4295} & a generator cannot throw exceptions & \pageref{sec:codes:e4295}\\
-\hyperref[sec:codes:e4296]{E4296} & the parameter \errhole{} of a generator cannot be declared \errhole{} & \pageref{sec:codes:e4296}\\
-\hyperref[sec:codes:e4297]{E4297} & a generator cannot hold a value of type \errhole{}, which has a destructor & \pageref{sec:codes:e4297}\\
+\hyperref[sec:codes:e4296]{E4296} & the parameter \errhole{} of a generator or an async cannot be declared \errhole{} & \pageref{sec:codes:e4296}\\
+\hyperref[sec:codes:e4297]{E4297} & a generator or an async cannot hold a value of type \errhole{}, which has a destructor & \pageref{sec:codes:e4297}\\
 \hyperref[sec:codes:e4299]{E4299} & yield in expects a generator, not a value of type \errhole{} & \pageref{sec:codes:e4299}\\
 \hyperref[sec:codes:e4300]{E4300} & copying a generator comprehension has no effect & \pageref{sec:codes:e4300}\\
 \hyperref[sec:codes:e4301]{E4301} & cannot \errhole{} out of the element of a generator comprehension & \pageref{sec:codes:e4301}\\
@@ -243,14 +243,16 @@ Error[E4292] : a yield statement must yield a value of type i32
 
 Give the \tokennolst{yield} a value. To end the generator early, use \tokennolst{return;}.
 
-\errorcode{E4293}{cannot yield inside a try block, a catch or a scope guard}
+\errorcode{E4293}{cannot \errhole{} inside a try block, a catch or a scope guard}
 \label{sec:codes:e4293}
 
-Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}YIELD\_\allowbreak{}PROTECTED\_\allowbreak{}REGION} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+where \tokennolst{\textless{}\textgreater{}} stands for a value the diagnostic fills in: \tokennolst{yield} or \tokennolst{await}.
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}SUSPEND\_\allowbreak{}PROTECTED\_\allowbreak{}REGION} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
 
 \subsubsection*{What it means}
 
-A generator is suspended at each \tokennolst{yield} and resumed by a jump back to it. A jump cannot re-enter a try block, a catch or a block guarded by a scope guard, as the handler of the region would not be installed again.
+A generator is suspended at each \tokennolst{yield}, and an async at each \tokennolst{await}, and both are resumed by a jump back to it. A jump cannot re-enter a try block, a catch or a block guarded by a scope guard, as the handler of the region would not be installed again.
 
 \subsubsection*{Example}
 
@@ -294,7 +296,7 @@ Error[E4293] : cannot yield inside a try block, a catch or a scope guard
 
 \subsubsection*{How to fix it}
 
-Move the \tokennolst{yield} out of the protected region, storing what it yields in a variable of the generator.
+Move the \tokennolst{yield} or the \tokennolst{await} out of the protected region, storing what it yields, or what it awaits, in a variable of the generator or of the async.
 
 \errorcode{E4294}{a generator cannot return a value, its values are yielded}
 \label{sec:codes:e4294}
@@ -374,14 +376,14 @@ Error[E4295] : a generator cannot throw exceptions
 
 Catch the exceptions inside the generator, outside of the region of any \tokennolst{yield}, cf. \hyperref[sec:codes:e4293]{E4293}.
 
-\errorcode{E4296}{the parameter \errhole{} of a generator cannot be declared \errhole{}}
+\errorcode{E4296}{the parameter \errhole{} of a generator or an async cannot be declared \errhole{}}
 \label{sec:codes:e4296}
 
 Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}GENERATOR\_\allowbreak{}PARAM} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
 
 \subsubsection*{What it means}
 
-The parameters of a generator are stored in its frame, which outlives the call creating it. A \tokennolst{ref} or \tokennolst{lazy} parameter refers to the frame of the caller, that may be gone when the generator is resumed. This applies to generator methods as well; the \tokennolst{self} of a record generator is copied into its frame, so a \tokennolst{mut self}, whose changes the caller would never see, is rejected.
+The parameters of a generator or an async are stored in its frame, which outlives the call creating it. A \tokennolst{ref} or \tokennolst{lazy} parameter refers to the frame of the caller, that may be gone when the generator is resumed. This applies to generator and async methods as well; the \tokennolst{self} of a record generator or async is copied into its frame, so a \tokennolst{mut self}, whose changes the caller would never see, is rejected. The parameters of an async lambda (\tokennolst{async |ref x: i32| =\textgreater{} x}) are rejected the same way.
 
 \subsubsection*{Example}
 
@@ -396,7 +398,7 @@ yield gen (ref x: i32)-> i32 {
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E4296] : the parameter x of a generator cannot be declared ref
+Error[E4296] : the parameter x of a generator or an async cannot be declared ref
  --> test_resources/generators/test12.yr:(2,16)
  2  ~\lstbox{\textSFxi{}}~ yield gen (ref x: i32)-> i32 {
     ~\lstbox{\textSFv{}}~                ^
@@ -409,14 +411,14 @@ Error[E4296] : the parameter x of a generator cannot be declared ref
 
 Take the parameter by value.
 
-\errorcode{E4297}{a generator cannot hold a value of type \errhole{}, which has a destructor}
+\errorcode{E4297}{a generator or an async cannot hold a value of type \errhole{}, which has a destructor}
 \label{sec:codes:e4297}
 
 Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}GENERATOR\_\allowbreak{}MOVABLE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
 
 \subsubsection*{What it means}
 
-A generator can be abandoned while suspended, and its frame is then collected without its pending destructors ever running. A value whose type has a destructor cannot be held by a generator for that reason. This includes the \tokennolst{self} of a generator method, so an entity with a destructor cannot take the default generator method of a trait.
+A generator or an async can be abandoned while suspended, and its frame is then collected without its pending destructors ever running. A value whose type has a destructor cannot be held by a generator or an async for that reason. This includes the \tokennolst{self} of a generator or an async method, so an entity with a destructor cannot take the default generator or async method of a trait, and the parameters and locals of an async lambda.
 
 \subsubsection*{Example}
 
@@ -438,7 +440,7 @@ yield gen ()-> i32 {
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E4297] : a generator cannot hold a value of type mut test15::Handle, which has a destructor
+Error[E4297] : a generator or an async cannot hold a value of type mut test15::Handle, which has a destructor
  --> test_resources/generators/test15.yr:(9,20)
  9  ~\lstbox{\textSFxi{}}~     let h = Handle ();
     ~\lstbox{\textSFv{}}~                    ^
@@ -449,7 +451,7 @@ Error[E4297] : a generator cannot hold a value of type mut test15::Handle, which
 
 \subsubsection*{How to fix it}
 
-Hold the value in the consumer of the generator, and pass the generator what it needs from it.
+Hold the value in the consumer of the generator or the driver of the async, and pass it what it needs from it.
 
 \errorcode{E4299}{yield in expects a generator, not a value of type \errhole{}}
 \label{sec:codes:e4299}

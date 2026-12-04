@@ -26,6 +26,10 @@
 \hyperref[sec:codes:e4271]{E4271} & template specialization expected a type not the value \errhole{} & \pageref{sec:codes:e4271}\\
 \hyperref[sec:codes:e4305]{E4305} & \_\_pragma \errhole{} is not enclosed in a \errhole{} & \pageref{sec:codes:e4305}\\
 \hyperref[sec:codes:e4316]{E4316} & \errhole{} is not an enum type & \pageref{sec:codes:e4316}\\
+\hyperref[sec:codes:e4354]{E4354} & the value \errhole{} of type \errhole{} cannot be the value of a template parameter & \pageref{sec:codes:e4354}\\
+\hyperref[sec:codes:e4364]{E4364} & the compile-time execution throws an exception of type \errhole{} & \pageref{sec:codes:e4364}\\
+\hyperref[sec:codes:e4365]{E4365} & the compile-time execution exceeds its limit of \errhole{} & \pageref{sec:codes:e4365}\\
+\hyperref[sec:codes:e4366]{E4366} & the compile-time execution panics & \pageref{sec:codes:e4366}\\
 \bottomrule
 \end{longtable}
 
@@ -610,6 +614,8 @@ Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbrea
 
 A value is needed at compile time and is only known at run time.
 
+When the value calls functions, the compiler executes them to compute it. A function that reaches what cannot be executed at compile time -- an external function, a variable only known at run time, a pointer -- leaves the value unknown, a note pointing at what stopped the execution.
+
 \subsubsection*{Example}
 
 \textit{test\_\allowbreak{}resources/\allowbreak{}regressions/\allowbreak{}cte\_\allowbreak{}if\_\allowbreak{}else\_\allowbreak{}if\_\allowbreak{}chain/\allowbreak{}test1.yr}:
@@ -947,3 +953,174 @@ Error[E4226] : the call operator is not defined for test64::keep {enum T}(x: T)-
 \subsubsection*{How to fix it}
 
 Pass an enumeration, or drop the \tokennolst{enum} constraint when the parameter is meant to accept any type.
+
+\errorcode{E4354}{the value \errhole{} of type \errhole{} cannot be the value of a template parameter}
+\label{sec:codes:e4354}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}TEMPLATE\_\allowbreak{}VALUE\_\allowbreak{}NOT\_\allowbreak{}MANGLEABLE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The value of a template parameter, or of the parameter of a tag, is part of the name of every symbol instantiated from it, so two instances binding different values never share a symbol. A compile-time value is accepted only when that name can be built from it: a scalar, a string, and a tuple, an array, a range, an option or a structure literal made of such values, an enum field, a null pointer or a function. A value holding a slice that is not a string, such as the type info of a type, has no such name.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}tag/\allowbreak{}test82.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// The type info of a type holds a slice, which has no mangling, it cannot be the argument of a tag
+
+in test82;
+
+use core::types::info;
+
+tag t (info: TypeInfo) {
+    pub self {class C} () {}
+}
+
+#[t (i32::typeinfo)]
+class A {
+    pub self () {}
+}
+
+fn main () {}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4354] : the value (typeid-> core::types::info::TypeIDs::SIGNED_INT, size-> 4u32, inner-> copy ([]), name-> "i32"s8) of type core::types::info::TypeInfo cannot be the value of a template parameter
+ --> test_resources/tag/test82.yr:(11,9)
+11  ~\lstbox{\textSFxi{}}~ #[t (i32::typeinfo)]
+    ~\lstbox{\textSFv{}}~         ^^  note: for parameter info: core::types::info::TypeInfo
+    ~\lstbox{\textSFxi{}}~
+    = when validating test82::A -- (test_resources/tag/test82.yr:(12,7))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Pass the parts of the value that are needed, such as the name or the size of the type info, or pass the type itself as a type parameter.
+
+\errorcode{E4364}{the compile-time execution throws an exception of type \errhole{}}
+\label{sec:codes:e4364}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}CTE\_\allowbreak{}EXEC\_\allowbreak{}EXCEPTION} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A value needed at compile time calls a function, which the compiler executed to compute the value, and the execution threw an exception that nothing caught. The note points at the \tokennolst{throw} that raised it. At run time the same call would throw the same exception.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}cte\_\allowbreak{}exec/\allowbreak{}test2.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn overflow () {
+    let _ = cte ("256").to!{u8} ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4364] : the compile-time execution throws an exception of type std::conv::errors::CastFailure
+ --> test_resources/cte_exec/test2.yr:(7,33)
+ 7  ~\lstbox{\textSFxi{}}~     let _ = cte ("256").to!{u8} ();
+    ~\lstbox{\textSFv{}}~                                 ^
+ --> std/conv.yr:(1020,17)
+1020 ~\lstbox{\textSFxi{}}~                 throw copy CastFailure(T::typeinfo, [U]::typeinfo);
+     ~\lstbox{\textSFv{}}~                 -----  note: here
+     ~\lstbox{\textSFxi{}}~
+     = when validating test2::overflow -- (test_resources/cte_exec/test2.yr:(6,4))
+     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Give the call arguments it accepts, \tokennolst{("255").to!\{u8\} ()}, or catch the exception inside the executed function and return a value instead.
+
+\errorcode{E4365}{the compile-time execution exceeds its limit of \errhole{}}
+\label{sec:codes:e4365}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}CTE\_\allowbreak{}EXEC\_\allowbreak{}LIMIT} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A value needed at compile time calls a function, which the compiler executed to compute the value, and the execution evaluated more values, or nested more calls, than a compile-time execution is allowed to. The limit protects the compilation against code that does not terminate; the note points at where the execution was when it reached it.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}cte\_\allowbreak{}exec/\allowbreak{}test7.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn forever ()-> i32 {
+    let mut i = 0us;
+    loop {
+        i = i + 1us;
+        if (i == 0us) break;
+    }
+    cast!i32 (i)
+}
+
+fn loops () {
+    cte assert (forever () == 0);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4365] : the compile-time execution exceeds its limit of 100000 steps
+ --> test_resources/cte_exec/test7.yr:(18,28)
+18  ~\lstbox{\textSFxi{}}~     cte assert (forever () == 0);
+    ~\lstbox{\textSFv{}}~                            ^^
+ --> test_resources/cte_exec/test7.yr:(8,9)
+ 8  ~\lstbox{\textSFxi{}}~         if (i == 0us) break;
+    ~\lstbox{\textSFv{}}~         --  note: here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test7::loops -- (test_resources/cte_exec/test7.yr:(17,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Make sure the executed function terminates on the given arguments, or compute the value at run time.
+
+\errorcode{E4366}{the compile-time execution panics}
+\label{sec:codes:e4366}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}CTE\_\allowbreak{}EXEC\_\allowbreak{}PANIC} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A value needed at compile time calls a function, which the compiler executed to compute the value, and the execution reached a panic: an explicit \tokennolst{panic}, or a check of the generated code, such as an index out of the bounds of a slice. The note points at it.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}cte\_\allowbreak{}exec/\allowbreak{}test8.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn at (s: [c8], i: usize)-> c8 {
+    s [i]
+}
+
+fn outOfBounds () {
+    cte assert (at ("abc", 5us) == 'a');
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4366] : the compile-time execution panics
+ --> test_resources/cte_exec/test8.yr:(15,33)
+15  ~\lstbox{\textSFxi{}}~     cte assert (at ("abc", 5us) == 'a');
+    ~\lstbox{\textSFv{}}~                                 ^^
+ --> test_resources/cte_exec/test8.yr:(7,7)
+ 7  ~\lstbox{\textSFxi{}}~     s [i]
+    ~\lstbox{\textSFv{}}~       -  note: here
+    ~\lstbox{\textSFxi{}}~
+    = when validating test8::outOfBounds -- (test_resources/cte_exec/test8.yr:(14,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Give the call arguments it accepts.

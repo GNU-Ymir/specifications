@@ -155,7 +155,7 @@ A name used in a declaration resolves to nothing: no symbol of that name is visi
 in foo;
 use std::io;
 
-mod bar;
+mod ::bar;
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
@@ -304,17 +304,6 @@ Error[E4058] : external global variable cannot be declared with a value
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test102.yr:(2,19))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test102::X has errors
- --> test_resources/diagnostics/test102.yr:(5,13)
- 5  ~\lstbox{\textSFxi{}}~     let _ = X;
-    ~\lstbox{\textSFv{}}~             ^
- --> test_resources/diagnostics/test102.yr:(2,19)
- 2  ~\lstbox{\textSFxi{}}~ extern (C) static X : i32 = 1;
-    ~\lstbox{\textSFv{}}~                   -  error: external global variable cannot be declared with a value
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test102.yr:(2,19))
-    = when validating test102::main -- (test_resources/diagnostics/test102.yr:(4,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -341,24 +330,13 @@ def V = A;
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E4104] : symbol test9::V has errors
- --> test_resources/aka/test9.yr:(1,9)
+Error[E4068] : the name alias test9::A cannot be validated due to forward reference
+ --> test_resources/aka/test9.yr:(1,5)
  1  ~\lstbox{\textSFxi{}}~ def A = V;
-    ~\lstbox{\textSFv{}}~     -   ^  error: the name alias test9::A cannot be validated due to forward reference
- 2  ~\lstbox{\textSFxi{}}~ def V = A;
-    ~\lstbox{\textSFv{}}~         -  error: symbol test9::A has errors
+    ~\lstbox{\textSFv{}}~     ^
     ~\lstbox{\textSFxi{}}~
     = when validating test9::V -- (test_resources/aka/test9.yr:(2,5))
     = when validating test9::A -- (test_resources/aka/test9.yr:(1,5))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test9::A has errors
- --> test_resources/aka/test9.yr:(2,9)
- 1  ~\lstbox{\textSFxi{}}~ def A = V;
-    ~\lstbox{\textSFv{}}~     -  error: the name alias test9::A cannot be validated due to forward reference
- 2  ~\lstbox{\textSFxi{}}~ def V = A;
-    ~\lstbox{\textSFv{}}~         ^
-    ~\lstbox{\textSFxi{}}~
-    = when validating test9::V -- (test_resources/aka/test9.yr:(2,5))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -391,40 +369,13 @@ fn main () {
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E4104] : symbol test135::Y has errors
- --> test_resources/diagnostics/test135.yr:(2,16)
- 2  ~\lstbox{\textSFxi{}}~ lazy X : i32 = Y;
-    ~\lstbox{\textSFv{}}~      -         ^  error: the type cannot be validated due to forward reference
- 3  ~\lstbox{\textSFxi{}}~ lazy Y : i32 = X;
-    ~\lstbox{\textSFv{}}~                -  error: symbol test135::X has errors
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test135.yr:(3,6))
-    = when validating -- (test_resources/diagnostics/test135.yr:(2,6))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test135::X has errors
- --> test_resources/diagnostics/test135.yr:(3,16)
- 2  ~\lstbox{\textSFxi{}}~ lazy X : i32 = Y;
-    ~\lstbox{\textSFv{}}~      -  error: the type cannot be validated due to forward reference
- 3  ~\lstbox{\textSFxi{}}~ lazy Y : i32 = X;
-    ~\lstbox{\textSFv{}}~                ^
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test135.yr:(3,6))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test135::X has errors
- --> test_resources/diagnostics/test135.yr:(6,13)
- 6  ~\lstbox{\textSFxi{}}~     let _ = X;
-    ~\lstbox{\textSFv{}}~             ^
+Error[E4069] : the type cannot be validated due to forward reference
  --> test_resources/diagnostics/test135.yr:(2,6)
  2  ~\lstbox{\textSFxi{}}~ lazy X : i32 = Y;
-    ~\lstbox{\textSFv{}}~      -         -
-    ~\lstbox{\textSFxi{}}~      ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ error: the type cannot be validated due to forward reference
-    ~\lstbox{\textSFxi{}}~                ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ error: symbol test135::Y has errors
- 3  ~\lstbox{\textSFxi{}}~ lazy Y : i32 = X;
-    ~\lstbox{\textSFv{}}~                -  error: symbol test135::X has errors
+    ~\lstbox{\textSFv{}}~      ^
     ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test135.yr:(3,6))
-    = when validating -- (test_resources/diagnostics/test135.yr:(2,6))
-    = when validating test135::main -- (test_resources/diagnostics/test135.yr:(5,4))
+    = when validating test135::Y -- (test_resources/diagnostics/test135.yr:(3,6))
+    = when validating test135::X -- (test_resources/diagnostics/test135.yr:(2,6))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -460,17 +411,6 @@ Error[E4080] : local global variable must be declared with a value
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test38.yr:(1,6))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test38::X has errors
- --> test_resources/diagnostics/test38.yr:(3,14)
- 1  ~\lstbox{\textSFxi{}}~ lazy X : i32;
-    ~\lstbox{\textSFv{}}~ ----  error: local global variable must be declared with a value
- 2  ~\lstbox{\textSFxi{}}~
- 3  ~\lstbox{\textSFxi{}}~ fn main () { X; }
-    ~\lstbox{\textSFv{}}~              ^
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test38.yr:(1,6))
-    = when validating test38::main -- (test_resources/diagnostics/test38.yr:(3,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
@@ -484,7 +424,9 @@ Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbrea
 
 \subsubsection*{What it means}
 
-A symbol this code uses could not be validated, so the compiler cannot say anything about the use. The error on the symbol itself is reported under this one.
+A symbol this code uses could not be validated, so the compiler cannot say anything about the use.
+
+It is never printed on its own: the error on the symbol is reported instead, once, whatever the number of uses reaching it. The uses it went through are the \tokennolst{when validating} lines under that error. A language server client still receives it at each use.
 
 \subsubsection*{Example}
 
@@ -496,25 +438,16 @@ def A = V;
 def V = A;
 \end{lstlisting}
 
+The use of \tokennolst{V} by \tokennolst{A} and of \tokennolst{A} by \tokennolst{V} both raise this error, which is reported as the failure under them:
+
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E4104] : symbol test9::V has errors
- --> test_resources/aka/test9.yr:(1,9)
+Error[E4068] : the name alias test9::A cannot be validated due to forward reference
+ --> test_resources/aka/test9.yr:(1,5)
  1  ~\lstbox{\textSFxi{}}~ def A = V;
-    ~\lstbox{\textSFv{}}~     -   ^  error: the name alias test9::A cannot be validated due to forward reference
- 2  ~\lstbox{\textSFxi{}}~ def V = A;
-    ~\lstbox{\textSFv{}}~         -  error: symbol test9::A has errors
+    ~\lstbox{\textSFv{}}~     ^
     ~\lstbox{\textSFxi{}}~
     = when validating test9::V -- (test_resources/aka/test9.yr:(2,5))
     = when validating test9::A -- (test_resources/aka/test9.yr:(1,5))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test9::A has errors
- --> test_resources/aka/test9.yr:(2,9)
- 1  ~\lstbox{\textSFxi{}}~ def A = V;
-    ~\lstbox{\textSFv{}}~     -  error: the name alias test9::A cannot be validated due to forward reference
- 2  ~\lstbox{\textSFxi{}}~ def V = A;
-    ~\lstbox{\textSFv{}}~         ^
-    ~\lstbox{\textSFxi{}}~
-    = when validating test9::V -- (test_resources/aka/test9.yr:(2,5))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
@@ -686,8 +619,8 @@ A name designates several symbols, and each of them was rejected as a value -- a
 %% check: skip
 \begin{lstlisting}[style=coloredverbatimError]
 // two imported traits of the same name, used as a value
-mod a;
-mod b;
+mod ::a;
+mod ::b;
 
 use test142::a;
 use test142::b;

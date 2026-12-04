@@ -19,6 +19,7 @@ The book's chapter \textit{Native scalar types} specifies the rules behind these
 \hyperref[sec:codes:e4230]{E4230} & undefined escape sequence & \pageref{sec:codes:e4230}\\
 \hyperref[sec:codes:e4264]{E4264} & unterminated escape sequence & \pageref{sec:codes:e4264}\\
 \hyperref[sec:codes:e4265]{E4265} & unterminated interpolation, missing closing \} & \pageref{sec:codes:e4265}\\
+\hyperref[sec:codes:e4363]{E4363} & shift count \errhole{} is out of range for type \errhole{}, it must be in [0, \errhole{}) & \pageref{sec:codes:e4363}\\
 \bottomrule
 \end{longtable}
 
@@ -380,3 +381,37 @@ Error[E4265] : unterminated interpolation, missing closing }
 \subsubsection*{How to fix it}
 
 Add the closing brace.
+
+\errorcode{E4363}{shift count \errhole{} is out of range for type \errhole{}, it must be in [0, \errhole{})}
+\label{sec:codes:e4363}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}SHIFT\_\allowbreak{}OUT\_\allowbreak{}OF\_\allowbreak{}RANGE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A shift \tokennolst{\textless{}\textless{}} or \tokennolst{\textgreater{}\textgreater{}} the compiler could compute has a count that is negative, or not smaller than the width in bits of the shifted type. The generated code gives such a shift no defined result, so the compiler refuses to fold it.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}cte/\allowbreak{}test10.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn left () {
+    cte assert ((1u32 << 32u32) == 0u32);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4363] : shift count 32 is out of range for type u32, it must be in [0, 32)
+ --> test_resources/cte/test10.yr:(5,23)
+ 5  ~\lstbox{\textSFxi{}}~     cte assert ((1u32 << 32u32) == 0u32);
+    ~\lstbox{\textSFv{}}~                       ^^
+    ~\lstbox{\textSFxi{}}~
+    = when validating test10::left -- (test_resources/cte/test10.yr:(4,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Shift by a count in the width of the type, or widen the shifted value first, \tokennolst{cast!u64 (1u32) \textless{}\textless{} 32u64}.

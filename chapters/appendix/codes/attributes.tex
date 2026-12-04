@@ -17,6 +17,8 @@
 \hyperref[sec:codes:e3026]{E3026} & custom attribute \errhole{} may only be applied to records & \pageref{sec:codes:e3026}\\
 \hyperref[sec:codes:e3035]{E3035} & a ctor cannot be both no\_move and only\_move & \pageref{sec:codes:e3035}\\
 \hyperref[sec:codes:e3036]{E3036} & custom attribute \errhole{} may only be applied to the ctor of an entity & \pageref{sec:codes:e3036}\\
+\hyperref[sec:codes:e3041]{E3041} & custom attribute \errhole{} is not valid on modules & \pageref{sec:codes:e3041}\\
+\hyperref[sec:codes:e3042]{E3042} & custom attribute \errhole{} is not valid on entities & \pageref{sec:codes:e3042}\\
 \hyperref[sec:codes:e4041]{E4041} & decorator is not applicable on inner types, already deeply mutable & \pageref{sec:codes:e4041}\\
 \hyperref[sec:codes:e4240]{E4240} & decorator \errhole{} is not applicable in that context & \pageref{sec:codes:e4240}\\
 \bottomrule
@@ -237,19 +239,6 @@ Error[E3024] : custom attribute packed is not valid on template methods
     ~\lstbox{\textSFxi{}}~
     = when validating -- (test_resources/diagnostics/test13.yr:(1,7))
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-Error[E4104] : symbol test13::Foo has errors
- --> test_resources/diagnostics/test13.yr:(6,27)
- 6  ~\lstbox{\textSFxi{}}~ fn main () { let f = copy Foo (); f.bar (1); }
-    ~\lstbox{\textSFv{}}~                           ^^^
- --> test_resources/diagnostics/test13.yr:(3,6)
- 3  ~\lstbox{\textSFxi{}}~     @packed pub fn bar {T} (self, x: T)-> T { x }
-    ~\lstbox{\textSFv{}}~      ------     --
-    ~\lstbox{\textSFxi{}}~           ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ error: custom attribute packed is not valid on template methods
-    ~\lstbox{\textSFxi{}}~                  ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~ note: declared here
-    ~\lstbox{\textSFxi{}}~
-    = when validating -- (test_resources/diagnostics/test13.yr:(1,7))
-    = when validating test13::main -- (test_resources/diagnostics/test13.yr:(6,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 Error[E4224] : undefined operator . for types error and bar
  --> test_resources/diagnostics/test13.yr:(6,36)
  6  ~\lstbox{\textSFxi{}}~ fn main () { let f = copy Foo (); f.bar (1); }
@@ -408,6 +397,89 @@ Error[E3036] : custom attribute no_move may only be applied to the ctor of an en
 \subsubsection*{How to fix it}
 
 Drop the attribute, or make the type an \tokennolst{entity} if it is meant to own a resource that is moved rather than copied.
+
+\errorcode{E3041}{custom attribute \errhole{} is not valid on modules}
+\label{sec:codes:e3041}
+
+Raised during \textbf{declaration}, from \texttt{DeclareErrorMessage::\allowbreak{}UNDEFINED\_\allowbreak{}ATTRIBUTE\_\allowbreak{}FOR\_\allowbreak{}MODULE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}declarator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A custom attribute was applied to a module declared in its parent, and the attribute does not accept modules. \tokennolst{@companion} is the only attribute a module takes.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}companion/\allowbreak{}test12.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+in test12;
+
+class X {
+    pub self () {}
+}
+
+@final
+mod X {
+}
+
+fn main () {
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E3041] : custom attribute final is not valid on modules
+ --> test_resources/companion/test12.yr:(7,2)
+ 7  ~\lstbox{\textSFxi{}}~ @final
+    ~\lstbox{\textSFv{}}~  ^^^^^
+ 8  ~\lstbox{\textSFxi{}}~ mod X {
+    ~\lstbox{\textSFv{}}~ ---
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Remove the attribute, or apply it to a declaration it accepts. The declarations an attribute accepts are stated where the attribute itself is declared.
+
+\errorcode{E3042}{custom attribute \errhole{} is not valid on entities}
+\label{sec:codes:e3042}
+
+Raised during \textbf{declaration}, from \texttt{DeclareErrorMessage::\allowbreak{}UNDEFINED\_\allowbreak{}ATTRIBUTE\_\allowbreak{}FOR\_\allowbreak{}ENTITY} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}declarator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A custom attribute was applied to an entity. No attribute applies to an entity itself, only to its constructors (\tokennolst{@no\_move}, \tokennolst{@only\_move}).
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test159.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// no attribute applies to an entity
+@thread
+entity A {
+    pub self () {}
+}
+
+fn main () {
+    let _ = A ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E3042] : custom attribute thread is not valid on entities
+ --> test_resources/diagnostics/test159.yr:(2,2)
+ 2  ~\lstbox{\textSFxi{}}~ @thread
+    ~\lstbox{\textSFv{}}~  ^^^^^^
+ 3  ~\lstbox{\textSFxi{}}~ entity A {
+    ~\lstbox{\textSFv{}}~ ------
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Remove the attribute, or move it onto the constructor of the entity when it is one a constructor accepts.
 
 \errorcode{E4041}{decorator is not applicable on inner types, already deeply mutable}
 \label{sec:codes:e4041}

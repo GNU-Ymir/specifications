@@ -9,10 +9,11 @@ The book's chapter \textit{Global constructions} specifies the rules behind thes
 
 \begin{longtable}{@{}l p{0.78\linewidth} r@{}}
 \toprule Code & Message & Page\\ \midrule \endhead
-\hyperref[sec:codes:e3002]{E3002} & module is ambiguously defined in both \errhole{} and \errhole{} & \pageref{sec:codes:e3002}\\
+\hyperref[sec:codes:e2019]{E2019} & module \errhole{} is declared neither a child nor a sibling & \pageref{sec:codes:e2019}\\
+\hyperref[sec:codes:e2022]{E2022} & a protection applies to the name of a use, but this use binds none & \pageref{sec:codes:e2022}\\
+\hyperref[sec:codes:e2023]{E2023} & a public use binds its name to a single path, neither a brace group nor a wildcard & \pageref{sec:codes:e2023}\\
 \hyperref[sec:codes:e3009]{E3009} & core module is malformed & \pageref{sec:codes:e3009}\\
 \hyperref[sec:codes:e3012]{E3012} & no module named \errhole{} found inside module \errhole{} & \pageref{sec:codes:e3012}\\
-\hyperref[sec:codes:e3013]{E3013} & module should be located in \errhole{} or \errhole{}, but no such file exists or access is denied & \pageref{sec:codes:e3013}\\
 \hyperref[sec:codes:e3014]{E3014} & module should be located in \errhole{}, but no such file exists or access is denied & \pageref{sec:codes:e3014}\\
 \hyperref[sec:codes:e3016]{E3016} & \errhole{} is private in this context & \pageref{sec:codes:e3016}\\
 \hyperref[sec:codes:e3017]{E3017} & the \errhole{} module is imported implicitly; an explicit use is unnecessary & \pageref{sec:codes:e3017}\\
@@ -21,18 +22,24 @@ The book's chapter \textit{Global constructions} specifies the rules behind thes
 \hyperref[sec:codes:e3038]{E3038} & no symbol is resolved through the use of \errhole{} & \pageref{sec:codes:e3038}\\
 \hyperref[sec:codes:e3039]{E3039} & only \errhole{} is resolved through the use of \errhole{} & \pageref{sec:codes:e3039}\\
 \hyperref[sec:codes:e4116]{E4116} & core module is malformed & \pageref{sec:codes:e4116}\\
-\hyperref[sec:codes:e4282]{E4282} & not supported in version ymir \errhole{} & \pageref{sec:codes:e4282}\\
 \bottomrule
 \end{longtable}
 
-\errorcode{E3002}{module is ambiguously defined in both \errhole{} and \errhole{}}
-\label{sec:codes:e3002}
+\errorcode{E2019}{module \errhole{} is declared neither a child nor a sibling}
+\label{sec:codes:e2019}
 
-Raised during \textbf{declaration}, from \texttt{DeclareErrorMessage::\allowbreak{}CONFLICT\_\allowbreak{}MODULES} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}declarator/\allowbreak{}errors.yr}).
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}MOD\_\allowbreak{}WITHOUT\_\allowbreak{}ROOT} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
 
 \subsubsection*{What it means}
 
-Two files claim to define the same module, so an import of that module has no single answer. Both paths are reported.
+A \tokennolst{mod} declaring a module defined in another file says where that file is through the root in front of its name:
+
+\begin{itemize}
+\item \tokennolst{mod ::name;} is a \textbf{child}: \tokennolst{name.yr} in the directory named after the declaring module, \textit{foo/\allowbreak{}name.yr} for a declaration in \tokennolst{foo.yr};
+\item \tokennolst{mod .name;} is a \textbf{sibling}: \tokennolst{name.yr} next to the declaring file.
+\end{itemize}
+
+A \tokennolst{mod name;} without a root is refused. It used to look for both files, so what it declared depended on the files present on the disk rather than on the source.
 
 \subsubsection*{Example}
 
@@ -40,23 +47,106 @@ Two files claim to define the same module, so an import of that module has no si
 
 %% check: skip
 \begin{lstlisting}[style=coloredverbatimError]
-// a module found both next to the importing file and in its directory
-mod dup;
+// a module declared neither a child nor a sibling
+mod helper;
 
 fn main () {}
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E3002] : module is ambiguously defined in both /bootstrap/test_resources/diagnostics/test93/dup.yr and /bootstrap/test_resources/diagnostics/dup.yr
+Error[E2019] : module helper is declared neither a child nor a sibling
  --> test_resources/diagnostics/test93.yr:(2,5)
- 2  ~\lstbox{\textSFxi{}}~ mod dup;
+ 2  ~\lstbox{\textSFxi{}}~ mod helper;
+    ~\lstbox{\textSFv{}}~     ^^^^^^  note: write mod ::helper; for the file in the directory named after this module, or mod .helper; for the file next to this one
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the root of the file the module is in: \tokennolst{mod .helper;} for \tokennolst{helper.yr} next to the declaring file, \tokennolst{mod ::helper;} for \textit{test93/\allowbreak{}helper.yr}. The submodules a \tokennolst{\_\_lib\_\_.yr} declares are next to it, so they are siblings:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+in __lib__;
+
+pub mod .std;
+pub mod .core;
+\end{lstlisting}
+
+\errorcode{E2022}{a protection applies to the name of a use, but this use binds none}
+\label{sec:codes:e2022}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}UNNAMED\_\allowbreak{}PROTECTED\_\allowbreak{}USE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A \tokennolst{use} written under \tokennolst{pub} or \tokennolst{prv}, alone or inside a \tokennolst{pub \{ ... \}} block, binds no name. The protection of a \tokennolst{use} applies to the name it binds: a public named use exports that name as a member of its module. An unnamed \tokennolst{use} only imports the contents of a module into the scope that writes it, which is never exported, so there is nothing for the protection to apply to.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test171.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// a protection written on top of a use that binds no name
+mod A {
+    pub fn foo ()-> i32 { 12 }
+}
+
+pub use A;
+
+fn main () {}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2022] : a protection applies to the name of a use, but this use binds none
+ --> test_resources/diagnostics/test171.yr:(6,5)
+ 6  ~\lstbox{\textSFxi{}}~ pub use A;
     ~\lstbox{\textSFv{}}~     ^^^
     ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
 \end{lstlisting}
 
 \subsubsection*{How to fix it}
 
-Remove or rename one of them. This most often comes from the same package being reachable twice through the include path, once directly and once through a dependency.
+To export what the path resolves to, bind it to a name, \tokennolst{pub use X = A;}. To only import it, drop the protection.
+
+\errorcode{E2023}{a public use binds its name to a single path, neither a brace group nor a wildcard}
+\label{sec:codes:e2023}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}PUBLIC\_\allowbreak{}USE\_\allowbreak{}GROUP} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A public named use exports its name as a member of its module, bound to every symbol its path ends on. That name binds a single path: a brace group or a trailing \tokennolst{\_} would export the union of several modules under one name, which a reader of the module using it could not trace back. A private named use is not restricted this way.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test172.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// a public use binding its name to a brace group
+mod A {
+    pub mod B {}
+    pub mod C {}
+}
+
+pub use X = A::{B, C};
+
+fn main () {}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2023] : a public use binds its name to a single path, neither a brace group nor a wildcard
+ --> test_resources/diagnostics/test172.yr:(7,9)
+ 7  ~\lstbox{\textSFxi{}}~ pub use X = A::{B, C};
+    ~\lstbox{\textSFv{}}~         ^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Export each path under a name of its own, \tokennolst{pub use B = A::B;} and \tokennolst{pub use C = A::C;}.
 
 \errorcode{E3009}{core module is malformed}
 \label{sec:codes:e3009}
@@ -103,38 +193,7 @@ Error[E3012] : no module named nosuchmodulehere found inside module std
 
 Check the spelling and the path of the import. A module that exists on disk but is not reachable this way is usually a package-root problem: the include path has to contain the directory the package root sits in.
 
-\errorcode{E3013}{module should be located in \errhole{} or \errhole{}, but no such file exists or access is denied}
-\label{sec:codes:e3013}
-
-Raised during \textbf{declaration}, from \texttt{DeclareErrorMessage::\allowbreak{}NO\_\allowbreak{}SUCH\_\allowbreak{}FILE} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}declarator/\allowbreak{}errors.yr}).
-
-\subsubsection*{What it means}
-
-A module was imported but no file defines it. The compiler reports both file paths it would have accepted -- the directory form and the plain file form.
-
-\subsubsection*{Example}
-
-\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test94.yr}:
-
-%% check: skip
-\begin{lstlisting}[style=coloredverbatimError]
-// a module found neither next to the importing file nor in its directory
-mod nothere;
-
-fn main () {}
-\end{lstlisting}
-
-\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E3013] : module should be located in /bootstrap/test_resources/diagnostics/test94/nothere.yr or /bootstrap/test_resources/diagnostics/nothere.yr, but no such file exists or access is denied
- --> test_resources/diagnostics/test94.yr:(2,5)
- 2  ~\lstbox{\textSFxi{}}~ mod nothere;
-    ~\lstbox{\textSFv{}}~     ^^^^^^^
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-\end{lstlisting}
-
-\subsubsection*{How to fix it}
-
-Create the file at one of the two reported paths, or fix the import. An existing file at one of them points at a permission problem instead.
+An unnamed \tokennolst{use} only imports modules. To reach a class, a function or any other symbol through a \tokennolst{use}, bind it to a name, \tokennolst{use K = a::K;}.
 
 \errorcode{E3014}{module should be located in \errhole{}, but no such file exists or access is denied}
 \label{sec:codes:e3014}
@@ -143,7 +202,7 @@ Raised during \textbf{declaration}, from \texttt{DeclareErrorMessage::\allowbrea
 
 \subsubsection*{What it means}
 
-A module was imported but the single file that could define it does not exist or cannot be read.
+A module was imported but the file its root names does not exist or cannot be read: \tokennolst{mod ::name;} looks for \tokennolst{name.yr} in the directory named after the importing module, \tokennolst{mod .name;} next to the importing file. The root file of a compilation, or the \tokennolst{\_\_lib\_\_.yr} of an imported package, raises it the same way.
 
 \subsubsection*{Example}
 
@@ -167,7 +226,7 @@ Error[E3014] : module should be located in /bootstrap/test_resources/diagnostics
 
 \subsubsection*{How to fix it}
 
-Same as \hyperref[sec:codes:e3013]{E3013}, with only one candidate path.
+Create the file at the reported path, or fix the root of the import, a child and a sibling being looked for in different directories. An existing file at that path points at a permission problem instead.
 
 \errorcode{E3016}{\errhole{} is private in this context}
 \label{sec:codes:e3016}
@@ -213,6 +272,8 @@ Error[E3016] : _y is private in this context
 \subsubsection*{How to fix it}
 
 Import it from a module that may see it, or widen its protection at the definition. Inside a package, \tokennolst{prot} (protected) makes a symbol visible to the package without exporting it.
+
+A private or protected member of a class, a record or an entity is also visible from the module declared \tokennolst{@companion} next to it and named after it, and the private members of that module are visible from the type, cf. \tokennolst{test\_resources/companion/}.
 
 \errorcode{E3017}{the \errhole{} module is imported implicitly; an explicit use is unnecessary}
 \label{sec:codes:e3017}
@@ -415,40 +476,3 @@ The \tokennolst{core} module does not have the shape the validator expects, cf. 
 \subsubsection*{How to fix it}
 
 Check that the standard library matches the compiler version.
-
-\errorcode{E4282}{not supported in version ymir \errhole{}}
-\label{sec:codes:e4282}
-
-Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}NOT\_\allowbreak{}SUPPORTED\_\allowbreak{}IN} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
-
-\subsubsection*{What it means}
-
-The construct used is not supported by this version of the compiler. The version is in the message.
-
-\tokennolst{await} is what raises it today: the expression parses, but nothing validates it.
-
-\subsubsection*{Example}
-
-\textit{test\_\allowbreak{}resources/\allowbreak{}syntax/\allowbreak{}test15.yr}:
-
-%% check: skip
-\begin{lstlisting}[style=coloredverbatimError]
-fn main () {
-    let th = spawn compute (10);
-    let _aw_ = await th;
-}
-\end{lstlisting}
-
-\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
-Error[E4282] : not supported in version ymir 1.6
- --> test_resources/syntax/test15.yr:(27,16)
-27  ~\lstbox{\textSFxi{}}~     let _aw_ = await th;
-    ~\lstbox{\textSFv{}}~                ^^^^^
-    ~\lstbox{\textSFxi{}}~
-    = when validating test15::main -- (test_resources/syntax/test15.yr:(25,4))
-    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
-\end{lstlisting}
-
-\subsubsection*{How to fix it}
-
-Use a construct this version supports, or compile with a version that implements it.
