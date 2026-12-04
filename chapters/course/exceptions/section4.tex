@@ -1,0 +1,62 @@
+\vfill\pagebreak
+\section{From exceptions to options}
+\label{sec:exceptions:options}
+
+A \token{?} after a call that may throw turns its exception into an option: the
+result has the value of the call, or, if the call threw, no value and the
+exception as its error. The caller then handles the failure as it handles any
+option, with the tools of Section~\ref{sec:collections:options}.
+
+\lstinputlisting[style=coloredverbatim, caption={An exception turned into an option, \textit{examples/exceptions/options.yr}}, label=lst:exceptions:options]{examples/exceptions/options.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(12) 12
+the number 12
+twice: 24
+Err(std::conv::errors::CastFailure(i32 => [c8])) 0
+no number: std::conv::errors::CastFailure(i32 => [c8])
+skipping 1O
+\end{lstlisting}
+
+\token{n} is an \token{i32?}, built on line~5. The \token{??} of line~6 gives it
+a default value. \token{??} also applies directly to a call that may throw,
+without the \token{?}: \token{text.to!i32() ?? 0} is the number, or 0 if the
+conversion throws. The \token{match} of line~7 takes it apart: \token{Ok(v)}
+for a value, as in Chapter~\ref{chap:collections}, and \token{Err(e: \&CastFailure)}
+for an error, which names the exception. The second string has the letter O
+where a zero should be, which is not a number.
+
+\subsection{Keep the value, or leave}
+
+Line~12 shows a form that Ymir added in version 1.16. \token{let Ok(v) = n else
+  \{ ... \};} declares \token{v} if \token{n} has a value, and runs the block
+after \token{else} otherwise. That block must leave: with \token{continue}, as
+here, \token{break}, \token{return}, or an exception, since the lines after the
+\token{let} need \token{v}. The rest of the loop then reads as if the value were
+always there, without a level of indentation for the case where it is.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, conv};
+
+fn twice(text: [c8])-> i32? {
+  let Ok(n) = text.to!i32()? else {
+    return none;
+  };
+  (n * 2)?
+}
+
+fn main() {
+  println(twice("21"), " ", twice("x"));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(42) Err()
+\end{lstlisting}
+
+Any pattern that may fail to match can stand after \token{let}, with its
+\token{else}: a slice pattern, a tuple holding a given value, a class.
+
+\tipbox{A function that throws lets each caller decide: a caller that wants an
+  option writes \token{?}, a caller that wants the exception to pass declares
+  it. Writing the function with \token{throws} is the more general choice.}

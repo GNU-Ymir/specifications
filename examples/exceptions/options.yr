@@ -1,0 +1,18 @@
+use std::{io, conv};
+
+fn main() {
+  for text in ["12", "1O"] {
+    let n = text.to!i32()?;
+    println(n, " ", n ?? 0);
+    match n {
+      Ok(v) => println("the number ", v);
+      Err(e: &CastFailure) => println("no number: ", e);
+      _ => {}
+    }
+    let Ok(v) = n else {
+      println("skipping ", text);
+      continue;
+    };
+    println("twice: ", v * 2);
+  }
+}

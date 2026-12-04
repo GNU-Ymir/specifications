@@ -1,0 +1,79 @@
+use std::{io, conv, fs};
+
+class BadLine over Exception {
+  pub let number: usize;
+  pub let reason: [c8];
+
+  pub self(number: usize, reason: [c8])
+    with number = number, reason = reason
+  {}
+}
+
+fn lines(text: [c8])-> [[c8]] {
+  let mut result: [[c8]] = [];
+  let mut start = 0us;
+  for i, c in text if c == '\n' {
+    result ~= [text[start .. i]];
+    start = i + 1us;
+  }
+  if start < text.len {
+    result ~= [text[start .. $]];
+  }
+  result
+}
+
+fn parseLine(number: usize, line: [c8])-> ([c8], i32)
+  throws BadLine
+{
+  for i, c in line if c == ' ' {
+    let score = {
+      line[i + 1us .. $].to!i32()
+    } catch {
+      _ => throw copy BadLine(number, "the score is not a number");
+    };
+    if score < 0 || score > 20 {
+      throw copy BadLine(number, "the score is not between 0 and 20");
+    }
+    return (line[0us .. i], score);
+  }
+  throw copy BadLine(number, "no space between the name and the score");
+}
+
+fn readFile(name: [c8])-> [c8]
+  throws FsError
+{
+  let dmut file = File::open(Path(name));
+  {
+    file:.readAll()
+  } exit {
+    file:.close();
+    println("(", name, " closed)");
+  }
+}
+
+fn main(args: [[c8]]) {
+  let name = if args.len > 1us { args[1] } else { "scores.txt" };
+  let text = {
+    readFile(name)
+  } catch {
+    e: &FsError => {
+      println("cannot read ", name, ": ", e);
+      return;
+    }
+  };
+  let mut total = 0;
+  let mut count = 0;
+  for i, line in lines(text) {
+    {
+      let (student, score) = parseLine(i + 1us, line);
+      println(student, ": ", score);
+      total += score;
+      count += 1;
+    } catch {
+      e: &BadLine => println("line ", e.number, " ignored: ", e.reason);
+    }
+  }
+  if count > 0 {
+    println("average of ", count, " scores: ", total / count);
+  }
+}

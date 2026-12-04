@@ -1,0 +1,28 @@
+use std::io;
+
+class EmptyList over Exception {
+  pub self() {}
+}
+
+fn average(values: [i32])-> i32
+  throws EmptyList
+{
+  if values.len == 0us {
+    throw copy EmptyList();
+  }
+  let mut total = 0;
+  for v in values {
+    total += v;
+  }
+  total / cast!i32(values.len)
+}
+
+fn main() {
+  for values in [copy [12, 15, 9], []] {
+    {
+      println("average: ", average(values));
+    } catch {
+      _: &EmptyList => println("no value, no average");
+    }
+  }
+}

@@ -1,0 +1,54 @@
+\vfill\pagebreak
+\section{Scope guards}
+\label{sec:exceptions:guards}
+
+An exception interrupts a function wherever it is thrown. If the function had
+opened a file, or reserved anything else that must be given back, the lines
+that would have given it back never run. A \textit{scope guard} is a block
+attached to another, which runs when the other ends, however it ends.
+
+\lstinputlisting[style=coloredverbatim, caption={Scope guards, \textit{examples/exceptions/guards.yr}}, label=lst:exceptions:guards]{examples/exceptions/guards.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+parsing 42
+  it was a number
+  done with 42
+Ok(42)
+parsing forty
+  it was not a number
+  done with forty
+Err(std::conv::errors::CastFailure(i32 => [c8]))
+\end{lstlisting}
+
+The block of line~7 has three guards.
+
+\begin{itemize}
+\item \token{exit}, line~9, runs whenever the block ends: with a value, with an
+  exception, or because of a \token{return} or a \token{break} inside it.
+\item \token{success}, line~11, runs only when the block ends normally.
+\item \token{failure}, line~13, runs only when an exception leaves the block.
+\end{itemize}
+
+\token{success} and \token{failure} run before \token{exit}, whatever their order
+in the source. None of them stops the exception: \token{forty} still makes
+\token{parse} throw, and the \token{?} of line~20 turns the exception into an
+option. A guard only acts on the way out; catching is the job of
+\token{catch}.
+
+\subsection{What a guard cannot do}
+
+A guard runs while the block is already leaving, perhaps with an exception on
+its way. It therefore cannot throw an exception of its own, nor
+\token{return}, nor \token{break}: the program would have two ways out at once,
+and no way to choose. A guard has no value either, since the value of the block
+is already decided, and it cannot read the variables declared inside the block
+it guards, which an exception may have prevented from ever being created. A
+guard that calls a function that may throw catches its exceptions itself.
+
+\subsection{Cleaning up}
+
+The main use of \token{exit} is to give back what a block took, as the next
+section does with a file. The guard is written right after the block that uses
+the resource, so the reader sees in one place that the file is opened, used,
+and closed, and the compiler guarantees that it is closed, whichever line of
+the block throws.

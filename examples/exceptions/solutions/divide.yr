@@ -1,0 +1,28 @@
+use std::io;
+
+class DivisionByZero over Exception {
+  pub let dividend: i32;
+
+  pub self(dividend: i32)
+    with dividend = dividend
+  {}
+}
+
+fn divide(a: i32, b: i32)-> i32
+  throws DivisionByZero
+{
+  if b == 0 {
+    throw copy DivisionByZero(a);
+  }
+  a / b
+}
+
+fn main() {
+  println(divide(10, 3)?, " ", divide(10, 0)?);
+  println(divide(10, 0) ?? 0);
+  match divide(7, 0)? {
+    Ok(q) => println(q);
+    Err(e: &DivisionByZero) => println(e.dividend, " cannot be divided by zero");
+    _ => {}
+  }
+}

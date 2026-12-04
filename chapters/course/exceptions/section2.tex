@@ -1,0 +1,63 @@
+\vfill\pagebreak
+\section{Catching an exception}
+\label{sec:exceptions:catch}
+
+A block followed by \token{catch} and a list of patterns catches the exceptions
+thrown inside it. The patterns are those of a \token{match}, tried in order on
+the exception, and the first that matches runs its arm.
+
+\lstinputlisting[style=coloredverbatim, caption={Catching an exception, \textit{examples/exceptions/halves.yr}}, label=lst:exceptions:halves]{examples/exceptions/halves.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+half of 42 is 21
+seven is not a number
+half of -8 is -4
+\end{lstlisting}
+
+The block of line~11 calls \token{half}. When the call returns, the block has
+its value, and the \token{catch} does nothing. When \token{half} throws, the
+rest of the block is abandoned, and the pattern \token{\_: \&CastFailure} of
+line~14 matches the exception. This arm prints a message, and goes on with the
+next string. \token{main} throws nothing: the exception stops at its
+\token{catch}, and \token{main} needs no \token{throws}.
+
+\subsection{The value of a guarded block}
+
+A block guarded by \token{catch} has a value, as any block: the value of the
+block when nothing is thrown, and the value of the arm that runs otherwise.
+The arms must then have a value of the same type as the block, unless, as here,
+they leave the block in another way, with \token{continue}, \token{break},
+\token{return}, or a new exception. An arm that provides a default value reads
+as follows.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, conv};
+
+fn main() {
+  let n = {
+    "seven".to!i32()
+  } catch {
+    _ => 0
+  };
+  println(n);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0
+\end{lstlisting}
+
+\subsection{Every exception must be caught}
+
+The patterns of a \token{catch} must cover every exception that the block can
+throw. A block that calls a function declared
+\token{throws CastFailure, Negative}, and catches only \token{CastFailure}, is
+refused with \errmsg{E4054}{scope guard does not catch exceptions of type
+  Negative}: Ymir does not let an exception slip through a \token{catch} by
+accident. A pattern \token{\_}, or a name alone such as \token{e}, catches
+everything; an arm can also throw again the exception it caught, with
+\token{throw e;}, and the function then declares it.
+
+The pattern \token{e: \&CastFailure} names the exception \token{e}, with the type
+of its class, so that the arm can read it: print it, or read its fields, as the
+next section does.

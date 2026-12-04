@@ -1,0 +1,33 @@
+use std::io;
+
+class NotEnoughMoney over Exception {
+  pub let missing: i32;
+
+  pub self(missing: i32)
+    with missing = missing
+  {}
+}
+
+fn withdraw(balance: i32, amount: i32)-> i32
+  throws NotEnoughMoney
+{
+  if amount > balance {
+    throw copy NotEnoughMoney(amount - balance);
+  }
+  balance - amount
+}
+
+fn main() {
+  let mut balance = 100;
+  for amount in [30, 90, 50] {
+    balance = {
+      withdraw(balance, amount)
+    } catch {
+      e: &NotEnoughMoney => {
+        println("Refused: ", e.missing, " missing for ", amount);
+        balance
+      }
+    };
+    println("Balance: ", balance);
+  }
+}

@@ -1,0 +1,22 @@
+use std::{io, conv};
+
+fn parse(text: [c8])-> i32
+  throws CastFailure
+{
+  println("parsing ", text);
+  {
+    text.to!i32()
+  } exit {
+    println("  done with ", text);
+  } success {
+    println("  it was a number");
+  } failure {
+    println("  it was not a number");
+  }
+}
+
+fn main() {
+  for text in ["42", "forty"] {
+    println(parse(text) ?);
+  }
+}

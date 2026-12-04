@@ -1,0 +1,41 @@
+\vfill\pagebreak
+\section{Exceptions of your own}
+\label{sec:exceptions:classes}
+
+An exception is an object of a class that inherits, directly or not, from the
+class \token{Exception} of the core library. A program declares its own
+exceptions as it declares any class (Section~\ref{sec:custom:inheritance}),
+with fields that describe the problem, and throws them with \token{throw}.
+
+\lstinputlisting[style=coloredverbatim, caption={An exception of one's own, \textit{examples/exceptions/money.yr}}, label=lst:exceptions:money]{examples/exceptions/money.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Balance: 70
+Refused: 20 missing for 90
+Balance: 70
+Balance: 20
+\end{lstlisting}
+
+\token{NotEnoughMoney}, on line~3, is declared \token{over Exception}, and keeps
+the amount that was missing. \token{withdraw} throws one, on line~15, with
+\token{throw} followed by a new object: \token{copy NotEnoughMoney(...)}, since
+an object of a class is created with \token{copy}. The function stops there, as
+it would on a \token{return}, but without a value.
+
+The arm of line~26 names the exception \token{e}, and reads its field
+\token{missing}. Its value is the balance, unchanged, which becomes the value of
+the whole block, and is assigned to \token{balance}.
+
+\subsection{Choosing between an option and an exception}
+
+\token{withdraw} could have returned an option, nothing for a refused
+withdrawal. An option suits a result that is often absent, and whose absence is
+ordinary: looking up a word that is not in a map. An exception suits a failure,
+which the caller may want to let pass up to a function that knows what to do,
+and which needs to say \textit{why} it failed: the field \token{missing}
+travels with the exception, where \token{none} carries nothing.
+
+A function that declares \token{throws} for an exception it can never throw is
+refused, with \errmsg{E4208}{the prototype of the function \errhole{} declares
+  a possible throw of an exception of type \errhole{}, but the function never
+  throws it}: the list of a prototype is exact, and the callers can trust it.

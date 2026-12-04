@@ -1,0 +1,204 @@
+\vfill%
+\pagebreak
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\subsection*{Exercise 1}
+
+What does the following program print? Work it out by hand, then check your
+answer by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, conv};
+
+fn check(text: [c8])-> i32
+  throws CastFailure
+{
+  {
+    let n = text.to!i32();
+    println("read ", n);
+    n * 10
+  } exit {
+    println("exit ", text);
+  } failure {
+    println("failure ", text);
+  }
+}
+
+fn main() {
+  let a = {
+    check("4") + check("x") + check("5")
+  } catch {
+    _ => -1
+  };
+  println(a);
+  println(check("7") ?? 0, " ", check("y") ?? 0);
+}
+\end{lstlisting}
+
+\subsection*{Exercise 2}
+
+The following program contains three errors. Find them, correct them, and
+compile the program to test your corrections. The value 100 stands for a number
+that is too large.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::{io, conv};
+
+class TooLarge over Exception {
+  pub self() {}
+}
+
+fn parse(text: [c8])-> i32 {
+  text.to!i32()
+}
+
+fn small(text: [c8])-> i32
+  throws CastFailure, TooLarge
+{
+  let n = parse(text);
+  if n > 100 {
+    throw copy TooLarge();
+  }
+  n
+}
+
+fn main()
+  throws TooLarge
+{
+  let n = {
+    small("42")
+  } catch {
+    _: &CastFailure => 0
+  };
+  println(n);
+}
+\end{lstlisting}
+
+\subsection*{Exercise 3}
+
+The average of a slice with no element does not exist. Write a function
+\token{average(values: [i32])-> i32} that throws an exception of a class
+\token{EmptyList} of your own in that case, and a \token{main} that prints the
+average of a few slices, the empty one among them, with a message for it.
+
+\subsection*{Exercise 4}
+
+Write a function \token{divide(a: i32, b: i32)-> i32} that throws a
+\token{DivisionByZero}, which keeps the number that was to be divided, when
+\token{b} is 0. Then call it in three ways: turned into an option and printed,
+with a default value of 0, and turned into an option taken apart by a
+\token{match} that prints the number that could not be divided.
+
+\subsection*{Exercise 5}
+
+A student who appears twice in the file of Section~\ref{sec:exceptions:scores}
+is a mistake too. Change the program so that the second line of a student is
+reported as \texttt{line 3 ignored: Alice appears twice}, and not counted.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\subsection*{Exercise 1}
+
+\begin{lstlisting}[style=bashVerb]
+read 4
+exit 4
+failure x
+exit x
+-1
+read 7
+exit 7
+failure y
+exit y
+70 0
+\end{lstlisting}
+
+The first block calls \token{check("4")}, which succeeds, then \token{check("x")},
+which throws: \token{check("5")} is never called, and the \token{catch} gives
+-1. The guards of each call run as it ends, \token{failure} before \token{exit}.
+On the last line, \token{??} catches the exception of the second call, and
+gives the default value 0 instead.
+
+\subsection*{Exercise 2}
+
+\token{parse} lets the exception of \token{to} pass, and must declare it. The
+\token{catch} of \token{main} must handle every exception of the block, so it
+also handles \token{TooLarge}. Once it does, nothing leaves \token{main}, whose
+\token{throws TooLarge} is refused (E4208).
+
+\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
+use std::{io, conv};
+
+class TooLarge over Exception {
+  pub self() {}
+}
+
+fn parse(text: [c8])-> i32
+  @\hcb{throws CastFailure}@
+{
+  text.to!i32()
+}
+
+fn small(text: [c8])-> i32
+  throws CastFailure, TooLarge
+{
+  let n = parse(text);
+  if n > 100 {
+    throw copy TooLarge();
+  }
+  n
+}
+
+fn main() {
+  let n = {
+    small("42")
+  } catch {
+    _: &CastFailure => 0
+    @\hcb{\_: \&TooLarge => 100}@
+  };
+  println(n);
+}
+\end{lstlisting}
+
+\subsection*{Exercise 3}
+
+The exception needs no field: its class says it all.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/exceptions/solutions/average.yr}}]{examples/exceptions/solutions/average.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+average: 12
+no value, no average
+\end{lstlisting}
+
+\subsection*{Exercise 4}
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/exceptions/solutions/divide.yr}}]{examples/exceptions/solutions/divide.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(3) Err(divide::DivisionByZero ())
+0
+7 cannot be divided by zero
+\end{lstlisting}
+
+\subsection*{Exercise 5}
+
+\token{main} keeps the names already read in a set. The check is in the guarded
+block, so that a \token{BadLine} thrown there is reported as the others, by the
+same \token{catch}.
+
+\lstinputlisting[style=coloredverbatim, firstline=64, lastline=80, caption={Solution for exercise 5, the loop of \textit{examples/exceptions/solutions/scores\_twice.yr}}]{examples/exceptions/solutions/scores_twice.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+(twice.txt closed)
+Alice: 15
+Bob: 12
+line 3 ignored: Alice appears twice
+Frank: 9
+average of 3 scores: 12
+\end{lstlisting}

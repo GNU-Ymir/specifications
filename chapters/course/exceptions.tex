@@ -1,0 +1,31 @@
+\chapter{Error handling}
+\label{chap:exceptions}
+
+Programs meet situations they cannot handle where they meet them. A function
+that converts a string into a number receives \token{"seven"}. A function that
+opens a file finds no such file. A withdrawal asks for more money than the
+account holds. The function that detects the problem rarely knows what to do
+about it: whether to ask again, to use a default, to skip a line or to stop the
+program depends on its caller, sometimes on the caller of its caller.
+
+Chapter~\ref{chap:collections} gave one answer, options, which return nothing
+instead of a value. This chapter presents the other, \textit{exceptions}: a
+function \textit{throws} an exception, which travels up through its callers
+until one of them \textit{catches} it. It shows how to catch an exception, how
+to declare exceptions of one's own, how exceptions and options turn into one
+another, and how \textit{scope guards} run code however a block ends, which is
+how a program cleans up after a failure. It ends with a program that reads a
+file of scores, and survives every mistake the file contains.
+
+Part II covers the same ground as a specification, in
+Chapter~\ref{chap:error}.
+
+\minitoc%
+
+\input{chapters/course/exceptions/section1}
+\input{chapters/course/exceptions/section2}
+\input{chapters/course/exceptions/section3}
+\input{chapters/course/exceptions/section4}
+\input{chapters/course/exceptions/section5}
+\input{chapters/course/exceptions/section6}
+\input{chapters/course/exceptions/section7}

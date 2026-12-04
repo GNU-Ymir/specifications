@@ -1,0 +1,70 @@
+\section{Exceptions}
+\label{sec:exceptions:throwing}
+
+The standard library converts a string into a number with \token{to}, from the
+module \token{std::conv}: \token{"42".to!i32()} is the integer 42. Some strings
+are not numbers, and the conversion cannot return one. It does not return at
+all: it \textit{throws} an exception, an object that describes what went wrong,
+here of the class \token{CastFailure}.
+
+A function that calls \token{to}, and does nothing about the exception, lets it
+pass through: the exception leaves the function too, which ends there, without
+a result. The function must say so in its prototype, with \token{throws} and the
+class of the exception, between its result type and its body.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::conv;
+
+fn half(text: [c8])-> i32
+  throws CastFailure
+{
+  text.to!i32() / 2
+}
+\end{lstlisting}
+
+Without \token{throws CastFailure}, the compiler refuses \token{half}, with
+\errmsg{E4206}{the function half might throw an exception of type
+  std::conv::errors::CastFailure, but that is not declared in its prototype}.
+The declaration warns the callers of \token{half}: they must either let the
+exception pass in turn, and declare it as well, or catch it. An exception
+cannot go unnoticed: the compiler follows it from the function that throws it
+up to the one that catches it.
+
+\subsection{Exceptions already met}
+
+\token{assert} throws an exception too, of the class \token{AssertError}, when
+its condition is false. That is why the programs of
+Chapter~\ref{chap:types} that used it declared \token{throws AssertError} on
+their \token{main}: the exception could leave \token{main}, and \token{main}
+said so. An exception that leaves \token{main} stops the program, as a panic
+does, and reports where it was thrown.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, conv};
+
+fn main()
+  throws CastFailure
+{
+  println("start");
+  println("12".to!i32());
+  println("twelve".to!i32());
+  println("end");
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+start
+12
+Panic in file "std/conv.yr", at line 1171, in function
+"std::conv::fromDigits!{i32, 10, [c8], c8, i32}::fromDigits" !!!
+\end{lstlisting}
+
+The place reported is where the exception was thrown, deep in the standard
+library, not the line of \token{main} that let it pass, and the program never
+prints ``end''.
+
+A panic, such as the index out of bounds of
+Section~\ref{sec:collections:arrays}, is not an exception: no function can catch
+it, and the program stops. A panic signals a mistake of the program itself,
+which no caller can repair; an exception signals a situation that the program
+expected, and that some caller can handle.
