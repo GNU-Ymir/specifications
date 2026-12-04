@@ -1,0 +1,18 @@
+use std::io;
+
+fn divisors(n: i32)-> [i32] {
+  copy [d for d in 1 .. n if n % d == 0]
+}
+
+fn sum(values: [i32])-> i32 {
+  let mut total = 0;
+  for v in values {
+    total += v;
+  }
+  total
+}
+
+fn main() {
+  println(divisors(28));
+  println(copy [n for n in 2 .. 10000 if sum(divisors(n)) == n]);
+}

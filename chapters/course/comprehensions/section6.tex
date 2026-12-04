@@ -1,0 +1,63 @@
+\vfill\pagebreak
+\section{Matrices}
+\label{sec:comprehensions:matrices}
+
+A \textit{matrix} is a grid of numbers, used everywhere numbers come in tables:
+in geometry, to turn and move the points of a drawing, in statistics, and in
+most of the computations of physics. The next program represents a matrix as a
+slice of rows, a \token{[[i32]]}, and writes the three operations it needs, all
+of them comprehensions.
+
+\lstinputlisting[style=coloredverbatim, caption={Operations on matrices, \textit{examples/comprehensions/matrix.yr}}, label=lst:comprehensions:matrix]{examples/comprehensions/matrix.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+A
+1 2 3
+4 5 6
+A transposed
+1 4
+2 5
+3 6
+A times its transpose
+14 32
+32 77
+A times the identity
+1 2 3
+4 5 6
+\end{lstlisting}
+
+\subsection{The identity}
+
+The \textit{identity} of size $n$ is the matrix with 1 on its diagonal, where
+the row and the column are equal, and 0 elsewhere. \token{identity} says exactly
+that, on line~12: for each row \token{i}, a row of \token{n} numbers, 1 where
+\token{j} equals \token{i}, 0 elsewhere. The value of the inner comprehension
+is an \token{if}, which is an expression too (Section~\ref{sec:control:if}).
+
+\subsection{The transpose}
+
+The \textit{transpose} of a matrix exchanges its rows and its columns: the
+first column becomes the first row, and so on. \token{transpose}, on line~16,
+builds one row for each column \token{j} of the matrix, made of the element
+\token{j} of each row. The number of columns is the length of the first row,
+\token{m[0].len}.
+
+\subsection{The product}
+
+The product of two matrices $A$ and $B$ has an element for each row of $A$ and
+each column of $B$: the sum of the products of their elements, taken in pairs,
+$a_1 b_1 + a_2 b_2 + \dots$. This sum is called the \textit{dot product} of the
+row and the column, which \token{dot} computes on line~25: a comprehension of
+the products, given to \token{sum}. The columns of $B$ are the rows of its
+transpose, so \token{multiply} transposes \token{b} once, on line~20, and the
+product is, on line~21, the dot product of each row of \token{a} with each
+column of \token{b}.
+
+Each line of these functions is a mathematical definition, written almost as a
+textbook would. The loops are still there, seven of them, but the compiler
+writes them.
+
+Multiplying by the identity gives back the same matrix, as the end of the output
+shows. \token{sum} and \token{show} are the only functions with loops: one
+computes a single number, the other prints, two jobs that
+Section~\ref{sec:comprehensions:loops} leaves to loops.

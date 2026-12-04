@@ -1,0 +1,28 @@
+\chapter{Comprehensions}
+\label{chap:comprehensions}
+
+The programs of the previous chapters write the same shape of loop again and
+again: an empty slice, a loop over a collection, and an element appended at each
+iteration, perhaps under a condition. The shape is so common that Ymir has an
+expression for it. A \textit{comprehension} says what the new collection holds,
+in terms of the elements of another, and builds it in one line, without a
+variable that changes and without a loop to read.
+
+This chapter shows how to build arrays and slices with comprehensions, how to
+keep only some of the elements, and how to build maps and sets the same way.
+Comprehensions are expressions, so they nest, and take functions and lambdas
+like any other expression. The chapter ends with a few operations on matrices,
+each of which is a single comprehension.
+
+Part II covers the same ground as a specification, in
+Chapter~\ref{chap:compr}.
+
+\minitoc%
+
+\input{chapters/course/comprehensions/section1}
+\input{chapters/course/comprehensions/section2}
+\input{chapters/course/comprehensions/section3}
+\input{chapters/course/comprehensions/section4}
+\input{chapters/course/comprehensions/section5}
+\input{chapters/course/comprehensions/section6}
+\input{chapters/course/comprehensions/section7}

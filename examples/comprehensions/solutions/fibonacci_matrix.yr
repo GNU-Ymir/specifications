@@ -1,0 +1,37 @@
+use std::io;
+
+fn identity(n: usize)-> [[i64]] {
+  copy [copy [if i == j { 1i64 } else { 0i64 } for j in 0us .. n] for i in 0us .. n]
+}
+
+fn transpose(m: [[i64]])-> [[i64]] {
+  copy [copy [row[j] for row in m] for j in 0us .. m[0].len]
+}
+
+fn dot(a: [i64], b: [i64])-> i64 {
+  let mut total = 0i64;
+  for k in 0us .. a.len {
+    total += a[k] * b[k];
+  }
+  total
+}
+
+fn multiply(a: [[i64]], b: [[i64]])-> [[i64]] {
+  let columns = transpose(b);
+  copy [copy [dot(row, column) for column in columns] for row in a]
+}
+
+fn power(m: [[i64]], n: i32)-> [[i64]] {
+  let mut result = identity(m.len);
+  for _ in 0 .. n {
+    result = multiply(result, m);
+  }
+  result
+}
+
+fn main() {
+  let step = copy [copy [1i64, 1i64], copy [1i64, 0i64]];
+  for n in [1, 2, 10, 50] {
+    println("fibonacci(", n, ") = ", power(step, n)[0][1]);
+  }
+}

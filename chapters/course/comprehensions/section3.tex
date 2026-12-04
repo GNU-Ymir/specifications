@@ -1,0 +1,49 @@
+\vfill\pagebreak
+\section{Building maps and sets}
+\label{sec:comprehensions:maps}
+
+A comprehension whose value is a pair written with \token{=>} builds a map,
+as a map literal does: the key before the arrow, the value after it. The next
+program counts the words of a sentence, which it is given already split.
+
+\lstinputlisting[style=coloredverbatim, caption={Counting words, \textit{examples/comprehensions/words.yr}}, label=lst:comprehensions:words]{examples/comprehensions/words.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5 distinct words
+the appears 3 times
+cat appears 2 times
+only once: [saw, bird, and]
+\end{lstlisting}
+
+\subsection{A set of distinct elements}
+
+Line~9 builds a set, a map whose values are empty tuples
+(Section~\ref{sec:collections:maps}), with one key for each word. A key is in a
+map only once: when a later pair has the same key as an earlier one, it
+replaces it. \token{"the"} gives three pairs, and the set keeps one, so that
+\token{distinct} holds each word once. Its length is the number of distinct
+words.
+
+A map comprehension always needs \token{copy}: a map is always kept in the
+heap, whatever its number of entries.
+
+\subsection{A value computed from the key}
+
+Line~11 builds a map from each word to its number of occurrences. The value of
+each pair is computed by \token{occurrences}, which is itself a comprehension:
+it keeps the words equal to the one it looks for, and returns how many there
+are. The parentheses around the comprehension of line~4 are needed to read the
+length of its result rather than of \token{word}.
+
+The words that appear several times give several pairs, all with the same key
+and the same value, and the map keeps one. The program counts the occurrences of
+\token{"the"} three times, which a long text would make expensive; the exercises
+show a faster way.
+
+\subsection{Going through a map}
+
+A comprehension goes through a map as \token{for} does, with the key and the
+value: line~15 keeps the words whose count is 1. The order of the words in the
+result is that in which the map gives its keys, which, as
+Section~\ref{sec:collections:maps} warned, is not the order in which they were
+inserted.

@@ -1,0 +1,216 @@
+\vfill%
+\pagebreak
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\subsection*{Exercise 1}
+
+Rewrite each of the following functions as a single comprehension.
+
+\begin{lstlisting}[style=coloredverbatim]
+fn negatives(values: [i32])-> [i32] {
+  let mut result: [i32] = [];
+  for v in values if v < 0 {
+    result ~= [v];
+  }
+  result
+}
+
+fn lengths(words: [[c8]])-> [usize] {
+  let mut result: [usize] = [];
+  for w in words {
+    result ~= [w.len];
+  }
+  result
+}
+
+fn evenPositions(values: [i32])-> [i32] {
+  let mut result: [i32] = [];
+  for i, v in values if i % 2us == 0us {
+    result ~= [v];
+  }
+  result
+}
+\end{lstlisting}
+
+\subsection*{Exercise 2}
+
+What does the following program print? Work it out by hand, then check your
+answer by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn main() {
+  let a = [i % 3 for i in 0 .. 7];
+  let b = copy [x => i for i, x in a];
+  let c = copy [i for i, x in a if x == 0];
+  println(a, " ", b.len, " ", b[1] ?? 0us, " ", c);
+}
+\end{lstlisting}
+
+\subsection*{Exercise 3}
+
+The following program contains three errors. Find them, correct them, and
+compile the program to test your corrections.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+fn plusOne(values: [i32])-> [i32] {
+  [v + 1 for v in values]
+}
+
+fn main() {
+  let values = copy [3, 8, 1];
+  let evens = [i for i in 0 .. 10 if i % 2 == 0];
+  let squares = [x => x * x for x in values];
+  println(plusOne(values), " ", evens, " ", squares);
+}
+\end{lstlisting}
+
+\subsection*{Exercise 4}
+
+A number is \textit{perfect} when it is the sum of its divisors, itself
+excluded: $6 = 1 + 2 + 3$. Write a function \token{divisors(n: i32)-> [i32]}
+with a comprehension, and use it to print the perfect numbers below 10000, with
+another comprehension.
+
+\subsection*{Exercise 5}
+
+Section~\ref{sec:comprehensions:maps} counted words with a comprehension that
+goes through all the words for each word. Write a function
+\token{count(words: [[c8]])-> [[c8] => usize]} that goes through the words only
+once, with a loop. Why can it not be a comprehension?
+
+\subsection*{Exercise 6}
+
+A map from countries to their capitals can be turned around, into a map from
+capitals to their countries. Write the comprehension that does it. What would
+happen if two countries had the same capital?
+
+\subsection*{Exercise 7}
+
+The numbers of Fibonacci can be computed with matrices: the element at row 0
+and column 1 of the matrix
+$\left(\begin{smallmatrix}1 & 1\\ 1 & 0\end{smallmatrix}\right)$ multiplied
+$n$ times by itself is \token{fibonacci(n)}. Write a function
+\token{power(m: [[i64]], n: i32)-> [[i64]]} with the functions of
+Listing~\ref{lst:comprehensions:matrix}, written for \token{i64}, and print
+\token{fibonacci(50)}.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\subsection*{Exercise 1}
+
+Each loop builds a slice from an empty one, so each comprehension takes a
+\token{copy}. The filter and the indices of the loops move as they are.
+
+\begin{lstlisting}[style=coloredverbatim]
+fn negatives(values: [i32])-> [i32] {
+  copy [v for v in values if v < 0]
+}
+
+fn lengths(words: [[c8]])-> [usize] {
+  copy [w.len for w in words]
+}
+
+fn evenPositions(values: [i32])-> [i32] {
+  copy [v for i, v in values if i % 2us == 0us]
+}
+\end{lstlisting}
+
+\subsection*{Exercise 2}
+
+\begin{lstlisting}[style=bashVerb]
+[0, 1, 2, 0, 1, 2, 0] 3 4 [0, 3, 6]
+\end{lstlisting}
+
+\token{a} is an array, since the range has a known length. \token{b} maps each
+element of \token{a} to its index, and the values 0, 1 and 2 appear several
+times: each later pair replaces the earlier one, so \token{b} has 3 keys, and
+1 is mapped to its last index, 4. \token{c} keeps the indices of the zeros.
+
+\subsection*{Exercise 3}
+
+The three comprehensions need a \token{copy}. In \token{plusOne}, the length of
+\token{values} is not known at compile time (E4109). \token{evens} is filtered,
+so its length is known only once it has run (E4302). \token{squares} is a map,
+which is always in the heap: the compiler says \errmsg{E4037}{creating an
+  instance of map mut [i32 => mut i32] on the stack is prohibited}.
+
+\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 3]
+use std::io;
+
+fn plusOne(values: [i32])-> [i32] {
+  @\hcb{copy}@ [v + 1 for v in values]
+}
+
+fn main() {
+  let values = copy [3, 8, 1];
+  let evens = @\hcb{copy}@ [i for i in 0 .. 10 if i % 2 == 0];
+  let squares = @\hcb{copy}@ [x => x * x for x in values];
+  println(plusOne(values), " ", evens, " ", squares);
+}
+\end{lstlisting}
+
+\subsection*{Exercise 4}
+
+The divisors of \token{n} that exclude \token{n} itself are those of the range
+\token{1 .. n}. The sum is a single number, so it is a loop.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/comprehensions/solutions/perfect.yr}}]{examples/comprehensions/solutions/perfect.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[1, 2, 4, 7, 14]
+[6, 28, 496, 8128]
+\end{lstlisting}
+
+\subsection*{Exercise 5}
+
+Each word adds 1 to its count, which the loop reads before writing it, with a
+default of 0 the first time. A comprehension cannot do that: each of its
+elements is computed apart from the others, and none can read what the
+previous ones gave.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/comprehensions/solutions/count\_words.yr}}]{examples/comprehensions/solutions/count_words.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[the => 3, saw => 1, bird => 1, and => 1, cat => 2]
+\end{lstlisting}
+
+\subsection*{Exercise 6}
+
+The comprehension goes through the map with its keys and values, and makes
+pairs the other way around.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/comprehensions/solutions/invert.yr}}]{examples/comprehensions/solutions/invert.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(Peru)
+[Paris => France, Lima => Peru, Tokyo => Japan]
+\end{lstlisting}
+
+If two countries had the same capital, the two pairs would have the same key,
+and the map would keep only one of them: one of the two countries would be lost.
+
+\subsection*{Exercise 7}
+
+\token{power} starts from the identity and multiplies by \token{m}, \token{n}
+times. The functions of the listing are written again with \token{i64}, since
+\token{fibonacci(50)} is too large for an \token{i32}, and \token{dot} sums
+its products with a loop rather than building a slice for them.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/comprehensions/solutions/fibonacci\_matrix.yr}}]{examples/comprehensions/solutions/fibonacci_matrix.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+fibonacci(1) = 1
+fibonacci(2) = 1
+fibonacci(10) = 55
+fibonacci(50) = 12586269025
+\end{lstlisting}

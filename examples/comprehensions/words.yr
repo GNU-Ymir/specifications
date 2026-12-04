@@ -1,0 +1,17 @@
+use std::io;
+
+fn occurrences(words: [[c8]], word: [c8])-> usize {
+  (copy [w for w in words if w == word]).len
+}
+
+fn main() {
+  let words = copy ["the", "cat", "saw", "the", "bird", "and", "the", "cat"];
+  let distinct = copy [w => () for w in words];
+  println(distinct.len, " distinct words");
+  let counts = copy [w => occurrences(words, w) for w in words];
+  for w, n in counts if n > 1us {
+    println(w, " appears ", n, " times");
+  }
+  let once = copy [w for w, n in counts if n == 1us];
+  println("only once: ", once);
+}

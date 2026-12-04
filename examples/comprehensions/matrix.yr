@@ -1,0 +1,47 @@
+use std::io;
+
+fn sum(values: [i32])-> i32 {
+  let mut total = 0;
+  for v in values {
+    total += v;
+  }
+  total
+}
+
+fn identity(n: usize)-> [[i32]] {
+  copy [copy [if i == j { 1 } else { 0 } for j in 0us .. n] for i in 0us .. n]
+}
+
+fn transpose(m: [[i32]])-> [[i32]] {
+  copy [copy [row[j] for row in m] for j in 0us .. m[0].len]
+}
+
+fn multiply(a: [[i32]], b: [[i32]])-> [[i32]] {
+  let columns = transpose(b);
+  copy [copy [dot(row, column) for column in columns] for row in a]
+}
+
+fn dot(a: [i32], b: [i32])-> i32 {
+  sum(copy [a[k] * b[k] for k in 0us .. a.len])
+}
+
+fn show(m: [[i32]]) {
+  for row in m {
+    for x in row {
+      print(x, " ");
+    }
+    println();
+  }
+}
+
+fn main() {
+  let a = copy [copy [1, 2, 3], copy [4, 5, 6]];
+  println("A");
+  show(a);
+  println("A transposed");
+  show(transpose(a));
+  println("A times its transpose");
+  show(multiply(a, transpose(a)));
+  println("A times the identity");
+  show(multiply(a, identity(3us)));
+}

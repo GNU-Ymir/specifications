@@ -1,0 +1,8 @@
+use std::io;
+
+fn main() {
+  let capitals = copy ["France" => "Paris", "Peru" => "Lima", "Japan" => "Tokyo"];
+  let countries = copy [city => country for country, city in capitals];
+  println(countries["Lima"]);
+  println(countries);
+}

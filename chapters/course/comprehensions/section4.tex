@@ -1,0 +1,85 @@
+\vfill\pagebreak
+\section{Comprehensions within comprehensions}
+\label{sec:comprehensions:nested}
+
+The value of a comprehension can be any expression, and a comprehension is an
+expression. A comprehension whose value is a comprehension builds a sequence of
+sequences, a grid, without a single loop.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn main() {
+  let table = [[i * j for j in 1 ... 5] for i in 1 ... 5];
+  for row in table {
+    println(row);
+  }
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[1, 2, 3, 4, 5]
+[2, 4, 6, 8, 10]
+[3, 6, 9, 12, 15]
+[4, 8, 12, 16, 20]
+[5, 10, 15, 20, 25]
+\end{lstlisting}
+
+The outer comprehension goes through the rows, \token{i}, and for each one, the
+inner comprehension goes through the columns, \token{j}. Its value is a row of
+the table, and the outer comprehension collects the rows. The ranges have known
+lengths, so \token{table} is an array of arrays, a \token{[[i32 ; 5] ; 5]}. A
+grid of slices would write \token{copy} in front of both comprehensions, and
+each of its rows would be a block of the heap of its own, which
+Chapter~\ref{chap:mutability} recommends for a grid whose rows change.
+
+\subsection{Comprehensions and functions}
+
+A function that applies another to each element of a slice, or keeps the
+elements that another accepts, is a comprehension around a call. With the
+functions as values of Section~\ref{sec:functions:lambdas}, such functions are
+written once, and serve for any transformation and any test.
+
+\lstinputlisting[style=coloredverbatim, caption={Functions that take functions, \textit{examples/comprehensions/transform.yr}}, label=lst:comprehensions:transform]{examples/comprehensions/transform.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./transform
+[3, 4, 5, 9, 6]
+Factor: 10
+[30, 40, 50, 90, 60]
+[16, 25, 81, 36]
+\end{lstlisting}
+
+\token{transform} applies \token{f} to each value, and \token{keep} keeps the
+values that \token{test} accepts. Their parameters are \token{dg}, so they
+accept lambdas, on lines 13 and 17, as well as closures, on line~16, where
+the lambda needs \token{factor}, a variable of \token{main}. The last line
+combines them: the squares of the readings, of which it keeps those above 10.
+
+The standard library has such functions, and many more. A comprehension is
+often shorter to write than to look up, though, and says exactly what it does.
+
+\subsection{Tuples}
+
+A comprehension in parentheses, ending with a comma before the closing
+parenthesis, builds a tuple, as \token{(1,)} is a tuple of one element
+(Section~\ref{sec:collections:tuples}). Its elements can then have different
+types.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn main() {
+  let pairs = ((i, i * i) for i in 1 ... 3,);
+  println(pairs);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+((1, 1), (2, 4), (3, 9))
+\end{lstlisting}
+
+A tuple has a number of fields fixed by its type, so the compiler must know how
+many elements the comprehension gives, as for an array: a tuple comprehension
+goes through a range of known length, an array, or another tuple, and has no
+filter that the compiler cannot compute.

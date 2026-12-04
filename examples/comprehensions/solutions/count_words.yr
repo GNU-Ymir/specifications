@@ -1,0 +1,14 @@
+use std::io;
+
+fn count(words: [[c8]])-> [[c8] => usize] {
+  let dmut counts: [[c8] => usize] = copy [];
+  for w in words {
+    counts[w] = (counts[w] ?? 0us) + 1us;
+  }
+  alias counts
+}
+
+fn main() {
+  let words = copy ["the", "cat", "saw", "the", "bird", "and", "the", "cat"];
+  println(count(words));
+}

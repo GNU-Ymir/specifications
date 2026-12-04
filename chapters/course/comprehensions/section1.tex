@@ -1,0 +1,101 @@
+\section{From a loop to a comprehension}
+\label{sec:comprehensions:intro}
+
+A shop adds a tax of 20\% to its prices. Written with what the previous
+chapters taught, the function builds the new prices one by one.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn withTax(prices: [i32])-> [i32] {
+  let mut result: [i32] = [];
+  for p in prices {
+    result ~= [p * 120 / 100];
+  }
+  result
+}
+
+fn main() {
+  println(withTax(copy [12, 45, 8, 30]));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[14, 54, 9, 36]
+\end{lstlisting}
+
+Five lines say one thing: the new prices are the old ones with the tax. A
+comprehension says it directly.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn withTax(prices: [i32])-> [i32] {
+  copy [p * 120 / 100 for p in prices]
+}
+
+fn main() {
+  println(withTax(copy [12, 45, 8, 30]));
+}
+\end{lstlisting}
+
+The comprehension reads from the middle out: \token{for p in prices} goes
+through the prices, as a loop would, and for each \token{p}, the value before
+the \token{for}, \token{p * 120 / 100}, gives an element of the result. The
+brackets around it all say that the result is a sequence, as the brackets of
+\token{[1, 2, 3]} do. The iterator follows the rules of \token{for}: it can be a
+range, an array, a slice or a map, and a slice can be gone through with its
+indices, \token{for i, p in prices}.
+
+The second version has no variable that changes, and nothing to get wrong: the
+order of the elements, their number and the starting empty slice are all
+implied. The reader sees at once that the result has one element for each price.
+
+\subsection{An array or a slice}
+
+The \token{copy} in front of the comprehension plays its usual part
+(Section~\ref{sec:collections:copy}): the result is a slice, whose elements are
+in a block of the heap. Without \token{copy}, a comprehension builds an array,
+kept in the variable itself, whose length must be known when the program is
+compiled.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn main() {
+  let squares = [i * i for i in 1 ... 5];
+  let cubes = copy [i * i * i for i in 1 ... 5];
+  println(squares, " ", cubes);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[1, 4, 9, 16, 25] [1, 8, 27, 64, 125]
+\end{lstlisting}
+
+The range \token{1 ... 5} has five elements, which the compiler knows, so
+\token{squares} is an array, a \token{[i32 ; 5]}. \token{cubes} is a slice, a
+\token{[i32]}. In \token{withTax}, the length of \token{prices} is known only
+when the program runs, and only a slice can hold the result.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=An array whose length is not known]
+use std::io;
+
+fn withTax(prices: [i32])-> [i32] {
+  [p * 120 / 100 for p in @\hb{prices}@] // error
+}
+
+fn main() {
+  println(withTax(copy [12, 45, 8, 30]));
+}
+\end{lstlisting}
+
+The compiler says \errmsg{E4109}{the size of the list comprehension, constructed
+  from type [i32], must be determinable at compile time}, and its note suggests
+the fix: \textit{did you mean to enclose it within a copy?}
+
+\notebox{The compiler is sometimes cleverer than it looks: in \token{main}, a
+  comprehension over \token{copy [12, 45, 8, 30]} builds an array without
+  complaining, since the compiler can see that the slice has four elements.
+  Writing \token{copy} whenever the result is meant to be a slice avoids
+  relying on it.}

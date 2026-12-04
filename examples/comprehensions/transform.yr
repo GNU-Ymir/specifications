@@ -1,0 +1,18 @@
+use std::io;
+
+fn transform(values: [i32], f: dg(i32)-> i32)-> [i32] {
+  copy [f(v) for v in values]
+}
+
+fn keep(values: [i32], test: dg(i32)-> bool)-> [i32] {
+  copy [v for v in values if test(v)]
+}
+
+fn main() {
+  let readings = copy [3, -1, 4, -1, 5, 9, -2, 6];
+  let positive = keep(readings, |x| => x > 0);
+  println(positive);
+  let factor = read!i32(ask-> "Factor: ");
+  println(transform(positive, copy |x| => x * factor));
+  println(keep(transform(readings, |x| => x * x), |x| => x > 10));
+}

@@ -1,0 +1,34 @@
+\vfill\pagebreak
+\section{When a loop is better}
+\label{sec:comprehensions:loops}
+
+A comprehension builds a collection, and that is all it should do. Several
+things that a loop does well, it does badly or not at all.
+
+\begin{itemize}
+\item \textit{Computing a single value.} A sum, a count, the largest element:
+  the result is one number, not a collection. A loop that updates a variable
+  computes it, or a function that hides the loop, such as \token{sum} in
+  Section~\ref{sec:comprehensions:matrices}. Building a slice only to read its
+  length, as \token{occurrences} does in Listing~\ref{lst:comprehensions:words},
+  works, but allocates a block of the heap for nothing.
+\item \textit{Stopping early.} A loop that looks for an element stops when it
+  finds it, with \token{break} or \token{return}. A comprehension always goes
+  through all the elements, and accepts no \token{break}: the compiler says
+  \errmsg{E4007}{break statement is not within a loop}.
+\item \textit{Doing something for each element.} Printing each element, or
+  changing it, is an action, not a value. A comprehension whose elements are
+  computed by blocks that print, and whose result is thrown away, hides the
+  loop it is.
+\end{itemize}
+
+The iterator of a comprehension can be declared \token{ref} or \token{dmut},
+with the same rules as for a loop (Section~\ref{sec:mutability:loops}), so that
+a comprehension may change the elements it goes through while it builds its
+result. It is allowed, and rarely a good idea: a reader of a comprehension
+expects a new value, not a change. Two steps, a loop that changes and a
+comprehension that builds, say what each one does.
+
+\tipbox{A comprehension answers the question ``what does the new collection
+  hold?''. When the question is ``what must happen to each element?'', write a
+  loop.}
