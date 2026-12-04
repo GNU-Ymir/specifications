@@ -27,15 +27,18 @@ in foo;
 
 A module can enclose other modules with the keyword \token{mod}. The name of
 the enclosed module follows the keyword, and must be the name of the file being
-enclosed. It can be a sibling file, or a child file (in the subdirectory with
-the same name as the parent module). If both files exist (child and sibling),
-the compiler will generate an error. Depending on whether they are child files
-(in a directory whose name is the name of the enclosing module) or sibling
-files, enclosed modules are either child or sibling. For example, assuming the
-file hierarchy shown in Figure~\ref{fig:global:file_hierarchy}, the module located in
-the file \token{./foo/bar.yr} and enclosed by the module \token{./foo.yr} will
-be named \token{foo::bar} whereas the module located in \token{./baz.yr}, even
-if enclosed by the module \token{foo}, will be named \token{baz}. A complete
+enclosed. A root in front of the name says where that file is:
+\token{mod ::bar;} declares a \emph{child}, the file \textit{bar.yr} in the
+subdirectory named after the enclosing module, and \token{mod .baz;} declares a
+\emph{sibling}, the file \textit{baz.yr} next to the enclosing file. A
+\token{mod} without a root is refused with \errmsg{E2019}{module \errhole{} is
+declared neither a child nor a sibling}, and a root naming a file that does not
+exist with \errmsg{E3014}{module should be located in \errhole{}, but no such
+file exists or access is denied}. For example, assuming the file hierarchy shown
+in Figure~\ref{fig:global:file_hierarchy}, the module located in the file
+\token{./foo/bar.yr} and enclosed by the module \token{./foo.yr} will be named
+\token{foo::bar} whereas the module located in \token{./baz.yr}, even if
+enclosed by the module \token{foo}, will be named \token{baz}. A complete
 example is given below for the file hierarchy shown in
 Figure~\ref{fig:global:file_hierarchy}.
 
@@ -49,9 +52,9 @@ Figure~\ref{fig:global:file_hierarchy}.
 \begin{lstlisting}[caption=\textit{./foo.yr}, style=coloredverbatim]
 in foo;
 
-mod baz;
-pub mod bar;
-mod qux;
+mod .baz;
+pub mod ::bar;
+mod ::qux;
 
 \end{lstlisting}
 \end{minipage}\hspace{5pt}%
@@ -135,7 +138,7 @@ generated symbol tree is exactly the same.
 \begin{lstlisting}[caption=\textit{./foo.yr}, style=coloredverbatim]
 in foo;
 
-mod baz;
+mod .baz;
 
 pub mod bar {
   pub fn pubFuncInBar() {}
@@ -359,11 +362,12 @@ mod bar {
 
 \hspace{-0.03\linewidth}%
 \begin{minipage}[t][][t]{0.3\linewidth}%
+%% check: skip -- module example needs a real foo/ directory on disk
 \begin{lstlisting}[caption=\textit{./foo.yr}, style=coloredverbatim]
 in foo;
 use std::io;
 
-mod bar;
+mod ::bar;
 
 fn inFoo() {
   println("In foo."); // ok
