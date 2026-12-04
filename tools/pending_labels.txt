@@ -5,7 +5,6 @@
 
 # --- chapters ---
 chap:conditional_compilation
-chap:concurrency
 chap:custom_types
 chap:documentation
 chap:macros

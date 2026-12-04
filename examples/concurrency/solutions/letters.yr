@@ -1,0 +1,27 @@
+use std::io;
+use std::concurrency;
+
+async countLetters(dmut box: &AsyncMailBox!{[c8]})-> usize {
+  let mut letters = 0us;
+  while let Ok(word) = await alias box:.receive() {
+    letters += word.len;
+  }
+  letters
+}
+
+fn send(dmut box: &AsyncMailBox!{[c8]}, words: [[c8]]) {
+  for w in words {
+    box:.send(w);
+  }
+  box:.close();
+}
+
+fn main() {
+  let dmut box = copy AsyncMailBox!{[c8]}();
+  let dmut pool = copy TaskPool(nbThreads-> 1u32);
+  let dmut count = pool:.submit(countLetters(alias box));
+  let th = spawn send(alias box, copy ["threads", "share", "one", "heap"]);
+  th.value;
+  println(count:.wait(), " letters");
+  pool:.dispose();
+}

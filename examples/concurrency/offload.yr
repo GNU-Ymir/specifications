@@ -1,0 +1,32 @@
+use std::{io, time, concurrency};
+
+fn sumRange(from: i64, to: i64)-> i64 {
+  let mut s = 0i64;
+  for i in from .. to {
+    s += i;
+  }
+  s
+}
+
+async compute()-> i64 {
+  println("computing in another thread");
+  let total = await spawn sumRange(0i64, 300000000i64);
+  println("computed");
+  total
+}
+
+async ticker() {
+  for i in 1 ... 3 {
+    println("tick ", i);
+    await delay(millis(20u64));
+  }
+}
+
+fn main() {
+  let dmut pool = copy TaskPool(nbThreads-> 1u32);
+  let dmut result = pool:.submit(compute());
+  let dmut ticks = pool:.submit(ticker());
+  ticks:.wait();
+  println(result:.wait());
+  pool:.dispose();
+}

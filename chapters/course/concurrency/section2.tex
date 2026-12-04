@@ -1,0 +1,48 @@
+\vfill\pagebreak
+\section{When threads share an object}
+\label{sec:concurrency:races}
+
+Threads share the heap. An object passed to two threads, with \token{alias},
+is the same object in both, and both can change it. The next program has two
+threads add 1 to the same counter, a million times each.
+
+\lstinputlisting[style=coloredverbatim, caption={A shared counter, \textit{examples/concurrency/counter.yr}}, label=lst:concurrency:counter]{examples/concurrency/counter.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+without atomic: 1111113
+with atomic: 2000000
+\end{lstlisting}
+
+The first count is wrong, and different at each run: 1\,111\,113 on one,
+1\,000\,239 on the next. \token{c.n += 1i64}, line~10, is not one operation for
+the processor but three: read \token{n}, add 1, write the result. When the two
+threads interleave them, both can read the same value, say 41, both write 42,
+and one of the two additions is lost. This is a \textit{data race}: two threads
+access the same memory at the same time, and at least one of them writes.
+
+A data race is the worst kind of mistake. The program compiles, often gives the
+right answer, and fails rarely, on another machine, under load, never while
+someone watches. Nothing in the result says that it is wrong.
+
+\subsection{Atomic blocks}
+
+\token{atomic c \{ ... \}}, line~16, runs its block while holding the
+\textit{lock} of the object \token{c}: every object has one. A thread that
+reaches an \token{atomic} block on an object whose lock another thread holds
+waits until that thread leaves its block. The three operations of the increment
+then always happen together, without another thread in the middle, and the
+second count is right.
+
+The lock has a cost: the threads take turns, and the waiting is time not spent
+counting. The second count, which locks two million times, is much slower than
+the first. A real program locks around as little code as it can, and as rarely:
+each thread of Listing~\ref{lst:concurrency:counter} could count in a variable
+of its own, and add its count to the shared one once, at the end.
+
+\token{atomic} without an object, \token{atomic \{ ... \}}, uses a single lock for
+the whole program, which suits a global variable.
+
+\cautionbox{A thread that holds the lock of an object and waits for the lock of
+  another, while a second thread holds the second and waits for the first,
+  waits forever. This is a \textit{deadlock}. Never wait for a second lock while
+  holding one, or always take them in the same order.}

@@ -1,0 +1,27 @@
+\vfill\pagebreak
+\section{Values of a single thread}
+\label{sec:concurrency:thread_globals}
+
+The safest data is the data that is not shared. A global variable is shared by
+every thread of the program; marked \token{@thread}, on the line above it, it
+exists once in each thread instead, each with its own value.
+
+\lstinputlisting[style=coloredverbatim, caption={A global variable per thread, \textit{examples/concurrency/perthread.yr}}, label=lst:concurrency:perthread]{examples/concurrency/perthread.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+calls seen by this thread: 3
+calls seen by this thread: 3
+10
+calls seen by main: 0, by everyone: 6
+\end{lstlisting}
+
+\token{calls}, line~4, is a global of each thread: each worker counts its own
+three calls, without any lock, since no other thread can touch its copy, and
+\token{main}, which made no call, sees 0. \token{allCalls}, line~6, is a single
+global for all threads, and its increment needs the \token{atomic} block of
+line~10. A per-thread global is built lazily in each thread, the first time
+that thread reads it (Section~\ref{sec:modules:globals}).
+
+The standard library uses such variables for things each thread needs and
+should not share, such as the generator of random numbers, or the set of objects
+being printed.

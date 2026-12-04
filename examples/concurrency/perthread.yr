@@ -1,0 +1,30 @@
+use std::io;
+
+@thread
+lazy mut calls = 0;
+
+lazy mut allCalls = 0;
+
+fn work(n: i32)-> i32 {
+  calls += 1;
+  atomic {
+    allCalls += 1;
+  }
+  n * n
+}
+
+fn worker()-> i32 {
+  let mut sum = 0;
+  for i in 0 .. 3 {
+    sum += work(i);
+  }
+  println("calls seen by this thread: ", calls);
+  sum
+}
+
+fn main() {
+  let a = spawn worker();
+  let b = spawn worker();
+  println(a.value + b.value);
+  println("calls seen by main: ", calls, ", by everyone: ", allCalls);
+}

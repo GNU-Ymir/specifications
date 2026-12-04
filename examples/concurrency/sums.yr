@@ -1,0 +1,18 @@
+use std::io;
+
+fn sumRange(from: i64, to: i64)-> i64 {
+  let mut s = 0i64;
+  for i in from .. to {
+    s += i;
+  }
+  s
+}
+
+fn main() {
+  let first = spawn sumRange(0i64, 50000000i64);
+  let second = spawn sumRange(50000000i64, 100000000i64);
+  println("finished yet? ", first.finished);
+  let total = first.value + second.value;
+  println("finished now? ", first.finished);
+  println(total);
+}

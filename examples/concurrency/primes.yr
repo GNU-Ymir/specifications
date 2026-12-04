@@ -1,0 +1,55 @@
+use std::io;
+
+class Progress {
+  let mut _done: i32 = 0;
+  let _total: i32;
+
+  pub self(total: i32)
+    with _total = total
+  {}
+
+  pub fn finished(mut self, from: i64, to: i64) {
+    atomic self {
+      self._done += 1;
+      println("  part ", self._done, "/", self._total, " done: ", from, " to ", to);
+    }
+  }
+}
+
+fn isPrime(n: i64)-> bool {
+  if n < 2i64 {
+    return false;
+  }
+  let mut d = 2i64;
+  while d * d <= n {
+    if n % d == 0i64 {
+      return false;
+    }
+    d += 1i64;
+  }
+  true
+}
+
+fn countPrimes(from: i64, to: i64, dmut progress: &Progress)-> i64 {
+  let mut count = 0i64;
+  for n in from .. to if isPrime(n) {
+    count += 1i64;
+  }
+  progress:.finished(from, to);
+  count
+}
+
+fn main() {
+  let limit = 2000000i64;
+  let parts = 4;
+  let dmut progress = copy Progress(parts);
+  let size = limit / cast!i64(parts);
+  let futures = copy [spawn countPrimes(cast!i64(i) * size, cast!i64(i + 1) * size,
+                                        alias progress)
+                      for i in 0 .. parts];
+  let mut total = 0i64;
+  for f in futures {
+    total += f.value;
+  }
+  println(total, " primes below ", limit);
+}

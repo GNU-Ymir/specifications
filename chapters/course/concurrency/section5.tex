@@ -1,0 +1,51 @@
+\vfill\pagebreak
+\section{Threads and asyncs}
+\label{sec:concurrency:async}
+
+The asyncs of Chapter~\ref{chap:async} and the threads of this chapter both run
+several things at once, in different senses. An async can also await a future,
+which joins the two.
+
+\lstinputlisting[style=coloredverbatim, caption={A computation moved to a thread, \textit{examples/concurrency/offload.yr}}, label=lst:concurrency:offload]{examples/concurrency/offload.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+computing in another thread
+tick 1
+tick 2
+tick 3
+computed
+44999999850000000
+\end{lstlisting}
+
+The sum is long, and would hold the single worker of the pool if
+\token{compute} ran it itself (Section~\ref{sec:async:pool}): the ticker could
+not tick until it was done. \token{await spawn sumRange(...)}, line~13, runs it
+in a new thread, and suspends \token{compute} until that thread is done. The
+worker is free meanwhile, and the ticker ticks. Outside an async, the same
+future would be read with \token{.value}, which blocks.
+
+\subsection{Which to choose}
+
+\begin{center}
+\begin{tabular}{p{0.45\linewidth}p{0.45\linewidth}}
+\toprule
+\textbf{Asyncs} & \textbf{Threads} \\
+\midrule
+Take turns, at their \token{await} & Run at the same time \\
+One thread, one processor (with one worker) & One processor each \\
+A frame of a few bytes each & A stack each, and a costly start \\
+Thousands are cheap & A few dozen are many \\
+No data race on one worker & Data races, unless prevented \\
+For programs that wait & For programs that compute \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A program that mostly waits, for the network, for files, for timers, is best
+written with asyncs: thousands of them cost little, and they never race. A
+program that mostly computes needs threads, one per processor, to use the
+machine. Many programs do both: asyncs for the waiting, and a few threads, or a
+pool of several workers, for the computing. A lazy value
+(Section~\ref{sec:generators:lazy}) is the third member of the family: a value
+computed later, on the same thread, where a future is a value computed on
+another one.

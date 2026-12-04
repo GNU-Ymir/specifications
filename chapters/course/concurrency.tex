@@ -1,0 +1,28 @@
+\chapter{Concurrency}
+\label{chap:concurrency}
+
+A machine of today has several processors, often eight or more, and a program
+that runs on one thread uses one of them. A computation that can be split into
+independent parts, such as counting the primes of several ranges, can run each
+part on a processor of its own, and finish several times sooner. Each part then
+runs in a \textit{thread} of its own: a sequence of instructions, with its own
+stack, that the system runs at the same time as the others.
+
+Threads share one heap, and that is both their power and their danger: two
+threads that change the same object at the same moment can corrupt it, in ways
+that appear one run in a thousand. This chapter shows how to start threads and
+collect their results, what goes wrong when they share data, and the tools that
+prevent it: \token{atomic} blocks, values that belong to a single thread, and
+messages. It closes by comparing threads with the asyncs of
+Chapter~\ref{chap:async}, and with a program that counts primes on four
+processors.
+
+\minitoc%
+
+\input{chapters/course/concurrency/section1}
+\input{chapters/course/concurrency/section2}
+\input{chapters/course/concurrency/section3}
+\input{chapters/course/concurrency/section4}
+\input{chapters/course/concurrency/section5}
+\input{chapters/course/concurrency/section6}
+\input{chapters/course/concurrency/section7}

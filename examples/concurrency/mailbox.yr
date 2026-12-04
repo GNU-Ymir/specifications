@@ -1,0 +1,27 @@
+use std::io;
+use std::concurrency;
+
+async consume(dmut box: &AsyncMailBox!{i32})-> i32 {
+  let mut total = 0;
+  while let Ok(v) = await alias box:.receive() {
+    total += v;
+  }
+  total
+}
+
+fn produce(dmut box: &AsyncMailBox!{i32}) {
+  for i in 1 ... 10 {
+    box:.send(i * i);
+  }
+  box:.close();
+}
+
+fn main() {
+  let dmut box = copy AsyncMailBox!{i32}();
+  let dmut pool = copy TaskPool(nbThreads-> 1u32);
+  let dmut h = pool:.submit(consume(alias box));
+  let th = spawn produce(alias box);
+  th.value;
+  println(h:.wait());
+  pool:.dispose();
+}

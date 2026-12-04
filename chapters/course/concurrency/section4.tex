@@ -1,0 +1,27 @@
+\vfill\pagebreak
+\section{Messages}
+\label{sec:concurrency:messages}
+
+Instead of sharing an object and locking it, threads can send each other values,
+through a \textit{mailbox} that the standard library makes safe: one side sends,
+the other receives, and the mailbox does the locking. No other data is shared,
+so no other data needs a lock.
+
+\lstinputlisting[style=coloredverbatim, caption={A producer and a consumer, \textit{examples/concurrency/mailbox.yr}}, label=lst:concurrency:mailbox]{examples/concurrency/mailbox.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+385
+\end{lstlisting}
+
+\token{produce} runs in a thread of its own, line~23, and sends the squares of 1
+to 10 into the box, then closes it. \token{consume} is an async, run by a pool,
+line~22: it awaits each value, line~6, and suspends while the box is empty,
+freeing the worker of the pool. When the box is closed and empty,
+\token{receive} gives nothing, and the loop ends. The type of the box,
+\token{AsyncMailBox!\{i32\}}, gives the type of its values between braces.
+
+A value sent through the box is copied, if it is a value, or handed over, if it
+is an object: once a thread has sent an object, it should not touch it again,
+since the receiver now owns it. Programs organised as threads that only talk
+through mailboxes have no data race by construction, which makes them much
+easier to get right than programs that share objects and lock them.

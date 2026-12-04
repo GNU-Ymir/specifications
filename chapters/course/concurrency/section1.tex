@@ -1,0 +1,39 @@
+\section{Threads and futures}
+\label{sec:concurrency:threads}
+
+\token{spawn} in front of a function call runs the call in a new thread, and
+returns at once, without waiting for it. Its value is a \textit{future}, of type
+\token{future-> T}, through which the result of the call will be read once it is
+there.
+
+\lstinputlisting[style=coloredverbatim, caption={Two sums in two threads, \textit{examples/concurrency/sums.yr}}, label=lst:concurrency:sums]{examples/concurrency/sums.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+finished yet? false
+finished now? true
+4999999950000000
+\end{lstlisting}
+
+The two calls of lines 12 and 13 run at the same time, each on a processor of
+its own if the machine has two free, while \token{main} goes on. \token{finished}
+tells whether a thread is done, without waiting: on line~14, the sums have only
+started. \token{value}, on line~15, waits until the thread is done, and gives
+its result. Once both are read, both threads are over, and \token{finished} is
+true.
+
+Each thread has its own stack (Section~\ref{sec:layout:stack}), so the variables
+of \token{sumRange} in one thread have nothing to do with those of the other:
+\token{s} and \token{i} exist twice, once in each stack. The arguments are
+copied into the stack of the new thread, as for any call. Nothing is shared, so
+nothing can go wrong.
+
+\subsection{A block in a thread}
+
+\token{spawn} can also run a block, \token{spawn \{ ... \}}, which encloses the
+variables it reads as a closure does (Section~\ref{sec:functions:lambdas}): it
+copies them, and cannot assign them. The value of the block is the value of the
+future.
+
+\tipbox{A thread costs a stack of its own, and its creation takes far longer
+  than a call. Split a computation into a few large parts, about as many as the
+  machine has processors, rather than into thousands of small ones.}

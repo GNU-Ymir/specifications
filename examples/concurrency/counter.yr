@@ -1,0 +1,35 @@
+use std::io;
+
+class Counter {
+  pub let mut n: i64 = 0i64;
+  pub self() {}
+}
+
+fn work(dmut c: &Counter, times: i32) {
+  for _ in 0 .. times {
+    c.n += 1i64;
+  }
+}
+
+fn safeWork(dmut c: &Counter, times: i32) {
+  for _ in 0 .. times {
+    atomic c {
+      c.n += 1i64;
+    }
+  }
+}
+
+fn main() {
+  let dmut c = copy Counter();
+  let a = spawn work(alias c, 1000000);
+  let b = spawn work(alias c, 1000000);
+  a.value;
+  b.value;
+  println("without atomic: ", c.n);
+  let dmut d = copy Counter();
+  let e = spawn safeWork(alias d, 1000000);
+  let f = spawn safeWork(alias d, 1000000);
+  e.value;
+  f.value;
+  println("with atomic: ", d.n);
+}

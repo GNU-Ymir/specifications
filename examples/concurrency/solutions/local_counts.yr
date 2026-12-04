@@ -1,0 +1,25 @@
+use std::io;
+
+class Counter {
+  pub let mut n: i64 = 0i64;
+  pub self() {}
+}
+
+fn work(dmut c: &Counter, times: i32) {
+  let mut mine = 0i64;
+  for _ in 0 .. times {
+    mine += 1i64;
+  }
+  atomic c {
+    c.n += mine;
+  }
+}
+
+fn main() {
+  let dmut c = copy Counter();
+  let a = spawn work(alias c, 1000000);
+  let b = spawn work(alias c, 1000000);
+  a.value;
+  b.value;
+  println(c.n);
+}
