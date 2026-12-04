@@ -316,6 +316,16 @@ def main():
             if code != 0 and throws:
                 code, out = run(args.compiler, build_unit(body, throws, io), workdir, modname, link)
 
+            # A type reported through a private module (std::fs::fs_error::FsError)
+            # is declared by the name its parent module re-exports.
+            if code != 0 and throws and "is private in this context" in out:
+                throws = {t.rsplit("::", 1)[-1] for t in throws}
+                code, out = run(args.compiler, build_unit(body, throws, io), workdir, modname, link)
+
+            # The unused `use std::io` may only be reported once main declares its throws.
+            if code != 0 and io and UNUSED_HEADER_RE.search(out):
+                code, out = run(args.compiler, build_unit(body, throws, False), workdir, modname, link)
+
             if expect_error:
                 if code != 0:
                     xfail_ok += 1
