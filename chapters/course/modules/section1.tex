@@ -1,0 +1,100 @@
+\section{Modules}
+\label{sec:modules:files}
+
+Every source file is a \textit{module}, named after the file: the file
+\textit{convert.yr} is the module \token{convert}. The next program converts
+temperatures between degrees Celsius and degrees Fahrenheit. It is made of two
+files, side by side in the directory \textit{src}: \textit{convert.yr} holds the
+two functions that convert, and \textit{main.yr} the function \token{main},
+which uses them.
+
+\lstinputlisting[style=coloredverbatim, caption={The conversions, \textit{examples/modules/temperature/src/convert.yr}}, label=lst:modules:convert]{examples/modules/temperature/src/convert.yr}
+
+\lstinputlisting[style=coloredverbatim, caption={The program, \textit{examples/modules/temperature/src/main.yr}}, label=lst:modules:temperature]{examples/modules/temperature/src/main.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+-40 C is -40 F
+20 C is 68 F
+37 C is 98.6 F
+100 C is 212 F
+98.6 F is 37 C
+\end{lstlisting}
+
+The first line of \textit{convert.yr}, \token{in convert;}, states the name of
+the module. It is optional, since the name of the file already gives it, but it
+tells a reader which file they are reading, and the compiler checks that it
+matches. The two functions start with \token{pub}, which
+Section~\ref{sec:modules:visibility} explains: without it, \textit{main.yr}
+could not call them.
+
+\subsection{Declaring a module}
+
+Line~2 of \textit{main.yr}, \token{mod .convert;}, declares that the program
+includes the module \token{convert}. The dot says where its file is: next to the
+file that declares it, in the same directory. The functions of the module are
+then called with their full name, the name of the module, two colons, and the
+name of the function: \token{convert::toFahrenheit}, on line~6. The two colons
+are those of \token{std::io}, the module of the standard library that holds
+\token{println}.
+
+The compiler is given the first file only, the one that holds \token{main}.
+It reads the \token{mod} declarations, and finds the other files from there.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/temperature/src$ gyc main.yr -o temperature
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/temperature/src$ ./temperature
+-40 C is -40 F
+@+\textit{(4 more lines)}@+
+\end{lstlisting}
+
+The dot is not decoration. A \token{mod} without it, \token{mod convert;}, is
+refused with \errmsg{E2019}{module convert is declared neither a child nor a
+  sibling}, and the note under it gives both ways of writing it.
+
+\subsection{Modules in a directory}
+
+A module declared with a dot, a \textit{sibling}, sits next to the file that
+declares it. A module declared with two colons, \token{mod ::scale;}, is a
+\textit{child}: its file is in a directory named after the module that declares
+it. Declared in \textit{main.yr}, \token{mod ::scale;} is the file
+\textit{main/scale.yr}, and declared in \textit{convert.yr}, it is
+\textit{convert/scale.yr}. A child is named after its parent:
+\token{main::scale}, or \token{convert::scale}.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+src/
+  main.yr          @+\textit{mod .convert;}@+
+  convert.yr       @+\textit{mod ::scale;}@+
+  convert/
+    scale.yr       @+\textit{the module convert::scale}@+
+\end{lstlisting}
+
+A program grows by adding siblings while it has a few modules, and children once
+a module becomes large enough to be split itself.
+
+\subsection{Modules in a file}
+
+A module can also be written inside a file, between braces, after its name.
+Such a module is a child of the file that holds it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+mod convert {
+  pub fn toFahrenheit(celsius: f64)-> f64 {
+    celsius * 9.0 / 5.0 + 32.0
+  }
+}
+
+fn main() {
+  println(convert::toFahrenheit(100.0));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+212
+\end{lstlisting}
+
+The listings of this chapter use such modules when they are short, since a
+whole program then fits in a single listing. A module in a file of its own is
+the general case.

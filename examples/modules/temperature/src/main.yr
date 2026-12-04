@@ -1,0 +1,9 @@
+use std::io;
+mod .convert;
+
+fn main() {
+  for celsius in [-40.0, 20.0, 37.0, 100.0] {
+    println(celsius, " C is ", convert::toFahrenheit(celsius), " F");
+  }
+  println("98.6 F is ", convert::toCelsius(98.6), " C");
+}

@@ -1,0 +1,20 @@
+use std::io;
+
+lazy mut calls = 0;
+
+fn fibonacci(n: i64)-> i64 {
+  calls += 1;
+  if n < 2 {
+    n
+  } else {
+    fibonacci(n - 1) + fibonacci(n - 2)
+  }
+}
+
+fn main() {
+  for n in [10i64, 20i64, 30i64] {
+    calls = 0;
+    let f = fibonacci(n);
+    println("fibonacci(", n, ") = ", f, " in ", calls, " calls");
+  }
+}

@@ -1,0 +1,7 @@
+gcd::__test::coprime;true
+gcd::__test::common_divisor;true
+gcd::__test::negative;true
+summary::stats::__test::one_value;true
+summary::stats::__test::empty;true
+gcd::__test::zero;true
+summary::stats::__test::several_values;true

@@ -1,0 +1,98 @@
+\vfill\pagebreak
+\section{Roman numerals}
+\label{sec:modules:roman}
+
+The Romans wrote numbers with seven letters, each standing for a value:
+\texttt{I} for 1, \texttt{V} for 5, \texttt{X} for 10, \texttt{L} for 50,
+\texttt{C} for 100, \texttt{D} for 500 and \texttt{M} for 1000. A number is the
+sum of its letters, written from the largest to the smallest:
+\texttt{MMXXIV} is $1000 + 1000 + 10 + 10 + 4$. Four of a letter in a row is
+never written. A smaller letter is placed before a larger one instead, and
+subtracted from it: \texttt{IV} is 4, \texttt{IX} 9, \texttt{XL} 40, and
+\texttt{CM} 900. The largest number written this way is 3999,
+\texttt{MMMCMXCIX}.
+
+The project of this section converts numbers both ways. It is a Gyllir project
+of two modules, \token{main} and \token{numerals}, and a test module.
+
+\lstinputlisting[style=coloredverbatim, caption={The conversions, \textit{examples/modules/roman/src/numerals.yr}}, label=lst:modules:numerals]{examples/modules/roman/src/numerals.yr}
+
+\lstinputlisting[style=coloredverbatim, caption={The program, \textit{examples/modules/roman/src/main.yr}}, label=lst:modules:roman_main]{examples/modules/roman/src/main.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1969 is MCMLXIX
+2024 is MMXXIV
+3999 is MMMCMXCIX
+XIV is 14
+MMXXIV is 2024
+IIII is not a roman numeral
+ABC is not a roman numeral
+\end{lstlisting}
+
+\subsection{Writing a number}
+
+\token{toRoman} relies on a table, the global variable \token{SYMBOLS} of
+line~3: an array of pairs, each giving a value and the letters that write it,
+from the largest to the smallest. The pairs of two letters, such as
+\token{(900, "CM")}, are what the rule of subtraction produces, so that the
+function never has to apply it. For each pair, the loop of line~21 writes the
+letters as many times as their value fits in what is left of the number. 1994
+takes one \texttt{M}, leaving 994, then one \texttt{CM}, leaving 94, then one
+\texttt{XC} and one \texttt{IV}.
+
+The table does not change, and the whole module reads it: it is the kind of
+value that Section~\ref{sec:modules:globals} recommends making global. Its
+name is in capitals, as the advice of that section has it.
+
+\subsection{Reading a number}
+
+\token{fromRoman} adds the values of the letters, except when a letter is
+followed by a larger one, on line~44: it is then subtracted. \token{value}
+returns 0 for a character that is not a roman letter, and the function returns
+\token{none} as soon as it meets one, on line~41. Its result is an option,
+since a string is not always a roman numeral (Section~\ref{sec:collections:options}).
+
+Adding and subtracting accepts too much: \texttt{IIII} gives 4, and
+\texttt{IC} gives 99, although neither is written by the rules. Rather than
+checking every rule, line~50 writes the result back with \token{toRoman}, and
+accepts the text only if it is the numeral that \token{toRoman} gives. Since
+\token{toRoman} follows the rules, a text it would not write is refused.
+
+\token{toRoman} and \token{fromRoman} are public, and documented: they are what
+the module is for. \token{value} is private: it is how \token{fromRoman}
+works, and nothing outside the module needs it.
+
+\subsection{The tests}
+
+The module tests \token{value} itself, on line~69, since it is private and only
+a test of its own module can reach it. The public functions are tested from the
+directory \textit{test}.
+
+\lstinputlisting[style=coloredverbatim, caption={The tests, \textit{examples/modules/roman/test/\_\_test\_\_.yr}}, label=lst:modules:roman_tests]{examples/modules/roman/test/__test__.yr}
+
+\token{to\_roman} checks a few numbers, among them 4, the first that the rule of
+subtraction affects. \token{out\_of\_bounds} checks the two values just outside
+of the range, and \token{not\_roman} three texts that are not numerals, the
+empty one among them. \token{round\_trip} does what no reader of outputs would:
+it converts every number from 1 to 3999, reads the result back, and checks that
+it gives the same number. It cannot say whether a numeral is right, but it
+catches any number that the two functions do not agree on.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/roman$ gyllir test
+@+\textit{(the lines of the compilation)}@+
+  @+\color{black!30!applegreen}{Executing}@+ tests roman v0.1.0
+
+[20%] 1/5, 0 failed
+[40%] 2/5, 0 failed
+[60%] 3/5, 0 failed
+[80%] 4/5, 0 failed
+[100%] 5/5, 0 failed
+5 tests: 5 passed, 0 failed in 7ms650@+\ensuremath{\mu}@+s
+\end{lstlisting}
+
+The tests are worth what they catch. Removing the pair \token{(4, "IV")} from
+the table makes \token{toRoman(4)} write \texttt{IIII}: \token{to\_roman} fails,
+and so does \token{not\_roman}, since \texttt{IIII} has become the numeral of 4.
+\token{round\_trip} still passes, the two functions agreeing on the wrong
+numeral, which is why it is not the only test.

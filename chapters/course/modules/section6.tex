@@ -1,0 +1,81 @@
+\vfill\pagebreak
+\section{Unit tests}
+\label{sec:modules:tests}
+
+Until now, a program was checked by running it and reading what it printed.
+That works for one program, once. It does not work for a program of fifty
+functions, changed every day, each change able to break a function that seemed
+unrelated. A \textit{unit test} is a piece of code that checks a function,
+written once and run again after every change, by a machine that does not get
+tired of reading outputs.
+
+\lstinputlisting[style=coloredverbatim, caption={A function and its tests, \textit{examples/modules/leap.yr}}, label=lst:modules:leap]{examples/modules/leap.yr}
+
+A test is declared with \token{\_\_test}, followed by a name and a block. It has
+no parameter and returns nothing: it calls the function it tests, and checks the
+results with \token{assert}, which Section~\ref{sec:types:boolean} presented.
+A test \textit{passes} if its block runs to its end, and \textit{fails} if an
+assertion is false. The second argument of an \token{assert}, a string, is the
+message printed when it fails.
+
+\subsection{Running the tests}
+
+Compiled as usual, the program ignores its tests, and runs \token{main}.
+Compiled with the option \token{-funittest}, it does the opposite: it ignores
+\token{main}, and runs the tests, one after the other.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc -funittest leap.yr -o leap-tests
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./leap-tests
+[50%] 1/2, 0 failed
+[100%] 2/2, 0 failed
+2 tests: 2 passed, 0 failed in 88@+\ensuremath{\mu}@+s
+\end{lstlisting}
+
+The tests should fail when the function is wrong, which is worth checking once.
+A first version of \token{isLeap} might forget the centuries, and return
+\tokennolst{year \% 4 == 0 \&\& year \% 100 != 0}. With it, the tests report the
+failure, with the name of the test and the message of its assertion.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+[50%] 1/2, 1 failed
+[100%] 2/2, 1 failed
+[ERROR] | test-rt::runner: failed leap::centuries
+        | core::exception::assertion::AssertError (2000 is a leap year)
+2 tests: 1 passed, 1 failed in 156@+\ensuremath{\mu}@+s
+\end{lstlisting}
+
+The test is named \token{leap::centuries}: the name of its module, then its own.
+A test declared without a name, \token{\_\_test \{ ... \}}, is named after its
+position in its module instead, \token{leap::0} for the first, which says much
+less when it fails.
+
+\subsection{What to test}
+
+A test cannot check every value: \token{isLeap} takes some four billion
+different years. It checks a few chosen ones, each standing for a case of the
+rule. \token{ordinary\_years} checks a year divisible by 4 and one that is not;
+\token{centuries} checks the two exceptions, which a first version is the most
+likely to get wrong. Good tests look for the boundaries of a function, where its
+rule changes: the smallest and the largest value it accepts, the first one it
+refuses, the empty slice, the slice of one element.
+
+\subsection{Tests in a Gyllir project}
+
+A Gyllir project runs its tests with \textit{gyllir test}. Tests can be written
+in any module of \textit{src}, next to the functions they check, and in the
+modules of the directory \textit{test}, whose root is
+\textit{test/\_\_test\_\_.yr}. The latter are compiled only for the tests, and
+use the modules of the program as another module would, through \token{use}.
+They therefore see only their public functions, while a test written inside a
+module sees its private functions too.
+
+\textit{gyllir test} accepts options to choose what to run: \token{-l} lists the
+tests without running them, \token{-f} followed by a part of a name runs only
+the tests whose name contains it, and \token{--resume} runs again only those
+that failed the last time. Section~\ref{sec:modules:roman} shows a project
+tested this way.
+
+\tipbox{Writing the tests of a function before the function itself is a good
+  way to think about what it must do. They fail at first, of course, and the
+  function is done when they pass.}

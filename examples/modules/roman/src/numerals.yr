@@ -1,0 +1,72 @@
+in numerals;
+
+lazy SYMBOLS = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+                (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+                (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")];
+
+/**
+ * Write a number in roman numerals.
+ *
+ * @params:
+ *    - n: the number, from 1 to 3999
+ * @returns: its roman numeral, the empty string if n is out of bounds
+ */
+pub fn toRoman(n: i32)-> [c8] {
+  if n < 1 || n > 3999 {
+    return "";
+  }
+  let mut rest = n;
+  let mut result = "";
+  for symbol in SYMBOLS {
+    while rest >= symbol.0 {
+      result ~= symbol.1;
+      rest -= symbol.0;
+    }
+  }
+  result
+}
+
+/**
+ * Read a number written in roman numerals.
+ *
+ * @params:
+ *    - text: the roman numeral, in capital letters
+ * @returns: its value, nothing if text is not a roman numeral
+ */
+pub fn fromRoman(text: [c8])-> i32? {
+  let mut total = 0;
+  for i in 0us .. text.len {
+    let current = value(text[i]);
+    if current == 0 {
+      return none;
+    }
+    let next = if i + 1us < text.len { value(text[i + 1us]) } else { 0 };
+    if current < next {
+      total -= current;
+    } else {
+      total += current;
+    }
+  }
+  if total == 0 || toRoman(total) != text {
+    return none;
+  }
+  total?
+}
+
+fn value(letter: c8)-> i32 {
+  match letter {
+    'I' => 1
+    'V' => 5
+    'X' => 10
+    'L' => 50
+    'C' => 100
+    'D' => 500
+    'M' => 1000
+    _ => 0
+  }
+}
+
+__test {
+  assert(value('X') == 10);
+  assert(value('x') == 0);
+}

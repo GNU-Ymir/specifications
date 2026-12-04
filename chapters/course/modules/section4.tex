@@ -1,0 +1,80 @@
+\vfill\pagebreak
+\section{Projects with Gyllir}
+\label{sec:modules:gyllir}
+
+Section~\ref{sec:basics:gyllir} created a project with \textit{gyllir init}, and
+ran it with \textit{gyllir run}, without looking inside. Now that a program has
+several modules, the project is where they live. A Gyllir project is a directory
+with three entries.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+temperature/
+  gyllir.toml      @+\textit{the description of the project}@+
+  src/             @+\textit{the modules of the program}@+
+    main.yr        @+\textit{the root module, which holds main}@+
+    convert.yr
+  test/            @+\textit{the unit tests, Section~\ref{sec:modules:tests}}@+
+    __test__.yr
+\end{lstlisting}
+
+\textit{src/main.yr} is the \textit{root} of the program, the file that Gyllir
+gives to the compiler. The other modules are found from there, through their
+\token{mod} declarations, as in Section~\ref{sec:modules:files}. A file of
+\textit{src} that no \token{mod} declares is not part of the program.
+
+\subsection{The manifest}
+
+\textit{gyllir.toml} is the \textit{manifest} of the project. It is written in
+TOML, a format of one setting per line, a name, an equal sign, and a value.
+\textit{gyllir init} writes it from the answers it asks for.
+
+\lstinputlisting[style=bashVerb, caption={The manifest, \textit{examples/modules/temperature/gyllir.toml}}]{examples/modules/temperature/gyllir.toml}
+
+\token{name} and \token{version} identify the project; the executable is named
+after it. \token{type} says what the project produces: an \token{executable},
+which has a \token{main} and runs, or a \token{library}, a set of modules other
+projects use, whose root is \textit{src/\_\_lib\_\_.yr}. \token{compiler} is the
+command Gyllir runs to compile, and \token{libraries} lists the libraries
+written in C that the program needs, which none of this book's programs do.
+
+\subsection{Building and running}
+
+\textit{gyllir build} compiles the project, and writes the executable at its
+root. \textit{gyllir run} does the same, then runs it.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/temperature$ gyllir run
+  @+\color{black!30!applegreen}{Compiling}@+ temperature of temperature v0.1.0
+  @+\color{black!30!applegreen}{Compiling}@+ target temperature for temperature v0.1.0
+  @+\color{black!30!applegreen}{Compiling}@+ 1 modules in thread 1 (among 2 changed files of 2)
+  @+\color{black!30!applegreen}{Compiling}@+ 1 modules in thread 2 (among 2 changed files of 2)
+  @+\color{black!30!applegreen}{Compiling}@+ object file temperature.a from YIL bytecodes
+  @+\color{black!30!applegreen}{Produced}@+ executable file temperature
+  @+\color{black!30!applegreen}{Executing}@+ project temperature v0.1.0
+
+-40 C is -40 F
+@+\textit{(4 more lines)}@+
+\end{lstlisting}
+
+Gyllir compiles each module apart, on several threads, and keeps what it
+compiled in a hidden directory, \textit{.target}. The next build compiles only
+the modules whose file changed since, and the ones that use them, which saves
+time once a project has dozens of modules.
+
+\subsection{Depending on another project}
+
+A project can use the modules of another, a library, which Gyllir fetches and
+compiles before it. Each library the project depends on gets a section of the
+manifest, with the versions it accepts and where to find it: a directory of the
+machine, after \token{local:}, or a git repository, after \token{git:}.
+
+\begin{lstlisting}[style=bashVerb]
+[dependencies.numerals]
+version = ">=1.0.0"
+url = "local:/home/alice/numerals"
+\end{lstlisting}
+
+The modules of the library are then available to the project as those of
+\token{std} are, through their names and \token{use}. Gyllir writes the exact
+version it chose in a file \textit{gyllir.lock}, so that the next build uses the
+same one, even if the library has had a new version since.

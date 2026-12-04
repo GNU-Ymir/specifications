@@ -1,0 +1,54 @@
+\vfill\pagebreak
+\section{Global variables}
+\label{sec:modules:globals}
+
+The variables met so far belong to a function, and exist during its call. A
+\textit{global variable} belongs to a module: it is declared outside of any
+function, and every function of the module can read it. It is declared with
+\token{lazy} instead of \token{let}.
+
+\lstinputlisting[style=coloredverbatim, caption={Two global variables, \textit{examples/modules/greeter.yr}}, label=lst:modules:greeter]{examples/modules/greeter.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Start
+(the greeting is built)
+Hello, Alice!
+Hello, Bob!
+2 people greeted
+\end{lstlisting}
+
+\subsection{Built at the first use}
+
+The keyword \token{lazy} says when a global variable gets its value: not when the
+program starts, but the first time it is read. The output shows it. ``Start'' is
+printed before \token{makeGreeting} runs, since \token{main} prints it before
+the first call of \token{greet}, which is the first function to read
+\token{GREETING}. The second call reads the value already built, and
+\token{makeGreeting} does not run again.
+
+A program can have global variables in several modules, whose values depend on
+one another. Building them all when the program starts would require building
+each one after those it depends on, an order the compiler cannot always find.
+Building each one when it is first needed settles the question: by the time a
+global variable is read, those it reads have been built, since reading them
+built them. Chapter~\ref{chap:generators} shows that local variables can be
+lazy too.
+
+\subsection{Mutable global variables}
+
+\token{greeted}, on line~4, is declared \token{mut}, and \token{greet} adds 1 to
+it at each call. Every function of the module sees the same variable, and
+\token{main} reads the count that \token{greet} kept. A global variable can be
+\token{pub} too, and the other modules then read it by its full name,
+\token{greeter::GREETING}.
+
+A global variable is convenient, and that is its danger. A function that reads
+or changes one does more than its parameters and its result say: to know what
+\token{greet} does, the reader has to know that it counts. Every function of the
+program can change a public mutable global, and finding which one did, when its
+value is wrong, means reading them all.
+
+\tipbox{Keep global variables for values that the whole program shares and that
+  do not change, such as a table of constants, and name them in capitals, as
+  \token{GREETING}. A value that changes is usually better passed as a
+  parameter, or returned.}

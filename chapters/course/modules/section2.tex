@@ -1,0 +1,56 @@
+\vfill\pagebreak
+\section{Public and private}
+\label{sec:modules:visibility}
+
+A module is used by the others through a few of its functions, and those are
+the ones it declares \token{pub}, for \textit{public}. Every other function is
+\textit{private}: it can be called by the functions of its own module, and by
+nobody else.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A private function called from another module]
+use std::io;
+
+mod dice {
+  use std::rand;
+
+  fn roll()-> i32 {
+    uniform(1, 6)
+  }
+
+  pub fn rollTwo()-> i32 {
+    roll() + roll()
+  }
+}
+
+fn main() {
+  println(dice::rollTwo());
+  println(dice::@\hb{roll}@()); // error
+}
+\end{lstlisting}
+
+\token{rollTwo} calls \token{roll}, its neighbour in the module, and
+\token{main} calls \token{rollTwo}, which is public. The call of
+\token{dice::roll} in \token{main} is refused with \errmsg{E4223}{undefined
+  module operator :: for \errhole{} and field roll}, and the note under it says
+why: \textit{roll from module dice is private in this context}.
+
+The protection works in one direction. A module sees the private functions of
+the modules around it, its parents, but not those of the modules it contains,
+nor those of its siblings. The function \token{main} could call a private
+function of the file that holds it, but \token{dice}, a child, keeps its own.
+
+\subsection{Why hide a function}
+
+Making everything public would seem simpler, but each public function is a
+promise. Other modules call it, and changing what it takes or what it returns
+breaks them. A private function makes no such promise: it can be renamed,
+split, or rewritten, and only its own module has to follow.
+
+A module therefore makes public what it is for, and keeps private how it does
+it. \token{dice} is for rolling two dice. That it does so by rolling one die
+twice is its own business: \token{roll} could be renamed, or take its numbers
+from another source of chance, without \token{main} noticing anything.
+
+\tipbox{Start with every function private, and make one public when another
+  module needs it. The reverse, finding which public functions nobody else
+  calls, is much harder.}

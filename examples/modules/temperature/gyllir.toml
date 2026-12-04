@@ -1,0 +1,8 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+compiler = "gyc"
+description = "Converts temperatures"
+libraries = []
+license = "proprietary"
+name = "temperature"
+type = "executable"
+version = "0.1.0"

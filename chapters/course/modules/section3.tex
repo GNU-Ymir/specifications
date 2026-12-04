@@ -1,0 +1,106 @@
+\vfill\pagebreak
+\section{Shorter names with \texttt{use}}
+\label{sec:modules:use}
+
+Writing \token{convert::toFahrenheit} at every call grows tiring, and the
+programs of this book never wrote \token{std::io::println}. The line
+\token{use std::io;}, which every one of them starts with, is what allowed
+them to write \token{println} alone. A \token{use} names a module whose public
+functions can then be called by their short name.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+mod convert {
+  pub fn toFahrenheit(celsius: f64)-> f64 {
+    celsius * 9.0 / 5.0 + 32.0
+  }
+}
+
+use convert;
+
+fn main() {
+  println(toFahrenheit(37.0));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+98.6
+\end{lstlisting}
+
+A \token{use} applies to the file that writes it, and to the modules written
+inside that file. A module in a file of its own does not inherit the
+\token{use} of the file that declares it: each file states the modules it uses,
+at its top, and a reader finds them there.
+
+Several modules of a same parent are used in one line, with braces:
+\token{use std::\{io, rand\};} uses \token{std::io} and \token{std::rand}. A
+\token{use} that serves no call, because the functions of the module are all
+called by their full name, or not at all, is refused with
+\errmsg[Warning]{E3038}{no symbol is resolved through the use of std::rand},
+which stops the compilation as an error would.
+
+\subsection{Two functions with the same short name}
+
+Two modules can each have a function of the same name. Used together, they
+make a call by the short name ambiguous.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A short name shared by two used modules]
+use std::io;
+
+mod metric {
+  pub fn unitName()-> [c8] { "metre" }
+}
+
+mod imperial {
+  pub fn unitName()-> [c8] { "foot" }
+}
+
+use metric;
+use imperial;
+
+fn main() {
+  println(@\hb{unitName}@()); // error
+}
+\end{lstlisting}
+
+The compiler says that \token{unitName} \textit{called with \{\} works with
+  multiple candidates} (E4280), and lists both, as it did for two overloaded
+functions that the arguments could not tell apart
+(Section~\ref{sec:functions:overloading}). The full names,
+\token{metric::unitName()} and \token{imperial::unitName()}, remove the doubt,
+and can always be written, with or without a \token{use}.
+
+\subsection{Giving a module another name}
+
+A \token{use} can also give a module a name of its own, written before an equal
+sign. The module is then reached through that name.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+mod imperial {
+  pub fn unitName()-> [c8] { "foot" }
+}
+
+use imp = imperial;
+use say = std::io::println;
+
+fn main() {
+  say(imp::unitName());
+  println(imperial::unitName());
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+foot
+foot
+\end{lstlisting}
+
+\token{imp} is a second name for \token{imperial}, and does not make its
+functions callable by their short names. The second \token{use} gives a name to
+a function rather than to a module: \token{say} is \token{std::io::println}.
+Such a name is useful to shorten a long path used often, or to tell apart two
+modules that the standard library and a program both call \token{config}, for
+instance. Used everywhere, it makes a program harder to read: the reader has to
+look for what each name stands for.

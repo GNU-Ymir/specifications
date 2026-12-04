@@ -1,0 +1,64 @@
+use std::io;
+
+mod stats {
+  pub fn mean(values: [i32])-> f64? {
+    if values.len == 0us {
+      return none;
+    }
+    let mut total = 0;
+    for v in values {
+      total += v;
+    }
+    (cast!f64(total) / cast!f64(cast!i32(values.len)))?
+  }
+
+  pub fn minimum(values: [i32])-> i32? {
+    if values.len == 0us {
+      return none;
+    }
+    let mut low = values[0];
+    for v in values if v < low {
+      low = v;
+    }
+    low?
+  }
+
+  pub fn maximum(values: [i32])-> i32? {
+    if values.len == 0us {
+      return none;
+    }
+    let mut high = values[0];
+    for v in values if v > high {
+      high = v;
+    }
+    high?
+  }
+
+  __test empty {
+    assert(!mean([]).hasValue);
+    assert(!minimum([]).hasValue);
+    assert(!maximum([]).hasValue);
+  }
+
+  __test one_value {
+    let one = copy [4];
+    assert(mean(one) == 4.0?);
+    assert(minimum(one) == 4?);
+    assert(maximum(one) == 4?);
+  }
+
+  __test several_values {
+    let values = copy [3, -2, 8, 5];
+    assert(mean(values) == 3.5?);
+    assert(minimum(values) == (-2)?);
+    assert(maximum(values) == 8?);
+  }
+}
+
+use stats;
+
+fn main() {
+  let temperatures = copy [12, 15, 9, 18, 14];
+  println("mean ", mean(temperatures) ?? 0.0);
+  println("from ", minimum(temperatures) ?? 0, " to ", maximum(temperatures) ?? 0);
+}

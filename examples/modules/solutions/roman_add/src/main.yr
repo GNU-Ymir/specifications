@@ -1,0 +1,16 @@
+use std::io;
+mod .numerals;
+use numerals;
+
+fn main() {
+  for year in [1969, 2024, 3999] {
+    println(year, " is ", toRoman(year));
+  }
+  println("XIV + MMX = ", addRoman("XIV", "MMX") ?? "?");
+  for text in ["XIV", "MMXXIV", "IIII", "ABC"] {
+    match fromRoman(text) {
+      Ok(n) => println(text, " is ", n);
+      _ => println(text, " is not a roman numeral");
+    }
+  }
+}

@@ -1,0 +1,33 @@
+\chapter{Program structure}
+\label{chap:modules}
+
+The game of life of Chapter~\ref{chap:mutability} has some ninety lines, and its
+functions are already hard to find in a single file. Real programs have
+thousands. They are split into files, each holding the functions of one
+subject, and a program then needs a way to say which file it uses, and what
+each file lets the others see. Programs that large are also too large to check
+by running them by hand: they come with tests, small programs that check each
+function and run again after every change.
+
+This chapter shows how a program is split into \textit{modules}, how a module
+hides what the others do not need, and how \token{use} shortens the names it
+takes from them. It then presents Gyllir projects, global variables, and unit
+tests, which check a program without anyone reading its output. It ends with a
+project tested from top to bottom: a converter to and from roman numerals.
+
+\notebox{From this chapter on, an exercise that asks for functions can be done
+  as a Gyllir project, whose unit tests check the solution.}
+
+Part II covers the same ground as a specification, in
+Chapter~\ref{chap:global}.
+
+\minitoc%
+
+\input{chapters/course/modules/section1}
+\input{chapters/course/modules/section2}
+\input{chapters/course/modules/section3}
+\input{chapters/course/modules/section4}
+\input{chapters/course/modules/section5}
+\input{chapters/course/modules/section6}
+\input{chapters/course/modules/section7}
+\input{chapters/course/modules/section8}

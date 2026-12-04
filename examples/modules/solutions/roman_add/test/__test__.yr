@@ -1,0 +1,36 @@
+use numerals;
+
+__test to_roman {
+  assert(toRoman(1) == "I");
+  assert(toRoman(4) == "IV");
+  assert(toRoman(1994) == "MCMXCIV");
+}
+
+__test out_of_bounds {
+  assert(toRoman(0) == "");
+  assert(toRoman(4000) == "");
+}
+
+__test not_roman {
+  assert(!fromRoman("").hasValue);
+  assert(!fromRoman("IIII").hasValue);
+  assert(!fromRoman("MAX").hasValue);
+}
+
+__test round_trip {
+  for n in 1 ... 3999 {
+    assert(fromRoman(toRoman(n)) == n?, "the round trip fails");
+  }
+}
+
+__test add_roman {
+  assert(addRoman("II", "II") == "IV"?);
+  assert(addRoman("XIV", "MMX") == "MMXXIV"?);
+  assert(addRoman("MMM", "CMXCIX") == "MMMCMXCIX"?);
+}
+
+__test add_roman_refused {
+  assert(!addRoman("IIII", "I").hasValue);
+  assert(!addRoman("I", "").hasValue);
+  assert(!addRoman("MMM", "M").hasValue);
+}

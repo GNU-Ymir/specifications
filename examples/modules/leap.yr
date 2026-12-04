@@ -1,0 +1,24 @@
+use std::io;
+
+fn isLeap(year: i32)-> bool {
+  (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+}
+
+fn main() {
+  let year = read!i32(ask-> "Year: ");
+  if isLeap(year) {
+    println(year, " is a leap year");
+  } else {
+    println(year, " is not a leap year");
+  }
+}
+
+__test ordinary_years {
+  assert(!isLeap(2023));
+  assert(isLeap(2024));
+}
+
+__test centuries {
+  assert(!isLeap(1900), "1900 is not a leap year");
+  assert(isLeap(2000), "2000 is a leap year");
+}
