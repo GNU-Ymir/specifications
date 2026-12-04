@@ -1,7 +1,8 @@
 #+title: Book current state
 #+todo: TODO START | DONE
 
-What is written and what is not, updated 2026-09-28 against the sources.
+What is written and what is not, updated 2026-12-04 against the sources. The
+book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
 
 - TODO: not started. START: drafted, with known gaps or no editorial pass
   yet. DONE: drafted and reviewed.
@@ -27,7 +28,7 @@ What is written and what is not, updated 2026-09-28 against the sources.
 | I    | 10 | Error handling                             |                               |                    | missing                 |
 | I    | 11 | Laziness and generators                    |                               |                    | missing                 |
 | I    | 12 | Memory layout and execution                |                               |                    | missing                 |
-| I    | 13 | Asynchronous programming                   |                               |                    | blocked on =await=      |
+| I    | 13 | Asynchronous programming                   |                               |                    | missing                 |
 | I    | 14 | Concurrency                                |                               |                    | missing                 |
 | II   |  4 | Notation                                   | =chapters/spec/notation=      | =chap:notation=    | not reviewed            |
 | II   |  5 | Native scalar types                        | =chapters/spec/scalars=       | =chap:scalars=     | reviewed                |
@@ -77,6 +78,11 @@ A separate document, =error_codes.pdf= (=make error-codes=), with one page per
 live compiler error code grouped by theme, and a table of the retired codes.
 =tools/gen_error_codes.py= generates it from the compiler's =docs/errors/=, and
 the themes are listed in =tools/error_themes.txt=.
+** DONE Bring the book to Ymir 1.16
+CLOSED: [2026-12-04 Fri]
+The 15 listings broken by 1.11 to 1.16 fixed (270/276 with =ymirc=),
+=GYC_VERSION= 1.16.0 and =GYLLIR_VERSION= 1.15.0, and the error code pages
+regenerated with the 100 new codes (=BOOK_AUDIT.md= § 1.11).
 ** TODO Indentation sweep of listings
 Approved, not applied (=BOOK_REVIEW.md=, "What is left" item 1).
 ** TODO Decide whether Part II chapters get exercises
@@ -345,8 +351,9 @@ through YIL. Pointers. Counterpart: none yet.
 *** TODO Exercises
 
 ** TODO Asynchronous programming
-=async= functions and lambdas, =async-> T=, =await=. Blocked: =await= raises
-E4282 in 1.6. Counterpart: none yet.
+=async= functions, lambdas and methods, =async-> T=, =await=, =run=, =poll=,
+std 4.2's async IO. Unblocked: =await= validates since 1.11. Counterpart: none
+yet.
 *** TODO List of content
 *** TODO Basic version
 *** TODO Exercises
@@ -642,9 +649,12 @@ reserved in =BOOK_STYLE.md=.
 *** TODO Memory layout and execution
 =layout=. Would hold =sec:impl_lazy_closure=.
 *** TODO Asynchronous programming
-=async=. Blocked on =await= (E4282 in 1.6).
+=async=. =await= validates since 1.11.
 *** TODO Concurrency
 =concurrency=. =spawn=, =future=, =atomic=, =@thread=, synchronization.
+*** TODO Tags
+New in 1.11 to 1.14: =tag= declarations, =#[...]= on symbols, fields and
+methods, =apply= merged into a type, the =__pragma!tag= family.
 
 ** TODO Features the book does not cover
 Implemented in the compiler, absent from the book (=BOOK_AUDIT.md= § 3.2).
@@ -655,3 +665,9 @@ Implemented in the compiler, absent from the book (=BOOK_AUDIT.md= § 3.2).
 =field_infos=, =typeinfo=, =typeid=, =size=, and the native type attributes
 (=epsilon=, =mant_dig=, …). The property tables use some of them without
 explaining them.
+*** TODO Added by Ymir 1.9 to 1.16
+Placed chapter by chapter in =BOOK_PLAN.md=, "Ymir 1.16" § What is new:
+=let ... else=, extractor patterns, impls outside the type and blanket impls,
+named uses, friend modules, =mod= rooting, mocks, several indices and range
+assignment, =#if= on versions and valued versions, enum =__valueOf__=,
+=@nogc=, the reflection pragmas.

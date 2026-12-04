@@ -11,7 +11,8 @@ On 2026-09-26 the chapter order was revised ("Advanced control flow moved out of
 the early chapters") and applied to Part II. Part I chapter 3 landed the same
 day, with Part II *Control flows* rewritten as a specification (BOOK-7), and
 Part I chapter 4 on 2026-09-27, and chapter 5 on 2026-09-28; chapters 6 to 14
-are still to write.
+are still to write. On 2026-12-04 the plan was revised for Ymir 1.16 (the book
+still documents 1.8): see "Ymir 1.16", below.
 
 ## Why the book was split
 
@@ -95,15 +96,15 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 2 | Fundamental types, constants and variables | **drafted, reviewed** | identifiers, variables, operators, int/bool/float/char | computing with values |
 | 3 | Control flow | **drafted, reviewed** | `if`/`else`, `loop`, `break`, `continue`, `while`, `for` over ranges, blocks as values, a first look at `match` on scalars | programs that decide and repeat |
 | 4 | Functions | **drafted**, not reviewed; lambdas and function pointers still to add | declaration, parameters, return, named, optional and `@` parameters, UCS, recursion (infinite recursion, stack overflow, Ackermann), overloading, a calendar; lambdas and function pointers | code that can be reused |
-| 5 | Compound types and collections | **drafted**, not reviewed | tuples, arrays, slices and strings, ranges as values, options, maps, `mut` against `dmut`, `for` over each, `match` on tuples, options and slices, a gradebook | looping over real data |
-| 6 | Memory, mutability and references | *missing* | `copy`/`alias`/`dcopy`, `mut`/`dmut`, references, `for ref`/`for mut` iterators | changing data in place |
-| 7 | Program structure | *missing* | modules, packages, visibility, global variables, unit tests, Gyllir | a multi-file project with tests |
+| 5 | Compound types and collections | **drafted**, not reviewed; owes 1.16 additions | tuples, arrays, slices and strings, ranges as values, options, maps, `mut` against `dmut`, `for` over each, `match` on tuples, options and slices, a gradebook; *since 1.8:* `let ... else` on options and slices, several indices and range assignment (`a[i, j]`, `a[0 .. 3] = ...`) | looping over real data |
+| 6 | Memory, mutability and references | *missing* | `copy`/`alias`/`dcopy`, `mut`/`dmut`, references, `for ref`/`for mut` iterators; *since 1.8:* the least mutability that works, now enforced by warning E4329 (declared mutable, never mutated), and the fix the compiler offers for a missing `ref` or `alias` at a call site | changing data in place |
+| 7 | Program structure | *missing* | modules, packages, visibility, global variables, unit tests, Gyllir; *since 1.8:* `mod` paths rooted with `::` (child) or `.` (sibling), named uses (`use X = A::_;`, `pub use` re-exports), friend modules, mocks (`__mock`) in unit tests | a multi-file project with tests |
 | 8 | Comprehensions | *missing* | list comprehension, filters, nested `for`, `ref`/`mut` iterators, map comprehension | one expression instead of a loop |
-| 9 | Structures and custom types | *missing* | records, classes, methods, traits, inheritance; making a type iterable (`begin`/`end`/`next`) | your own types work in `for` and in comprehensions |
+| 9 | Structures and custom types | *missing* | records, classes, methods, traits, inheritance; making a type iterable (`begin`/`end`/`next`); *since 1.8:* `impl Trait for Type` outside the type, blanket impls (`impl {T impl A} B for T`), companion modules, enums and `__valueOf__`, extractor patterns (`opMatch`) in `match` | your own types work in `for`, in comprehensions and in `match` |
 | 10 | Error handling | *missing* | exceptions, `throws`, `catch`, scope guards, options revisited | failure handled, cleanup guaranteed |
 | 11 | Laziness and generators | *missing* | `lazy` values, parameters and globals, how they are built as closures, `yield` functions | values computed only when needed |
-| 12 | Memory layout and execution | *missing* | stack and heap, call frames, what a function call does, where each type lives (scalars and tuples inline, static arrays, slices as pointer and length, class instances on the heap), the garbage collector, size and alignment (`size`, `@packed`), what a closure, a lazy value and a generator keep in memory, read through YIL | knowing what the machine does with your program |
-| 13 | Asynchronous programming | *missing*, blocked on `await` | `async` functions and lambdas, `async-> T`, `await` | waiting without blocking |
+| 12 | Memory layout and execution | *missing* | stack and heap, call frames, what a function call does, where each type lives (scalars and tuples inline, static arrays, slices as pointer and length, class instances on the heap), the garbage collector, size and alignment (`size`, `@packed`), what a closure, a lazy value and a generator keep in memory, read through YIL; *since 1.8:* the concurrent collector and its write barriers, `@nogc` functions and destructors, a generator frame kept off the heap | knowing what the machine does with your program |
+| 13 | Asynchronous programming | *missing*, **unblocked** since 1.11 | `async` functions, lambdas and methods, `async-> T`, `await` and `await;`, `run`, `poll` and wakers, awaiting a class with a `poll` method; std 4.2's async files, TCP and the IO reactor | waiting without blocking: an echo server |
 | 14 | Concurrency | *missing* | threads: `spawn`, `future`, `.value`, `.finished`, `await` on a future; shared data: `atomic` blocks, `@thread` globals, synchronization; threads against coroutines | work done in parallel |
 
 Two ordering notes from the first version of this plan still hold:
@@ -136,20 +137,21 @@ order of the language.
 |---|---|---|---|
 | Notation | `spec/notation` | — | drafted, **not reviewed** |
 | Native scalar types | `spec/scalars` | I-2 | **drafted, reviewed** |
-| Native compound types | `spec/compound` | I-5 | **drafted, reviewed** |
-| Control flows | `spec/flow` | I-3 | rewritten as a specification, **not reviewed** |
+| Native compound types | `spec/compound` | I-5 | **drafted, reviewed**; owes several indices and range assignment (1.11) |
+| Control flows | `spec/flow` | I-3 | rewritten as a specification, **not reviewed**; owes `let ... else`, extractor patterns, a comma ending a match arm, and `match` over an option complete without `_` (1.9–1.16) |
 | Variables and memory management | `spec/memory` | I-6 | drafted, **not reviewed** |
-| Global constructions | `spec/global` | I-4 and I-7 | **drafted, reviewed** |
+| Global constructions | `spec/global` | I-4 and I-7 | **drafted, reviewed**; §Modules is out of date: `mod` rooting (breaks 2 listings), named uses, friend modules, mocks (1.11–1.15) |
 | Comprehensions | `spec/compr` | I-8 | drafted, **not reviewed**; filters and map comprehension missing |
-| Custom types | — | I-9 | *missing* — promised by `chap:custom_types` (4 sites); holds `sec:class_override_for_loop` and `sec:class_override_lst_compr` |
+| Custom types | — | I-9 | *missing* — promised by `chap:custom_types` (4 sites); holds `sec:class_override_for_loop` and `sec:class_override_lst_compr`; 1.13–1.16 add impls outside the type, blanket impls, companion modules, `__valueOf__` |
 | Error handling | `spec/error` | I-10 | drafted, **not reviewed** |
 | Laziness | `spec/lazy` | I-11 | drafted, **not reviewed**; generators missing |
 | Memory layout and execution | — | I-12 | *missing* — holds `sec:impl_lazy_closure`; *Native compound types* §Pointers may move here |
-| Asynchronous programming | — | I-13 | *missing* |
+| Asynchronous programming | — | I-13 | *missing*; `await` validates since 1.11 |
 | Concurrency | — | I-14 | *missing* |
-| Templates | — | — | *missing* — promised by `chap:templates` |
+| Templates | — | — | *missing* — promised by `chap:templates`; 1.11–1.16 add construction of a template class without its arguments, and compile-time bitwise operators and `std::conv` |
+| Tags | — | — | *missing*, new in 1.11–1.14: `tag` declarations, `#[...]` on symbols, fields and methods, `apply` overloads merged into a type, template parameters, the `__pragma!tag` family |
 | Macros | — | — | *missing* — promised by `chap:macros` |
-| Conditional compilation and pragmas | — | — | *missing* — promised by `chap:conditional_compilation` (3 sites), `sec:pragmas` |
+| Conditional compilation and pragmas | — | — | *missing* — promised by `chap:conditional_compilation` (3 sites), `sec:pragmas`; 1.11–1.15: `#if` on `(A \| B) & !C`, valued versions (`-fversion=FOO=12`, `__pragma!version_value`, `__pragma!has_version`), `__version` removed; the reflection pragmas (`doc`, `method_infos`, `vtable`, …) |
 | Documentation | — | — | *missing* — promised by `chap:documentation` |
 | Standard library and runtime | — | — | *missing* — promised by `chap:std_and_core_runtime` |
 | Types and values | — | — | *missing* — promised by `chap:type_and_values`, the exhaustive expression/statement list |
@@ -289,11 +291,81 @@ chapter where it merely parses.
    without explaining the stack. Ch. 12 is where the reader can finally read
    those listings in full, so it should point back to a few of them rather than
    start from new examples.
-7. **Ch. 13 depends on the compiler.** `await` raises E4282 in 1.6. Write
-   ch. 13 when `await` validates, and until then refer to it through
-   `chap:async` in `tools/pending_labels.txt`. Ch. 14 can be written first: the
-   thread material stands without it, apart from `await` on a future and the
-   closing comparison, which wait for ch. 13.
+7. ~~**Ch. 13 depends on the compiler.**~~ **Settled** by 1.11 (2026-10-23):
+   `await` validates, on an async value, on a future and on a class with a
+   `poll` method (`test_resources/async/`, 91 tests). Ch. 13 and 14 keep their
+   order.
+
+## Ymir 1.16
+
+Surveyed 2026-12-04. The book documents gyc 1.8.0 (`GYC_VERSION` in the
+`Makefile`). Since then the compiler went through 1.9 to 1.16 (about 1,230
+commits in `repos/bootstrap`) and its standard library from Midgard 1.16 to
+4.2. `ymirc` is built from the bootstrap head of 2026-12-04, with the 1.16
+features in, but `ymirc --version` still prints 1.15.0, from before the version
+bump. Gyllir is at 1.15.0.
+
+### What broke
+
+**Fixed** the same day (`BOOK_AUDIT.md` § 1.11): 270/276 compile again, and the
+items below are kept as the record of what 1.16 changed in the book.
+
+With `ymirc`, 256/277 plain listings compiled (271/277 under 1.8), and 104/104
+error demos still fail as intended. The 6 failures of `BOOK_AUDIT.md` § 2.3 are
+unchanged. The other 15 are new:
+
+| Cause | Since | Listings |
+|---|---|---|
+| Warning E4329, "declared mutable but never mutated", stops the compilation | 1.11 (YMI-64) | 9: `spec/compr/section1.tex` (61, 78, 90), `spec/flow/section3.tex:210`, `spec/flow/section4.tex:170`, `spec/memory/section6.tex:20`, `spec/global/section4.tex` (192, 210), `spec/error/section2.tex:145` |
+| E2019, a `mod` declared neither a child (`::`) nor a sibling (`.`) | 1.11 (YMI-195, breaking) | 2: `spec/global/section1.tex` (135, 362) |
+| std 4: `std::fs::file` and `std::fs::path` moved, `std::conv::errors` gone (one type per module) | Midgard 2.0 to 4.0 | 3: `spec/error/section1.tex:127`, `spec/global/section1.tex:317`, `spec/global/section2.tex:641` |
+| E4340, a function used before its prototype is validated: a default value cannot call its own function, even through another one | 1.11 | 1: `spec/global/section2.tex:268` |
+
+Most of the E4329 listings declare `dmut` to show that a value is moved or
+aliased without an explicit `alias`; they need a mutation that makes the point,
+not just a weaker declaration. The book also has to bump `GYC_VERSION` and
+`GYLLIR_VERSION`, and regenerate `chapters/appendix/codes/` (`make
+gen-error-codes`): 100 codes of `docs/errors/` have no page yet (E1026–E1028,
+E2016–E2025, E3041–E3047, E4321–E4403 with gaps, E5012), those of async, tags,
+versions, mocks, `@nogc`, `let ... else`, extractors and impls among them, and
+`tools/error_themes.txt` needs themes for them.
+
+### What is new, and where it goes
+
+A feature lands in the chapter the plan already gives its topic. Nothing below
+needs a new Part I chapter. Tags need a new Part II chapter. Two ch. 5 items
+land in a chapter that is already drafted.
+
+| Feature | Since | Part I | Part II |
+|---|---|---|---|
+| `async` functions, lambdas and methods, `async-> T`, `await`, `await;`, `run`, `poll` and wakers, `await` on a class with `poll` | 1.11 | 13 | *Asynchronous programming* |
+| `await` on a `future`, woken when its thread finishes | 1.11 | 14 | *Concurrency* |
+| Async IO in std 4.2: the epoll reactor, `FileHandle`, `TcpListener` accepting as an async, `SubProcess` | Midgard 4.2 | 13, the payoff | — |
+| `let PATTERN = VALUE else { ... }` for refutable patterns | 1.16 | 5 (options) | *Control flows* § Pattern matching |
+| `match` over an option complete without `_`; a comma ends a match arm; `if let` as the filter of a `for` | 1.9–1.16 | 3, 5 (check the listings) | *Control flows* |
+| Extractor patterns: `Even ()` in a pattern calls `Even::opMatch` | 1.16 | 9 | *Control flows* § Pattern matching |
+| Several indices and range assignment on arrays and slices | 1.11 | 5 | *Native compound types* |
+| E4329, mutability declared and never used; the fix inserting a missing `ref` or `alias` | 1.11 | 6 | *Variables and memory management* |
+| `mod` rooting, named uses and `pub use` re-exports, friend modules | 1.11–1.15 | 7 | *Global constructions* § Modules |
+| Mocks (`__mock`) of functions, records, classes and modules in unit tests | 1.15 | 7 | *Global constructions* § Unit tests |
+| `impl Trait for Type` outside the type, blanket impls, companion modules accessing private members | 1.15–1.16 | 9 | *Custom types* |
+| Enum `__valueOf__`: the field named by a string | 1.13 | 9 | *Custom types* |
+| Template classes constructed without their arguments, inferred from the first method call; templates fixed by their declaration | 1.11–1.16 | — | *Templates* |
+| Compile-time execution of bitwise operators and `std::conv` | 1.13 | — | *Templates* (compile-time execution) |
+| Tags: `tag` declarations, `#[...]` on symbols, fields and methods, `apply` merged into a type, `__pragma!tag`, `hasTag`, … | 1.11–1.14 | — (open decision) | *Tags*, new |
+| `#if` on version conditions, valued versions; `__version` removed (breaking) | 1.13 | 7 (a mention) | *Conditional compilation and pragmas* |
+| Reflection pragmas: `doc`, `field_doc`, `method_doc`, `method_infos`, `vtable` | 1.11–1.15 | — | *Conditional compilation and pragmas* (`sec:pragmas`) |
+| Concurrent collector and write barriers, `@nogc`; generator frames off the heap; `@packed` records laid out packed | 1.11–1.16 | 12 | *Memory layout and execution* |
+| `std::option` combinators | Midgard 3.0 | 5 or 8 | *Standard library and runtime* |
+
+### Sources
+
+`git log 15397b9a..HEAD` in `~/ymir/ymir-dev/repos/bootstrap` (15397b9a is the
+1.7 → 1.8 bump), one squashed PR per feature (`[YMI-nnn] ... (#nnn)`), and the
+test directories of each feature in `test_resources/`: `async/`, `tag/`,
+`mock/`, `extractor/`, `named_use/`, `version/`, `nogc/`, `implement/`,
+`pattern_match/` (`let ... else`: `test39.yr`). The error pages are in
+`docs/errors/`.
 
 ## Proposed: a part on programming in general
 
@@ -358,20 +430,46 @@ programming, testing, …); which ones is part of the decision.
   moving the specification to Part III? See "Proposed: a part on programming in
   general". To decide: which chapters, where the part starts relative to Part I,
   and its page colour.
+- **Does Part I teach compile-time programming?** No Part I chapter covers
+  templates, `cte`, macros or, since 1.11, tags, although Part II will have a
+  chapter on each. One option is a Part I chapter after *Structures and custom
+  types* (9), where generic records and traits give templates a reason to exist
+  and tags have fields and methods to annotate. Without it, Part I readers meet
+  templates only through the standard library (`to!{i32}`).
+- **Mocks are split across two chapters.** Ch. 7 can mock functions and
+  modules, but mocking a record or a class needs ch. 9. Either ch. 7 shows
+  function mocks and ch. 9 returns to them, or all of mocking waits for ch. 9.
 
 ## Suggested order of work
 
-1. Editorial pass on Part II's unreviewed chapters (*Control flows*, *Variables
-   and memory management*, and the three split out of them) — the last of the
-   drafted material, and the `BOOK_REVIEW.md` backlog.
-2. Decide the *Global constructions* split, and do it while the chapter is fresh
-   from its review.
-3. ~~Choose the Part I label topics (friction 3), then write Part I chapter 3
-   (*Control flow*)~~ — done 2026-09-26. ~~Next, chapter 4 (*Functions*)~~ —
-   drafted 2026-09-27, without lambdas and function pointers, which it still
-   owes. It started `examples/`, the programs published with each release
-   (`README.md` § Examples); later chapters follow the same convention.
-   ~~Chapter 5 (*Compound types and collections*)~~ — drafted 2026-09-28.
-4. Write Part II *Custom types*. It is the most-referenced missing chapter and
-   blocks Part I ch. 9.
-5. Everything else, in Part I order.
+Revised 2026-12-04 for 1.16. Items done before that date are in the history of
+this file.
+
+1. ~~**Bring the book to 1.16** (one branch).~~ **Done** 2026-12-04
+   (`BOOK_AUDIT.md` § 1.11). Fix the 15 listings that 1.11 to
+   1.16 broke ("Ymir 1.16" § What broke), set `GYC_VERSION` to 1.16.0 and
+   `GYLLIR_VERSION` to 1.15.0, regenerate the error code pages with themes for
+   the new codes, and bring `BOOK_AUDIT.md`'s numbers back to 271/277. Rewrite
+   *Global constructions* § Modules for `mod` rooting while doing so: it is the
+   one section 1.16 makes wrong rather than incomplete.
+2. **Finish Part I ch. 4 and 5.** Ch. 4 still owes lambdas and function
+   pointers, which ch. 11 (closures) and ch. 13 (async lambdas) build on. Ch. 5
+   gains `let ... else` (section 5, options) and several indices and range
+   assignment (sections 2 and 3). Then the editorial pass on both.
+3. **Write Part I ch. 6** (*Memory, mutability and references*), the next
+   missing chapter. 1.11 makes its main lesson something the compiler checks:
+   E4329 rejects mutability that is declared and never used. Choose its label
+   topic first (friction 3).
+4. **Decide the *Global constructions* split, then write Part I ch. 7**
+   (*Program structure*). It is the chapter 1.16 changes most: `mod` rooting,
+   named uses, friend modules, mocks, `#if` on versions.
+5. **Write Part II *Custom types***, the most-referenced missing chapter. It
+   blocks Part I ch. 9, and 1.13 to 1.16 add impls outside the type, blanket
+   impls and extractor patterns to it. Ch. 8 (*Comprehensions*) can be written
+   in parallel.
+6. Editorial pass on Part II's unreviewed chapters (*Notation*, *Control
+   flows*, *Variables and memory management*, *Comprehensions*, *Error
+   handling*, *Laziness*), each adding its 1.16 material.
+7. Everything else, in Part I order. Ch. 13 is no longer blocked, but it needs
+   ch. 11 and 12 first. Part II *Tags* can be written at any point: nothing in
+   Part I depends on it.
