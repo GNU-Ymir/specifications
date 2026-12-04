@@ -1,0 +1,92 @@
+\vfill\pagebreak
+\section{Inside a generator}
+\label{sec:layout:generators}
+
+A generator suspends in the middle of its body, and resumes there, with its
+variables as it left them. A function cannot do that: its frame is given back
+when it returns. The compiler therefore turns a generator into a record that
+holds its variables, its \textit{generator frame}, and two functions that work
+on it. The next generator is the smallest that loops.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+yield upTo(n: i32)-> i32 {
+  for i in 0 .. n {
+    yield i;
+  }
+}
+
+fn main() {
+  for x in upTo(3) {
+    println(x);
+  }
+}
+\end{lstlisting}
+
+The record lists what must survive between two values: the position of the loop
+and its number of iterations, the parameter \token{n}, and a state, which says
+where to resume.
+
+\begin{lstlisting}[style=lyilVerb, caption=The frame of \token{upTo}]
+tuple T_8 (#_iter#3-> u64, #_nb_iters#6-> u64, #_state-> u32, n-> i32);
+\end{lstlisting}
+
+\subsection{Starting and resuming}
+
+The call \token{upTo(3)} becomes a call to \token{\_\_init}, which fills the
+frame, and returns a delegate whose closure is the frame, and whose code is
+\token{\_\_resume}.
+
+\begin{lstlisting}[style=lyilVerb, caption=The start of \token{upTo}]
+frame:  _Y2gn4upTo6__initFi32ZYLD3i32 (let #_frame(#1): P_9, let n(#2): i32)-> T_3 {
+    #_frame(#1)-> #_state = 0;
+    #_frame(#1)-> n = n(#2);
+    return (closure-> cast!{P_1} (#_frame(#1)), func-> &_Y2gn4upTo8__resumeFi32ZYLD3i32);
+}
+\end{lstlisting}
+
+\token{\_\_resume} is the body of the generator, rewritten so that it can stop
+and start again. It reads the state first: 0 to start at the top, 2 to go to the
+point after the last \token{yield}, 1 when the generator has ended. Each
+\token{yield} becomes three lines: write the value where the caller asked for it,
+set the state to 2, and return 1, ``a value is ready''. When the body ends, the
+function returns 0, ``no more values'', and \token{next} turns that into an
+empty option. The variables that must survive a \token{yield}, such as the
+position \token{\#\_iter}, are fields of the frame, read and written through
+\token{\#\_frame}; the others stay ordinary variables of \token{\_\_resume}.
+
+\begin{lstlisting}[style=lyilVerb, caption=A \token{yield} inside \token{\_\_resume}]
+    *#_out(#2) = i(#9);
+    #_frame(#1)-> #_state = 2;
+    return 1;
+#LABEL resume(#9);
+\end{lstlisting}
+
+\subsection{Where the frame lives}
+
+The loop of \token{main} calls \token{\_\_init} with \texttt{\&YI\_2}, the
+address of a variable of its own: the generator frame is in the frame of
+\token{main}, on the stack, and costs no allocation. The compiler does so when a
+\token{for} loop, or a \token{yield in}, consumes the generator where it is
+called. A generator kept in a variable, returned, or given to a function, may
+outlive the function that called it, and the call goes through a third
+function, which reserves the frame in the heap, 24 bytes here, as the copies of
+a closure are:
+
+\begin{lstlisting}[style=lyilVerb]
+frame:  _Y2gn4upToFi32ZYLD3i32 (let n(#1): i32)-> T_3 {
+    YI_1 = _yrt_alloc_block(24);
+    YI_2 = _Y2gn4upTo6__initFi32ZYLD3i32(YI_1, n(#1));
+    return YI_2;
+}
+\end{lstlisting}
+
+The fields of the frame are ordered by the compiler from the largest to the
+smallest, the advice of Section~\ref{sec:layout:alignment}, which it can follow
+here since no program reads the frame directly: 8, 8, 4 and 4 bytes, without
+padding.
+
+A generator is therefore no more mysterious than a closure: a record of the
+variables it needs, and a function that the loop calls again and again, which
+picks up where it left off by reading a number.

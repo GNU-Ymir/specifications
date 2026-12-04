@@ -1,0 +1,26 @@
+\chapter{Memory layout and execution}
+\label{chap:layout}
+
+The previous chapters described memory in terms of values: a value is copied or
+shared, mutable or not, kept in its variable or in a block of the heap. That is
+enough to write correct programs. It is not enough to know what they cost, nor
+to understand some of the things they did: how a closure keeps the variables of
+a function that has returned, where a lazy value waits before it is computed,
+how a generator resumes in the middle of a loop.
+
+This chapter looks at the machine. It follows a function call through the
+stack, measures the size of each type, and shows how the compiler lays out the
+fields of a record. It then visits the heap and the garbage collector that
+recycles it, and opens up closures, lazy values and generators, through the
+YIL that Chapter~\ref{chap:basics} introduced and the book has shown since,
+which the reader can now read in full.
+
+\minitoc%
+
+\input{chapters/course/layout/section1}
+\input{chapters/course/layout/section2}
+\input{chapters/course/layout/section3}
+\input{chapters/course/layout/section4}
+\input{chapters/course/layout/section5}
+\input{chapters/course/layout/section6}
+\input{chapters/course/layout/section7}

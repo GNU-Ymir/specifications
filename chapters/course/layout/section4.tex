@@ -1,0 +1,96 @@
+\vfill\pagebreak
+\section{The heap and the garbage collector}
+\label{sec:layout:heap}
+
+\token{copy} reserves a block of the heap. The L-YIL of three declarations shows
+what each costs.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+class Box {
+  pub let value: i32;
+
+  pub self(value: i32) with value = value {}
+}
+
+fn main() {
+  let days = [31, 28, 31];
+  let primes = copy [2, 3, 5, 7];
+  let b = copy Box(4);
+  println(days, primes, b.value);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=lyilVerb, caption=L-YIL of the three declarations]
+    YI_1 = [31, 28, 31];
+    days(#2) = YI_1;
+    YI_2 = [2, 3, 5, 7];
+    YI_3 = (len-> 4, ptr-> &YI_2, blk_info-> 0);
+    YI_4 = YI_3;
+    _yrt_dup_slice(&YI_5, &YI_4, 4);
+    YI_6 = YI_5;
+    primes(#8) = YI_6;
+    __self_9(#9) = _yrt_alloc_class(&_Y2al3BoxVT);
+    _Y2al3Box4selfCTxP8x2al3Boxi32Zv(__self_9(#9), 4, (closure-> 0, func-> 0));
+    YI_7 = __self_9(#9);
+    b(#b) = YI_7;
+\end{lstlisting}
+
+The array is two assignments in the frame: no call, nothing in the heap. The
+slice starts as an array in the frame too, then \token{\_yrt\_dup\_slice}, a
+function of the runtime of Ymir, reserves a block of the heap and copies the
+four elements of 4 bytes into it. The object is reserved by
+\token{\_yrt\_alloc\_class}, which receives the address of the \textit{virtual
+  table} of \token{Box}, \token{\_Y2al3BoxVT}: the table of the methods of the
+class, which each object keeps, and through which a call such as
+\token{s.area()} of Section~\ref{sec:custom:inheritance} finds the method of the
+child class. The constructor then fills the fields.
+
+Reserving a block of the heap is a call into the runtime, which must find room,
+and costs much more than the few instructions of a frame. A loop that builds a
+slice with \token{copy} at each iteration pays it each time.
+
+\subsection{The garbage collector}
+
+The program never gives a block back: the \textit{garbage collector} does. From
+time to time, it starts from the variables of all the frames and the global
+variables, follows every address they hold, then every address in the blocks
+reached, and marks each block it reaches. A block that nothing reaches can never
+be read again, and its memory is reused.
+
+Since Ymir 1.11, the collector is \textit{concurrent}: it marks the blocks while
+the program goes on running, instead of stopping it for the whole marking. The
+program could then move an address from a block not yet marked into one already
+marked, and the collector would miss it. To prevent it, the compiler adds a
+\textit{write barrier} before each store of an address into the heap or into a
+global variable: a call to the runtime that tells the collector, while it
+marks, about the address being stored. Stores into the variables of a frame
+need none, since the collector reads the frames at the end of its marking.
+
+\subsection{Functions that never allocate}
+
+A function marked \token{@nogc} promises not to use the heap of the collector:
+the compiler refuses \token{copy}, concatenation and closures inside it, and
+calls of functions that are not \token{@nogc} themselves. Such a function never
+waits for the collector, and needs no write barrier, which matters for code
+that must run in a bounded time, or that the collector itself relies on.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A \token{@nogc} function that allocates]
+use std::io;
+
+@nogc
+fn doubled(values: [i32])-> [i32] {
+  copy @\hb{[v * 2 for v in values]}@ // error
+}
+
+fn main() {
+  println(doubled(copy [1, 2, 3]));
+}
+\end{lstlisting}
+
+The compiler says \errmsg{E5012}{a nogc function cannot allocate on the GC heap,
+  the runtime call \_yrt\_alloc\_slice\_no\_set does}. Few programs need
+\token{@nogc}; it is enough to know that every \token{copy}, every
+\tokennolst{\mtildeascii{}}, and every closure is an allocation, which the
+collector will have to recycle.

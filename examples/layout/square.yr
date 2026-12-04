@@ -1,0 +1,12 @@
+use std::io;
+
+fn square(x: i32)-> i32 {
+  let y = x * x;
+  y
+}
+
+fn main() {
+  let a = 7;
+  let b = square(a);
+  println(b);
+}

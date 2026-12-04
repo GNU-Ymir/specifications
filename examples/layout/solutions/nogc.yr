@@ -1,0 +1,24 @@
+use std::io;
+
+@nogc
+fn total(values: [i32])-> i32 {
+  let mut sum = 0;
+  for v in values {
+    sum += v;
+  }
+  sum
+}
+
+@nogc
+fn largest(values: [i32])-> i32 {
+  let mut best = values[0];
+  for v in values if v > best {
+    best = v;
+  }
+  best
+}
+
+fn main() {
+  let values = copy [3, 9, 4];
+  println(total(values), " ", largest(values));
+}

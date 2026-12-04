@@ -1,0 +1,44 @@
+use std::io;
+
+record Mixed {
+  pub let a: u8;
+  pub let b: i64;
+  pub let c: u8;
+
+  pub self() with a = 1u8, b = 2i64, c = 3u8 {}
+}
+
+record Ordered {
+  pub let b: i64;
+  pub let a: u8;
+  pub let c: u8;
+
+  pub self() with b = 2i64, a = 1u8, c = 3u8 {}
+}
+
+@packed
+record Packed {
+  pub let a: u8;
+  pub let b: i64;
+  pub let c: u8;
+
+  pub self() with a = 1u8, b = 2i64, c = 3u8 {}
+}
+
+class Account {
+  pub let balance: i32 = 0;
+
+  pub self() {}
+}
+
+fn main() {
+  println("bool: ", bool::size, ", c8: ", c8::size, ", i32: ", i32::size,
+          ", f64: ", f64::size);
+  println("(i32, f64): ", (i32, f64)::size, ", [i32 ; 10]: ", [i32 ; 10]::size);
+  println("[i32]: ", [i32]::size, ", [c8]: ", [c8]::size, ", i32?: ", (i32?)::size);
+  println("[i32 => i32]: ", [i32 => i32]::size, ", &Account: ", (&Account)::size);
+  println("fn(i32)-> i32: ", (fn (i32)-> i32)::size,
+          ", dg(i32)-> i32: ", (dg (i32)-> i32)::size);
+  println("Mixed: ", Mixed::size, ", Ordered: ", Ordered::size,
+          ", Packed: ", Packed::size);
+}

@@ -1,0 +1,79 @@
+\section{The stack, call by call}
+\label{sec:layout:stack}
+
+Section~\ref{sec:mutability:stack_heap} said that each call of a function takes
+a zone of the stack, its \textit{frame}, for its parameters and its variables.
+Here is what happens, step by step, when \token{main} calls a function.
+
+\lstinputlisting[style=coloredverbatim, caption={A call, \textit{examples/layout/square.yr}}, label=lst:layout:square]{examples/layout/square.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+49
+\end{lstlisting}
+
+The L-YIL of the program, which \token{gyc -fdump-ymir} writes in
+\textit{square.yr.ydump-yil} (Section~\ref{sec:basics:yil_language}), shows the
+two frames.
+
+\begin{lstlisting}[style=lyilVerb, caption=L-YIL of \textit{square.yr}]
+frame:  _Y6square4mainFZv ()-> void {
+    a(#1) = 7;
+    YI_1 = _Y6square6squareFi32Zi32(a(#1));
+    b(#3) = YI_1;
+    _Y3std2io7printlnNi32Fi32Zv(b(#3));
+}
+frame:  _Y6square6squareFi32Zi32 (let x(#1): i32)-> i32 {
+    YI_1 = x(#1) * x(#1);
+    y(#4) = YI_1;
+    YI_2 = y(#4);
+    return YI_2;
+}
+\end{lstlisting}
+
+Each function is a \token{frame}, named by a long string that encodes its
+module, its name and its types, \token{\_Y6square6squareFi32Zi32} for
+\token{square::square(i32)-> i32}: the linker, which assembles the program,
+needs a unique name for each function, overloads included. The variables are
+numbered, \token{a(\#1)}, and the compiler adds its own, named \token{YI\_1},
+\token{YI\_2}, for the intermediate results.
+
+\subsection{What a call does}
+
+\begin{enumerate}
+\item The frame of \token{main} holds \token{a}, \token{b} and \token{YI\_1}.
+  The call copies the value of \token{a}, 7, into the place of the parameter
+  \token{x}, in a new frame reserved on the stack just after the frame of
+  \token{main}.
+\item The call also stores the \textit{return address}: the place in
+  \token{main} where the program goes on once \token{square} returns, the
+  assignment to \token{YI\_1}.
+\item \token{square} runs in its own frame, which holds \token{x}, \token{y},
+  \token{YI\_1} and \token{YI\_2}. Its \token{YI\_1} is not that of
+  \token{main}: each frame has its own variables, whatever their names.
+\item \token{return YI\_2} hands the value back to the caller, gives back the
+  frame, and jumps to the return address. \token{main} finds 49 in its own
+  \token{YI\_1}.
+\end{enumerate}
+
+Reserving a frame and giving it back costs almost nothing: the stack is a single
+zone, and the top of it moves by the size of the frame. That is why local
+variables are cheap, and why a recursive function piles its frames on top of
+each other until the stack is full, the stack overflow of
+Section~\ref{sec:functions:infinite_recursion}.
+
+\subsection{Why indices are checked}
+
+The return address is kept on the stack, next to the variables of the frame.
+In a language that does not check indices, writing past the end of an array of
+the frame can overwrite it, and a program that copies text it received into
+such an array, without checking the length, lets the sender choose where the
+function returns: this is the \textit{buffer overflow} that
+Section~\ref{sec:collections:arrays} mentioned. Ymir checks every index, and
+the panic of an index out of bounds stops the program before the write.
+
+\notebox{The YIL listings of the earlier chapters, the \token{hello.yr} of
+  Section~\ref{sec:basics:yil_language} among them, can now be read line by
+  line: a frame per function, a numbered variable per value, and a call per
+  line. The \token{main} frame of L-YIL, which calls \token{\_yrt\_run\_main},
+  is the real entry point of the program, written by the compiler: it starts the
+  runtime of Ymir, then calls the \token{main} of the program.}

@@ -1,0 +1,68 @@
+\vfill\pagebreak
+\section{Inside a closure and a lazy value}
+\label{sec:layout:closures}
+
+A closure keeps copies of the variables of a function after the function has
+returned (Section~\ref{sec:functions:lambdas}). Those copies cannot be in the
+frame of the function, which is given back when it returns. The L-YIL of
+\token{adder}, from Listing~\ref{lst:functions:adder}, shows where they are.
+
+\begin{lstlisting}[style=lyilVerb, caption=L-YIL of \token{adder} and of its lambda]
+frame:  _Y3clo5adderFi32ZDGi32Zi32 (let n(#1): i32)-> T_3 {
+    YI_1 = (n(#1));
+    _yrt_dup_tuple(&YI_2, &YI_1, 4);
+    YI_3 = YI_2;
+    YI_4 = (closure-> YI_3, func-> &_Y3clo5adder4_4_8FP6T43i32i32Zi32);
+    YI_5 = YI_4;
+    return YI_5;
+}
+frame:  [weak] _Y3clo5adder4_4_8FP6T43i32i32Zi32 (let #{CLOSURE-VARREF}(#1): P_9,
+                                                 let x(#2): i32)-> i32 {
+    YI_1 = x(#2) + #{CLOSURE-VARREF}(#1)-> _0;
+    return YI_1;
+}
+\end{lstlisting}
+
+\begin{enumerate}
+\item \token{adder} puts the variables the lambda reads, here only \token{n},
+  in a tuple, \texttt{(n(\#1))}.
+\item \token{\_yrt\_dup\_tuple} copies the tuple into a block of the heap. That
+  is the \token{copy} of \token{copy |x: i32| => x + n}: it copies the enclosed
+  variables, not the code.
+\item The delegate returned is a pair, the \texttt{T\_3} of the first line:
+  \texttt{closure}, the address of the block, and \texttt{func}, the address
+  of the code of the lambda, a frame of its own named after its line and
+  column, \token{\_4\_8}. This is why a \token{dg} takes 16 bytes.
+\item Calling the delegate calls \texttt{func}, with \texttt{closure} as an
+  extra first parameter. The lambda reads \token{n} through it, as field
+  \texttt{\_0} of the tuple: \texttt{\#\{CLOSURE-VARREF\}(\#1)-> \_0}.
+\end{enumerate}
+
+The block of the closure lives as long as a delegate refers to it, which the
+garbage collector sees. A lambda without \token{copy} encloses nothing, needs
+no block, and its type is a plain \token{fn}, an address alone.
+
+\subsection{A lazy value}
+
+A lazy value is a closure and room for its result. The declaration
+\token{let lazy x = lazy expensive(k);} becomes:
+
+\begin{lstlisting}[style=lyilVerb]
+    YI_1 = (k(#1));
+    _yrt_dup_tuple(&YI_2, &YI_1, 4);
+    YI_3 = YI_2;
+    YI_4 = (closure-> YI_3, func-> &_Y2lz4main5_9_16FP6T43i32Rxi32Zv);
+    x(#6) = (set-> 0, func-> YI_4, value-> [0, 0, 0, 0]);
+    YI_5 = _yrt_call_lazy(&x(#6));
+    _Y3std2io7printlnNi32Fi32Zv(*YI_5);
+\end{lstlisting}
+
+The variable \token{x} holds three fields: \texttt{set}, whether the value is
+computed yet, \texttt{func}, a closure that computes it, and \texttt{value},
+four bytes of room for the \token{i32}, empty for now. A read of \token{x}
+becomes a call to \token{\_yrt\_call\_lazy}, which calls the closure if
+\texttt{set} is 0, stores the result in \texttt{value}, sets \texttt{set}, and
+returns the address of \texttt{value}. The next read finds \texttt{set} at 1,
+and calls nothing. The copy of \token{k} taken by the closure is why the value
+of Section~\ref{sec:generators:lazy} was computed with the old value of
+\token{k}.

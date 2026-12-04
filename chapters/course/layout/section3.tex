@@ -1,0 +1,49 @@
+\vfill\pagebreak
+\section{Alignment}
+\label{sec:layout:alignment}
+
+The processor reads memory fastest when a value of 8 bytes starts at an address
+that is a multiple of 8, a value of 4 bytes at a multiple of 4, and so on. Some
+processors cannot read a misplaced value at all. The compiler therefore
+\textit{aligns} each field of a record or a tuple: it places it at an offset
+that is a multiple of its size, and leaves unused bytes, called
+\textit{padding}, where it must.
+
+\token{Mixed}, in Listing~\ref{lst:layout:sizes}, holds a \token{u8}, an
+\token{i64} and a \token{u8}, 10 bytes of data, and takes 24.
+
+\begin{lstlisting}[style=bashVerb]
+Mixed      offset  0: a (1 byte)   1-7: padding
+           offset  8: b (8 bytes)
+           offset 16: c (1 byte)  17-23: padding
+Ordered    offset  0: b (8 bytes)
+           offset  8: a (1 byte)
+           offset  9: c (1 byte)  10-15: padding
+Packed     offset  0: a (1 byte)
+           offset  1: b (8 bytes)
+           offset  9: c (1 byte)
+\end{lstlisting}
+
+\token{b} must start at a multiple of 8, so seven bytes of padding follow
+\token{a}. The record itself must be a multiple of 8 long, so that the second
+element of an array of records is aligned too, and seven more bytes follow
+\token{c}. \token{Ordered} holds the same fields, with the largest first, and
+takes 16: the two small fields share the end of the record. The compiler keeps
+the fields in the order they are written, and the order is the program's to
+choose.
+
+The tuple \token{(i32, f64)} of the previous section takes 16 bytes for the same
+reason: four bytes of padding after the \token{i32}, so that the \token{f64}
+starts at offset 8.
+
+\subsection{Packed records}
+
+The attribute \token{@packed}, above a record, removes the padding: the fields
+follow each other byte after byte, and \token{Packed} takes 10 bytes. Its field
+\token{b} is then misaligned, and reading it is slower, or done in several
+steps. Packed records are for data whose layout is fixed by someone else, such
+as the header of a file format or of a network message, where every byte is
+where the format says it is. They are rarely the right choice otherwise.
+
+\tipbox{To make a record smaller, order its fields from the largest to the
+  smallest. It costs nothing, and the record stays aligned.}

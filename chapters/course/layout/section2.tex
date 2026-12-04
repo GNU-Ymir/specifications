@@ -1,0 +1,55 @@
+\vfill\pagebreak
+\section{The size of each type}
+\label{sec:layout:sizes}
+
+Every type has a size, the number of bytes a value of it takes in a frame, which
+the compiler knows. \token{T::size} gives it, for any type \token{T}.
+
+\lstinputlisting[style=coloredverbatim, caption={The sizes of types, \textit{examples/layout/sizes.yr}}, label=lst:layout:sizes]{examples/layout/sizes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+bool: 1, c8: 1, i32: 4, f64: 8
+(i32, f64): 16, [i32 ; 10]: 40
+[i32]: 24, [c8]: 24, i32?: 16
+[i32 => i32]: 8, &Account: 8
+fn(i32)-> i32: 8, dg(i32)-> i32: 16
+Mixed: 24, Ordered: 16, Packed: 10
+\end{lstlisting}
+
+The sizes fall into three groups.
+
+\subsection{Values held whole}
+
+A scalar takes the bytes of Chapter~\ref{chap:types}: 1 for a \token{bool} or a
+\token{c8}, 4 for an \token{i32}, 8 for an \token{f64}. A tuple, an array and a
+record hold their fields or elements one after the other, so their size is at
+least the sum of those: an array of 10 \token{i32} takes 40 bytes. The tuple
+\token{(i32, f64)} takes 16, not 12, for a reason that the next section gives.
+
+An option, \token{i32?}, takes 16 bytes for the 4 of an \token{i32}. Its L-YIL
+is \texttt{(hasValue-> 1, content-> (value-> 3))}: a flag that says whether it has
+a value, then the same 8 bytes for either the value or, when it has none, the
+address of the exception that a \token{?} on a call keeps. The flag is followed
+by padding, which the next section explains.
+
+\subsection{Values that borrow}
+
+A slice takes 24 bytes, whatever its type and length: \token{[c8]} and
+\token{[i32]} have the same size. It holds three numbers of 8 bytes, which the
+L-YIL of a slice shows: \texttt{(len-> 4, ptr-> \&YI\_2, blk\_info-> 0)}, its
+length, the address of its first element, and the third number that
+Section~\ref{sec:mutability:stack_heap} left out, \texttt{blk\_info}, the address
+of what the runtime knows of the block of the heap that holds the elements. It
+is 0 here, for elements that are not in the heap yet.
+
+A map, and an object of a class, are an address, 8 bytes on a 64-bit machine:
+the variable holds where the map or the object is, and the rest is in the heap.
+That is why an assignment shares them: it copies 8 bytes, the address, and not
+what is at that address.
+
+\subsection{Functions}
+
+A function pointer, \token{fn(i32)-> i32}, is an address, that of the code of
+the function. A delegate, \token{dg(i32)-> i32}, is two: the address of the code,
+and that of the values it encloses, which Section~\ref{sec:layout:closures}
+shows.

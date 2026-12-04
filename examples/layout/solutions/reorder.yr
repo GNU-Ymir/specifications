@@ -1,0 +1,21 @@
+use std::io;
+
+@data
+record Reading {
+  pub let valid: bool;
+  pub let value: f64;
+  pub let sensor: i32;
+}
+
+@data
+record Compact {
+  pub let value: f64;
+  pub let sensor: i32;
+  pub let valid: bool;
+}
+
+fn main() {
+  println("Reading: ", Reading::size, ", Compact: ", Compact::size);
+  println("1000 readings: ", [Reading ; 1000]::size, " bytes, or ",
+          [Compact ; 1000]::size, " compacted");
+}

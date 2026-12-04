@@ -1,0 +1,10 @@
+use std::io;
+
+fn scaler(factor: f64, offset: i32)-> dg(i32)-> f64 {
+  copy |x: i32| => cast!f64(x + offset) * factor
+}
+
+fn main() {
+  let f = scaler(1.5, 2);
+  println(f(4));
+}
