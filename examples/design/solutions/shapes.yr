@@ -1,0 +1,54 @@
+use std::io;
+
+@abstract
+class Shape {
+  prot self() {}
+
+  pub fn area(self)-> i32;
+}
+
+class Rectangle over Shape {
+  let _width: i32;
+  let _height: i32;
+
+  pub self(width: i32, height: i32)
+    with super(), _width = width, _height = height
+  {}
+
+  pub fn withWidth(self, width: i32)-> &Rectangle {
+    copy Rectangle(width, self._height)
+  }
+
+  pub fn withHeight(self, height: i32)-> &Rectangle {
+    copy Rectangle(self._width, height)
+  }
+
+  pub over area(self)-> i32 {
+    self._width * self._height
+  }
+}
+
+class Square over Shape {
+  let _side: i32;
+
+  pub self(side: i32)
+    with super(), _side = side
+  {}
+
+  pub fn withSide(self, side: i32)-> &Square {
+    copy Square(side)
+  }
+
+  pub over area(self)-> i32 {
+    self._side * self._side
+  }
+}
+
+fn main() {
+  let r = copy Rectangle(2, 3);
+  println(r.withWidth(4).withHeight(5).area(), " ", r.area());
+  let shapes: [&Shape] = copy [r, copy Square(3)];
+  for s in shapes {
+    println(s.area());
+  }
+}

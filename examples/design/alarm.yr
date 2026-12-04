@@ -1,0 +1,50 @@
+use std::{io, conv};
+
+@abstract
+class Notifier {
+  prot self() {}
+
+  pub fn send(self, message: [c8]);
+}
+
+class Screen over Notifier {
+  pub self() with super() {}
+
+  pub over send(self, message: [c8]) {
+    println("[screen] ", message);
+  }
+}
+
+class Mail over Notifier {
+  let _address: [c8];
+
+  pub self(address: [c8])
+    with super(), _address = address
+  {}
+
+  pub over send(self, message: [c8]) {
+    println("[mail to ", self._address, "] ", message);
+  }
+}
+
+class Alarm {
+  let _notifiers: [&Notifier];
+
+  pub self(notifiers: [&Notifier])
+    with _notifiers = notifiers
+  {}
+
+  pub fn check(self, temperature: i32) {
+    if temperature > 30 {
+      for n in self._notifiers {
+        n.send("too hot: " ~ temperature.to![c8]());
+      }
+    }
+  }
+}
+
+fn main() {
+  let alarm = copy Alarm(copy [copy Screen(), copy Mail("ops@example.com")]);
+  alarm.check(25);
+  alarm.check(34);
+}

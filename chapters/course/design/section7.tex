@@ -1,0 +1,82 @@
+\vfill\pagebreak
+\section{Open hierarchies and sealed unions}
+\label{sec:design:unions}
+
+An arithmetic expression such as $2 \times (3 + 4)$ is a tree: a product, whose
+operands are the number 2 and a sum, whose operands are 3 and 4. A program that
+handles expressions needs a type for each kind of node, and several operations
+on them: compute the value, print the expression, and others later. Ymir offers
+two designs, and the choice between them is the most important one of this
+chapter.
+
+\subsection{A hierarchy of classes}
+
+The first design is the one of the previous sections: an abstract class
+\token{Expr}, with a method for each operation, and a child for each kind of
+node, which overrides them all.
+
+\lstinputlisting[style=coloredverbatim, caption={Expressions as a hierarchy, \textit{examples/design/expr\_classes.yr}}, label=lst:design:expr_classes]{examples/design/expr_classes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 * (3 + 4) = 14
+\end{lstlisting}
+
+Each class holds everything about its kind of node: \token{Add} knows how to
+compute a sum and how to print one. The fields \token{\_left} and \token{\_right}
+are \token{\&Expr}, so that a sum may hold any expression, a sum of products
+included: the type is recursive, which a class allows, since its fields hold
+addresses.
+
+\subsection{A sealed union}
+
+The second design keeps the data and the operations apart. Each kind of node is a
+class with public fields and no method, the union \token{Expr} lists them, and
+each operation is a function that takes the union apart with a \token{match}.
+
+\lstinputlisting[style=coloredverbatim, caption={Expressions as a union, \textit{examples/design/expr\_union.yr}}, label=lst:design:expr_union]{examples/design/expr_union.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 * (3 + 4) = 14
+\end{lstlisting}
+
+The union is \textit{sealed}: its list of members, line~29, is closed, and the
+compiler checks that each \token{match} handles every member
+(Section~\ref{sec:custom:unions}). Each function holds everything about one
+operation: \token{eval}, line~34, knows how to compute every kind of node.
+
+\subsection{What each makes easy}
+
+The two programs print the same thing, and differ in what the next change costs.
+
+\begin{itemize}
+\item \textit{A new kind of node}, a subtraction. With the hierarchy, it is one
+  new class, \token{Sub over Expr}, and nothing else changes. With the union, it
+  is a new member, and a new arm in every function that matches the union; the
+  compiler finds them all, with E4318, but each must be edited.
+\item \textit{A new operation}, counting the numbers of an expression. With the
+  union, it is one new function, and nothing else changes. With the hierarchy,
+  it is a new method in \token{Expr}, and its override in every class.
+\end{itemize}
+
+Neither design is better in general. The hierarchy is \textit{open} to new kinds
+and closed to new operations; the union is closed to new kinds and open to new
+operations. The choice depends on which will change. A program whose kinds are
+fixed by nature, the nodes of an expression, the tokens of a language, the
+states of a traffic light, and whose operations keep coming, should use a sealed
+union. A program whose operations are fixed and whose kinds keep coming, the
+notifiers of the alarm, the weapons of the game, plugins written by others,
+should use a hierarchy.
+
+\subsection{Records in unions}
+
+A union of records, as the tokens of Listing~\ref{lst:custom:tokens}, is the
+lightest form of all: no allocation, values copied, compared by content, and
+taken apart by \token{match}. It suits data that is not recursive, and that has
+no identity, which covers more cases than one might think: a message, an event,
+a command, a result. Many programs are best written as a few sealed unions of
+immutable records, and functions that match on them, with classes kept for the
+few things that have an identity and change over time.
+
+\tipbox{A sealed union of records, immutable, and functions that match on it:
+  start there. Move to classes when a value needs an identity, and to a
+  hierarchy when the kinds must stay open.}

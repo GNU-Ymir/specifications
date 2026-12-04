@@ -1,0 +1,25 @@
+\vfill\pagebreak
+\section{Traits or parent classes}
+\label{sec:design:traits}
+
+An abstract class and a trait both name what a type can do, and both let code
+work with types it does not know. They differ in what they allow.
+
+\begin{itemize}
+\item A class has one parent, and inherits its fields and its constructor. A
+  type can implement any number of traits, which have no fields.
+\item A parent class is for classes only. A trait can be implemented by records,
+  by classes, and by the types of the language, such as \token{bool} in
+  Listing~\ref{lst:custom:describe}.
+\item A slice of \token{\&Notifier} holds objects of different classes, chosen
+  while the program runs. A function \token{\{T impl Describe\}} is compiled
+  once for each type it is called with, chosen while compiling.
+\end{itemize}
+
+A parent class therefore says what a type \textit{is}: a notifier, a weapon, a
+shape, with the state they all share. A trait says what a type \textit{can do}:
+be printed, be compared, be described, whatever else it is. A type is one thing,
+and can do many: a \token{Fraction} is a value, and can be printed, compared and
+added. When the abstraction carries no state, and records or native types should
+fit it, a trait is the better choice. When it carries state and a constructor,
+and the program needs a collection of mixed objects, a parent class is.

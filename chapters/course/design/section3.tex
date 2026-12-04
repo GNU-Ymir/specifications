@@ -1,0 +1,42 @@
+\vfill\pagebreak
+\section{Code that works with types it does not know}
+\label{sec:design:polymorphism}
+
+An alarm watches a temperature, and warns when it is too high. How it warns, on
+a screen, by mail, by a message on a phone, is a separate question, whose answer
+will change: a new way of warning will come, and the alarm should not have to
+change for it. The alarm therefore does not know the ways of warning. It knows a
+parent class, \token{Notifier}, with one method, \token{send}, and works with
+any child.
+
+\lstinputlisting[style=coloredverbatim, caption={An alarm and its notifiers, \textit{examples/design/alarm.yr}}, label=lst:design:alarm]{examples/design/alarm.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[screen] too hot: 34
+[mail to ops@example.com] too hot: 34
+\end{lstlisting}
+
+\token{Alarm} holds a slice of \token{\&Notifier}, and calls \token{send} on
+each, line~40, without knowing which class each one is. That one call running
+different code for different objects is \textit{polymorphism}, ``many forms'',
+the second idea of object-oriented programming. Adding a notifier by phone means
+writing a class \token{Phone over Notifier}, and giving one to the alarm in
+\token{main}: \token{Alarm} does not change, is not compiled again, and cannot be
+broken by the new class.
+
+\subsection{Depend on what does not change}
+
+The design rests on a direction. \token{Alarm}, the part of the program that
+matters, depends on \token{Notifier}, a small abstract class that says what a
+notifier can do, and nothing of how. The details, \token{Screen} and
+\token{Mail}, depend on the same abstraction, and on nothing else of the alarm.
+The parts that change often hang on a part that rarely does.
+
+This is also what makes the alarm easy to test (Section~\ref{sec:modules:tests}):
+a test gives it a notifier written for the test, which records the messages
+instead of sending them, and checks that a temperature of 34 sends one, and 25
+none. No mail is sent during the tests.
+
+\tipbox{When a class calls code whose details will vary, ask whether it should
+  know those details, or only an abstract parent, or a trait, that names what it
+  needs.}

@@ -1,0 +1,46 @@
+use std::{io, stream};
+
+fn gcd(a: i32, b: i32)-> i32 {
+  if b == 0 { if a < 0 { -a } else { a } } else { gcd(b, a % b) }
+}
+
+record Fraction {
+  let _num: i32;
+  let _den: i32;
+
+  pub self(num: i32, den: i32)
+    with _num = (if den < 0 { -num } else { num }) / gcd(num, den),
+         _den = (if den < 0 { -den } else { den }) / gcd(num, den)
+  {}
+
+  pub fn plus(self, other: Fraction)-> Fraction {
+    Fraction(self._num * other._den + other._num * self._den,
+             self._den * other._den)
+  }
+
+  pub fn times(self, other: Fraction)-> Fraction {
+    Fraction(self._num * other._num, self._den * other._den)
+  }
+
+  pub fn opEquals(self, other: Fraction)-> bool {
+    self._num == other._num && self._den == other._den
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      if self._den == 1 {
+        stream:.write(self._num);
+      } else {
+        stream:.write(self._num, "/", self._den);
+      }
+    }
+  }
+}
+
+fn main() {
+  let half = Fraction(1, 2);
+  let third = Fraction(2, -6);
+  println(half, " + ", third, " = ", half.plus(third));
+  println(half, " * 4 = ", half.times(Fraction(4, 1)));
+  println(Fraction(2, 4) == half);
+}

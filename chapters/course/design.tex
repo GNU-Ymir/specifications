@@ -1,0 +1,28 @@
+\chapter{Designing with types}
+\label{chap:design}
+
+Chapter~\ref{chap:custom} showed how to declare records, classes, traits and
+unions. It did not say which to choose, nor how to arrange them, and those
+choices decide whether a program can grow. A poorly chosen parent class forces
+every child to carry what it does not need; a union where a hierarchy was needed
+makes every new kind a hunt through the whole program; a public field lets any
+function break a rule that the type was meant to keep.
+
+This chapter is about those choices: the ideas of \textit{object-oriented
+programming}, and their limits. It shows how a type keeps its promises, when a
+value should be a record and when a class, how code can work with types it does
+not know, when inheritance helps and when it misleads, and why composing objects
+is often better than inheriting from them. It ends by solving one problem twice,
+with a hierarchy of classes and with a sealed union, to show what each makes easy
+and what each makes hard.
+
+\minitoc%
+
+\input{chapters/course/design/section1}
+\input{chapters/course/design/section2}
+\input{chapters/course/design/section3}
+\input{chapters/course/design/section4}
+\input{chapters/course/design/section5}
+\input{chapters/course/design/section6}
+\input{chapters/course/design/section7}
+\input{chapters/course/design/section8}

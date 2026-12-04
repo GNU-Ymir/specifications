@@ -1,0 +1,41 @@
+\vfill\pagebreak
+\section{Composition}
+\label{sec:design:composition}
+
+A hero of a game fights with a sword, or a bow. A first design would make
+\token{SwordHero} and \token{BowHero} children of \token{Hero}. It breaks down
+quickly. A hero who changes weapon cannot change class. Add armour, light or
+heavy, and there are four classes, \token{SwordLightHero} and the others; add a
+mount, and there are eight. Each new choice multiplies the classes.
+
+The hero \textit{has} a weapon; it \textit{is} not one. Giving the hero a field
+that holds its weapon, an object of a class of its own, is called
+\textit{composition}.
+
+\lstinputlisting[style=coloredverbatim, caption={A hero and its weapon, \textit{examples/design/hero.yr}}, label=lst:design:hero]{examples/design/hero.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ada attacks with a sword at 1 steps: 8 damage
+Ada attacks with a sword at 6 steps: 0 damage
+Ada attacks with a bow at 6 steps: 5 damage
+\end{lstlisting}
+
+\token{Hero} holds a \token{\&Weapon}, line~33, and asks it for its name and its
+damage, line~44: the polymorphism of Section~\ref{sec:design:polymorphism}, on a
+field. The weapons form a small hierarchy of their own, which is right: a sword
+is a weapon, and keeps every promise of one. The hero changes weapon with
+\token{equip}, line~39, while the program runs, which no class hierarchy allows.
+Armour and mounts would be two more fields, and two more small hierarchies: the
+number of classes grows by addition, not multiplication.
+
+\subsection{Has a, or is a}
+
+Composition is the default; inheritance is the exception, for a child that is a
+kind of its parent in every respect that the parent's users rely on. When in
+doubt, the question ``could it change while the program runs?'' decides: a
+weapon can, a species cannot.
+
+A field holding a function, a \token{dg}, is the lightest form of composition,
+when the part that varies is a single function: an alarm could hold a
+\token{dg([c8])-> void} instead of notifier objects, and be given a lambda or a
+closure (Section~\ref{sec:functions:lambdas}).

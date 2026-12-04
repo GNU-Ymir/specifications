@@ -1,0 +1,40 @@
+\vfill\pagebreak
+\section{Values and identities}
+\label{sec:design:identity}
+
+Section~\ref{sec:custom:classes} said that a record suits a value, and a class
+a thing with an identity. The distinction is worth making precise, since it
+decides more than where the fields are kept.
+
+Two fractions 1/2 are the same fraction: nothing tells them apart, and a program
+can replace one with the other anywhere. That is a \textit{value}. Two accounts
+with a balance of 100 are not the same account: a deposit into one must not
+appear in the other, even if they are equal today. That is an \textit{identity}:
+the account is itself, whatever its fields hold, and it changes over time while
+staying the same account.
+
+\begin{center}
+\begin{tabular}{p{0.45\linewidth}p{0.45\linewidth}}
+\toprule
+\textbf{A record, a value} & \textbf{A class, an identity} \\
+\midrule
+Equal when its fields are equal & Equal only to itself \\
+Copied by an assignment & Shared by an assignment \\
+Best immutable & Changes over time \\
+Kept in its variable, no allocation & Kept in the heap \\
+No inheritance & Can inherit and be inherited \\
+A fraction, a date, a point, a card & An account, a player, a file, a window \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The cost follows the choice. A record is copied whole, which is cheap for a few
+fields and expensive for many; a class costs an allocation and a pointer to
+follow, but is never copied. A large value that is rarely changed can still be a
+record, passed by \token{ref} where copies would cost
+(Section~\ref{sec:mutability:references}).
+
+The mistake to avoid is a record that the program treats as a thing: a
+\token{Player} record copied into a slice, changed there, and expected to be
+changed in the variable it came from. When the question ``which one?'' makes
+sense, the type is a class.

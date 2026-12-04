@@ -1,0 +1,74 @@
+use std::{io, conv};
+
+class Num {
+  pub let value: i32;
+
+  pub self(value: i32)
+    with value = value
+  {}
+}
+
+class Add {
+  pub let left: &Expr;
+  pub let right: &Expr;
+
+  pub self(left: &Expr, right: &Expr)
+    with left = left, right = right
+  {}
+}
+
+class Mul {
+  pub let left: &Expr;
+  pub let right: &Expr;
+
+  pub self(left: &Expr, right: &Expr)
+    with left = left, right = right
+  {}
+}
+
+class Sub {
+  pub let left: &Expr;
+  pub let right: &Expr;
+
+  pub self(left: &Expr, right: &Expr)
+    with left = left, right = right
+  {}
+}
+
+union Expr
+| Num
+| Add
+| Mul
+| Sub;
+
+fn eval(e: &Expr)-> i32 {
+  match e {
+    n: &Num => n.value
+    a: &Add => eval(a.left) + eval(a.right)
+    m: &Mul => eval(m.left) * eval(m.right)
+    s: &Sub => eval(s.left) - eval(s.right)
+  }
+}
+
+fn show(e: &Expr)-> [c8] {
+  match e {
+    n: &Num => n.value.to![c8]()
+    a: &Add => "(" ~ show(a.left) ~ " + " ~ show(a.right) ~ ")"
+    m: &Mul => show(m.left) ~ " * " ~ show(m.right)
+    s: &Sub => "(" ~ show(s.left) ~ " - " ~ show(s.right) ~ ")"
+  }
+}
+
+fn count(e: &Expr)-> i32 {
+  match e {
+    _: &Num => 1
+    a: &Add => count(a.left) + count(a.right)
+    m: &Mul => count(m.left) + count(m.right)
+    s: &Sub => count(s.left) + count(s.right)
+  }
+}
+
+fn main() {
+  let e: &Expr = copy Mul(copy Num(2), copy Sub(copy Num(10), copy Num(4)));
+  println(show(e), " = ", eval(e), ", with ", count(e), " numbers");
+}

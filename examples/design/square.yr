@@ -1,0 +1,51 @@
+use std::io;
+
+class Rectangle {
+  let mut _width: i32;
+  let mut _height: i32;
+
+  pub self(width: i32, height: i32)
+    with _width = width, _height = height
+  {}
+
+  pub fn setWidth(mut self, width: i32) {
+    self._width = width;
+  }
+
+  pub fn setHeight(mut self, height: i32) {
+    self._height = height;
+  }
+
+  pub fn area(self)-> i32 {
+    self._width * self._height
+  }
+}
+
+class Square over Rectangle {
+  pub self(side: i32)
+    with super(side, side)
+  {}
+
+  pub over setWidth(mut self, width: i32) {
+    self.super:.setWidth(width);
+    self.super:.setHeight(width);
+  }
+
+  pub over setHeight(mut self, height: i32) {
+    self.super:.setWidth(height);
+    self.super:.setHeight(height);
+  }
+}
+
+fn stretch(dmut r: &Rectangle) {
+  r:.setWidth(4);
+  r:.setHeight(5);
+  println("expected an area of 20, got ", r.area());
+}
+
+fn main() {
+  let dmut rect = copy Rectangle(2, 3);
+  stretch(alias rect);
+  let dmut square = copy Square(2);
+  stretch(alias square);
+}

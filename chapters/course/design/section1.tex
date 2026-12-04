@@ -1,0 +1,45 @@
+\section{Types that keep their promises}
+\label{sec:design:invariants}
+
+A type is more than a group of fields: it makes promises about them. A fraction
+promises that its denominator is not negative, and that it is reduced, so that
+1/2 and 2/4 are the same fraction, written the same way. A bank account promises
+that its balance never goes below zero. Such a promise is called an
+\textit{invariant}: it holds for every value of the type, at every moment a
+function outside the type can look.
+
+A type keeps its invariants by allowing only the changes that respect them. Its
+fields are private, so that no function outside can set them to anything, and
+every way of creating or changing a value goes through its constructors and
+methods, which check or restore the rule. This is \textit{encapsulation}, the
+first idea of object-oriented programming.
+
+\lstinputlisting[style=coloredverbatim, caption={A fraction, always reduced, \textit{examples/design/fraction.yr}}, label=lst:design:fraction]{examples/design/fraction.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1/2 + -1/3 = 1/6
+1/2 * 4 = 2
+true
+\end{lstlisting}
+
+The only constructor, line~11, moves the sign to the numerator and divides both
+numbers by their greatest common divisor: \token{Fraction(2, -6)} becomes -1/3.
+The fields are private, so no fraction can be anything but reduced. Every
+operation, \token{plus} and \token{times}, builds its result with the
+constructor, which reduces it, and never has to think about it again. The method
+\token{opEquals}, line~25, is what the operator \token{==} calls on a record: two
+fractions are equal when their fields are, which is right only because both are
+reduced.
+
+\subsection{Values that do not change}
+
+\token{Fraction} has no method that changes it: \token{plus} returns a new
+fraction. Such a type is \textit{immutable}, and it is the easiest kind of type
+to get right. Its invariant is checked once, in the constructor, and nothing can
+break it afterwards. A fraction can be copied, shared, passed to any function,
+without the question of who changes it ever arising. Numbers, dates, colours,
+money amounts are naturally immutable values.
+
+\tipbox{Start a new type with private fields and no method that changes them.
+  Add changing methods only when the type stands for something that really
+  changes, such as an account, and let each of them check the invariant.}

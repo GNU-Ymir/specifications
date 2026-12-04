@@ -1,0 +1,64 @@
+use std::{io, conv};
+
+@abstract
+class Expr {
+  prot self() {}
+
+  pub fn eval(self)-> i32;
+  pub fn show(self)-> [c8];
+}
+
+class Num over Expr {
+  let _value: i32;
+
+  pub self(value: i32)
+    with super(), _value = value
+  {}
+
+  pub over eval(self)-> i32 {
+    self._value
+  }
+
+  pub over show(self)-> [c8] {
+    self._value.to![c8]()
+  }
+}
+
+class Add over Expr {
+  let _left: &Expr;
+  let _right: &Expr;
+
+  pub self(left: &Expr, right: &Expr)
+    with super(), _left = left, _right = right
+  {}
+
+  pub over eval(self)-> i32 {
+    self._left.eval() + self._right.eval()
+  }
+
+  pub over show(self)-> [c8] {
+    "(" ~ self._left.show() ~ " + " ~ self._right.show() ~ ")"
+  }
+}
+
+class Mul over Expr {
+  let _left: &Expr;
+  let _right: &Expr;
+
+  pub self(left: &Expr, right: &Expr)
+    with super(), _left = left, _right = right
+  {}
+
+  pub over eval(self)-> i32 {
+    self._left.eval() * self._right.eval()
+  }
+
+  pub over show(self)-> [c8] {
+    self._left.show() ~ " * " ~ self._right.show()
+  }
+}
+
+fn main() {
+  let e: &Expr = copy Mul(copy Num(2), copy Add(copy Num(3), copy Num(4)));
+  println(e.show(), " = ", e.eval());
+}

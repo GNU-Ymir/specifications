@@ -1,0 +1,55 @@
+use std::io;
+
+@abstract
+class Weapon {
+  prot self() {}
+
+  pub fn name(self)-> [c8];
+  pub fn damage(self, distance: i32)-> i32;
+}
+
+class Sword over Weapon {
+  pub self() with super() {}
+
+  pub over name(self)-> [c8] { "a sword" }
+
+  pub over damage(self, distance: i32)-> i32 {
+    if distance <= 1 { 8 } else { 0 }
+  }
+}
+
+class Bow over Weapon {
+  pub self() with super() {}
+
+  pub over name(self)-> [c8] { "a bow" }
+
+  pub over damage(self, distance: i32)-> i32 {
+    if distance <= 10 { 5 } else { 0 }
+  }
+}
+
+class Hero {
+  let _name: [c8];
+  let mut _weapon: &Weapon;
+
+  pub self(name: [c8], weapon: &Weapon)
+    with _name = name, _weapon = weapon
+  {}
+
+  pub fn equip(mut self, weapon: &Weapon) {
+    self._weapon = weapon;
+  }
+
+  pub fn attack(self, distance: i32) {
+    println(self._name, " attacks with ", self._weapon.name(), " at ", distance,
+            " steps: ", self._weapon.damage(distance), " damage");
+  }
+}
+
+fn main() {
+  let dmut hero = copy Hero("Ada", copy Sword());
+  hero.attack(1);
+  hero.attack(6);
+  hero:.equip(copy Bow());
+  hero.attack(6);
+}
