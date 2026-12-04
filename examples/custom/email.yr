@@ -1,0 +1,24 @@
+use std::io;
+
+mod Email {
+  pub fn opMatch(text: [c8])-> ([c8], [c8])? {
+    for i, c in text if c == '@' {
+      return (text[0us .. i], text[i + 1us .. $])?;
+    }
+    none
+  }
+}
+
+fn describe(text: [c8])-> [c8] {
+  match text {
+    Email(user, "ymir.org") => "a member of the project, " ~ user
+    Email(_, domain) => "someone at " ~ domain
+    _ => "not an address"
+  }
+}
+
+fn main() {
+  for text in ["emile@ymir.org", "alice@example.com", "hello"] {
+    println(text, ": ", describe(text));
+  }
+}

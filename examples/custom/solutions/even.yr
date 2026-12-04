@@ -1,0 +1,27 @@
+use std::io;
+
+mod Even {
+  pub fn opMatch(n: i32)-> i32? {
+    if n % 2 == 0 {
+      return (n / 2)?;
+    }
+    none
+  }
+}
+
+fn collatz(n: i32)-> i32 {
+  match n {
+    Even(half) => half
+    _ => 3 * n + 1
+  }
+}
+
+fn main() {
+  let mut n = 27;
+  let mut steps = 0;
+  while n != 1 {
+    n = collatz(n);
+    steps += 1;
+  }
+  println("27 reaches 1 in ", steps, " steps");
+}

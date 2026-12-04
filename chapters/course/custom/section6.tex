@@ -1,0 +1,46 @@
+\vfill\pagebreak
+\section{Enumerations}
+\label{sec:custom:enums}
+
+Some types have a short list of values, known in advance: the four suits of a
+deck of cards, the seven days of a week, the three states of a traffic light.
+An \textit{enumeration} lists them, each with a name and a value.
+
+\lstinputlisting[style=coloredverbatim, caption={An enumeration, \textit{examples/custom/suits.yr}}, label=lst:custom:suits]{examples/custom/suits.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+clubs are black
+diamonds are red
+hearts are red
+spades are black
+Spades is the suit of spades
+Stars is not a suit
+\end{lstlisting}
+
+The enumeration is declared with \token{enum}, its name, and its members, each
+after a vertical bar, with a name and a value. The list ends with a semicolon.
+A member is reached through the name of the type, \token{Suit::Hearts}. Its
+value here is a string, which is what \token{println} prints; the values can be
+of any type, the same for all the members, such as integers:
+\token{| Low = 1 | High = 10}.
+
+\token{Suit} is a type, and a function that takes a \token{Suit} cannot be given
+any other string: \token{color("hearts")} is refused, where \token{color} with a
+\token{[c8]} parameter would accept any string, misspelled or not. A
+\token{match} tests the members by name, on line~11.
+
+\subsection{Going through the members}
+
+\token{Suit::members}, on line~21, is an array of all the members, in the order
+of the declaration, which a loop goes through.
+
+\subsection{A member from its name}
+
+A program that reads a suit typed by its user has a string, and needs the
+member it names. \token{Suit::\_\_valueOf\_\_(name)}, on line~17, finds the
+member whose \textit{name}, not value, is the string: \token{"Spades"} gives
+\token{Suit::Spades}. The string may name no member, so the result is an
+option, which \token{main} takes apart with a \token{match}. When the string is
+known at compile time, the compiler checks it there: \token{Suit::\_\_valueOf\_\_("Stars")}
+written as such is refused, with \errmsg{E4371}{enum \errhole{} has no field
+  named Stars}.

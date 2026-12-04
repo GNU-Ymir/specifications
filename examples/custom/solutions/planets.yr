@@ -1,0 +1,24 @@
+use std::io;
+
+enum Planet
+| Mercury = 0.38
+| Venus = 0.91
+| Earth = 1.0
+| Mars = 0.38
+| Jupiter = 2.34;
+
+fn weightOn(name: [c8], weight: f64)-> f64? {
+  match Planet::__valueOf__(name) {
+    Ok(planet) => (weight * planet)?
+    _ => none
+  }
+}
+
+fn main() {
+  for name in ["Mars", "Jupiter", "Pluto"] {
+    match weightOn(name, 70.0) {
+      Ok(w) => println("70 kg on Earth weigh like ", w, " kg on ", name);
+      _ => println(name, " is not a planet of the list");
+    }
+  }
+}

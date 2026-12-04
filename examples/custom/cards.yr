@@ -1,0 +1,144 @@
+use std::{io, rand, stream};
+
+enum Suit
+| Clubs = "clubs"
+| Diamonds = "diamonds"
+| Hearts = "hearts"
+| Spades = "spades";
+
+record Card {
+  pub let rank: i32;
+  pub let suit: Suit;
+
+  pub self(rank: i32, suit: Suit)
+    with rank = rank, suit = suit
+  {}
+
+  pub fn points(self)-> i32 {
+    match self.rank {
+      1 => 11
+      11 ... 13 => 10
+      _ => self.rank
+    }
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      let name = match self.rank {
+        1 => "ace"
+        11 => "jack"
+        12 => "queen"
+        13 => "king"
+        _ => ""
+      };
+      if name == "" {
+        stream:.write(self.rank, " of ", self.suit);
+      } else {
+        stream:.write(name, " of ", self.suit);
+      }
+    }
+  }
+}
+
+class Deck {
+  let mut _cards: dmut [Card];
+  let mut _next: usize = 0us;
+
+  pub self()
+    with _cards = fullDeck()
+  {}
+
+  pub fn shuffle(mut self) {
+    for i in 0us .. self._cards.len {
+      let j = uniform(i, self._cards.len - 1us);
+      let card = self._cards[i];
+      self._cards[i] = self._cards[j];
+      self._cards[j] = card;
+    }
+  }
+
+  pub fn draw(mut self)-> Card? {
+    if self._next == self._cards.len {
+      return none;
+    }
+    self._next += 1us;
+    self._cards[self._next - 1us]?
+  }
+
+  pub fn left(self)-> usize {
+    self._cards.len - self._next
+  }
+}
+
+fn fullDeck()-> dmut [Card] {
+  let dmut cards: [Card] = [];
+  for suit in Suit::members {
+    cards ~= copy [Card(rank, suit) for rank in 1 ... 13];
+  }
+  alias cards
+}
+
+class Hand {
+  let mut _cards: [Card] = [];
+
+  pub self() {}
+
+  pub fn take(mut self, dmut deck: &Deck) {
+    if let Ok(card) = deck:.draw() {
+      self._cards ~= [card];
+    }
+  }
+
+  pub fn total(self)-> i32 {
+    let mut total = 0;
+    let mut aces = 0;
+    for card in self._cards {
+      total += card.points();
+      if card.rank == 1 {
+        aces += 1;
+      }
+    }
+    while total > 21 && aces > 0 {
+      total -= 10;
+      aces -= 1;
+    }
+    total
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write(self._cards, " (", self.total(), ")");
+    }
+  }
+}
+
+fn main() {
+  let dmut deck = copy Deck();
+  deck:.shuffle();
+  let dmut player = copy Hand();
+  let dmut bank = copy Hand();
+  for _ in 0 .. 2 {
+    player:.take(alias deck);
+    bank:.take(alias deck);
+  }
+  while player.total() < 17 {
+    player:.take(alias deck);
+  }
+  while bank.total() < 17 {
+    bank:.take(alias deck);
+  }
+  println("Player: ", player);
+  println("Bank:   ", bank);
+  let p = player.total();
+  let b = bank.total();
+  if p > 21 {
+    println("The player goes over 21, the bank wins.");
+  } else if b > 21 || p > b {
+    println("The player wins.");
+  } else if p == b {
+    println("A draw.");
+  } else {
+    println("The bank wins.");
+  }
+  println(deck.left(), " cards left");
+}

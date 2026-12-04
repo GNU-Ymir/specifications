@@ -1,0 +1,48 @@
+use std::io;
+
+class Playlist {
+  let _songs: [[c8]];
+
+  pub self(songs: [[c8]])
+    with _songs = songs
+  {}
+
+  pub fn begin(self)-> dmut &Cursor {
+    copy Cursor(self._songs)
+  }
+
+  pub fn end(self)-> usize {
+    self._songs.len
+  }
+}
+
+class Cursor {
+  let _songs: [[c8]];
+  let mut _index: usize = 0us;
+
+  pub self(songs: [[c8]])
+    with _songs = songs
+  {}
+
+  pub fn get {0us, 1us} (self)-> [c8] {
+    self._songs[self._index]
+  }
+
+  impl Iterable {
+    pub over next(mut self) {
+      self._index += 1us;
+    }
+  }
+
+  pub fn opEquals(self, end: usize)-> bool {
+    self._index == end
+  }
+}
+
+fn main() {
+  let list = copy Playlist(copy ["Intro", "Ballad", "Finale"]);
+  for song in list {
+    println(song);
+  }
+  println(copy [song.len for song in list]);
+}

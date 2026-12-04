@@ -1,0 +1,51 @@
+use std::io;
+
+@data
+record Number {
+  pub let value: i32;
+
+  pub fn text(self)-> [c8] {
+    "a number"
+  }
+}
+
+@data
+record Operator {
+  pub let symbol: c8;
+
+  pub fn text(self)-> [c8] {
+    "an operator"
+  }
+}
+
+@data
+record Name {
+  pub let name: [c8];
+
+  pub fn text(self)-> [c8] {
+    "a name"
+  }
+}
+
+union Token
+| Number
+| Operator
+| Name;
+
+fn show(t: Token) {
+  match t {
+    n: Number => print("the number ", n.value);
+    o: Operator => print("the operator ", o.symbol);
+    v: Name => print("the name ", v.name);
+  }
+  println(", ", t.text());
+}
+
+fn main() {
+  let x: Token = Name(name-> "x");
+  let equals: Token = Operator(symbol-> '=');
+  let twelve: Token = Number(value-> 12);
+  for t in [x, equals, twelve] {
+    show(t);
+  }
+}

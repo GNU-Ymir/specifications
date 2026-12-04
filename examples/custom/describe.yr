@@ -1,0 +1,46 @@
+use std::{io, stream};
+
+trait Describe {
+  pub fn name(self)-> [c8];
+
+  pub fn describe(self)-> [c8] {
+    "this is " ~ self.name()
+  }
+}
+
+record Coin {
+  pub let value: i32;
+
+  pub self(value: i32)
+    with value = value
+  {}
+
+  impl Describe {
+    pub over name(self)-> [c8] {
+      "a coin"
+    }
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write(self.value, " cents");
+    }
+  }
+}
+
+impl Describe for bool {
+  pub over name(self)-> [c8] {
+    if self { "yes" } else { "no" }
+  }
+}
+
+fn introduce {T impl Describe} (x: T) {
+  println(x.describe());
+}
+
+fn main() {
+  let c = Coin(20);
+  introduce(c);
+  introduce(true);
+  println(c, " ", copy [c, Coin(5)]);
+}

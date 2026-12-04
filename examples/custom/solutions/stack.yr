@@ -1,0 +1,46 @@
+use std::io;
+
+class Stack {
+  let mut _values: [i32] = [];
+
+  pub self() {}
+
+  pub fn push(mut self, value: i32) {
+    self._values ~= [value];
+  }
+
+  pub fn pop(mut self)-> i32? {
+    if self._values.len == 0us {
+      return none;
+    }
+    let top = self._values[$ - 1us];
+    self._values = self._values[0us .. $ - 1us];
+    top?
+  }
+
+  pub fn size(self)-> usize {
+    self._values.len
+  }
+}
+
+fn main() {
+  let dmut stack = copy Stack();
+  for v in [1, 2, 3] {
+    stack:.push(v);
+  }
+  println(stack.size(), " values");
+  while let Ok(v) = stack:.pop() {
+    println(v);
+  }
+  println(stack:.pop());
+}
+
+__test push_pop {
+  let dmut s = copy Stack();
+  s:.push(4);
+  s:.push(5);
+  assert(s:.pop() == 5?);
+  assert(s:.pop() == 4?);
+  assert(!s:.pop().hasValue);
+  assert(s.size() == 0us);
+}

@@ -1,0 +1,61 @@
+\vfill\pagebreak
+\section{Classes}
+\label{sec:custom:classes}
+
+A record is a value, copied whole by an assignment. Some things should not be
+copied: a bank account is a single account, and two parts of a program that
+handle it must see the same balance. A \textit{class} is declared as a record
+is, with \token{class} instead of \token{record}, but its values are kept in the
+heap and shared, as the elements of a slice are.
+
+\lstinputlisting[style=coloredverbatim, caption={A class, \textit{examples/custom/account.yr}}, label=lst:custom:account]{examples/custom/account.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Refused: Alice has only 100
+Alice has 70
+\end{lstlisting}
+
+A value of a class is called an \textit{object}, or an \textit{instance} of the
+class. It is created with \token{copy} in front of the call of the
+constructor, on line~33: \token{copy} reserves a block of the heap for the
+fields, and the constructor fills it. The variable holds the address of the
+block, as a slice variable holds the address of its elements
+(Section~\ref{sec:mutability:stack_heap}), and its type is written
+\token{\&Account}, the \token{\&} saying that it refers to an account kept
+elsewhere.
+
+\subsection{Two names for the same object}
+
+Line~35 declares \token{same}, a second name for the object of
+\token{account}, and everything said about slices in
+Chapter~\ref{chap:mutability} holds. The object can change, so the variable
+is declared \token{dmut}, and the second name is created with \token{alias}.
+\token{same:.withdraw(30)} withdraws from the one account, and
+\token{account.balance()} sees it. Had \token{account} been a record, the
+assignment would have copied it, and the withdrawal would have been lost with
+the copy.
+
+\token{withdraw} refuses an amount larger than the balance, and says so with
+its result. Since \token{\_balance} is private, no other path leads to a
+negative balance: the class keeps its own rule.
+
+\subsection{Printing an object}
+
+\token{println(account)} prints \token{account::Account()}: the name of the
+class, and only its public fields, of which \token{Account} has none.
+Section~\ref{sec:custom:traits} shows how a type chooses how it is printed.
+
+\subsection{Records or classes}
+
+A record is the right choice for a small value that is copied freely and
+compared by its content: a point, a date, a card. A class is the right choice
+for a thing with an identity, that several parts of a program share and change:
+an account, a player, a window on a screen. A class can also inherit from
+another, which a record cannot, and the next section shows what that gives.
+
+\notebox{A module declared just after a class, with the same name and the
+  attribute \token{@companion} on the line above \token{mod}, is the
+  \textit{companion} of the class: its functions can read the private fields of
+  the class. It holds the functions that belong with the class without being
+  called on an object, such as functions that build one in a particular way.
+  They are called through the name of the class, \token{Account::named("Alice")}.}

@@ -1,0 +1,53 @@
+use std::io;
+
+@abstract
+class Shape {
+  prot self() {}
+
+  pub fn area(self)-> f64;
+
+  pub fn describe(self)-> [c8] {
+    "a shape"
+  }
+}
+
+class Circle over Shape {
+  let _radius: f64;
+
+  pub self(radius: f64)
+    with super(), _radius = radius
+  {}
+
+  pub over area(self)-> f64 {
+    3.14159 * self._radius * self._radius
+  }
+
+  pub over describe(self)-> [c8] {
+    "a circle"
+  }
+}
+
+class Rectangle over Shape {
+  pub let width: f64;
+  pub let height: f64;
+
+  pub self(width: f64, height: f64)
+    with super(), width = width, height = height
+  {}
+
+  pub over area(self)-> f64 {
+    self.width * self.height
+  }
+}
+
+fn main() {
+  let shapes: [&Shape] = copy [copy Circle(1.0), copy Rectangle(2.0, 3.0)];
+  for s in shapes {
+    println(s.describe(), " of area ", s.area());
+    match s {
+      r: &Rectangle => println("  a rectangle ", r.width, " by ", r.height);
+      Circle() => println("  round");
+      _ => {}
+    }
+  }
+}

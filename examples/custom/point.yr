@@ -1,0 +1,30 @@
+use std::{io, math};
+
+record Point {
+  pub let mut x: f64;
+  pub let mut y: f64;
+
+  pub self(x: f64, y: f64)
+    with x = x, y = y
+  {}
+
+  pub fn distance(self, other: Point)-> f64 {
+    let dx = self.x - other.x;
+    let dy = self.y - other.y;
+    sqrt(dx * dx + dy * dy)
+  }
+
+  pub fn moveBy(mut self, dx: f64, dy: f64) {
+    self.x += dx;
+    self.y += dy;
+  }
+}
+
+fn main() {
+  let origin = Point(0.0, 0.0);
+  let mut p = Point(3.0, 4.0);
+  println(p.distance(origin));
+  let q = p;
+  p:.moveBy(1.0, -1.0);
+  println(p.x, " ", p.y, " and ", q.x, " ", q.y);
+}

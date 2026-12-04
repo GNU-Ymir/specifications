@@ -1,0 +1,53 @@
+\vfill\pagebreak
+\section{Traits}
+\label{sec:custom:traits}
+
+Inheritance groups classes that are the same kind of thing. Types that have
+nothing else in common can still share an ability: a coin, a date and a
+Boolean can all be described in words. A \textit{trait} names such an ability,
+as a list of methods, and a type \textit{implements} the trait by giving them a
+body.
+
+\lstinputlisting[style=coloredverbatim, caption={A trait, implemented by a record and a native type, \textit{examples/custom/describe.yr}}, label=lst:custom:describe]{examples/custom/describe.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+this is a coin
+this is yes
+20 cents [20 cents, 5 cents]
+\end{lstlisting}
+
+The trait \token{Describe}, on lines 3 to 9, has two methods. \token{name} has no
+body: each type that implements the trait must give one. \token{describe} has a
+body, written in terms of \token{name}, and the types that implement the trait
+get it for free. A record or a class implements a trait inside its body, with
+\token{impl} followed by the name of the trait and the methods it overrides, as
+\token{Coin} does on line~18.
+
+\subsection{Implementing a trait for an existing type}
+
+A trait can also be implemented for a type that is declared elsewhere, outside
+of it: \token{impl Describe for bool}, on line~31, makes every Boolean
+describable. Inside, \token{self} is the Boolean. Such an implementation must be
+written in the module of the trait or in that of the type, so that a program
+cannot get two different implementations of the same trait for the same type
+from two modules it uses.
+
+\subsection{Functions for any type with a trait}
+
+\token{introduce}, on line~37, accepts any value whose type implements
+\token{Describe}. The braces after its name say so: \token{T} is a name for the
+type of the argument, whatever it is, and \token{impl Describe} requires it to
+implement the trait. Each call with a new type creates a version of the function
+for that type, a coin on line~43, a Boolean on line~44, and a call with a type
+that does not implement the trait is refused. Functions written for several
+types this way are called \textit{templates}; Chapter~\ref{chap:templates} covers them, and
+this chapter needs no more than this form.
+
+\subsection{Choosing how a type is printed}
+
+The standard library has traits of its own, which a type implements to work
+with it. \token{std::stream::Streamable} is the one \token{println} relies on:
+\token{Coin} implements it on line~24, and its method \token{toStream} writes the
+coin to the stream it receives, a sort of string that grows as it is written.
+\token{println} calls it for a coin, and for each coin of a slice. Without it,
+the coin would be printed as \token{describe::Coin(20)}.

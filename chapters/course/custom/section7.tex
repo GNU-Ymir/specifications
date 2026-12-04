@@ -1,0 +1,77 @@
+\vfill\pagebreak
+\section{Your types in loops and patterns}
+\label{sec:custom:iteration}
+
+A \token{for} loop goes through ranges, arrays, slices and maps, and a
+comprehension goes through the same. Neither knows anything of a class written
+by a program, unless the class tells them how. A \token{match} likewise takes
+apart tuples and options, and can be taught to take apart other values.
+
+\subsection{Making a type iterable}
+
+A \token{for} loop over an object asks it for a \textit{cursor}, an object that
+marks a position, and moves the cursor until it reaches the end. A class is
+iterable when it has the two methods that the loop calls, and its cursor the
+three others.
+
+\lstinputlisting[style=coloredverbatim, caption={An iterable class, \textit{examples/custom/playlist.yr}}, label=lst:custom:playlist]{examples/custom/playlist.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Intro
+Ballad
+Finale
+[5, 6, 6]
+\end{lstlisting}
+
+The loop of line~44 runs as follows.
+
+\begin{enumerate}
+\item It calls \token{list.begin()}, line~10, which returns a new cursor at the
+  first song. The cursor will change, so the result is \token{dmut}.
+\item It calls \token{list.end()}, line~14, and compares the cursor to it with
+  \token{==}, which calls the method \token{opEquals} of the cursor, line~37.
+  When they are equal, the loop stops.
+\item Otherwise, it gives the iterator \token{song} the value of the method
+  \token{get} of the cursor, line~27, runs the body, and calls \token{next},
+  line~32, to move the cursor, before comparing again.
+\end{enumerate}
+
+\token{next} is the method of the trait \token{Iterable} of the standard
+library, which the cursor implements. \token{get} has two numbers between
+braces, \token{\{0us, 1us\}}: it gives the iterator at position 0, of a loop
+that has 1 iterator. A cursor that also allowed \token{for i, song in list}
+would add a \token{get \{0us, 2us\}} and a \token{get \{1us, 2us\}}, giving the
+two iterators of such a loop.
+
+The comprehension of line~47 goes through the playlist the same way: a class
+that a loop accepts, a comprehension accepts too, which is what
+Chapter~\ref{chap:comprehensions} promised. Chapter~\ref{chap:generators} shows
+a much shorter way to write the same, a function that \textit{yields} the
+elements one after the other.
+
+\subsection{Patterns of your own}
+
+The patterns of a \token{match} recognise the native types. An
+\textit{extractor} adds new ones: a module with a function \token{opMatch},
+whose name can then be written in a pattern, followed by patterns between
+parentheses.
+
+\lstinputlisting[style=coloredverbatim, caption={An extractor, \textit{examples/custom/email.yr}}, label=lst:custom:email]{examples/custom/email.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+emile@ymir.org: a member of the project, emile
+alice@example.com: someone at example.com
+hello: not an address
+\end{lstlisting}
+
+The pattern \token{Email(user, "ymir.org")}, on line~14, calls
+\token{Email::opMatch} with the matched text. The function returns an option:
+nothing if the text is not an address, and the two parts of the text around the
+\token{@} otherwise. If it returns nothing, the pattern does not match. If it
+returns a pair, the patterns between the parentheses are matched against its
+fields, here a name, \token{user}, which takes the first part, and the string
+\token{"ymir.org"}, which the second part must equal. The second arm accepts any
+domain, and names it.
+
+The work of recognising an address is done once, in \token{opMatch}, and each
+\token{match} reads like a description of the cases.

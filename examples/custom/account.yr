@@ -1,0 +1,41 @@
+use std::io;
+
+class Account {
+  let _owner: [c8];
+  let mut _balance: i32 = 0;
+
+  pub self(owner: [c8])
+    with _owner = owner
+  {}
+
+  pub fn deposit(mut self, amount: i32) {
+    self._balance += amount;
+  }
+
+  pub fn withdraw(mut self, amount: i32)-> bool {
+    if amount > self._balance {
+      return false;
+    }
+    self._balance -= amount;
+    true
+  }
+
+  pub fn balance(self)-> i32 {
+    self._balance
+  }
+
+  pub fn owner(self)-> [c8] {
+    self._owner
+  }
+}
+
+fn main() {
+  let dmut account = copy Account("Alice");
+  account:.deposit(100);
+  let dmut same = alias account;
+  if !same:.withdraw(150) {
+    println("Refused: ", same.owner(), " has only ", same.balance());
+  }
+  same:.withdraw(30);
+  println(account.owner(), " has ", account.balance());
+}

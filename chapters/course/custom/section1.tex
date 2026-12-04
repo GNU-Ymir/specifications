@@ -1,0 +1,80 @@
+\section{Records}
+\label{sec:custom:records}
+
+A \textit{record} is a type made of named fields. It is declared with
+\token{record}, a name, and the list of its fields between braces, each
+declared as a variable with \token{let}.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+@data
+record Size {
+  pub let width: i32;
+  pub let height: i32;
+}
+
+fn main() {
+  let door = Size(width-> 90, height-> 210);
+  println(door.width * door.height, " ", door);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+18900 main::Size(90, 210)
+\end{lstlisting}
+
+\token{Size} is a type, as \token{i32} or \token{[c8]} are, and
+\token{Size(width-> 90, height-> 210)} builds a value of it, giving each field
+its value by name. The fields are read with a dot followed by their name,
+\token{door.width}, as the fields of a tuple are read by their number. The
+\token{pub} in front of each field lets the code outside the record read it.
+\token{println} prints a record with the name of its type, preceded by its
+module, and its fields.
+
+A name for each field is what a record has over a tuple: \token{door.height}
+says what it reads, \token{door.1} does not. The type has a name too, and a
+\token{Size} cannot be given where another record, or a tuple of two integers,
+is expected, even with the same fields.
+
+\subsection{Constructors}
+
+The attribute \token{@data}, on the line above \token{record}, asks the compiler
+to write the function that builds the record, which takes one argument per
+field. Without it, the record declares its own \textit{constructor}, a function
+named \token{self}. A record without \token{@data} or constructor cannot be
+built: the compiler says \errmsg{E4168}{no constructor found for class
+  \errhole{}}.
+
+\lstinputlisting[style=coloredverbatim, caption={A record with a constructor and methods, \textit{examples/custom/point.yr}}, label=lst:custom:point]{examples/custom/point.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5
+4 3 and 3 4
+\end{lstlisting}
+
+The constructor of lines 7 to 9 takes two parameters, and gives the fields their
+values after the keyword \token{with}, one by one, separated by commas: in
+\token{x = x}, the first \token{x} is the field, and the second the parameter.
+The block after it, empty here, runs once the fields have their values. A call
+to a constructor is written with the name of the type, \token{Point(3.0, 4.0)},
+on line~25. A record can have several constructors, as several functions can
+share a name, as long as their parameters differ.
+
+A field can also be given a value where it is declared, as a variable is:
+\token{let mut \_index: usize = 0us;}. The constructor then has nothing to
+write for it.
+
+\subsection{A record is a value}
+
+A record is stored as a tuple is: its fields are in the variable itself, one
+after the other. Line~27 copies \token{p} into \token{q}, and \token{q} holds a
+point of its own: when \token{p} moves, on line~28, \token{q} does not. Records
+behave like the integers and tuples of Chapter~\ref{chap:mutability}, not like
+slices.
+
+The fields of \token{Point} are declared \token{mut}, so that a variable
+declared \token{mut} can change them, as line~28 does through a method. A field
+declared without \token{mut} keeps the value its constructor gave it, whatever
+the variable: assigning it is refused with \errmsg{E4082}{left operand of type
+  f64 is immutable}.

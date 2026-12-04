@@ -1,0 +1,42 @@
+use std::{io, stream};
+
+record Date {
+  pub let year: i32;
+  pub let month: i32;
+  pub let day: i32;
+
+  pub self(year: i32, month: i32, day: i32)
+    with year = year, month = month, day = day
+  {}
+
+  pub fn isBefore(self, other: Date)-> bool {
+    if self.year != other.year {
+      self.year < other.year
+    } else if self.month != other.month {
+      self.month < other.month
+    } else {
+      self.day < other.day
+    }
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write(self.year, "-");
+      if self.month < 10 {
+        stream:.write("0");
+      }
+      stream:.write(self.month, "-");
+      if self.day < 10 {
+        stream:.write("0");
+      }
+      stream:.write(self.day);
+    }
+  }
+}
+
+fn main() {
+  let moon = Date(1969, 7, 20);
+  let web = Date(1991, 8, 6);
+  println(moon, " is before ", web, ": ", moon.isBefore(web));
+  println(web.isBefore(moon), " ", moon.isBefore(moon));
+}

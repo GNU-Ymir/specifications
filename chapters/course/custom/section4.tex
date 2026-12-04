@@ -1,0 +1,64 @@
+\vfill\pagebreak
+\section{Inheritance}
+\label{sec:custom:inheritance}
+
+A drawing program handles circles, rectangles and triangles. Each has an area,
+computed differently, and the program wants to go through all its shapes and
+add up their areas without knowing which is which. A class can be declared
+\textit{over} another: it then \textit{inherits} its fields and methods, and can
+be used wherever the other is expected.
+
+\lstinputlisting[style=coloredverbatim, caption={Shapes, \textit{examples/custom/shapes.yr}}, label=lst:custom:shapes]{examples/custom/shapes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+a circle of area 3.14159
+  round
+a shape of area 6
+  a rectangle 2 by 3
+\end{lstlisting}
+
+\token{Shape} is the \textit{parent} class, and \token{Circle} and
+\token{Rectangle} are its \textit{children}, declared with
+\token{class Circle over Shape}. A circle is a shape: the slice of line~44 is a
+slice of \token{\&Shape}, and holds a circle and a rectangle.
+
+\subsection{Methods without a body}
+
+\token{Shape} declares \token{area} without a body, on line~7: every shape has
+an area, but there is no way to compute the area of a shape in general. A
+class with such a method is \textit{abstract}, marked by the attribute
+\token{@abstract}, and cannot be instantiated: there is no object that is only a
+shape. Its constructor is \token{prot}, for \textit{protected}: only its children
+call it, from their own constructors, as \token{super()} after the \token{with}
+of lines 18 and 35. A child that is not abstract must give a body to each method
+without one.
+
+\subsection{Overriding a method}
+
+A child gives its own version of a method of its parent with \token{over} in
+place of \token{fn}: \token{Circle} \textit{overrides} \token{area} and
+\token{describe}, on lines 21 and 25. \token{Rectangle} overrides only
+\token{area}, and keeps the \token{describe} of \token{Shape}, which is why the
+rectangle describes itself as ``a shape''.
+
+The call \token{s.describe()}, on line~46, is the heart of inheritance. The
+type of \token{s} is \token{\&Shape}, but the method that runs is that of the
+object: the circle's for the circle, and the one of \token{Shape} for the
+rectangle. The choice is made when the program runs, for each object, since the
+compiler cannot know what a slice of shapes will hold. A function written for
+\token{\&Shape} therefore works for every shape, including those written
+after it.
+
+\subsection{Telling the children apart}
+
+Sometimes the program does need to know which kind of shape it has. A
+\token{match} can test the class of an object, on line~47. The pattern
+\token{r: \&Rectangle} matches a rectangle, and names it \token{r}, with the
+type \token{\&Rectangle}, so that its fields are readable. The pattern
+\token{Circle()} matches a circle without naming it. A shape that is
+neither goes to \token{\_}.
+
+\tipbox{A \token{match} on the class of an object is the exception. When every
+  kind of shape must answer a question, the question is a method of the parent,
+  which each child overrides: adding a triangle then means writing a class, and
+  not finding every \token{match} that lists the shapes.}

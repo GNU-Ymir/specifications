@@ -1,0 +1,69 @@
+\vfill\pagebreak
+\section{A game of cards}
+\label{sec:custom:cards}
+
+\textit{Blackjack} is played with a deck of 52 cards, four suits of thirteen
+ranks. Each card is worth points: its number from 2 to 10, 10 for a jack, a
+queen or a king, and 11 for an ace, or 1 if 11 would take the hand over 21. The
+player and the bank each receive two cards, and draw more one at a time. A hand
+over 21 loses; otherwise, the higher hand wins. In the next program, both draw
+until their hand is worth at least 17, the rule a casino's bank follows.
+
+\lstinputlisting[style=coloredverbatim, caption={Blackjack, \textit{examples/custom/cards.yr}}, label=lst:custom:cards]{examples/custom/cards.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Player: [ace of spades, 8 of hearts] (19)
+Bank:   [10 of clubs, 7 of hearts] (17)
+The player wins.
+48 cards left
+\end{lstlisting}
+
+The deck is shuffled differently at each run, and so is the output.
+
+\subsection{Three types}
+
+Each type of the program is chosen by the questions of
+Section~\ref{sec:custom:classes}.
+
+\begin{itemize}
+\item \token{Suit} has four values, known in advance: an enumeration.
+\item \token{Card}, line~9, is a small value, which nothing shares or changes:
+  a record. Its fields are public, since reading the rank and the suit of a
+  card is no secret. It knows its points, line~17, and how it is printed,
+  line~25, as ``queen of hearts''.
+\item \token{Deck}, line~43, and \token{Hand}, line~81, change as the game goes,
+  and are shared: the deck is used by both hands. They are classes, with private
+  fields, so that a card can only leave the deck through \token{draw}, and enter
+  a hand through \token{take}.
+\end{itemize}
+
+\subsection{The deck}
+
+\token{fullDeck}, line~73, builds the 52 cards, one comprehension of thirteen
+ranks for each suit of \token{Suit::members}. The cards will be exchanged by the
+shuffle, so the slice and its elements can change, \token{dmut [Card]}, and so
+can the field of line~44 that holds them.
+
+\token{shuffle}, line~51, is the shuffle of Fisher and Yates: each position in
+turn receives a card drawn at random among those not placed yet, those from
+position \token{i} to the end, by exchanging it with the card already there.
+Each of the possible orders of the deck is equally likely.
+
+\token{draw} does not remove a card from the slice: it reads the card at the
+position \token{\_next}, and moves \token{\_next} forward. The cards before it are
+those already drawn. When none is left, it returns \token{none}: its result is
+an option, which \token{take} handles with an \token{if let}, line~87.
+
+\subsection{The hand}
+
+\token{total}, line~92, adds up the points, counting each ace as 11, and while
+the total is over 21 and an ace still counts 11, it counts that ace as 1
+instead, by taking 10 off. \token{take}, line~86, receives the deck as a
+\token{dmut} parameter, since drawing changes it, and the calls of \token{main}
+pass it with \token{alias}, as Chapter~\ref{chap:mutability} requires of an
+argument that a function changes.
+
+The \token{toStream} of \token{Hand} prints its slice of cards with
+\token{stream:.write}, which prints each card with the \token{toStream} of
+\token{Card}: each type knows how to print itself, and those built on it
+use that knowledge without repeating it.

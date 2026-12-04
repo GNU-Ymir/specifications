@@ -1,0 +1,52 @@
+\vfill\pagebreak
+\section{Methods}
+\label{sec:custom:methods}
+
+The functions declared inside a record, such as \token{distance} and
+\token{moveBy} in Listing~\ref{lst:custom:point}, are its \textit{methods}.
+Their first parameter is \token{self}, written without a type: it is the value
+the method is called on. \token{p.distance(origin)}, on line~26, calls
+\token{distance} with \token{self} being \token{p}, and \token{other} being
+\token{origin}. Inside, \token{self.x} reads the field \token{x} of the point.
+
+The call is written as the uniform call syntax of
+Section~\ref{sec:functions:ucs} writes any call: the value first, then a dot and
+the method. A method is a function that belongs to its type, and its name does
+not collide with the functions of the module. Two records can each have a
+\token{distance} method, and \token{p.distance(origin)} calls the one of the type
+of \token{p}.
+
+\subsection{Methods that change the value}
+
+A method whose \token{self} is declared \token{mut} may change the fields of the
+value it is called on, as \token{moveBy} does on line~18. Such a method is a
+function that changes its argument, the subject of
+Section~\ref{sec:mutability:references}, and its call says so: it is written
+with \token{:.} instead of a dot, \token{p:.moveBy(1.0, -1.0)} on line~28. The
+same operator removed an entry of a map in Section~\ref{sec:collections:maps},
+since \token{remove} is a method that changes the map.
+
+A call of a \token{mut} method with a plain dot is refused. The compiler finds
+no method it may call, and says \errmsg{E4019}{class \errhole{} has no field
+  named moveBy}, with a note giving the reason: \textit{implicit alias \dots\ is
+  prohibited}. The value must be declared \token{mut} as well: a constant point
+cannot move.
+
+\subsection{Private fields}
+
+A field declared without \token{pub} is private to its type: only its methods
+read it. The convention is to start its name with an underscore, so that
+\token{self.\_balance} reads as an internal detail. A function outside the type
+that reads it is refused with \errmsg{E3016}{\_balance is private in this
+  context}.
+
+Private fields and public methods are how a type keeps its values consistent,
+as private functions kept a module free to change in
+Section~\ref{sec:modules:visibility}. An account whose balance is a public
+mutable field can be set to any value by anyone. An account whose balance is
+private changes only through \token{deposit} and \token{withdraw}, which can
+refuse an amount that would make it negative. The next section writes it.
+
+\tipbox{Make a field public when reading it is part of what the type is for, as
+  the coordinates of a point. Make it private, behind methods, when its value
+  must obey a rule.}
