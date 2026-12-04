@@ -10,8 +10,9 @@ Drafted 2026-08-09. The two-part split described here **landed the same day**.
 On 2026-09-26 the chapter order was revised ("Advanced control flow moved out of
 the early chapters") and applied to Part II. Part I chapter 3 landed the same
 day, with Part II *Control flows* rewritten as a specification (BOOK-7), and
-Part I chapter 4 on 2026-09-27, and chapter 5 on 2026-09-28; chapters 6 to 14
-are still to write. On 2026-12-04 the plan was revised for Ymir 1.16 (the book
+Part I chapter 4 on 2026-09-27, and chapter 5 on 2026-09-28. Chapter 6 was
+drafted on 2026-09-29 in pull request #17 (branch `BOOK-21-memory`), not merged
+yet; chapters 7 to 14 are still to write. On 2026-12-04 the plan was revised for Ymir 1.16 (the book
 still documents 1.8): see "Ymir 1.16", below.
 
 ## Why the book was split
@@ -97,7 +98,7 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 3 | Control flow | **drafted, reviewed** | `if`/`else`, `loop`, `break`, `continue`, `while`, `for` over ranges, blocks as values, a first look at `match` on scalars | programs that decide and repeat |
 | 4 | Functions | **drafted**, not reviewed; lambdas and function pointers still to add | declaration, parameters, return, named, optional and `@` parameters, UCS, recursion (infinite recursion, stack overflow, Ackermann), overloading, a calendar; lambdas and function pointers | code that can be reused |
 | 5 | Compound types and collections | **drafted**, not reviewed; owes 1.16 additions | tuples, arrays, slices and strings, ranges as values, options, maps, `mut` against `dmut`, `for` over each, `match` on tuples, options and slices, a gradebook; *since 1.8:* `let ... else` on options and slices, several indices and range assignment (`a[i, j]`, `a[0 .. 3] = ...`) | looping over real data |
-| 6 | Memory, mutability and references | *missing* | `copy`/`alias`/`dcopy`, `mut`/`dmut`, references, `for ref`/`for mut` iterators; *since 1.8:* the least mutability that works, now enforced by warning E4329 (declared mutable, never mutated), and the fix the compiler offers for a missing `ref` or `alias` at a call site | changing data in place |
+| 6 | Memory, mutability and references | **drafted** in PR #17, not merged, not reviewed; owes 1.16 additions | where values are kept (stack and heap), two names for the same elements, the two levels of mutability, `alias`, functions that change their arguments, `copy` and `dcopy`, references, loops and patterns that change what they go through, a game of life; *since 1.8:* the least mutability that works, now enforced by warning E4329 (declared mutable, never mutated), and the fix the compiler offers for a missing `ref` or `alias` at a call site | changing data in place |
 | 7 | Program structure | *missing* | modules, packages, visibility, global variables, unit tests, Gyllir; *since 1.8:* `mod` paths rooted with `::` (child) or `.` (sibling), named uses (`use X = A::_;`, `pub use` re-exports), friend modules, mocks (`__mock`) in unit tests | a multi-file project with tests |
 | 8 | Comprehensions | *missing* | list comprehension, filters, nested `for`, `ref`/`mut` iterators, map comprehension | one expression instead of a loop |
 | 9 | Structures and custom types | *missing* | records, classes, methods, traits, inheritance; making a type iterable (`begin`/`end`/`next`); *since 1.8:* `impl Trait for Type` outside the type, blanket impls (`impl {T impl A} B for T`), companion modules, enums and `__valueOf__`, extractor patterns (`opMatch`) in `match` | your own types work in `for`, in comprehensions and in `match` |
@@ -276,7 +277,8 @@ chapter where it merely parses.
    `memory`, `compr`, `error` and `lazy`. Part I chapters 3 to 14 need topics of
    their own, chosen before the first of them is written. Ch. 3 is `control`
    (2026-09-26), ch. 4 `functions` (2026-09-27) and ch. 5 `collections`
-   (2026-09-28); ch. 6 to 14 are still to choose. If Part II *Global constructions* is split, its *Functions* chapter
+   (2026-09-28); ch. 6 is `mutability` (PR #17, 2026-09-29); ch. 7 to 14 are
+   still to choose. If Part II *Global constructions* is split, its *Functions* chapter
    needs a topic other than `functions`.
 4. **Part I must follow `ymirc`, as Part II now does** (`BOOK_AUDIT.md`
    § 2.1). No do-while; braces around every function body; a variable or `use`
@@ -456,10 +458,22 @@ this file.
    pointers, which ch. 11 (closures) and ch. 13 (async lambdas) build on. Ch. 5
    gains `let ... else` (section 5, options) and several indices and range
    assignment (sections 2 and 3). Then the editorial pass on both.
-3. **Write Part I ch. 6** (*Memory, mutability and references*), the next
-   missing chapter. 1.11 makes its main lesson something the compiler checks:
-   E4329 rejects mutability that is declared and never used. Choose its label
-   topic first (friction 3).
+3. **Finish and merge Part I ch. 6** (*Memory, mutability and references*,
+   PR #17). Checked against `ymirc` on 2026-12-04, merged with master:
+   33/34 of its listings compile, its 5 error demos fail with the codes the
+   prose quotes, and its 16 programs run and print what the chapter shows.
+   What it owes:
+   - `section6.tex:94`, the `dcopy cube` listing, declares `cube` `dmut` and
+     never changes it (E4329): `let cube`.
+   - `section9.tex:133` quotes E4247 without "of type": the message is
+     "aliasing the value of type \<\> to create a constant borrowing is
+     prohibited".
+   - The 1.11 material: the chapter never says that mutability declared and
+     never used is refused (E4329), which is its lesson in the compiler's
+     words, and the missing-`alias` demo of `section5.tex` should show the
+     help the compiler now prints, `discount(alias prices, 10)`.
+   - The editorial pass. The PR also edits ch. 5 (sections 3 and 6) and
+     redraws six Part II figures in the chapter's style.
 4. **Decide the *Global constructions* split, then write Part I ch. 7**
    (*Program structure*). It is the chapter 1.16 changes most: `mod` rooting,
    named uses, friend modules, mocks, `#if` on versions.

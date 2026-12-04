@@ -21,7 +21,7 @@ book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
 | I    |  3 | Control flow                               | =chapters/course/control=     | =chap:control=     | reviewed                |
 | I    |  4 | Functions                                  | =chapters/course/functions=   | =chap:functions=   | not reviewed            |
 | I    |  5 | Compound types and collections             | =chapters/course/collections= | =chap:collections= | not reviewed            |
-| I    |  6 | Memory, mutability and references          |                               |                    | missing                 |
+| I    |  6 | Memory, mutability and references          | =chapters/course/mutability=  | =chap:mutability=  | drafted in PR #17       |
 | I    |  7 | Program structure                          |                               |                    | missing                 |
 | I    |  8 | Comprehensions                             |                               |                    | missing                 |
 | I    |  9 | Structures and custom types                |                               |                    | missing                 |
@@ -284,12 +284,24 @@ CLOSED: [2026-09-28 Mon]
 *** TODO Review
 No editorial pass yet.
 
-** TODO Memory, mutability and references
+** START Memory, mutability and references
+=chapters/course/mutability.tex=, on branch =BOOK-21-memory= (PR #17), not merged.
 =copy= / =alias= / =dcopy=, =mut= / =dmut= levels, references, =ref= and =mut=
 iterators. Counterpart: Part II Variables and memory management.
-*** TODO List of content
-*** TODO Basic version
-*** TODO Exercises
+Checked against =ymirc= 1.16 on 2026-12-04: one listing to fix for E4329, one
+quote of E4247, and the 1.11 material to add (=BOOK_PLAN.md=, order of work).
+*** DONE List of content
+*** DONE Basic version
+Ten sections: where values are kept, two names for the same elements, two
+levels of mutability, =alias=, functions that change their arguments, =copy=
+and =dcopy=, references, loops and patterns that change what they go through,
+a game of life.
+*** DONE Exercises
+Nine exercises with their solutions, six of them programs in
+=examples/mutability/solutions/=.
+*** TODO 1.16 additions
+E4329, and the help a missing =alias= or =ref= now prints.
+*** TODO Editorial pass
 
 ** TODO Program structure
 Modules, packages, visibility, global variables, unit tests, shipping with
