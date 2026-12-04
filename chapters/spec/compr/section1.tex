@@ -61,7 +61,7 @@ listing, each element of \token{a} is modified through the mutable iterator
 \begin{lstlisting}[style=coloredverbatim, caption=Mutable iterator in a list comprehension]
 let dmut a = dcopy [[1, 2], [3, 4]];
 
-let dmut b = copy [{
+let b = copy [{
     v[0] = 9; // modifies the element of /a/
     v[1]
 } for dmut v in alias a];
@@ -78,7 +78,7 @@ separate loops as shown in the next Listing~\ref{lst:compr:compr_two_loops}.
 \begin{lstlisting}[style=coloredverbatim, caption=Modify existing value during list comprehension]
 let dmut a = dcopy [[1, 2], [3, 4]];
 
-let dmut b = copy [{
+let b = copy [{
     a[i][0] = 9; // ok, /a/ is directly referenced
     v[1]
 } for i, ref v in a]; // ok, iterating by const reference
@@ -90,7 +90,7 @@ assert(b == [2, 4]);
 \begin{lstlisting}[style=coloredverbatim, caption=Using two loops, label=lst:compr:compr_two_loops]
 let dmut a = dcopy [[1, 2], [3, 4]];
 
-let dmut b = copy [v[1] for ref v in a]; // ok, iterating by const reference
+let b = copy [v[1] for ref v in a]; // ok, iterating by const reference
 for ref dmut v in ref a { // second loop to modify /a/
   v[0] = 9;
 }

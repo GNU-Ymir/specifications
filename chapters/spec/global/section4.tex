@@ -193,7 +193,7 @@ are constructed when referencing the name alias \token{A}.
 def A = copy [1, 2, 3];
 
 let dmut a = A;
-let dmut b = A;
+let b = A;
 
 a[0] = 9;
 assert(b[0] == 1);
@@ -213,6 +213,8 @@ def A = copy [1, 2, 3];
 
 let dmut a = foo();
 let dmut b = A;
+a[0] = 9;
+b[0] = 9;
 println(a, " ", b);
 \end{lstlisting}
 
