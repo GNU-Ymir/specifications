@@ -1,0 +1,34 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \node[memcell] (len) at (0, 0) {6};
+      \node[memaddr, right=0mm of len] (ptr) {};
+      \node[memcell, right=0mm of ptr] (cents) {40};
+      \node[memcell, right=0mm of cents] (count) {6};
+      \node[cflab, left=3mm of len] (ln) {\token{line}};
+      \foreach \a/\b/\t in {len/ptr/name, cents/cents/price, count/count/count}
+        \draw[black!45, |-|] ([shift={(0.6mm, 1.2mm)}]\a.north west)
+          -- ([shift={(-0.6mm, 1.2mm)}]\b.north east)
+          node[memnote, midway, above=0.5mm] {\t};
+      \node[memnote, below=0.5mm of cents] {\_cents};
+      \node[memframe, fit=(ln)(count), inner ysep=7mm] (main) {};
+      \node[memtitle] at ([xshift=2mm]main.north west) {main};
+
+      \foreach \c [count=\i from 0] in {a, p, p, l, e, s} {
+        \node[memcell, minimum width=7mm] (h\i) at (7.4 + \i * 0.7, -1.4) {\c};
+      }
+      \draw[mempoint] (ptr.center) |- (h0.west);
+
+      \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
+      \node[memregion] at ({$(h0)!0.5!(h5)$} |- stack.base) {program};
+      \draw[memsep] (6.4, 1.6) -- (6.4, -2.0);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:records:line_layout} The \token{Line} of the apples in
+    Listing~\ref{lst:records:receipt}. Its three fields are in the variable, one
+    after the other. The \token{Money} of the price is nothing but its
+    \token{\_cents}, stored in place: the wrapper costs nothing. The name is a
+    slice, a length and an address, and its characters are those of the string
+    literal, written in the program itself.}
+\end{figure}

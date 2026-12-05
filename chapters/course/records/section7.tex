@@ -7,8 +7,20 @@ and prints the total. Amounts of money look like numbers with a fractional
 part, and a first program would keep them in \token{f64}. It would be wrong: a
 floating-point number cannot hold most decimal fractions exactly
 (Section~\ref{sec:types:floats}), and the errors add up. The total of the
-receipt below, computed in \token{f64}, prints as 14.45, but compared with
-\token{14.45} it is not equal to it. Money is counted in cents, which are whole.
+receipt below, computed in \token{f64}, prints as 14.45, and yet it is not
+14.45.
+
+\begin{lstlisting}[style=coloredverbatim]
+let total = 2.0 * 2.30 + 7.45 + 6.0 * 0.40;
+println(total, " ", total == 14.45);
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+14.45 false
+\end{lstlisting}
+
+\token{println} rounds what it prints, and \token{==} does not. Money is
+counted in cents, which are whole, and the till below never leaves them.
 
 \lstinputlisting[style=coloredverbatim, caption={A till receipt, \textit{examples/records/receipt.yr}}, label=lst:records:receipt]{examples/records/receipt.yr}
 \vspace{-10pt}%
@@ -22,15 +34,18 @@ Total: 14.45, loyalty discount: 0.72
 
 \subsection{An amount of money}
 
-\token{Money}, line~3, wraps a number of cents, an \token{i64}, so that an amount
-cannot be mixed up with the number of items bought, an \token{i64} as well. Its
-field is private, and so is the constructor that takes a number of cents,
-line~10. A program builds an amount with the named constructor
-\token{Money::zero()}, line~6, or from a string, through the companion module,
-and changes it with nothing, since \token{plus}, \token{times} and
-\token{percent} return a new amount. Its \token{toStream}, line~27, prints the cents after a point, with a 0 in front of
-them when there are fewer than ten, so that 4 euros and 6 cents print as 4.06
-and not 4.6.
+\token{Money}, line~3, is a wrapper type (Section~\ref{sec:records:patterns})
+around a number of cents, an \token{i64}, so that an amount cannot be mixed up
+with the number of items bought, an \token{i64} as well. Unlike \token{Meters},
+its field is private, and so is the constructor that takes a number of cents,
+line~10: no code outside the type can turn a count into an amount. A program
+builds an amount with the named constructor \token{Money::zero()}, line~6, or
+from a string, through the companion module, and changes it with nothing, since
+\token{plus}, \token{times} and \token{percent} return a new amount: the type
+is immutable, as \token{Fraction} was. Its \token{toStream}, line~27, the
+method of the trait \token{Streamable} (Section~\ref{sec:records:traits}),
+prints the cents after a point, with a 0 in front of them when there are fewer
+than ten, so that 4 euros and 6 cents print as 4.06 and not 4.6.
 
 \token{percent}, line~22, rounds to the nearest cent: adding 50 before dividing
 by 100 makes a remainder of half a cent or more count as a whole cent. The
@@ -56,7 +71,10 @@ its fields are what it is for. Its method \token{total} computes the price of
 the line. \token{main} goes through the items, each a tuple of strings and a
 number, line~70, and builds a line from each one whose price is correct. The
 total is a variable of type \token{Money}, replaced by a new amount at each
-line, line~78.
+line, line~78. Figure~\ref{fig:records:line_layout} shows the line of the
+apples: a record whose fields are a slice, another record and an integer.
+
+\input{chapters/course/records/figures/line_layout}
 
 Each type of the program knows one thing: \token{Money} how to compute and print
 an amount, \token{Line} what a line costs. \token{main} only puts them
