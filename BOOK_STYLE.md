@@ -57,6 +57,7 @@ commands themselves and the `my*` aliases are gone.
 | `cVerb` | C source, for interoperability | C |
 | `myilVerb` / `lyilVerb` | compiler-generated intermediate representations | M-YIL / L-YIL |
 | `bashVerb` | a terminal session, and program output | Terminal |
+| `tomlVerb` | a Gyllir manifest, `gyllir.toml` | TOML |
 | `grammarVerb` | a grammar production, in Part II | Grammar |
 
 There used to be another, `coloredverbatimCorrect`, used by the two listings that carry

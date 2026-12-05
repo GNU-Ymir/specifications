@@ -137,6 +137,7 @@ arc=0pt,outer arc=0pt,
 \newcommand{\ymirbadgelyil}{\ymir@badgelabel{olive!25}{olive!45!black}{\faLayerGroup}{L-YIL}}
 \newcommand{\ymirbadgec}{\ymir@badgelabel{purple!14}{purple!55!black}{\faCode}{C}}
 \newcommand{\ymirbadgegrammar}{\ymir@badgelabel{PigBlue!12}{PigBlue}{\faSitemap}{Grammar}}
+\newcommand{\ymirbadgetoml}{\ymir@badgelabel{orange!16}{orange!45!black}{\faSlidersH}{TOML}}
 
 %% Typeset the badge of the current listing, flush with the right edge of the
 %% band of color: on the caption line, or on a line of its own above the band
@@ -356,6 +357,27 @@ literate=
 {│}{\textSFxi{}}1%
 {~}{{\mtildeascii}}1
 {🙂}{\emoji {🙂}}1%
+}
+
+%% TOML, the format of Gyllir's manifest: one setting per line, name = value,
+%% under [section] heads. The names Gyllir reads are [2], the heads [1]; no line
+%% numbers, as for a terminal.
+\lstdefinelanguage{TOML}{
+  sensitive=true,
+  morekeywords=[1]{dependencies, std},
+  morekeywords=[2]{authors, compiler, description, libraries, license, name,
+    type, url, version},
+  morecomment=[l]{\#},
+  morestring=[b]"
+}
+
+\lstdefinestyle{tomlVerb}{
+style=ymircode,
+language=TOML,
+numbers=none,
+badge=\ymirbadgetoml,
+backgroundcolor=\color{orange!5},
+breaklines=false
 }
 
 %% Grammar productions of Part II. Not code in any language: the badge says

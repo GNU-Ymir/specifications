@@ -92,6 +92,7 @@ a failing listing.
   - `coloredverbatimCorrect`: Ymir code (checked by the harness)
   - `lyilVerb`, `myilVerb`: YIL, the compiler's intermediate language
   - `bashVerb`: shell transcripts and program output
+  - `tomlVerb`: Gyllir manifests (`gyllir.toml`)
   - `grammarVerb`: Part II grammar productions (not checked)
 
   The style name is case-sensitive: `coloredVerbatim` does not exist.
