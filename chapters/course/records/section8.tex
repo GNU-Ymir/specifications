@@ -39,6 +39,37 @@ fn main() {
 }
 \end{lstlisting}
 
+\exercise{3}
+Add to the fraction of Listing~\ref{lst:records:fraction} a method
+\token{minus}, and a method \token{dividedBy(other: Fraction)-> Fraction}. What
+is the precondition of \token{dividedBy}? Check it as \token{inverse} does.
+
+\exercise{4}
+Write a record \token{Time}, a time of day in hours and minutes, with a smart
+constructor \token{Time::parse(text: [c8])-> Time?} that accepts
+\texttt{14:30} and \texttt{9:05}, and refuses \texttt{25:00}, \texttt{7h30} and
+\texttt{14:3}. Add a method \token{minutesSince(other: Time)-> i32}, and print
+a time as \texttt{9:05}.
+
+\exercise{5}
+A school program enrols students in courses with a function whose prototype
+is \token{fn enrol(student: i32, course: i32)}. What mistake can a caller make
+that the compiler does not see? Change the program so that the compiler sees
+it.
+
+\exercise{6}
+For each of the following problems, would you stop the program, as a broken
+precondition, or return an option? Say why.
+\begin{itemize}
+\item A function that takes the card at a given position of a deck receives a
+  position past the end.
+\item A function that reads a date from a line of a file finds
+  \texttt{2023-02-30}.
+\item The square root of a negative length, in a geometry library.
+\item A program asks its user for a number of players, and reads
+  \texttt{four}.
+\end{itemize}
+
 \vfill%
 \pagebreak
 
@@ -89,3 +120,63 @@ fn main() {
   println(t@\hcb{.celsius()}@);
 }
 \end{lstlisting}
+
+\exercise{3}
+\token{minus} adds the opposite of \token{other}, and \token{dividedBy}
+multiplies by its inverse. Dividing by zero has no result, so the precondition
+of \token{dividedBy} is that \token{other} is not zero.
+
+\lstinputlisting[style=coloredverbatim, firstline=21, lastline=34, caption={Solution for exercise 3, the two methods of \textit{examples/records/solutions/division.yr}}]{examples/records/solutions/division.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1/2 - 1/3 = 1/6
+1/2 / 1/3 = 3/2
+\end{lstlisting}
+
+\exercise{4}
+The time is kept in minutes since midnight, which makes \token{minutesSince} a
+subtraction. A second smart constructor, \token{Time::at}, checks the hours and
+the minutes, and \token{parse} goes through it once it has read the two numbers.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/records/solutions/time.yr}}]{examples/records/solutions/time.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+14:30 is 325 minutes after 9:05
+25:00 is not a time of day
+7h30 is not a time of day
+14:3 is not a time of day
+\end{lstlisting}
+
+\exercise{5}
+A caller can give the two arguments in the wrong order,
+\token{enrol(course, student)}: both are integers, and the compiler accepts it.
+Two wrapper types make the mistake a compile error.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+@data
+record StudentId {
+  pub let value: i32;
+}
+
+@data
+record CourseId {
+  pub let value: i32;
+}
+
+fn enrol(student: StudentId, course: CourseId) {
+  println("student ", student.value, " in course ", course.value);
+}
+
+fn main() {
+  enrol(StudentId(1042), CourseId(7));
+}
+\end{lstlisting}
+
+\exercise{6}
+The position past the end and the negative length are bugs of the caller, who
+could have checked before the call: they are preconditions, and stop the
+program. The date of the file and the answer of the user come from outside the
+program, and may be wrong without any bug: a function that reads them returns an
+option, and its caller decides whether to skip the line or to ask again.

@@ -1,0 +1,67 @@
+use std::{io, stream};
+
+record Time {
+  let _minutes: i32;
+
+  prv self(minutes: i32)
+    with _minutes = minutes
+  {}
+
+  pub fn minutesSince(self, other: Time)-> i32 {
+    self._minutes - other._minutes
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      let m = self._minutes % 60;
+      stream:.write(self._minutes / 60, if m < 10 { ":0" } else { ":" }, m);
+    }
+  }
+}
+
+@companion
+mod Time {
+  pub fn at(hours: i32, minutes: i32)-> Time? {
+    if hours < 0 || hours > 23 || minutes < 0 || minutes > 59 {
+      return none;
+    }
+    Time(hours * 60 + minutes)?
+  }
+
+  pub fn parse(text: [c8])-> Time? {
+    let mut hours = 0;
+    let mut minutes = 0;
+    let mut digits = 0;
+    let mut colon = false;
+    for c in text {
+      if c == ':' && !colon && digits > 0 {
+        colon = true;
+        digits = 0;
+      } else if c >= '0' && c <= '9' && digits < 2 {
+        let d = cast!i32(cast!u8(c) - cast!u8('0'c8));
+        if colon {
+          minutes = minutes * 10 + d;
+        } else {
+          hours = hours * 10 + d;
+        }
+        digits += 1;
+      } else {
+        return none;
+      }
+    }
+    if !colon || digits != 2 {
+      return none;
+    }
+    Time::at(hours, minutes)
+  }
+}
+
+fn main() {
+  let start = Time::parse("9:05");
+  for text in ["14:30", "25:00", "7h30", "14:3"] {
+    match (start, Time::parse(text)) {
+      (Ok(s), Ok(t)) => println(t, " is ", t.minutesSince(s), " minutes after ", s),
+      _ => println(text, " is not a time of day");
+    }
+  }
+}

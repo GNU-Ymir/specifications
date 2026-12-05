@@ -22,8 +22,11 @@ record Fraction {
     Fraction(self._num * other._num, self._den * other._den)
   }
 
-  pub fn opEquals(self, other: Fraction)-> bool {
-    self._num == other._num && self._den == other._den
+  pub fn inverse(self)-> Fraction {
+    if self._num == 0 {
+      panic;
+    }
+    Fraction(self._den, self._num)
   }
 
   impl Streamable {
@@ -42,5 +45,6 @@ fn main() {
   let third = Fraction(2, -6);
   println(half, " + ", third, " = ", half.plus(third));
   println(half, " * 4 = ", half.times(Fraction(4, 1)));
-  println(Fraction(2, 4) == half);
+  println(Fraction(2, 4), " and ", third.inverse());
+  println(Fraction(0, 5).inverse());
 }

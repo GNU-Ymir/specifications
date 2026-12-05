@@ -1,0 +1,61 @@
+\ymirsectionbreak%
+\section{Privacy}
+\label{sec:records:privacy}
+
+A field declared without \token{pub} is \textit{private} to its type: only the
+methods of the type read and write it. The same holds for a method, and for a
+constructor, declared without \token{pub}, or with \token{prv}, which says the
+same thing more visibly. The convention is to start the name of a private field
+with an underscore, so that \token{self.\_seconds} reads as an internal detail.
+
+\lstinputlisting[style=coloredverbatim, caption={A duration, kept in seconds, \textit{examples/records/duration.yr}}, label=lst:records:duration]{examples/records/duration.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1 h 55 min 15 s
+1 h 58 min 0 s
+\end{lstlisting}
+
+A \token{Duration} keeps a single private field, line~4, a number of seconds.
+Its users build one from hours, minutes and seconds, with the public constructor
+of line~6, and read it back through \token{hours}, \token{minutes} and
+\token{seconds}. Those three share the private method \token{part}, line~30,
+which a user of the type does not need to know about. The second constructor,
+line~10, builds a duration from a number of seconds, and is private as well:
+\token{plus} uses it, line~27, but \token{main} cannot.
+
+Outside the type, each private member is refused. Reading \token{d.\_seconds} in
+\token{main} gives \errmsg{E3016}{\_seconds is private in this context}, and
+calling \token{d.part(60, 60)} gives \errmsg{E4019}{class \errhole{} has no field
+  named part}, with a note that says why: the method \textit{is private in this
+  context}.
+
+\subsection{What privacy is for}
+
+The users of a type see its public part, and only that. The private part can
+change without them noticing, as the private functions of a module could in
+Section~\ref{sec:modules:visibility}. \token{Duration} could keep three fields,
+hours, minutes and seconds, instead of one: \token{plus} would then have to
+carry the seconds over into minutes, and the minutes into hours, but
+\token{main} and \token{show} would not change by a character. Had the field
+been public, any function of the program could read it, and changing it would
+mean finding them all.
+
+Privacy also protects the values of the type. A public field can be set to
+anything, by anyone; a private one changes only through the methods of the
+type, which can refuse a value that makes no sense. Section~\ref{sec:records:contracts}
+builds on this.
+
+\tipbox{Make a field public when reading it is part of what the type is for, as
+  the coordinates of a point. Make it private, behind methods, when its value
+  must obey a rule, or when the way it is stored may change.}
+
+\subsection{Companion modules}
+
+Some functions belong with a type without being called on one of its values:
+\token{total}, line~37, adds up a slice of durations. It is declared in a module
+of the same name as the type, written just after it, with the attribute
+\token{@companion} on the line above \token{mod}. Such a module is the
+\textit{companion} of the type, and its functions see the private members of the
+type: \token{total} reads \token{d.\_seconds}, line~40, and calls the private
+constructor, line~42. They are called through the name of the type,
+\token{Duration::total(...)}, line~54, as the members of any module are.

@@ -1,0 +1,62 @@
+\ymirsectionbreak%
+\section{A till receipt}
+\label{sec:records:receipt}
+
+A shop's till reads the price of each item, multiplies it by the number bought,
+and prints the total. Amounts of money look like numbers with a fractional
+part, and a first program would keep them in \token{f64}. It would be wrong: a
+floating-point number cannot hold most decimal fractions exactly
+(Section~\ref{sec:types:floats}), and the errors add up. The total of the
+receipt below, computed in \token{f64}, prints as 14.45, but compared with
+\token{14.45} it is not equal to it. Money is counted in cents, which are whole.
+
+\lstinputlisting[style=coloredverbatim, caption={A till receipt, \textit{examples/records/receipt.yr}}, label=lst:records:receipt]{examples/records/receipt.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 bread at 2.30: 4.60
+1 cheese at 7.45: 7.45
+6 apples at 0.40: 2.40
+wine: 12,90 is not a price
+Total: 14.45, loyalty discount: 0.72
+\end{lstlisting}
+
+\subsection{An amount of money}
+
+\token{Money}, line~3, wraps a number of cents, an \token{i64}, so that an amount
+cannot be mixed up with the number of items bought, an \token{i64} as well. Its
+field and its constructor are private: an amount is built by the companion
+module, as \token{Money::zero()} or from a string, and changed by nothing, since
+\token{plus}, \token{times} and \token{percent} return a new amount. Its
+\token{toStream}, line~23, prints the cents after a point, with a 0 in front of
+them when there are fewer than ten, so that 4 euros and 6 cents print as 4.06
+and not 4.6.
+
+\token{percent}, line~18, rounds to the nearest cent: adding 50 before dividing
+by 100 makes a remainder of half a cent or more count as a whole cent. The
+discount of 5\% of 14.45 is 0.7225, which prints as 0.72.
+
+\subsection{Reading a price}
+
+\token{parse}, line~36, is a smart constructor: a price comes from text, typed
+by someone, and may be wrong, so it returns an option. It reads the text one
+character at a time, and accepts digits, at most one point, and exactly two
+digits after it. \token{decimals} counts the digits read after the point, and
+is -1 until the point is met. Each digit is turned into its value by its code:
+the codes of the characters \token{'0'} to \token{'9'} follow each other, so the
+code of a digit minus that of \token{'0'} is the digit itself, line~43. Any
+other character, such as the comma of \texttt{12,90}, gives \token{none},
+line~48.
+
+\subsection{The lines of the receipt}
+
+\token{Line}, line~59, is a record with public fields, built with \token{@data}:
+it has no invariant to keep, since any name, price and number make a line, and
+its fields are what it is for. Its method \token{total} computes the price of
+the line. \token{main} goes through the items, each a tuple of strings and a
+number, line~70, and builds a line from each one whose price is correct. The
+total is a variable of type \token{Money}, replaced by a new amount at each
+line, line~78.
+
+Each type of the program knows one thing: \token{Money} how to compute and print
+an amount, \token{Line} what a line costs. \token{main} only puts them
+together, and none of its lines deals with cents.

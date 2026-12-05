@@ -1,0 +1,55 @@
+use std::io;
+
+record Duration {
+  let _seconds: i32;
+
+  pub self(hours: i32, minutes: i32, seconds: i32)
+    with _seconds = hours * 3600 + minutes * 60 + seconds
+  {}
+
+  prv self(seconds: i32)
+    with _seconds = seconds
+  {}
+
+  pub fn hours(self)-> i32 {
+    self.part(3600, 1000)
+  }
+
+  pub fn minutes(self)-> i32 {
+    self.part(60, 60)
+  }
+
+  pub fn seconds(self)-> i32 {
+    self.part(1, 60)
+  }
+
+  pub fn plus(self, other: Duration)-> Duration {
+    Duration(self._seconds + other._seconds)
+  }
+
+  fn part(self, unit: i32, count: i32)-> i32 {
+    self._seconds / unit % count
+  }
+}
+
+@companion
+mod Duration {
+  pub fn total(all: [Duration])-> Duration {
+    let mut seconds = 0;
+    for d in all {
+      seconds += d._seconds;
+    }
+    Duration(seconds)
+  }
+}
+
+fn show(d: Duration) {
+  println(d.hours(), " h ", d.minutes(), " min ", d.seconds(), " s");
+}
+
+fn main() {
+  let film = Duration(1, 52, 30);
+  let trailer = Duration(0, 2, 45);
+  show(film.plus(trailer));
+  show(Duration::total(copy [film, trailer, trailer]));
+}

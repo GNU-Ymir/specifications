@@ -2,11 +2,13 @@
 \section{Traits}
 \label{sec:records:traits}
 
-Inheritance groups classes that are the same kind of thing. Types that have
-nothing else in common can still share an ability: a coin, a date and a
-Boolean can all be described in words. A \textit{trait} names such an ability,
-as a list of methods, and a type \textit{implements} the trait by giving them a
-body.
+The contract of the previous section was written in prose, and kept by the
+type. Part of a contract can be written in the program, where the compiler
+checks it: the methods a type promises to have. A \textit{trait} names such a
+promise, as a list of methods, and a type \textit{implements} the trait by
+giving them a body. Code that needs a value able to do something then asks for
+the trait, and not for one type in particular: a coin, a date and a Boolean have
+nothing in common, but all three can promise to be described in words.
 
 \lstinputlisting[style=coloredverbatim, caption={A trait, implemented by a record and a native type, \textit{examples/records/describe.yr}}, label=lst:records:describe]{examples/records/describe.yr}
 \vspace{-10pt}%
@@ -19,9 +21,20 @@ this is yes
 The trait \token{Describe}, on lines 3 to 9, has two methods. \token{name} has no
 body: each type that implements the trait must give one. \token{describe} has a
 body, written in terms of \token{name}, and the types that implement the trait
-get it for free. A record or a class implements a trait inside its body, with
+get it for free. A record implements a trait inside its body, with
 \token{impl} followed by the name of the trait and the methods it overrides, as
-\token{Coin} does on line~18.
+\token{Coin} does on line~18; the classes of Chapter~\ref{chap:classes} do the
+same.
+
+\subsection{A contract the compiler checks}
+
+A type that implements a trait signs its contract, and the compiler holds it to
+it. A \token{Coin} that writes \token{impl Describe;} and gives no
+\token{name} is refused with \errmsg{E4144}{class \errhole{} is not abstract but
+  has empty methods}, and a note names the method it forgot. On the other side,
+a function that asks for \token{Describe}, as the next subsections show, may
+call \token{name} and \token{describe} on its argument, and nothing else: it
+relies on the contract, and not on the type that signed it.
 
 \subsection{Implementing a trait for an existing type}
 

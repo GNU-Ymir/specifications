@@ -1,0 +1,47 @@
+use std::io;
+
+record Temperature {
+  let _kelvin: f64;
+
+  prv self(kelvin: f64)
+    with _kelvin = kelvin
+  {}
+
+  pub fn celsius(self)-> f64 {
+    self._kelvin - 273.15
+  }
+
+  pub fn fahrenheit(self)-> f64 {
+    self.celsius() * 9.0 / 5.0 + 32.0
+  }
+}
+
+@companion
+mod Temperature {
+  pub fn fromKelvin(kelvin: f64)-> Temperature? {
+    if kelvin < 0.0 {
+      return none;
+    }
+    Temperature(kelvin)?
+  }
+
+  pub fn fromCelsius(celsius: f64)-> Temperature? {
+    Temperature::fromKelvin(celsius + 273.15)
+  }
+
+  pub fn fromFahrenheit(fahrenheit: f64)-> Temperature? {
+    Temperature::fromCelsius((fahrenheit - 32.0) * 5.0 / 9.0)
+  }
+}
+
+fn main() {
+  let readings = [Temperature::fromCelsius(20.0),
+                  Temperature::fromFahrenheit(98.6),
+                  Temperature::fromCelsius(-300.0)];
+  for reading in readings {
+    match reading {
+      Ok(t) => println(t.celsius(), " C is ", t.fahrenheit(), " F");
+      _ => println("below absolute zero");
+    }
+  }
+}

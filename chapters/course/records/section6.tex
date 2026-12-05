@@ -1,0 +1,104 @@
+\ymirsectionbreak%
+\section{First design patterns}
+\label{sec:records:patterns}
+
+Programs that have nothing in common often meet the same problem, and solve it
+the same way. Such a solution, once it has a name, is called a
+\textit{design pattern}. The name matters as much as the solution: a programmer
+who reads that a function is a \textit{smart constructor} knows what it does
+before reading its body. The patterns of object-oriented programming were
+collected in 1994 by Gamma, Helm, Johnson and Vlissides, in a book that gave
+most of them the names they still have. This section shows three, which need
+nothing but records; Chapters~\ref{chap:enums} and~\ref{chap:classes} add
+others.
+
+\subsection{Named constructors}
+
+A temperature can be given in degrees Celsius, in degrees Fahrenheit or in
+kelvins, three numbers of type \token{f64}. A record with three constructors
+that each take an \token{f64} cannot be written: the compiler could not tell
+them apart. And \token{Temperature(20.0)} would not say which unit it means.
+The answer is to make the constructor private, and to give the companion module
+one function per way of building a value, each with a name that says what it
+takes.
+
+\lstinputlisting[style=coloredverbatim, caption={Named and smart constructors, \textit{examples/records/temperature.yr}}, label=lst:records:temperature]{examples/records/temperature.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+20 C is 68 F
+37 C is 98.6 F
+below absolute zero
+\end{lstlisting}
+
+The temperature is kept in kelvins, whatever unit it was given in. The only
+constructor, line~6, is private, and \token{main} builds temperatures through
+\token{Temperature::fromCelsius} and \token{Temperature::fromFahrenheit}, lines
+38 and 39. Each \textit{named constructor} converts its argument, and the call
+reads as what it does. Adding a fourth unit means adding a fourth function,
+without touching the others.
+
+\subsection{Smart constructors}
+
+No temperature is below absolute zero, 0 kelvin: that is the invariant of
+\token{Temperature}. A constructor cannot refuse to build a value, it can only
+stop the program, which is right for a broken precondition
+(Section~\ref{sec:records:contracts}) but not for a reading that may simply be
+wrong. \token{fromKelvin}, line~21, therefore returns an option: \token{none}
+when the value is impossible, line~23, and a temperature otherwise. The two
+other functions go through it, so the check is written once.
+
+A function that checks its arguments, and builds a value only if they respect
+the invariant, is a \textit{smart constructor}. Since the real constructor is
+private, it is the only way in: every \token{Temperature} of the program has
+gone through the check, and no method needs to check again. The caller, for its
+part, cannot forget the problem, since it receives an option, which it must
+take apart before it holds a temperature: \token{main} does it with a
+\token{match}, line~42.
+
+\subsection{Wrapper types}
+
+In 1999, the probe \textit{Mars Climate Orbiter} was lost as it reached Mars.
+One program computed the thrust of its engines in pound-force seconds, and the
+program that read the figures expected newton-seconds: both were numbers, and
+nothing told them apart. A record of a single field, whose only purpose is to
+give a number a type of its own, makes that mistake impossible.
+
+\lstinputlisting[style=coloredverbatim, caption={Lengths in two units, \textit{examples/records/units.yr}}, label=lst:records:units]{examples/records/units.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+4.2672 m: false
+2.6 m: true
+\end{lstlisting}
+
+A \token{Meters} and a \token{Feet}, lines 4 and 9, both hold an \token{f64},
+but they are two types. \token{passesUnder}, line~17, asks for a height in
+meters, and a height in feet must be converted first, with \token{toMeters},
+line~24. Forgetting to convert is refused:
+
+\begin{lstlisting}[style=coloredverbatimError]
+@data
+record Meters {
+  pub let value: f64;
+}
+
+@data
+record Feet {
+  pub let value: f64;
+}
+
+fn passesUnder(height: Meters)-> bool {
+  height.value < 4.0
+}
+
+fn main() {
+  println(passesUnder(Feet(14.0))); // error
+}
+\end{lstlisting}
+
+The compiler says \errmsg{E4226}{the call operator is not defined for
+  \errhole{}}, and its note, \textit{incompatible types \dots Meters and \dots
+  Feet}, gives the reason. Such a \textit{wrapper type} costs nothing when the
+program runs: a record of one \token{f64} is stored as the \token{f64} itself
+(Section~\ref{sec:records:records}). It is worth writing whenever two numbers of
+the same type mean different things, a price and a quantity, an identifier of a
+student and one of a course.

@@ -1,0 +1,84 @@
+use std::{io, stream};
+
+record Money {
+  let _cents: i64;
+
+  prv self(cents: i64)
+    with _cents = cents
+  {}
+
+  pub fn plus(self, other: Money)-> Money {
+    Money(self._cents + other._cents)
+  }
+
+  pub fn times(self, count: i64)-> Money {
+    Money(self._cents * count)
+  }
+
+  pub fn percent(self, rate: i64)-> Money {
+    Money((self._cents * rate + 50i64) / 100i64)
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      let cents = self._cents % 100i64;
+      stream:.write(self._cents / 100i64, if cents < 10i64 { ".0" } else { "." }, cents);
+    }
+  }
+}
+
+@companion
+mod Money {
+  pub fn zero()-> Money {
+    Money(0i64)
+  }
+
+  pub fn parse(text: [c8])-> Money? {
+    let mut cents = 0i64;
+    let mut decimals = -1;
+    for c in text {
+      if c == '.' && decimals < 0 {
+        decimals = 0;
+      } else if c >= '0' && c <= '9' && decimals < 2 {
+        cents = cents * 10i64 + cast!i64(cast!u8(c) - cast!u8('0'c8));
+        if decimals >= 0 {
+          decimals += 1;
+        }
+      } else {
+        return none;
+      }
+    }
+    if text.len == 0us || (decimals != -1 && decimals != 2) {
+      return none;
+    }
+    (if decimals < 0 { Money(cents * 100i64) } else { Money(cents) })?
+  }
+}
+
+@data
+record Line {
+  pub let name: [c8];
+  pub let price: Money;
+  pub let count: i64;
+
+  pub fn total(self)-> Money {
+    self.price.times(self.count)
+  }
+}
+
+fn main() {
+  let items = [("bread", "2.30", 2i64), ("cheese", "7.45", 1i64),
+               ("apples", "0.40", 6i64), ("wine", "12,90", 1i64)];
+  let mut total = Money::zero();
+  for item in items {
+    let (name, text, count) = item;
+    if let Ok(price) = Money::parse(text) {
+      let line = Line(name, price, count);
+      println(line.count, " ", line.name, " at ", line.price, ": ", line.total());
+      total = total.plus(line.total());
+    } else {
+      println(name, ": ", text, " is not a price");
+    }
+  }
+  println("Total: ", total, ", loyalty discount: ", total.percent(5i64));
+}
