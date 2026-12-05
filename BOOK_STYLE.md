@@ -166,6 +166,9 @@ grepping for `Chapter~\ref{sec:` after any move.
   never a hand-written `\vfill\pagebreak`. It starts a new page only when less
   than `\ymirsecbreakroom` (a third of the page) is left. The break before
   Solutions stays a `\vfill\pagebreak` followed by `\forceevenpage`.
+- A subsection needs no command: `\subsection` itself starts a new page when
+  less than `\ymirsubsecbreakroom` (a fifth of the page) is left, unless it
+  follows a head directly.
 - Nothing in `chapters/` adjusts the space under a chapter head. Chapters 1 to 3
   each carried a `\vspace{-50pt}` tuned against the old `fncychap` heads, and
   chapters 4 to 7 did not, so the two halves of the book opened differently.

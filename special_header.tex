@@ -959,6 +959,16 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
 \makeatother
 \newcommand{\ymirsectionbreak}{\ymirneed{\ymirsecbreakroom}}
 
+%% A subsection starts on a new page when less than \ymirsubsecbreakroom is
+%% left, unless it follows a head directly, which it stays with.
+\newlength{\ymirsubsecbreakroom}
+\setlength{\ymirsubsecbreakroom}{0.2\textheight}
+\makeatletter
+\AtBeginDocument{\pretocmd{\subsection}%
+  {\if@nobreak\else\ymirneed{\ymirsubsecbreakroom}\fi}{}%
+  {\GenericWarning{}{Warning: \string\subsection\space not patched}}}
+\makeatother
+
 \titleformat{\subsection}
   {\normalfont\sffamily\fontsize{12.5}{15}\selectfont\bfseries}
   {\color{black!55}\thesubsection}{0.7em}{}
