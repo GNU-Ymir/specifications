@@ -506,10 +506,19 @@ size=fbox
 \tikzstyle{Box2}=[rectangle, fill=white, minimum size=20pt, inner sep=0pt]
 
 %% Control-flow graphs: entry and exit, instruction boxes, tests, arrows.
+%% Figures: labels in the sans face of the captions, and four fills with one
+%% meaning each wherever they appear -- a value, an address, the cell or file
+%% the figure points at, and the one it warns about.
+\colorlet{ymirfigvalue}{background!40}
+\colorlet{ymirfigaddr}{PigBlue!7}
+\colorlet{ymirfighit}{applegreen!25}
+\colorlet{ymirfigalt}{red!9}
+\tikzset{every picture/.append style={font=\sffamily\small}}
+
 \tikzset{
-  cfstep/.style={rectangle, draw=black!60, fill=background!40, inner sep=5pt,
+  cfstep/.style={rectangle, draw=black!60, fill=ymirfigvalue, inner sep=5pt,
     align=left, font=\ttfamily\footnotesize},
-  cftest/.style={diamond, aspect=2.6, draw=black!60, fill=PigBlue!6,
+  cftest/.style={diamond, aspect=2.6, draw=black!60, fill=ymirfigaddr,
     inner sep=2pt, font=\ttfamily\footnotesize},
   cfterm/.style={rectangle, rounded corners=7pt, draw=black!60, inner sep=4pt,
     font=\itshape\footnotesize},
@@ -520,10 +529,10 @@ size=fbox
 %% Memory diagrams: cells of the stack and the heap, the frame of a call,
 %% and the address a cell holds, drawn as an arrow to what it designates.
 \tikzset{
-  memcell/.style={rectangle, draw=black!60, fill=background!40, inner sep=2pt,
+  memcell/.style={rectangle, draw=black!60, fill=ymirfigvalue, inner sep=2pt,
     minimum width=10mm, minimum height=7mm, font=\ttfamily},
-  memaddr/.style={memcell, fill=PigBlue!6},
-  memhit/.style={memcell, fill=applegreen!25},
+  memaddr/.style={memcell, fill=ymirfigaddr},
+  memhit/.style={memcell, fill=ymirfighit},
   memframe/.style={draw=black!45, rounded corners=4pt, inner sep=2.5mm},
   memtitle/.style={font=\itshape\footnotesize, fill=white, inner sep=1pt,
     anchor=west},

@@ -3,10 +3,10 @@
   \adjustbox{scale=1.3, max width=\linewidth}{
     \begin{tikzpicture}
 
-      \draw[-, black!30!green] (0,0) -- (-1,-1);
-      \draw[-, red!50] (0,0) -- (0,-1);
-      \draw[-, black!30!green] (0,0) -- (1,-1);
-      \draw[-, black!30!green] (1,-1) -- (1,-2);
+      \draw[-, ymirstring] (0,0) -- (-1,-1);
+      \draw[-, ymirwarning] (0,0) -- (0,-1);
+      \draw[-, ymirstring] (0,0) -- (1,-1);
+      \draw[-, ymirstring] (1,-1) -- (1,-2);
 
       \filldraw (0, 0.3) node[align=center, above] {\texttt{\tiny{mut}}};
       \filldraw (0, 0) circle (1pt) node[align=center, above] {\texttt{\tiny{(i32, f32, *c8)}}};

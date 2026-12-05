@@ -9,27 +9,27 @@
       \draw (8, 0) -- coordinate (Z) (8, 0);
       \draw (12, 0) -- coordinate (W) (12, 0);
 
-      \fill[olive!10] ($(X)$) rectangle ($(X)+(3, 5)$);
+      \fill[ymirfigvalue] ($(X)$) rectangle ($(X)+(3, 5)$);
       \filldraw ($(X)+(1.5, -0.2)$) node [align=center, below] {\textit{x}};
-      \filldraw ($(X)+(1.5, 2.5)$) node [align=center] {10};
+      \filldraw ($(X)+(1.5, 2.5)$) node [align=center] {\texttt{10}};
       \filldraw ($(X)+(-0.4, 2.5)$) node [align=center, rotate=90] {\small {\textit{32 bits}}};
       \draw[Stealth-Stealth] ($(X)+(-0.1, 0.1)$) -- ($(X)+(-0.1, 4.9)$);
 
-      \fill[green!10] ($(Y)$) rectangle ($(Y)+(3, 5)$);
+      \fill[ymirfigvalue] ($(Y)$) rectangle ($(Y)+(3, 5)$);
       \filldraw ($(Y)+(1.5, -0.2)$) node [align=center, below] {\textit{y}};
       \filldraw ($(Y)+(-0.4, 2.5)$) node [align=center, rotate=90] {\small {\textit{32 bits}}};
-      \filldraw ($(Y)+(1.5, 2.5)$) node [align=center] {3.1415};
+      \filldraw ($(Y)+(1.5, 2.5)$) node [align=center] {\texttt{3.1415}};
       \draw[Stealth-Stealth] ($(Y)+(-0.1, 0.1)$) -- ($(Y)+(-0.1, 4.9)$);
 
-      \fill[cyan!10] ($(Z)$) rectangle ($(Z)+(3, 1.25)$);
+      \fill[ymirfigvalue] ($(Z)$) rectangle ($(Z)+(3, 1.25)$);
       \filldraw ($(Z)+(1.5, -0.2)$) node [align=center, below] {\textit{z}};
       \filldraw ($(Z)+(-0.4, 0.625)$) node [align=center, rotate=90] {\small {\textit{8 bits}}};
-      \filldraw ($(Z)+(1.5, 0.625)$) node [align=center] {'c'};
+      \filldraw ($(Z)+(1.5, 0.625)$) node [align=center] {\texttt{'c'}};
       \draw[Stealth-Stealth] ($(Z)+(-0.1, 0.1)$) -- ($(Z)+(-0.1, 1.15)$);
 
-      \fill[purple!10] ($(W)$) rectangle ($(W)+(3, 1.25)$);
+      \fill[ymirfigvalue] ($(W)$) rectangle ($(W)+(3, 1.25)$);
       \filldraw ($(W)+(1.5, -0.2)$) node [align=center, below] {\textit{w}};
-      \filldraw ($(W)+(1.5, 0.625)$) node [align=center] {false};
+      \filldraw ($(W)+(1.5, 0.625)$) node [align=center] {\texttt{false}};
       \filldraw ($(W)+(-0.4, 0.625)$) node [align=center, rotate=90] {\small {\textit{8 bits}}};
       \draw[Stealth-Stealth] ($(W)+(-0.1, 0.1)$) -- ($(W)+(-0.1, 1.15)$);
 

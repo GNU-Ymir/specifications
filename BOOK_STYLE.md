@@ -229,6 +229,11 @@ Set once in `special_header.tex`; nothing in `chapters/` should override it.
   `\bottomrule`, and `\ymirtablerule` between entries of several lines. No
   vertical rules. Head cells are `\ymirth{...}`. Columns are `l`, `c` or `r`;
   `p{}` only for a column of prose that must wrap.
+- **Figure colours** come from four named fills: `ymirfigvalue` (a value),
+  `ymirfigaddr` (an address), `ymirfighit` (what the figure points at) and
+  `ymirfigalt` (what it warns about); strokes and text use the code colours
+  (`ymirstring`, `ymirtype`, ...). Labels are sans by default; code values in a
+  figure are `\texttt`.
 - **Callout boxes** (`\notebox`, `\tipbox`, `\cautionbox`, `\warningbox`,
   `\importantbox`) are one `tcolorbox` that names its kind in its first line.
   Their text starts with a capital, as a sentence does.
