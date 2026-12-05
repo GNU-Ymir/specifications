@@ -1,0 +1,36 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[old/.style={memcell, draw=black!25, fill=white,
+          text=black!35}]
+      \foreach \v [count=\i from 0] in {0, 1, 2, 0, 1, 2, 0} {
+        \node[memcell] (a\i) at (\i, 0) {\v};
+        \node[memnote, below=0.5mm of a\i] {\i};
+      }
+      \node[cflab, anchor=east] at (-0.9, 0) {\token{a}};
+      \node[memnote, anchor=east] at (-0.9, -0.5) {index};
+
+      \foreach \k/\idx/\n [count=\r from 0] in {0/{0, 3, 6}/3, 1/{1, 4}/2,
+          2/{2, 5}/2} {
+        \edef\key{\noexpand\token{\k\space=>}}
+        \node[cflab, anchor=east] at (-0.9, -1.8 - \r * 0.8) {\key};
+        \foreach \i [count=\c from 1] in \idx {
+          \ifnum\c=\n
+            \node[memhit] at (\c - 1, -1.8 - \r * 0.8) {\i};
+          \else
+            \node[old] at (\c - 1, -1.8 - \r * 0.8) {\i};
+          \fi
+        }
+      }
+      \node[memnote, anchor=west, align=left] at (3.3, -2.6)
+        {the indices of each value, in order:\\
+        each later pair replaces the earlier one,\\
+        and \token{b} keeps the last};
+      \node[cflab, anchor=east] at (-0.9, -1.2) {\token{b}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:last_index} The map \token{b} of
+    exercise~2. Each element of \token{a} gives a pair from the element to its
+    index. The values 0, 1 and 2 give several pairs, and the map keeps the last
+    one of each, so \token{b[1]} is 4.}
+\end{figure}

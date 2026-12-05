@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[entry/.style={memcell, minimum width=15mm,
+          minimum height=6mm, font=\ttfamily\small}]
+      \foreach \w/\counts/\h/\note [count=\r from 0] in {
+          the/{the 1}/1/{absent: 0 + 1},
+          cat/{the 1, cat 1}/2/{absent: 0 + 1},
+          saw/{the 1, cat 1, saw 1}/3/{absent: 0 + 1},
+          the/{the 2, cat 1, saw 1}/1/{reads 1, writes 2},
+          bird/{the 2, cat 1, saw 1, bird 1}/4/{absent: 0 + 1},
+          and/{the 2, cat 1, saw 1, bird 1, and 1}/5/{absent: 0 + 1},
+          the/{the 3, cat 1, saw 1, bird 1, and 1}/1/{reads 2, writes 3},
+          cat/{the 3, cat 2, saw 1, bird 1, and 1}/2/{reads 1, writes 2}} {
+        \edef\word{\noexpand\token{"\w"}}
+        \node[cflab, anchor=east] at (-1.1, -\r * 0.75) {\word};
+        \foreach \e [count=\c from 1] in \counts {
+          \ifnum\c=\h
+            \node[entry, fill=ymirfighit] at (\c * 1.6 - 1.6, -\r * 0.75) {\e};
+          \else
+            \node[entry] at (\c * 1.6 - 1.6, -\r * 0.75) {\e};
+          \fi
+        }
+        \node[memnote, anchor=west] at (7.4, -\r * 0.75) {\note};
+      }
+      \node[memnote, anchor=east] at (-1.1, 0.6) {word};
+      \node[memnote, anchor=west] at (-0.8, 0.6)
+        {keys and counts of \token{counts} after it};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:count} The loop of \token{count}, in the
+    solution of exercise~5. Each word reads the count that the previous words
+    left, with a default of 0, and writes it back increased by 1. The elements
+    of a comprehension cannot read one another this way.}
+\end{figure}

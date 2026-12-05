@@ -125,7 +125,10 @@ fn evenPositions(values: [i32])-> [i32] {
 \token{a} is an array, since the range has a known length. \token{b} maps each
 element of \token{a} to its index, and the values 0, 1 and 2 appear several
 times: each later pair replaces the earlier one, so \token{b} has 3 keys, and
-1 is mapped to its last index, 4. \token{c} keeps the indices of the zeros.
+1 is mapped to its last index, 4, as Figure~\ref{fig:comprehensions:last_index}
+shows. \token{c} keeps the indices of the zeros.
+
+\input{chapters/course/comprehensions/figures/exercise_last_index}
 
 \exercise{3}
 The three comprehensions need a \token{copy}. In \token{plusOne}, the length of
@@ -164,13 +167,15 @@ The divisors of \token{n} that exclude \token{n} itself are those of the range
 Each word adds 1 to its count, which the loop reads before writing it, with a
 default of 0 the first time. A comprehension cannot do that: each of its
 elements is computed apart from the others, and none can read what the
-previous ones gave.
+previous ones gave. Figure~\ref{fig:comprehensions:count} follows the loop.
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/comprehensions/solutions/count\_words.yr}}]{examples/comprehensions/solutions/count_words.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 [the => 3, saw => 1, bird => 1, and => 1, cat => 2]
 \end{lstlisting}
+
+\input{chapters/course/comprehensions/figures/exercise_count}
 
 \exercise{6}
 The comprehension goes through the map with its keys and values, and makes
