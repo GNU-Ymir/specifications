@@ -1,0 +1,43 @@
+\ymirsectionbreak%
+\section{Comparing values}
+\label{sec:operators:compare}
+
+Version 1.9 of a program comes before version 1.16, although the string
+\texttt{"1.9"} comes after \texttt{"1.16"} in the order of a dictionary. A
+version is two numbers, and compares as two numbers: by the major one first,
+then by the minor one.
+
+\lstinputlisting[style=coloredverbatim, caption={Versions, \textit{examples/operators/version.yr}}, label=lst:operators:version]{examples/operators/version.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true false true true
+Ok(2.0)
+\end{lstlisting}
+
+\subsection{Equality}
+
+\token{a == b} calls \token{a.opEquals(b)}, line~11, which returns a
+\token{bool}, and \token{a != b} is its negation. A record has no equality of its
+own: without \token{opEquals}, \token{a == b} is refused with
+\errmsg{E4224}{undefined operator == for types Version and Version}, and the
+notes under it say that the type has no method named \token{opEquals}, nor
+\token{opCmp}. Comparing all the fields is not always what equality means: two
+fractions 1/2 and 2/4 are equal, although their fields are not
+(Section~\ref{sec:design:invariants}).
+
+\subsection{Order}
+
+The four comparisons \token{<}, \token{<=}, \token{>} and \token{>=} call a
+single method, \token{opCmp}, line~15, which answers all four at once. It
+returns an integer: negative when the value comes before the other, zero when
+the two are equal, and positive when it comes after. \token{a < b} is then
+\token{a.opCmp(b) < 0}, \token{a >= b} is \token{a.opCmp(b) >= 0}, and so on.
+Subtracting the fields gives such an integer directly.
+
+When a type has an \token{opCmp} and no \token{opEquals}, \token{==} uses
+\token{opCmp} too, and is true when it returns zero. \token{Version} declares
+both, which is clearer, and \token{opEquals} is often cheaper.
+
+Once ordered, versions work with any code written with \token{>}: the loop of
+\token{newest}, line~35, is the one that would find the largest integer of a
+slice.

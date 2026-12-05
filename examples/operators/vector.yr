@@ -1,0 +1,47 @@
+use std::{io, stream};
+
+record Vector {
+  pub let x: i32;
+  pub let y: i32;
+
+  pub self(x: i32, y: i32)
+    with x = x, y = y
+  {}
+
+  pub fn opBinary {"+"} (self, o: Vector)-> Vector {
+    Vector(self.x + o.x, self.y + o.y)
+  }
+
+  pub fn opBinary {"-"} (self, o: Vector)-> Vector {
+    Vector(self.x - o.x, self.y - o.y)
+  }
+
+  pub fn opBinary {"*"} (self, k: i32)-> Vector {
+    Vector(self.x * k, self.y * k)
+  }
+
+  pub fn opBinaryRight {"*"} (self, k: i32)-> Vector {
+    Vector(k * self.x, k * self.y)
+  }
+
+  pub fn opUnary {"-"} (self)-> Vector {
+    Vector(-self.x, -self.y)
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write("(", self.x, ", ", self.y, ")");
+    }
+  }
+}
+
+fn main() {
+  let u = Vector(1, 2);
+  let v = Vector(3, -1);
+  println(u + v, " ", u - v, " ", u * 3, " ", 2 * v, " ", -u);
+  let mut position = Vector(0, 0);
+  for step in [u, v, u] {
+    position += step;
+  }
+  println(position);
+}

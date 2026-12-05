@@ -1,0 +1,203 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+Write a record \token{Money}, an amount stored as a number of cents in an
+\token{i64}. Two amounts add up and subtract with \token{+} and \token{-}, an
+amount multiplies by an integer with \token{*}, and amounts compare with
+\token{==}, \token{<} and the others. An amount prints as euros and cents,
+\texttt{37.05}.
+
+\exercise{2}
+What does the following program print? Work it out by hand, then check your
+answer by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+record Temp {
+  pub let deg: i32;
+
+  pub self(deg: i32)
+    with deg = deg
+  {}
+
+  pub fn opBinary {"+"} (self, d: i32)-> Temp {
+    Temp(self.deg + d)
+  }
+
+  pub fn opBinaryRight {"-"} (self, d: i32)-> i32 {
+    d - self.deg
+  }
+
+  pub fn opCmp(self, o: Temp)-> i32 {
+    self.deg - o.deg
+  }
+}
+
+fn main() {
+  let a = Temp(20);
+  let b = a + 5;
+  println(b.deg, " ", 30 - b, " ", a < b, " ", a == Temp(20));
+}
+\end{lstlisting}
+
+\exercise{3}
+The following program should print \texttt{3 true}. It contains three errors.
+Find them, correct them, and compile the program to test your corrections.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+record Counter {
+  pub let n: i32;
+
+  pub self(n: i32)
+    with n = n
+  {}
+
+  pub fn opBinary(self, k: i32)-> Counter {
+    Counter(self.n + k)
+  }
+}
+
+class Board {
+  let dmut _cells: [i32];
+
+  pub self()
+    with _cells = copy [0, 0, 0]
+  {}
+
+  pub fn opIndex(self, i: usize)-> i32 {
+    self._cells[i]
+  }
+
+  pub fn opIndexAssign(self, i: usize, v: i32) {
+    self._cells[i] = v;
+  }
+}
+
+fn main() {
+  let c = Counter(1) + 2;
+  let dmut b = copy Board();
+  b[0us] = c.n;
+  println(b[0us], " ", c == Counter(3));
+}
+\end{lstlisting}
+
+\exercise{4}
+Write a class \token{Countdown}, built from a number, through which a
+\token{for} loop goes from that number down to 1, so that
+\token{for n in copy Countdown(3)} gives 3, 2 and 1.
+
+\exercise{5}
+Write a record \token{Interval}, of two integers \token{low} and \token{high},
+such that \token{x in i} is true when \token{x} is between the two bounds of
+\token{i}, both included. Two intervals are equal when they have the same
+bounds, or when both are empty, their \token{low} being above their
+\token{high}.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+The amount is printed as a whole number of euros, a dot, and the cents, with a
+0 in front of them when they are below 10. \token{opCmp} subtracts the two
+amounts, and gives \token{==} as well as the four comparisons.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 1, \textit{examples/operators/solutions/money.yr}}]{examples/operators/solutions/money.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+37.05 true true
+\end{lstlisting}
+
+\exercise{2}
+
+\begin{lstlisting}[style=bashVerb]
+25 5 true true
+\end{lstlisting}
+
+\token{a + 5} calls the \token{opBinary} of \token{a}, and gives a
+\token{Temp} of 25 degrees. \token{30 - b} has an integer on the left, and calls
+the \token{opBinaryRight} of \token{b}, which returns an integer, 30 minus 25.
+The comparisons both use \token{opCmp}, since \token{Temp} has no
+\token{opEquals}.
+
+\exercise{3}
+The \token{opBinary} of \token{Counter} does not say which operator it is for,
+and needs \token{\{"+"\}} after its name. \token{opIndexAssign} changes the
+board, and takes \token{mut self}. Last, \token{Counter} has neither
+\token{opEquals} nor \token{opCmp}, and cannot be compared with \token{==}.
+
+\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 3]
+use std::io;
+
+record Counter {
+  pub let n: i32;
+
+  pub self(n: i32)
+    with n = n
+  {}
+
+  pub fn opBinary @\hcb{\{"+"\}}@ (self, k: i32)-> Counter {
+    Counter(self.n + k)
+  }
+
+  @\hcb{pub fn opEquals(self, o: Counter)-> bool \{}@
+    @\hcb{self.n == o.n}@
+  @\hcb{\}}@
+}
+
+class Board {
+  let dmut _cells: [i32];
+
+  pub self()
+    with _cells = copy [0, 0, 0]
+  {}
+
+  pub fn opIndex(self, i: usize)-> i32 {
+    self._cells[i]
+  }
+
+  pub fn opIndexAssign(@\hcb{mut}@ self, i: usize, v: i32) {
+    self._cells[i] = v;
+  }
+}
+
+fn main() {
+  let c = Counter(1) + 2;
+  let dmut b = copy Board();
+  b[0us] = c.n;
+  println(b[0us], " ", c == Counter(3));
+}
+\end{lstlisting}
+
+\exercise{4}
+The cursor holds the current number, and moving it subtracts 1. The loop stops
+when the cursor equals the end, 0, which is never given to the loop.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/operators/solutions/countdown.yr}}]{examples/operators/solutions/countdown.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3...
+2...
+1...
+liftoff
+\end{lstlisting}
+
+\exercise{5}
+\token{opContains} takes the value on the left of \token{in}. \token{opEquals}
+handles the empty intervals first: any two of them are equal, whatever their
+bounds.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/operators/solutions/interval.yr}}]{examples/operators/solutions/interval.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true false
+true true
+\end{lstlisting}

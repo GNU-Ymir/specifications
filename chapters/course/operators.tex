@@ -1,0 +1,28 @@
+\chapter{Operator overloading}
+\label{chap:operators}
+
+The records of Chapter~\ref{chap:custom} have fields and methods, but not much
+else. Two points cannot be added with \token{+}, two dates cannot be compared
+with \token{<}, and two records cannot even be compared with \token{==}: the
+compiler refuses all three. A program then writes \token{p.plus(q)} or
+\token{d.isBefore(e)}, and reads less clearly than the same program on
+integers.
+
+A type can give a meaning to the operators of the language, by declaring
+methods with reserved names, which the compiler calls in place of the operator.
+This is \textit{operator overloading}. This chapter shows the methods for
+arithmetic, for comparison, for indexing and for \token{in}, and the methods
+through which a \token{for} loop goes through a type of the program. The
+extractors of Chapter~\ref{chap:patterns} were the first example: a module with
+a function \token{opMatch} gives a meaning to a call in a pattern. The chapter
+ends by computing Fibonacci numbers with a matrix that multiplies with
+\token{*}.
+
+\minitoc%
+
+\input{chapters/course/operators/section1}
+\input{chapters/course/operators/section2}
+\input{chapters/course/operators/section3}
+\input{chapters/course/operators/section4}
+\input{chapters/course/operators/section5}
+\input{chapters/course/operators/section6}

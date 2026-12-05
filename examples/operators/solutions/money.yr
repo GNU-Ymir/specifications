@@ -1,0 +1,39 @@
+use std::{io, stream};
+
+record Money {
+  let _cents: i64;
+
+  pub self(cents: i64)
+    with _cents = cents
+  {}
+
+  pub fn opBinary {"+"} (self, o: Money)-> Money {
+    Money(self._cents + o._cents)
+  }
+
+  pub fn opBinary {"-"} (self, o: Money)-> Money {
+    Money(self._cents - o._cents)
+  }
+
+  pub fn opBinary {"*"} (self, k: i64)-> Money {
+    Money(self._cents * k)
+  }
+
+  pub fn opCmp(self, o: Money)-> i64 {
+    self._cents - o._cents
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      let cents = self._cents % 100i64;
+      let dot = if cents < 10i64 { ".0" } else { "." };
+      stream:.write(self._cents / 100i64, dot, cents);
+    }
+  }
+}
+
+fn main() {
+  let price = Money(1250i64);
+  let total = price * 3i64 - Money(45i64);
+  println(total, " ", total > Money(3000i64), " ", price == Money(1250i64));
+}

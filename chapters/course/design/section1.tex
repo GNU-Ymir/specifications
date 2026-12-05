@@ -27,9 +27,9 @@ numbers by their greatest common divisor: \token{Fraction(2, -6)} becomes -1/3.
 The fields are private, so no fraction can be anything but reduced. Every
 operation, \token{plus} and \token{times}, builds its result with the
 constructor, which reduces it, and never has to think about it again. The method
-\token{opEquals}, line~25, is what the operator \token{==} calls on a record: two
-fractions are equal when their fields are, which is right only because both are
-reduced.
+\token{opEquals}, line~25, is what the operator \token{==} calls
+(Section~\ref{sec:operators:compare}): two fractions are equal when their
+fields are, which is right only because both are reduced.
 
 \subsection{Values that do not change}
 

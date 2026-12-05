@@ -1,0 +1,46 @@
+use std::{io, stream};
+
+record Version {
+  pub let major: i32;
+  pub let minor: i32;
+
+  pub self(major: i32, minor: i32)
+    with major = major, minor = minor
+  {}
+
+  pub fn opEquals(self, o: Version)-> bool {
+    self.major == o.major && self.minor == o.minor
+  }
+
+  pub fn opCmp(self, o: Version)-> i32 {
+    if self.major != o.major {
+      self.major - o.major
+    } else {
+      self.minor - o.minor
+    }
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write(self.major, ".", self.minor);
+    }
+  }
+}
+
+fn newest(versions: [Version])-> Version? {
+  let [first, rest...] = versions else {
+    return none;
+  };
+  let mut best = first;
+  for v in rest if v > best {
+    best = v;
+  }
+  best?
+}
+
+fn main() {
+  let a = Version(1, 9);
+  let b = Version(1, 16);
+  println(a < b, " ", a == b, " ", a != b, " ", b >= Version(1, 16));
+  println(newest(copy [Version(1, 8), Version(2, 0), Version(1, 16)]));
+}

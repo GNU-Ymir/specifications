@@ -1,0 +1,59 @@
+use std::{io, stream};
+
+record Matrix {
+  let _a: i64;
+  let _b: i64;
+  let _c: i64;
+  let _d: i64;
+
+  pub self(a: i64, b: i64, c: i64, d: i64)
+    with _a = a, _b = b, _c = c, _d = d
+  {}
+
+  pub fn opBinary {"*"} (self, o: Matrix)-> Matrix {
+    Matrix(self._a * o._a + self._b * o._c, self._a * o._b + self._b * o._d,
+           self._c * o._a + self._d * o._c, self._c * o._b + self._d * o._d)
+  }
+
+  pub fn opEquals(self, o: Matrix)-> bool {
+    self._a == o._a && self._b == o._b && self._c == o._c && self._d == o._d
+  }
+
+  pub fn opIndex(self, row: i32, col: i32)-> i64 {
+    match (row, col) {
+      (0, 0) => self._a,
+      (0, 1) => self._b,
+      (1, 0) => self._c,
+      _ => self._d,
+    }
+  }
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write("[", self._a, " ", self._b, " ; ");
+      stream:.write(self._c, " ", self._d, "]");
+    }
+  }
+}
+
+fn power {T} (x: T, n: i32, one: T)-> T {
+  if n == 0 {
+    one
+  } else if n % 2 == 0 {
+    let half = power(x, n / 2, one);
+    half * half
+  } else {
+    x * power(x, n - 1, one)
+  }
+}
+
+fn main() {
+  println(power(3i64, 4, 1i64), " ", power(2.0, 10, 1.0));
+
+  let step = Matrix(1i64, 1i64, 1i64, 0i64);
+  let one = Matrix(1i64, 0i64, 0i64, 1i64);
+  println(power(step, 5, one), " ", step * one == step);
+  for n in [10, 50, 90] {
+    println("fibonacci(", n, ") = ", power(step, n, one)[0, 1]);
+  }
+}

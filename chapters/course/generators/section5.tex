@@ -2,7 +2,7 @@
 \section{Generator methods}
 \label{sec:generators:methods}
 
-The playlist of Section~\ref{sec:custom:iteration} needed a second class, a
+The playlist of Section~\ref{sec:operators:iteration} needed a second class, a
 cursor, and five methods, for a \token{for} loop to go through its songs. A
 method can be a generator, declared with \token{yield} in place of \token{fn},
 and the same loop then needs a single method of a few lines.
@@ -20,7 +20,7 @@ Finale
 goes through \token{list.songs()}. A class can have several generator methods,
 each a different way of going through it: \token{shortSongs} yields only the
 songs whose name is at most \token{limit} characters long. The cursor of
-Chapter~\ref{chap:custom} is still there, but the compiler writes it: the
+Chapter~\ref{chap:operators} is still there, but the compiler writes it: the
 state of the generator, its position in the slice, is what the cursor kept.
 
 A cursor written by hand remains useful when the loop must go through the class

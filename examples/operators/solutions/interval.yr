@@ -1,0 +1,25 @@
+use std::io;
+
+record Interval {
+  pub let low: i32;
+  pub let high: i32;
+
+  pub self(low: i32, high: i32)
+    with low = low, high = high
+  {}
+
+  pub fn opContains(self, x: i32)-> bool {
+    self.low <= x && x <= self.high
+  }
+
+  pub fn opEquals(self, o: Interval)-> bool {
+    (self.low > self.high && o.low > o.high) ||
+      (self.low == o.low && self.high == o.high)
+  }
+}
+
+fn main() {
+  let week = Interval(1, 7);
+  println(3 in week, " ", 9 in week);
+  println(Interval(5, 2) == Interval(9, 0), " ", week == Interval(1, 7));
+}

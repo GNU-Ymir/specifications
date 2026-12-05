@@ -1,19 +1,18 @@
 \ymirsectionbreak%
-\section{Your types in loops}
-\label{sec:custom:iteration}
+\section{Making a type iterable}
+\label{sec:operators:iteration}
 
 A \token{for} loop goes through ranges, arrays, slices and maps, and a
 comprehension goes through the same. Neither knows anything of a class written
-by a program, unless the class tells them how.
-
-\subsection{Making a type iterable}
+by a program, unless the class tells them how, with methods whose names the
+loop knows, as \token{opIndex} is the name that brackets know.
 
 A \token{for} loop over an object asks it for a \textit{cursor}, an object that
 marks a position, and moves the cursor until it reaches the end. A class is
 iterable when it has the two methods that the loop calls, and its cursor the
 three others.
 
-\lstinputlisting[style=coloredverbatim, caption={An iterable class, \textit{examples/custom/playlist.yr}}, label=lst:custom:playlist]{examples/custom/playlist.yr}
+\lstinputlisting[style=coloredverbatim, caption={An iterable class, \textit{examples/operators/playlist.yr}}, label=lst:operators:playlist]{examples/operators/playlist.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 Intro
@@ -28,7 +27,8 @@ The loop of line~44 runs as follows.
 \item It calls \token{list.begin()}, line~10, which returns a new cursor at the
   first song. The cursor will change, so the result is \token{dmut}.
 \item It calls \token{list.end()}, line~14, and compares the cursor to it with
-  \token{==}, which calls the method \token{opEquals} of the cursor, line~37.
+  \token{==}, which calls the method \token{opEquals} of the cursor, line~37
+  (Section~\ref{sec:operators:compare}).
   When they are equal, the loop stops.
 \item Otherwise, it gives the iterator \token{song} the value of the method
   \token{get} of the cursor, line~27, runs the body, and calls \token{next},

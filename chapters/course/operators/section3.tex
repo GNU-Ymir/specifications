@@ -1,0 +1,40 @@
+\ymirsectionbreak%
+\section{Indexing and \texttt{in}}
+\label{sec:operators:index}
+
+A grid of characters, the board of a game say, is stored as a single slice,
+one row after the other. A program wants to write \token{grid[row, col]}, and
+not compute where a square falls in the slice each time.
+
+\lstinputlisting[style=coloredverbatim, caption={A grid, \textit{examples/operators/grid.yr}}, label=lst:operators:grid]{examples/operators/grid.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+....@
+..#..
+.....
+# true false
+\end{lstlisting}
+
+\subsection{Reading and writing a square}
+
+\token{grid[1us, 2us]} calls \token{grid.opIndex(1us, 2us)}, line~12: what is
+between the brackets becomes the arguments of the call, as many as there are
+indices. \token{opIndex} computes where the square is, and returns it.
+
+Assigning to an index is another operation, and another method:
+\token{grid[1us, 2us] = '\#'}, on line~39, calls
+\token{grid.opIndexAssign(1us, 2us, '\#')}, line~16, with the indices and then
+the value assigned. The method changes the object, and is declared
+\token{mut self}, so the variable \token{grid} is \token{dmut}. The slice of
+the squares is itself declared \token{dmut}, on line~4, since its elements
+change while the field keeps the same slice.
+
+Inside the brackets, \token{\$} stands for the length of a slice. A type gives
+it a meaning with a method \token{opDollar}, which takes no parameter: a row of
+numbers that returns the length of its slice can be read as \token{row[\$ - 1us]}.
+
+\subsection{Testing membership}
+
+\token{'\#' in grid} calls \token{grid.opContains('\#')}, line~20, which
+returns a \token{bool}. The operand on the left is the parameter: the operator
+is the question asked to the value on the right, \textit{do you hold this?}

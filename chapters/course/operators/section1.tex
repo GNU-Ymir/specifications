@@ -1,0 +1,83 @@
+\section{Arithmetic}
+\label{sec:operators:arith}
+
+A vector of the plane, an arrow from one point to another, has two
+coordinates. Vectors add up coordinate by coordinate, and multiply by a number,
+and a program that moves things on a screen does both all the time. The
+operators \token{+}, \token{-} and \token{*} say it best.
+
+\lstinputlisting[style=coloredverbatim, caption={Vectors, \textit{examples/operators/vector.yr}}, label=lst:operators:vector]{examples/operators/vector.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+(4, 1) (-2, 3) (3, 6) (6, -2) (-1, -2)
+(5, 3)
+\end{lstlisting}
+
+\subsection{Binary operators}
+
+When the left operand of a binary operator is a value of the program's type,
+the compiler looks for a method \token{opBinary} of that type, and calls it
+with the right operand: \token{u + v} becomes \token{u.opBinary\{"+"\}(v)}. The
+operator is written as a string, between braces after the name of the method,
+which declares the version of \token{opBinary} for that operator only. Line~11
+declares it for \token{+}, line~15 for \token{-}. The parameter gives the type
+of the right operand, and the result can be of any type: here a new vector,
+since a vector is a value, and \token{u + v} changes neither \token{u} nor
+\token{v}.
+
+The type of the right operand chooses among the versions as it chooses among
+overloaded functions. \token{u * 3}, on line~41, calls the version of line~19,
+which takes an integer. \token{u * v} has no version, and is refused with
+\errmsg{E4224}{undefined operator * for types Vector and Vector}: multiplying
+two vectors means several different things in mathematics, and the type chose
+none of them.
+
+An assignment operator follows from its operator: \token{position += step}, on
+line~44, is \token{position = position + step}, and needs nothing more than the
+\token{opBinary} of \token{+}.
+
+\subsection{The value on the right}
+
+\token{2 * v} has an integer on the left, and the integers know nothing of
+vectors. The compiler then tries the operand on the right, and looks for a
+method \token{opBinaryRight} of its type: \token{2 * v} becomes
+\token{v.opBinaryRight\{"*"\}(2)}, line~23. The parameter is the operand on the
+left this time. Without that method, a vector could be multiplied by 2, but 2
+could not be multiplied by a vector.
+
+\subsection{Unary operators}
+
+An operator with a single operand, \token{-u} or \token{!b}, calls
+\token{opUnary}, line~27, which takes no parameter but the value itself.
+
+\subsection{Several operators in one method}
+
+The versions for \token{+} and \token{-} differ by their operator only. A
+single method can declare both, by naming the operator rather than writing
+it: \token{\{op: [c8]\}} declares a template whose parameter \token{op} is the
+string of the operator, and \token{cte if} chooses the code for each.
+
+%% check: skip -- the two methods of Listing lst:operators:vector, rewritten
+\begin{lstlisting}[style=coloredverbatim]
+pub fn opBinary {op: [c8]} (self, o: Vector)-> Vector {
+  cte if op == "+" {
+    Vector(self.x + o.x, self.y + o.y)
+  } else cte if op == "-" {
+    Vector(self.x - o.x, self.y - o.y)
+  }
+}
+\end{lstlisting}
+
+\token{cte if} is an \token{if} that the compiler decides, when it creates the
+version of the template for an operator: only the chosen block is compiled.
+For any operator other than \token{+} and \token{-}, nothing is, the method
+returns nothing, and the operator is refused with E4224, as it should be. The
+template answers for every operator: a version written for a single one, as the
+\token{*} of line~19, is no longer tried, and a type uses one form or the other.
+Chapter~\ref{chap:templates} presents the compile-time tests in full.
+
+\tipbox{An operator promises what it means for the native types: \token{+}
+  combines two values into a third, and changes neither; \token{==} is true of
+  a value and its copy. Overload it only when your type keeps that promise.
+  When the meaning is not obvious, as for the product of two vectors, a method
+  with a name says more.}

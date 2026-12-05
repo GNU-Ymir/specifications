@@ -1,0 +1,43 @@
+use std::io;
+
+class Grid {
+  let dmut _cells: [c8];
+  let _width: usize;
+
+  pub self(width: usize, height: usize)
+    with _cells = copy ['.' for _ in 0us .. width * height],
+         _width = width
+  {}
+
+  pub fn opIndex(self, row: usize, col: usize)-> c8 {
+    self._cells[row * self._width + col]
+  }
+
+  pub fn opIndexAssign(mut self, row: usize, col: usize, c: c8) {
+    self._cells[row * self._width + col] = c;
+  }
+
+  pub fn opContains(self, c: c8)-> bool {
+    for x in self._cells if x == c {
+      return true;
+    }
+    false
+  }
+
+  pub fn show(self) {
+    for i, c in self._cells {
+      print(c);
+      if (i + 1us) % self._width == 0us {
+        println();
+      }
+    }
+  }
+}
+
+fn main() {
+  let dmut grid = copy Grid(5us, 3us);
+  grid[1us, 2us] = '#';
+  grid[0us, 4us] = '@';
+  grid.show();
+  println(grid[1us, 2us], " ", '#' in grid, " ", '*' in grid);
+}
