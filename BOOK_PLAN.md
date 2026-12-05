@@ -99,7 +99,7 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 4 | Functions | **drafted**, not reviewed; lambdas and function pointers still to add | declaration, parameters, return, named, optional and `@` parameters, UCS, recursion (infinite recursion, stack overflow, Ackermann), overloading, a calendar; lambdas and function pointers | code that can be reused |
 | 5 | Compound types and collections | **drafted**, not reviewed; owes 1.16 additions | tuples, arrays, slices and strings, ranges as values, options, maps, `mut` against `dmut`, `for` over each, `match` on tuples, options and slices, a gradebook; *since 1.8:* `let ... else` on options and slices, several indices and range assignment (`a[i, j]`, `a[0 .. 3] = ...`) | looping over real data |
 | 6 | Memory, mutability and references | **drafted**, not reviewed; owes 1.16 additions | where values are kept (stack and heap), two names for the same elements, the two levels of mutability, `alias`, functions that change their arguments, `copy` and `dcopy`, references, loops and patterns that change what they go through, a game of life; *since 1.8:* the least mutability that works, now enforced by warning E4329 (declared mutable, never mutated), and the fix the compiler offers for a missing `ref` or `alias` at a call site | changing data in place |
-| 7 | Program structure | *missing* | modules, packages, visibility, global variables, unit tests, Gyllir; *since 1.8:* `mod` paths rooted with `::` (child) or `.` (sibling), named uses (`use X = A::_;`, `pub use` re-exports), friend modules, mocks (`__mock`) in unit tests | a multi-file project with tests |
+| 7 | Program structure | *missing* | modules, packages, visibility, global variables, unit tests, Gyllir; *since 1.8:* `mod` paths rooted with `::` (child) or `.` (sibling), named uses (`use X = A::_;`, `pub use` re-exports), mocks (`__mock`) in unit tests | a multi-file project with tests |
 | 8 | Comprehensions | *missing* | list comprehension, filters, nested `for`, `ref`/`mut` iterators, map comprehension | one expression instead of a loop |
 | 9 | Structures and custom types | *missing* | records, classes, methods, traits, inheritance; making a type iterable (`begin`/`end`/`next`); *since 1.8:* `impl Trait for Type` outside the type, blanket impls (`impl {T impl A} B for T`), companion modules, enums and `__valueOf__`, extractor patterns (`opMatch`) in `match` | your own types work in `for`, in comprehensions and in `match` |
 | 10 | Error handling | *missing* | exceptions, `throws`, `catch`, scope guards, options revisited | failure handled, cleanup guaranteed |
@@ -141,7 +141,7 @@ order of the language.
 | Native compound types | `spec/compound` | I-5 | **drafted, reviewed**; owes several indices and range assignment (1.11) |
 | Control flows | `spec/flow` | I-3 | rewritten as a specification, **not reviewed**; owes `let ... else`, extractor patterns, a comma ending a match arm, and `match` over an option complete without `_` (1.9–1.16) |
 | Variables and memory management | `spec/memory` | I-6 | drafted, **not reviewed** |
-| Global constructions | `spec/global` | I-4 and I-7 | **drafted, reviewed**; §Modules is out of date: `mod` rooting (breaks 2 listings), named uses, friend modules, mocks (1.11–1.15) |
+| Global constructions | `spec/global` | I-4 and I-7 | **drafted, reviewed**; §Modules is out of date: `mod` rooting (breaks 2 listings), named uses, mocks (1.11–1.15) |
 | Comprehensions | `spec/compr` | I-8 | drafted, **not reviewed**; filters and map comprehension missing |
 | Custom types | — | I-9 | *missing* — promised by `chap:custom_types` (4 sites); holds `sec:class_override_for_loop` and `sec:class_override_lst_compr`; 1.13–1.16 add impls outside the type, blanket impls, companion modules, `__valueOf__` |
 | Error handling | `spec/error` | I-10 | drafted, **not reviewed** |
@@ -348,7 +348,7 @@ land in a chapter that is already drafted.
 | Extractor patterns: `Even ()` in a pattern calls `Even::opMatch` | 1.16 | 9 | *Control flows* § Pattern matching |
 | Several indices and range assignment on arrays and slices | 1.11 | 5 | *Native compound types* |
 | E4329, mutability declared and never used; the fix inserting a missing `ref` or `alias` | 1.11 | 6 | *Variables and memory management* |
-| `mod` rooting, named uses and `pub use` re-exports, friend modules | 1.11–1.15 | 7 | *Global constructions* § Modules |
+| `mod` rooting, named uses and `pub use` re-exports | 1.11–1.15 | 7 | *Global constructions* § Modules |
 | Mocks (`__mock`) of functions, records, classes and modules in unit tests | 1.15 | 7 | *Global constructions* § Unit tests |
 | `impl Trait for Type` outside the type, blanket impls, companion modules accessing private members | 1.15–1.16 | 9 | *Custom types* |
 | Enum `__valueOf__`: the field named by a string | 1.13 | 9 | *Custom types* |
@@ -472,7 +472,7 @@ this file.
      redraws six Part II figures in the chapter's style.
 4. **Decide the *Global constructions* split, then write Part I ch. 7**
    (*Program structure*). It is the chapter 1.16 changes most: `mod` rooting,
-   named uses, friend modules, mocks, `#if` on versions.
+   named uses, mocks, `#if` on versions.
 5. **Write Part II *Custom types***, the most-referenced missing chapter. It
    blocks Part I ch. 9, and 1.13 to 1.16 add impls outside the type, blanket
    impls and extractor patterns to it. Ch. 8 (*Comprehensions*) can be written
