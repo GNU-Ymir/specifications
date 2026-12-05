@@ -1,3 +1,6 @@
+/**
+ * Conversions between degrees Celsius and degrees Fahrenheit.
+ */
 in convert;
 
 pub fn toFahrenheit(celsius: f64)-> f64 {

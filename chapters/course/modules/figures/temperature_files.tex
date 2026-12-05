@@ -1,0 +1,37 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[line/.style={anchor=west, font=\ttfamily\footnotesize,
+        inner sep=1.5pt, minimum height=4.6mm}]
+      \node[line] (m1) at (0, 0) {use std::io;};
+      \node[line, fill=ymirfighit] (m2) at (0, -0.5) {mod .convert;};
+      \node[line] (m3) at (0, -1.2) {fn main() \{};
+      \node[line] (m4) at (0, -1.7) {\ \ \dots};
+      \node[line, fill=ymirfighit] (m5) at (0, -2.2) {\ \ convert::toFahrenheit(celsius)};
+      \node[line] (m6) at (0, -2.7) {\}};
+      \node[memframe, fit=(m1)(m5)(m6)] (main) {};
+      \node[memtitle] at ([xshift=2mm]main.north west) {src/main.yr};
+
+      \coordinate (cx) at ([xshift=38mm]main.east);
+      \node[line] (c1) at (cx |- m2) {in convert;};
+      \node[line, fill=ymirfighit] (c2) at (cx |- m3) {pub fn toFahrenheit(\dots)};
+      \node[line] (c3) at (cx |- m4) {pub fn toCelsius(\dots)};
+      \node[memframe, fit=(c1)(c2)(c3)] (convert) {};
+      \node[memtitle] at ([xshift=2mm]convert.north west) {src/convert.yr};
+
+      \node[cfterm] (gyc) at ($(main.north) + (0, 1.5)$) {gyc main.yr};
+      \draw[cfflow] (gyc) -- node[cflab, right] {1. reads the root} (main.north);
+
+      \coordinate (gap) at ($(main.east)!0.5!(convert.west)$);
+      \draw[cfflow] (m2.east) -- (convert.west |- m2);
+      \node[cflab, above, align=center] at (gap |- m2) {2. opens the file\\it names};
+      \draw[cfflow, rounded corners=3pt] (m5.east) -- (gap |- m5) |- (c2.west);
+      \node[cflab, below, align=center] at ([yshift=-1mm]gap |- m5) {3. calls by\\full name};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:modules:temperature} The two files of
+    Listings~\ref{lst:modules:convert} and~\ref{lst:modules:temperature}. The
+    compiler is given \textit{main.yr} only. Its \token{mod} declaration names
+    the second file, and its calls reach the public functions of that file
+    through their full name.}
+\end{figure}

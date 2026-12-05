@@ -1,12 +1,16 @@
 \section{Modules}
 \label{sec:modules:files}
 
+A program that converts temperatures has two kinds of functions: those that know
+the formulas, and \token{main}, which knows what to print. In a single file, the
+two are mixed, and a reader looking for a formula reads the printing too. Split
+in two files, each file has one subject, and its name says which.
+
 Every source file is a \textit{module}, named after the file: the file
-\textit{convert.yr} is the module \token{convert}. The next program converts
-temperatures between degrees Celsius and degrees Fahrenheit. It is made of two
-files, side by side in the directory \textit{src}: \textit{convert.yr} holds the
-two functions that convert, and \textit{main.yr} the function \token{main},
-which uses them.
+\textit{convert.yr} is the module \token{convert}. The temperature program is made
+of two files, side by side in the directory \textit{src}: \textit{convert.yr}
+holds the two functions that convert, and \textit{main.yr} the function
+\token{main}, which uses them.
 
 \lstinputlisting[style=coloredverbatim, caption={The conversions, \textit{examples/modules/temperature/src/convert.yr}}, label=lst:modules:convert]{examples/modules/temperature/src/convert.yr}
 
@@ -20,25 +24,31 @@ which uses them.
 98.6 F is 37 C
 \end{lstlisting}
 
-The first line of \textit{convert.yr}, \token{in convert;}, states the name of
-the module. It is optional, since the name of the file already gives it, but it
+Line~4 of \textit{convert.yr}, \token{in convert;}, states the name of the
+module. It is optional, since the name of the file already gives it, but it
 tells a reader which file they are reading, and the compiler checks that it
-matches. The two functions start with \token{pub}, which
-Section~\ref{sec:modules:visibility} explains: without it, \textit{main.yr}
-could not call them.
+matches. It is also where the module is documented. A comment opened with
+\token{/**} rather than \token{/*} is a \textit{documentation comment}: it
+belongs to the declaration that follows it, and the one of lines~1 to~3
+describes the module as a whole. Section~\ref{sec:modules:gyllir} shows how
+such comments become the pages of a documentation.
+
+The two functions start with \token{pub}, which
+Section~\ref{sec:modules:visibility} explains: without it, \textit{main.yr} could
+not call them.
 
 \subsection{Declaring a module}
 
 Line~2 of \textit{main.yr}, \token{mod .convert;}, declares that the program
 includes the module \token{convert}. The dot says where its file is: next to the
-file that declares it, in the same directory. The functions of the module are
-then called with their full name, the name of the module, two colons, and the
-name of the function: \token{convert::toFahrenheit}, on line~6. The two colons
-are those of \token{std::io}, the module of the standard library that holds
-\token{println}.
+file that declares it, in the same directory.
 
-The compiler is given the first file only, the one that holds \token{main}.
-It reads the \token{mod} declarations, and finds the other files from there.
+The declaration is not a formality: without it, the module is not part of the
+program. The compiler is given one file, the one that holds \token{main}, called
+the \textit{root} of the program. It reads the \token{mod} declarations of the
+root, opens the files they name, reads their own \token{mod} declarations, and
+so on. The modules it reaches this way are the program, and no other file is
+read: the compiler never looks at what the directory contains.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+/temperature/src$ gyc main.yr -o temperature
@@ -47,30 +57,77 @@ It reads the \token{mod} declarations, and finds the other files from there.
 @+\textit{(4 more lines)}@+
 \end{lstlisting}
 
-The dot is not decoration. A \token{mod} without it, \token{mod convert;}, is
-refused with \errmsg{E2019}{module convert is declared neither a child nor a
-  sibling}, and the note under it gives both ways of writing it.
+Putting a file in the directory therefore does nothing. Without line~2,
+\textit{convert.yr} is still next to \textit{main.yr}, but the compiler never
+opens it, and the first call to one of its functions is refused with
+\errmsg{E3027}{undefined symbol convert}: the name means nothing in
+\textit{main.yr}. Gyllir, which builds a whole project
+(Section~\ref{sec:modules:gyllir}), does look at the directory, and warns about
+a file that no \token{mod} reaches:
+\textit{Warning source module convert.yr not attached to package}.
+
+Making every module declared has a purpose. The list of the modules of a
+program is written in its sources, where a reader finds it, and does not depend
+on the files that happen to be on the disk: a draft, or an old copy of a module,
+can lie in the directory without changing the program.
+
+The functions of the module are then called with their \textit{full name}: the
+name of the module, two colons, and the name of the function, as
+\token{convert::toFahrenheit} on line~6. A full name reads as an address, from
+the right: \token{toFahrenheit}, in the module \token{convert}. The programs of
+this book have used such a name from their first line. \token{std::io} is the
+module \token{io}, in \token{std}, the standard library, and \token{println} is
+one of its functions. Section~\ref{sec:modules:use} shows why \token{println}
+could be written alone. Figure~\ref{fig:modules:temperature} sums up the path
+from the root to a function of another module.
+
+\input{chapters/course/modules/figures/temperature_files}
 
 \subsection{Modules in a directory}
 
-A module declared with a dot, a \textit{sibling}, sits next to the file that
-declares it. A module declared with two colons, \token{mod ::scale;}, is a
-\textit{child}: its file is in a directory named after the module that declares
-it. Declared in \textit{main.yr}, \token{mod ::scale;} is the file
-\textit{main/scale.yr}, and declared in \textit{convert.yr}, it is
-\textit{convert/scale.yr}. A child is named after its parent:
-\token{main::scale}, or \token{convert::scale}.
+A module declared with a dot is a \textit{sibling}: its file sits next to the
+file that declares it. A module declared with two colons, \token{mod ::scale;},
+is a \textit{child}: its file is in a directory named after the module that
+declares it, its \textit{parent}. Declared in \textit{convert.yr},
+\token{mod ::scale;} is the file \textit{convert/scale.yr}, and declared in
+\textit{main.yr}, it would be \textit{main/scale.yr}. A child is named after its
+parent: \token{convert::scale}, or \token{main::scale}.
 
-\begin{lstlisting}[style=bashVerb, escapechar=@+]
-src/
-  main.yr          @+\textit{mod .convert;}@+
-  convert.yr       @+\textit{mod ::scale;}@+
-  convert/
-    scale.yr       @+\textit{the module convert::scale}@+
-\end{lstlisting}
+\input{chapters/course/modules/figures/module_tree}
 
-A program grows by adding siblings while it has a few modules, and children once
-a module becomes large enough to be split itself.
+The choice between the two says how the modules relate. A sibling is a peer:
+\token{convert} serves \token{main}, but it could serve any other module of the
+program, and nothing in its name ties it to \token{main}. A child is a part of
+its parent. If the conversions came to need tables of units too large for
+\textit{convert.yr}, those tables would move to \token{convert::scale}, which
+nothing but \token{convert} needs.
+
+A child is also private to its parent by default: \token{convert} can call the
+public functions of \token{convert::scale}, but \token{main} cannot reach them.
+Declaring it \token{pub mod ::scale;} opens it to the other modules, in the way
+Section~\ref{sec:modules:visibility} shows for functions.
+
+A program grows by adding siblings while it has a few modules, and children
+once a module becomes large enough to be split itself.
+
+\subsection{Mistakes in a declaration}
+
+The dot of \token{mod .convert;} is not decoration. Without it,
+\token{mod convert;} could name two files: \textit{convert.yr}, next to
+\textit{main.yr}, or \textit{main/convert.yr}, in the directory of its children.
+The compiler could look for both and take the one it finds, but the meaning of
+the line would then depend on the disk again: adding a file \textit{main/convert.yr}
+would silently replace the module the program used. It asks instead, and refuses
+the line with \errmsg{E2019}{module convert is declared neither a child nor a
+  sibling}. The note under it offers both readings: \textit{write mod ::convert;
+  for the file in the directory named after this module, or mod .convert; for the
+  file next to this one}.
+
+The name after \token{in} is checked the other way round. A file
+\textit{convert.yr} that starts with \token{in conv;} is refused with
+\errmsg{E3034}{module conv must be defined in a file named conv.yr}: the
+compiler takes the name of the file as the authority, and the line as a claim to
+check.
 
 \subsection{Modules in a file}
 
@@ -95,6 +152,8 @@ fn main() {
 212
 \end{lstlisting}
 
-The listings of this chapter use such modules when they are short, since a
-whole program then fits in a single listing. A module in a file of its own is
-the general case.
+A module in a file is worth writing for a few functions that belong together
+but serve only the file around them: it gives them a name, without a file to
+open next to the other. The listings of this chapter use such modules when they
+are short, since a whole program then fits in a single listing. A module in a
+file of its own is the general case.

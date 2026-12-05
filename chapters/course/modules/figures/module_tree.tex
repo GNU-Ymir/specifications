@@ -1,0 +1,37 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[entry/.style={anchor=west, font=\ttfamily\footnotesize,
+        inner sep=1.5pt, minimum height=4.6mm},
+      tree/.style={black!45}]
+      \node[entry] (src) at (0, 0) {src/};
+      \node[entry] (main) at (0.5, -0.8) {main.yr};
+      \node[entry] (conv) at (0.5, -1.6) {convert.yr};
+      \node[entry] (dir) at (0.5, -2.4) {convert/};
+      \node[entry] (scale) at (1.0, -3.2) {scale.yr};
+      \foreach \n in {main, conv, dir}
+        \draw[tree] ([xshift=2mm]src.south west) |- (\n.west);
+      \draw[tree] ([xshift=2mm]dir.south west) |- (scale.west);
+
+      \coordinate (col) at (3.0, 0);
+      \draw[cfflow, rounded corners=3pt] (main.east) -- (col |- main)
+        -- ([yshift=0.8mm]col |- conv) -- ([yshift=0.8mm]conv.east);
+      \draw[cfflow, rounded corners=3pt] ([yshift=-0.8mm]conv.east)
+        -- ([yshift=-0.8mm]col |- conv) -- (col |- scale) -- (scale.east);
+      \node[cflab, anchor=west] at ($(col |- main)!0.5!(col |- conv) + (2mm, 0)$)
+        {\texttt{mod .convert;} \quad sibling: same directory};
+      \node[cflab, anchor=west] at ($(col |- conv)!0.5!(col |- scale) + (2mm, 0)$)
+        {\texttt{mod ::scale;} \quad child: in \textit{convert/}};
+
+      \node[cflab, anchor=west] at (10.2, 0) {module};
+      \node[entry] at (10.2, -0.8) {main};
+      \node[entry] at (10.2, -1.6) {convert};
+      \node[entry] at (10.2, -3.2) {convert::scale};
+      \draw[memsep] (9.8, 0.3) -- (9.8, -3.5);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:modules:tree} A program of three modules. A sibling is
+    declared with a dot, and its file is next to the file that declares it. A
+    child is declared with two colons, its file is in a directory named after
+    its parent, and its name starts with the name of its parent.}
+\end{figure}
