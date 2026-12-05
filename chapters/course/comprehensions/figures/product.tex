@@ -1,0 +1,55 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[pick/.style={draw=applegreen!70!black, thick,
+          inner sep=1pt}]
+      \foreach \row [count=\i from 0] in {{1, 2, 3}, {4, 5, 6}} {
+        \foreach \v [count=\j from 0] in \row {
+          \ifnum\i=0
+            \node[memhit] (a\i\j) at (\j, -3.0 - \i * 0.7) {\v};
+          \else
+            \node[memcell] (a\i\j) at (\j, -3.0 - \i * 0.7) {\v};
+          \fi
+        }
+      }
+      \foreach \row [count=\i from 0] in {{1, 4}, {2, 5}, {3, 6}} {
+        \foreach \v [count=\j from 0] in \row {
+          \ifnum\j=0
+            \node[memhit] (b\i\j) at (4 + \j, -\i * 0.7) {\v};
+          \else
+            \node[memcell] (b\i\j) at (4 + \j, -\i * 0.7) {\v};
+          \fi
+        }
+      }
+      \foreach \row [count=\i from 0] in {{14, 32}, {32, 77}} {
+        \foreach \v [count=\j from 0] in \row {
+          \ifnum\i\j=00
+            \node[memhit] (r\i\j) at (4 + \j, -3.0 - \i * 0.7) {\v};
+          \else
+            \node[memcell] (r\i\j) at (4 + \j, -3.0 - \i * 0.7) {\v};
+          \fi
+        }
+      }
+      \node[pick, fit=(a00)(a02)] (row) {};
+      \node[pick, fit=(b00)(b20)] (col) {};
+      \node[pick, fit=(r00)] (cell) {};
+      \draw[cfflow] (row) -- (cell);
+      \draw[cfflow] (col) -- (cell);
+
+      \node[cflab, anchor=east] at ($(a00.west) + (-3mm, 0)$) {row 0};
+      \node[cflab, above=2mm of b00] {column 0};
+      \node[cflab] at (1, -4.6) {\token{a}};
+      \node[cflab, anchor=west] at ($(b11.east) + (3mm, 0)$) {\token{b}};
+      \node[cflab] at (4.5, -4.6) {\token{multiply(a, b)}};
+      \node[cflab, anchor=west] (dot) at ($(r01.east) + (3mm, 0)$)
+        {\token{dot(row, column)}};
+      \node[memnote, anchor=north west] at (dot.south west)
+        {= 1 $\times$ 1 + 2 $\times$ 2
+        + 3 $\times$ 3 = 14};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:product} The product of \token{a} by its
+    transpose \token{b}, in Listing~\ref{lst:comprehensions:matrix}. Each
+    element of the result is the dot product of a row of \token{a} and a column
+    of \token{b}, the two that meet at it.}
+\end{figure}

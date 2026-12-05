@@ -1,0 +1,36 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[pick/.style={draw=applegreen!70!black, thick,
+          inner sep=1pt}]
+      \foreach \row [count=\i from 0] in {{1, 2, 3}, {4, 5, 6}} {
+        \foreach \v [count=\j from 0] in \row {
+          \ifnum\j=0
+            \node[memhit] (a\i\j) at (\j, -\i * 0.7) {\v};
+          \else
+            \node[memcell] (a\i\j) at (\j, -\i * 0.7) {\v};
+          \fi
+        }
+      }
+      \foreach \row [count=\i from 0] in {{1, 4}, {2, 5}, {3, 6}} {
+        \foreach \v [count=\j from 0] in \row {
+          \ifnum\i=0
+            \node[memhit] (t\i\j) at (5 + \j, -\i * 0.7) {\v};
+          \else
+            \node[memcell] (t\i\j) at (5 + \j, -\i * 0.7) {\v};
+          \fi
+        }
+      }
+      \node[pick, fit=(a00)(a10)] (col) {};
+      \node[pick, fit=(t00)(t01)] (row) {};
+      \draw[cfflow] (col.north) -- ++(0, 4mm) -| node[cflab, above, pos=0.25]
+        {column 0 becomes row 0} (row.north);
+      \node[cflab] at (1, -2.2) {\token{m}};
+      \node[cflab] at (5.5, -2.2) {\token{transpose(m)}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:transpose} The transpose of the matrix
+    \token{a} of Listing~\ref{lst:comprehensions:matrix}. Row \token{j} of the
+    result is made of the element \token{j} of each row of \token{m}, that is of
+    its column \token{j}.}
+\end{figure}

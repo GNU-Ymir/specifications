@@ -40,7 +40,10 @@ The \textit{transpose} of a matrix exchanges its rows and its columns: the
 first column becomes the first row, and so on. \token{transpose}, on line~16,
 builds one row for each column \token{j} of the matrix, made of the element
 \token{j} of each row. The number of columns is the length of the first row,
-\token{m[0].len}.
+\token{m[0].len}. Figure~\ref{fig:comprehensions:transpose} follows the first
+column.
+
+\input{chapters/course/comprehensions/figures/transpose}
 
 \subsection{The product}
 
@@ -51,7 +54,10 @@ row and the column, which \token{dot} computes on line~25: a comprehension of
 the products, given to \token{sum}. The columns of $B$ are the rows of its
 transpose, so \token{multiply} transposes \token{b} once, on line~20, and the
 product is, on line~21, the dot product of each row of \token{a} with each
-column of \token{b}.
+column of \token{b}. Figure~\ref{fig:comprehensions:product} computes its first
+element.
+
+\input{chapters/course/comprehensions/figures/product}
 
 Each line of these functions is a mathematical definition, written almost as a
 textbook would. The loops are still there, seven of them, but the compiler
