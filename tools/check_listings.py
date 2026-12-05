@@ -13,7 +13,9 @@ PDF.  A `\\lstinputlisting` reads its body from a file of `examples/`, the
 programs distributed with the book; an example file that no listing shows is
 compiled as is.  A directory of `examples/` holding a `gyllir.toml` is a Gyllir
 project: it is built and its tests compiled with `gyllir`, and a listing showing
-one of its files passes when the project does.  Listings can also be annotated in the .tex source, on the line
+one of its files passes when the project does.  A dependency named after a
+sibling project of `examples/` is taken from a local copy of it.  Listings can
+also be annotated in the .tex source, on the line
 *before* `\\begin{lstlisting}`:
 
     %% check: error    -- must FAIL to compile (deliberate error demo)
@@ -32,6 +34,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 BOOK_ROOT = Path(__file__).resolve().parent.parent
@@ -152,13 +155,39 @@ def project_of(file):
 COMPILER_LINE_RE = re.compile(r'^compiler\s*=.*$', re.M)
 
 
+def copy_project(compiler, project, dest):
+    """Copy a Gyllir project to `dest`, its manifest naming `compiler`."""
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(project, dest, ignore=shutil.ignore_patterns(".target", ".deps", "*.test", "gyllir.lock"))
+    toml = dest / "gyllir.toml"
+    toml.write_text(COMPILER_LINE_RE.sub(f'compiler = "{compiler}"', toml.read_text()))
+    return toml
+
+
+def override_sibling_dependencies(compiler, project, copy, workdir):
+    """Take each dependency named after a sibling project of `examples/` from a local
+    git checkout of it, through a `gyllir.toml.override` in `copy`."""
+    deps = tomllib.loads((project / "gyllir.toml").read_text()).get("dependencies", {})
+    override = ""
+    for name in deps:
+        sibling = project.parent / name
+        if not (sibling / "gyllir.toml").exists():
+            continue
+        dest = Path(workdir) / "deps" / project.name / name
+        copy_project(compiler, sibling, dest)
+        git = ["git", "-c", "user.name=check", "-c", "user.email=check@localhost", "-c", "commit.gpgSign=false"]
+        for cmd in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-qm", "example"]):
+            subprocess.run([*git, *cmd], cwd=dest, check=True, capture_output=True)
+        override += f'[dependencies.{name}]\nversion = "*"\nurl = {{ local = "{dest}" }}\n\n'
+    if override:
+        (copy / "gyllir.toml.override").write_text(override)
+
+
 def build_project(compiler, project, workdir):
     """Build a Gyllir project with `compiler`, and compile its tests if it has any."""
     copy = Path(workdir) / "projects" / project.name
-    shutil.rmtree(copy, ignore_errors=True)
-    shutil.copytree(project, copy, ignore=shutil.ignore_patterns(".target", "*.test"))
-    toml = copy / "gyllir.toml"
-    toml.write_text(COMPILER_LINE_RE.sub(f'compiler = "{compiler}"', toml.read_text()))
+    copy_project(compiler, project, copy)
+    override_sibling_dependencies(compiler, project, copy, workdir)
     out = ""
     cmds = [["build"]] + ([["test", "--dry"]] if (copy / "test").is_dir() else [])
     for cmd in cmds:
