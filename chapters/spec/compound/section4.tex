@@ -102,18 +102,17 @@ Range type properties can be accessed through the operator \token{::} applied
 to a type expression. The properties are as follows:
 
 \begin{center}\begin{adjustbox}{max width=\linewidth}
-  \begin{tabular}{|l|ll|}
-    \hline
-    Name & Meaning & Type\\
-    \hline
-    \hline
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\
+    \midrule
     \token{init} & The initial value ranging from \token{T::init} & \token{typeof (x)}\\
     & to \token{T::init} with a step of \token{T::init} and & \\
     & with \token{contains} set to \token{false} where \token{T} is & \\
     & the inner type (e.g. \token{i32} for \token{..i32}). &\\
-    \hline
+    \ymirtablerule
     \token{typeid} & A string encoding the name of the type & \token{[c8]} \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{adjustbox}\end{center}
 
@@ -130,17 +129,16 @@ Binary operators are divided into four groups:
 
   \begin{center}\begin{adjustbox}{max width=\linewidth}
     \begin{threeparttable}
-      \begin{tabular}{|l|ll|}
-        \hline
-        Name & Value & Type\\
-        \hline
-        \hline
+      \begin{tabular}{lll}
+        \toprule
+        \ymirth{Name} & \ymirth{Value} & \ymirth{Type} \\
+        \midrule
         \texttt {fst} & The first value of the range & \textit{T}$^{1^{\phantom{j}}}$ \\
         \texttt {scd} & The last value of the range & \textit{T}$^{1^{\phantom{j}}}$ \\
         \texttt {step} & The step of the range & \textit{S}$^{2^{\phantom{j}}}$ \\
         \texttt {contains} & The field describing whether or not & \token{bool} \\
         & the \token{scd} value is contained in the range &\\
-        \hline
+        \bottomrule
       \end{tabular}
       \begin{tablenotes}
       \item[1.] \token{__pragma!inner (typeof (x), 0)}

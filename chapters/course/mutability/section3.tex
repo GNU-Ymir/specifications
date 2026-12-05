@@ -9,15 +9,14 @@ variable, and the elements, in their block. Each part has its own mutability.
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|l|l|}
-      \hline
-      Declaration & Type & The variable & The elements\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{llll}
+      \toprule
+      \ymirth{Declaration} & \ymirth{Type} & \ymirth{The variable} & \ymirth{The elements} \\[0pt]
+      \midrule
       \token{let s = copy [1, 2];} & \token{[i32]} & constant & constant\\[0pt]
       \token{let mut s = copy [1, 2];} & \token{mut [i32]} & mutable & constant\\[0pt]
       \token{let dmut s = copy [1, 2];} & \token{mut [mut i32]} & mutable & mutable\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

@@ -112,17 +112,16 @@ fn main() {
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|l|}
-      \hline
-      The function & Parameter & Call\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{The function} & \ymirth{Parameter} & \ymirth{Call} \\[0pt]
+      \midrule
       reads its argument & \token{x: T} & \token{f(x)}\\[0pt]
       reads a large array without copying it & \token{ref x: [T ; n]} & \token{f(x)}\\[0pt]
       changes the elements of a slice or a map & \token{dmut x: [T]} & \token{f(alias x)}\\[0pt]
       gives the caller's variable a new value & \token{ref mut x: T} & \token{f(ref x)}\\[0pt]
       changes the elements of the caller's array & \token{ref dmut x: [T ; n]} & \token{f(ref x)}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

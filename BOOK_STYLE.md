@@ -225,6 +225,10 @@ Set once in `special_header.tex`; nothing in `chapters/` should override it.
 - **Figures** that need scaling use `\adjustbox{scale=k, max width=\linewidth}`,
   never a bare `\scalebox{k}`: a hard scale factor is tuned against one measure
   and overruns the margin as soon as that changes. *(9 converted.)*
+- **Tables** use booktabs: `\toprule`, `\midrule` under the head row,
+  `\bottomrule`, and `\ymirtablerule` between entries of several lines. No
+  vertical rules. Head cells are `\ymirth{...}`. Columns are `l`, `c` or `r`;
+  `p{}` only for a column of prose that must wrap.
 - **Callout boxes** (`\notebox`, `\tipbox`, `\cautionbox`, `\warningbox`,
   `\importantbox`) are one `tcolorbox` that names its kind in its first line.
   Their text starts with a capital, as a sentence does.
@@ -235,14 +239,7 @@ review a change to `special_header.tex` can get.
 
 ## Open, needs an author decision
 
-1. **Table rules.** Part II sets tables as `{|c|lll|}` with `\hline` and a
-   doubled `\hline` under the header; the chapter 2 figures use `p{}` columns
-   with booktabs' `\toprule`/`\midrule`. Both appear in the same book, and some
-   tables mix the two — `\toprule[0.6pt]` used as a header separator,
-   `\midrule[0.2pt]` used as a bottom rule. Roughly 45 tables; a sweep to
-   booktabs (no vertical rules) would be uniform but is a visible change to
-   every one of them.
-2. **The title on the title page** still reads "Ymir language specification
+1. **The title on the title page** still reads "Ymir language specification
    1.2", which `BOOK_PLAN.md` records as one of the three things the book used
    to say about itself. The two-part split resolved the other two; this one is
    still the pre-split wording.

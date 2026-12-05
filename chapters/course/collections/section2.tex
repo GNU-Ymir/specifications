@@ -144,15 +144,14 @@ elements inside it. The declaration says which ones may.
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|}
-      \hline
-      Declaration & What may change\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{ll}
+      \toprule
+      \ymirth{Declaration} & \ymirth{What may change} \\[0pt]
+      \midrule
       \token{let counts = [0 ; 6];} & nothing\\[0pt]
       \token{let mut counts = [0 ; 6];} & the variable: \token{counts = [1, 1, 1, 1, 1, 1];} is allowed\\[0pt]
       \token{let dmut counts = [0 ; 6];} & the variable and its elements: \token{counts[0] = 5;} is allowed too\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

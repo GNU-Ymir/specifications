@@ -333,11 +333,10 @@ alone; the other body plays no part in the type.
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|}
-      \hline
-      Code & Raised when\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{ll}
+      \toprule
+      \ymirth{Code} & \ymirth{Raised when} \\[0pt]
+      \midrule
       E4095 & the condition is not of type \token{bool}, or two branches have incompatible types\\[0pt]
       E4268 & the condition, or the pattern of an \token{if let}, is known to hold\\[0pt]
       E4266 & the condition is known not to hold\\[0pt]
@@ -345,7 +344,7 @@ alone; the other body plays no part in the type.
       E4081 & a conditional without \token{else} has a body that produces a value\\[0pt]
       E4045 & the value does not fit the mutability of its destination\\[0pt]
       E4256 & the condition of a \token{cte if} is not known at compile time\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

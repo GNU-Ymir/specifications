@@ -50,17 +50,16 @@ iterated value. Any other number of iterators is an error, E4244.
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|l|}
-      \hline
-      Iterated value & One iterator & Two iterators\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Iterated value} & \ymirth{One iterator} & \ymirth{Two iterators} \\[0pt]
+      \midrule
       range \token{..T} & the value, of type \token{T} & --\\[0pt]
       array \token{[T; N]}, slice \token{[T]} & the element, of type \token{T} & the index, of type \token{usize}, then the element\\[0pt]
       tuple & the field & the index, of type \token{usize}, then the field\\[0pt]
       map \token{[K => V]} & the key & the key, then the value\\[0pt]
       class & \multicolumn{2}{l|}{as defined by the class (Section~\ref{sec:class_override_for_loop})}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}
@@ -308,18 +307,17 @@ fn main() {
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|}
-      \hline
-      Code & Raised when\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{ll}
+      \toprule
+      \ymirth{Code} & \ymirth{Raised when} \\[0pt]
+      \midrule
       E4244 & the number of iterators does not fit the iterated value\\[0pt]
       E4153 & the body assigns an iterator that is not a mutable reference\\[0pt]
       E4137 & a mutable iterator borrows no mutable data\\[0pt]
       E4045 & the mutability of an iterator exceeds that of the iterated value\\[0pt]
       E4095 & a \token{break} carries a value\\[0pt]
       E4256 & the value iterated by a \token{cte for} is not known at compile time\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

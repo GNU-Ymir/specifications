@@ -82,11 +82,10 @@ no arm is selected, nothing is evaluated.
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|l|}
-      \hline
-      Pattern & Fits the value \token{v} when & Declares\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Pattern} & \ymirth{Fits the value \token{v} when} & \ymirth{Declares} \\[0pt]
+      \midrule
       \token{\_} & always & nothing\\[0pt]
       \token{e}, an expression & \token{v == e} & nothing\\[0pt]
       \token{a .. b}, \token{a ... b}, with \token{v} an integer & \token{v in a .. b}, \token{v in a ... b} & nothing\\[0pt]
@@ -99,7 +98,7 @@ no arm is selected, nothing is evaluated.
       \token{Ok(p)} & \token{v} is an option holding a value that fits \token{p} & the variables of \token{p}\\[0pt]
       \token{Err(p)} & \token{v} is an option holding no value, whose error fits \token{p} & the variables of \token{p}\\[0pt]
       \token{T(f-> p, ...)} & \token{v} is an instance of \token{T} whose field \token{f} fits \token{p} & the variables of each \token{p}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}
@@ -231,18 +230,17 @@ fn name(day: i32)-> [c8] {
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|}
-      \hline
-      Code & Raised when\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{ll}
+      \toprule
+      \ymirth{Code} & \ymirth{Raised when} \\[0pt]
+      \midrule
       E4259 & an arm follows the point at which the match is complete\\[0pt]
       E4123 & an incomplete match has a body that produces a value\\[0pt]
       E4095 & two bodies have incompatible types\\[0pt]
       E4199 & a binding shadows an existing variable\\[0pt]
       E4006 & an array pattern has a length the matched array never has\\[0pt]
       E4193 & a variable declaration uses a refutable pattern\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

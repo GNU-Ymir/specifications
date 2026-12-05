@@ -36,7 +36,7 @@ Char literals are enclosed by the token \token{'} and can be described using thr
 \begin{center}
   \begin{tabular}{ll}
     Value & Content\\[0pt]
-    \hline
+    \ymirtablerule
     \tokennolst{\textbackslash{}a} & Alert beep, (Bell)\\[0pt]
     \tokennolst{\textbackslash{}b} & Backspace\\[0pt]
     \tokennolst{\textbackslash{}f} & Page break\\[0pt]
@@ -74,15 +74,14 @@ on a type expression. The properties are as follows:
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|ll|}
-      \hline
-      Name & Meaning & Type\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\[0pt]
+      \midrule
       \token{init} & The initial value \tokennolst{\textbackslash{}u\{0\}} & \token{typeof(x)}\\[0pt]
-      \hline
+      \ymirtablerule
       \token{typeid} & A string encoding the name of the type & \token{[c8]}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}
@@ -142,14 +141,13 @@ Binary operators on character types are divided into three groups.
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|lll|}
-        \hline
-        Operator & Operation & Commutative & Example\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{clll}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{+} & Addition & Yes & \token{'a' + 16u8 == 'q'}\\[0pt]
         \token{-} & Subtraction & No & \token{'q' - 16u8 == 'a'}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
   \end{adjustbox}\end{center}
 
@@ -166,18 +164,17 @@ Binary operators on character types are divided into three groups.
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|lll|}
-        \hline
-        Operator & Operation & Commutative & Example\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{clll}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{>} & Greater than & No & \token{('q' > 'a') == true}\\[0pt]
         \token{<} & Lower than & No & \token{('q' < 'a') == false}\\[0pt]
         \token{>=} & Greater or equal & No & \token{('q' >= 'q') == true}\\[0pt]
         \token{<=} & Lower or equal & No & \token{('b' <= 'r') == true}\\[0pt]
         \token{==} & Equal & Yes & \token{('a' == 'a') == true}\\[0pt]
         \token{!=} & Not equal & Yes & \token{('a' != 'a') == false}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
   \end{adjustbox}\end{center}
 

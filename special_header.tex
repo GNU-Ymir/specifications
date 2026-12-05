@@ -806,13 +806,17 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
 \setlength{\emergencystretch}{3em}
 \tolerance=1200
 
-%% Tables. The wider ones declare their columns as fixed fractions of
-%% \textwidth summing to nearly 1, which leaves nothing for the padding LaTeX
-%% adds on each side of every column: at the default 6pt they all ran a couple
-%% of millimetres past the text block. 3pt still separates the columns clearly.
-%% The extra leading is what booktabs rules want around them.
-\setlength{\tabcolsep}{3pt}
+%% Tables. Columns are sized by their content, with p{} only for prose that
+%% wraps; 5pt of padding separates them without vertical rules. The extra
+%% leading is what booktabs rules want around them.
+\setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.15}
+
+%% Tables use booktabs only: \toprule, \midrule under the head row, \bottomrule,
+%% and \ymirtablerule between entries that span several lines. Head cells are
+%% set in the sans face of the captions.
+\newcommand{\ymirth}[1]{{\sffamily\bfseries #1}}
+\newcommand{\ymirtablerule}{\midrule[0.25pt]}
 
 %% ---------------------------------------------------------------------------
 %% Part, chapter and section heads.

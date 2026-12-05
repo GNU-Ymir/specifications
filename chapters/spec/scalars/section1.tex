@@ -8,17 +8,16 @@ signed and unsigned. The type of signed integers starts with the letter
 
 \begin{table}[h]
   \centering
-  \begin{tabular}{|r|ll|}
-    \hline
-    size & signed & unsigned\\[0pt]
-    \hline
-    \hline
+  \begin{tabular}{rll}
+    \toprule
+    \ymirth{size} & \ymirth{signed} & \ymirth{unsigned} \\[0pt]
+    \midrule
     8 & \token{i8} & \token{u8}\\[0pt]
     16 & \token{i16} & \token{u16}\\[0pt]
     32 & \token{i32} & \token{u32}\\[0pt]
     64 & \token{i64} & \token{u64}\\[0pt]
     arch & \token{isize} & \token{usize}\\[0pt]
-    \hline
+    \bottomrule
   \end{tabular}
   \caption{\label{tab:scalars:integer_types} List of integer types and their respective sizes}
 \end{table}
@@ -68,17 +67,16 @@ on a type expression. The properties are
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|ll|}
-      \hline
-      name & value & type\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{name} & \ymirth{value} & \ymirth{type} \\[0pt]
+      \midrule
       \token{init} & The initial value \token{0} & \token{typeof(x)}\\[0pt]
       \token{max} & The maximum value the type can encode & \token{typeof(x)}\\[0pt]
       \token{min} & The minimum value the type can encode & \token{typeof(x)}\\[0pt]
-      \hline
+      \ymirtablerule
       \token{typeid} & A string encoding the name of the type & \token{[c8]}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}
@@ -199,15 +197,14 @@ The following unary operators can be used on int types.
 %% \begin{adjustbox}{max width=\linewidth}
 \begin{center}
   \begin{threeparttable}
-    \begin{tabular}{|l|ll|}
-      \hline
-      Operator & Operation & Example\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Operator} & \ymirth{Operation} & \ymirth{Example} \\[0pt]
+      \midrule
       \token{-} & Opposite value & \token{-19}\\[0pt]
-      \hline
+      \ymirtablerule
       \token{!} & Bitwise Not\(^{1}\) & \token{!19 == -20}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
     \begin{tablenotes}
 
@@ -248,18 +245,17 @@ operators are divided into five groups:
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|lll|}
-        \hline
-        Operator & Operation & Commutative & Example\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{clll}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{+} & Addition & Yes & \token{1 + 2 == 3}\\[0pt]
         \token{-} & Subtraction & No & \token{2 - 1 == 1}\\[0pt]
         \token{*} & Multiplication & Yes & \token{3 * 4 == 12}\\[0pt]
         \token{/} & Division (truncate) & No & \token{13 / 3 == 4}\\[0pt]
         \tokennolst{\%} & Remainder of the division & No & \tokennolst{13 \% 3 == 1}\\[0pt]
         \tokennolst{\textasciicircum{}\textasciicircum{}} & Exponent & No & \tokennolst{3 \textasciicircum{}\textasciicircum{} 4 == 81}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
     \end{adjustbox}
   \end{center}
@@ -269,17 +265,16 @@ operators are divided into five groups:
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|l l l|}
-        \hline
-        Operator & Operation & Commutative & Example \\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{cl l l}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{|} & Bitwise Or & Yes & \token{0b001 | 0b010 == 0b011}\\[0pt]
         \token{&} & Bitwise And & Yes & \token{0b001 & 0b010 == 0b000}\\[0pt]
         \tokennolst{\textasciicircum{}} & Bitwise Xor & Yes & \tokennolst{0b001 \textasciicircum{} 0b011 == 0b010}\\[0pt]
         \token{>>} & Bitwise right shift & No & \token{0b100000 >> 0b010 == 0b001000}\\[0pt]
         \token{<<} & Bitwise left shift & No & \token{0b001000 << 0b010 == 0b100000}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
     \end{adjustbox}
   \end{center}
@@ -293,18 +288,17 @@ operators are divided into five groups:
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|l l l|}
-        \hline
-        Operator & Operation & Commutative & Example\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{cl l l}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{>} & Greater than & No & \token{(12 > 11) == true}\\[0pt]
         \token{<} & Lower than & No & \token{(12 < 11) == false}\\[0pt]
         \token{>=} & Greater or equal & No & \token{(14 >= 14) == true}\\[0pt]
         \token{<=} & Lower or equal & No & \token{(11 <= 19) == true}\\[0pt]
         \token{==} & Equal & Yes & \token{(10 == 10) == true}\\[0pt]
         \token{!=} & Not equal & Yes & \token{(10 != 10) == false}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
     \end{adjustbox}
   \end{center}
@@ -336,13 +330,13 @@ assert(a == 165);
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|lll|}
-        \hline
-        Operator & Operation & Example & Interval\\[0pt]
-        \hline
+      \begin{tabular}{clll}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Example} & \ymirth{Interval} \\[0pt]
+        \midrule
         \token{..} & Range operator not inclusive & \token{12 .. 34} & \token{[12;34[}\\[0pt]
             \token{...} & Range operator inclusive & \token{5 ... 89} & \token{[5;89]}\\[0pt]
-            \hline
+            \bottomrule
       \end{tabular}
     \end{adjustbox}
   \end{center}

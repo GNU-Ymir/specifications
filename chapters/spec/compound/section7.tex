@@ -102,15 +102,14 @@ let dmut e = alias b; // ok, the alias is explicit, 'copy' would also work
 The properties of an option type can be accessed by using the \token{::} operator on a type expression. The properties are:
 
 \begin{center}\begin{adjustbox}{max width=\linewidth}
-  \begin{tabular}{|l|ll|}
-    \hline
-    Name & Meaning & Type\\
-    \hline
-    \hline
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\
+    \midrule
     \token{init} & The initial value \token{none} & \token{typeof(x)}\\
-    \hline
+    \ymirtablerule
     \token{typeid} & A string encoding the name of the type & \token{[c8]} \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{adjustbox}\end{center}
 
@@ -127,17 +126,16 @@ Binary operators are divided into three groups:
 
   \begin{center}\begin{adjustbox}{max width=1.0\linewidth}
       \begin{threeparttable}
-        \begin{tabular}{|c|ll|}
-          \hline
-          Field & Value & Type \\
-          \hline
-          \hline
+        \begin{tabular}{cll}
+          \toprule
+          \ymirth{Field} & \ymirth{Value} & \ymirth{Type} \\
+          \midrule
           \token{hasValue} & true iff the option has a value & \token{bool} \\
           \token{hasError} & true iff the option has no value but has an error & \token{bool} \\
           \Xhline{0.001pt}
           \token{value} & the value contained in the option & \textit{T}$^{1^{\phantom{j}}}$ \\
           \token{error} & the error contained in the option & \textit{\&Exception}$^{2^{\phantom{j}}}$ \\
-          \hline
+          \bottomrule
         \end{tabular}
         \begin{tablenotes}
         \item[1.] inner type of the option, i.e. \token{__pragma!inner (typeof (x), 0)}
@@ -196,18 +194,17 @@ fn main()
 
   \begin{center}\begin{adjustbox}{max width=1\linewidth}
       \begin{threeparttable}
-        \begin{tabular}{|c|lll|}
-          \hline
-          Operator & Operation & Commutative & Example \\
-          \hline
-          \hline
+        \begin{tabular}{clll}
+          \toprule
+          \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\
+          \midrule
           \token{==} & Equality test & Yes & \token{((12)? == (12)?) == true}\\
           \token{!=} & Inequality test & Yes & \token{((12)? != (12)?) == false}\\
           \token{<} & Lower than & No & \token{(none < (12)?) == true}\\
           \token{>} & Greater than & No & \token{(none > (12)?) == false}\\
           \token{>=} & Greater or equal & No & \token{((12)? >= (11)?) == true}\\
           \token{<=} & Lower or equal & No & \token{((12)? <= (11)?) == false}\\
-          \hline
+          \bottomrule
         \end{tabular}
       \end{threeparttable}
   \end{adjustbox}\end{center}

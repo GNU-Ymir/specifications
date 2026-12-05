@@ -9,16 +9,15 @@ explicit) bits of mantissa. The \token{fsize} type represents the largest
 floating-point type that can be represented on the target architecture.
 
 \begin{center}
-  \begin{tabular}{|c|lll|}
-    \hline
-    type & size & exp & mantissa\\[0pt]
-    \hline
-    \hline
+  \begin{tabular}{clll}
+    \toprule
+    \ymirth{type} & \ymirth{size} & \ymirth{exp} & \ymirth{mantissa} \\[0pt]
+    \midrule
     \token{f32} & 32 & 8 & 23\\[0pt]
     \token{f64} & 64 & 11 & 52\\[0pt]
     \token{f80} & 80 & 15 & 64\\[0pt]
     \token{fsize} & arch & arch & arch\\[0pt]
-    \hline
+    \bottomrule
   \end{tabular}
 \end{center}
 
@@ -74,11 +73,10 @@ type expression. The properties are as follows:
 \begin{center}
   \begin{adjustbox}{max width=1.01\linewidth}
     \begin{threeparttable}
-      \begin{tabular}{|l|ll|}
-        \hline
-        Name & Meaning & Type\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{lll}
+        \toprule
+        \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\[0pt]
+        \midrule
         \token{init} & The initial value - nan (Not a Number) & \token{typeof(x)}\\[0pt]
         \Xhline{0.001pt}
         \token{max} & The maximal finite value & \token{typeof(x)}\\
@@ -111,9 +109,9 @@ type expression. The properties are as follows:
         \Xhline{0.001pt}
         \token{min_exp} & The minimum value & \token{i32}\\
         & such that \(2^{min\_exp-1}\) is representable$^1$ & \\[0pt]
-        \hline
+        \ymirtablerule
         \token{typeid} & A string encoding the name of the type & \token{[c8]}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
       \begin{tablenotes}
       \item[1.] \small \textit{as a normalized value}
@@ -192,18 +190,17 @@ operand). The binary operators are divided into three groups:
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|lll|}
-        \hline
-        Operator & Operation & Commutative & Example\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{clll}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{+} & Addition & Yes & \token{1.0 + 2.3 == 3.3}\\[0pt]
         \token{-} & Subtraction & No & \token{1.0 - 8.0 == -7.0}\\[0pt]
         \token{*} & Multiplication & Yes & \token{3.0 * 4.0 == 12.0}\\[0pt]
         \token{/} & Division & No & \token{7.0 / 3.0 <=> 2.333}\\[0pt]
         \tokennolst{\%} & Remainder of division & No & \tokennolst{7.23 \% 3.09 <=> 1.05}\\[0pt]
         \tokennolst{\textasciicircum{}\textasciicircum{}} & Exponent & No & \tokennolst{7.0 \textasciicircum{}\textasciicircum{} 3 == 343.0}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
     \end{adjustbox}
   \end{center}
@@ -221,11 +218,10 @@ operand). The binary operators are divided into three groups:
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|lll|}
-        \hline
-        Operator & Operation & Commutative & Example\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{clll}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{>} & Greater than & No & \token{(12.0 > 11.0) == true}\\[0pt]
         \token{<} & Lower than & No & \token{(12.0 < 11.0) == false}\\[0pt]
         \token{>=} & Greater or equal & No & \token{(14.0 >= 14.0) == true}\\[0pt]
@@ -234,7 +230,7 @@ operand). The binary operators are divided into three groups:
         \token{!=} & Not equal & Yes & \token{(10.0 != 10.0) == false}\\[0pt]
         \token{<=>} & Is congruent & Yes & \token{(10.0 <=> 10.0) == true}\\[0pt]
         \token{<!>} & Is not congruent & Yes & \token{(10.0 <!> 10.0) == false}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
     \end{adjustbox}
   \end{center}

@@ -1,10 +1,10 @@
 \begin{table}[h]
   \centering
   \adjustbox{scale=0.9, max width=\linewidth}{
-    \begin{tabular}{p{.15\textwidth}|p{.55\textwidth}|p{0.30\textwidth}}
-      \toprule[0.6pt]
-      \textbf{Precedence} & \textbf{Operators} & \textbf{Usage} \\
-      \toprule[0.6pt]
+    \begin{tabular}{cp{.55\textwidth}l}
+      \toprule
+      \ymirth{Precedence} & \ymirth{Operators} & \ymirth{Usage} \\
+      \midrule
       1 & \token{=} \token{/=} \token{-=} \token{+=} \token{*=} \token{\%=} \colorbox{background!90!gray!60}{\mtilde=} \token{<<=} \token{>>=}& Assignment \\
       2 & \token{||}& Boolean \\
       3 & \token{&&}& Boolean \\
@@ -15,7 +15,7 @@
       8 & \token {+} \colorbox{background!90!gray!60}{\mtilde} \token {-} & Arithmetics \\
       9 & \token {*} \token {\%} \token {/} & Arithmetics  \\
       10 & \token {\^\^} & Exponent \\
-      \midrule[0.2pt]
+      \bottomrule
     \end{tabular}
   }
   \caption{\label{tab:types:operator_precedence} Operator precedence}

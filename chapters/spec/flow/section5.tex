@@ -137,15 +137,14 @@ fn bar() {
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|}
-      \hline
-      Code & Raised when\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{ll}
+      \toprule
+      \ymirth{Code} & \ymirth{Raised when} \\[0pt]
+      \midrule
       E4095 & the condition is not of type \token{bool}, or a \token{break} carries a value\\[0pt]
       E4100 & the condition is known to hold, or the pattern of a \token{while let} to fit\\[0pt]
       E4143 & the condition is known not to hold\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

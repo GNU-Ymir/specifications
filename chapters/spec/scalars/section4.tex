@@ -16,15 +16,14 @@ Properties of the type \token{bool} are accessible by using the operator
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|ll|}
-      \hline
-      Name & Meaning & Type\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\[0pt]
+      \midrule
       \token{init} & The initial value \token{false} & \token{bool}\\[0pt]
-      \hline
+      \ymirtablerule
       \token{typeid} & A string encoding the name of the type & \token{[c8]}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}
@@ -74,14 +73,13 @@ Binary operators are divided into three groups:
 
   \begin{center}
     \begin{adjustbox}{max width=1.0\linewidth}
-      \begin{tabular}{|c|l l l|}
-        \hline
-        Operator & Operation & Commutative & Example\\[0pt]
-        \hline
-        \hline
+      \begin{tabular}{cl l l}
+        \toprule
+        \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\[0pt]
+        \midrule
         \token{||} & Or & No & \token{(false || true) == true}\\[0pt]
         \token{&&} & And & No & \token{(true && false) == false}\\[0pt]
-        \hline
+        \bottomrule
       \end{tabular}
     \end{adjustbox}
   \end{center}

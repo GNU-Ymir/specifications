@@ -112,19 +112,18 @@ Array type properties can be accessed using the \token{::} operator on a type
 expression. The properties are as follows:
 
 \begin{center}\begin{adjustbox}{max width=\linewidth}
-  \begin{tabular}{|l|ll|}
-    \hline
-    Name & Meaning & Type\\
-    \hline
-    \hline
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\
+    \midrule
     \token{init} & The initial value, where all inner & \token{typeof(x)} \\
     & values are set to \token{T::init}, \token{T} being & \\
     & the inner type of the array & \\
     \Xhline{0.001pt}
     \token{size} & The static size of the array (is equal to \token{.len}) & \token{usize} \\
-    \hline
+    \ymirtablerule
     \token{typeid} & A string encoding the name of the type & \token{[c8]} \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{adjustbox}\end{center}
 
@@ -140,15 +139,14 @@ Binary operators are divided into four groups:
 
   \begin{center}\begin{adjustbox}{max width=\linewidth}
       \begin{threeparttable}
-        \begin{tabular}{|l|ll|}
-          \hline
-          Name & Value & Type\\
-          \hline
-          \hline
+        \begin{tabular}{lll}
+          \toprule
+          \ymirth{Name} & \ymirth{Value} & \ymirth{Type} \\
+          \midrule
           \token{len} & The size of the array & \token{usize} \\
           \token{ptr} & The pointer to the first element  & \textit{T}$^{1^{\phantom{J}}}$\\
           & of the array & \\
-          \hline
+          \bottomrule
         \end{tabular}
         \begin{tablenotes}
         \item [1.] inner type of the array, i.e. \token{*(__pragma!inner (typeof (x), 0))} \\
@@ -204,18 +202,17 @@ assert(c == [1, 2, 3, 4, 5]);
   \token{[1, 3]} is greater than \token{[1, 2, 3]}).
 
   \begin{center}\begin{adjustbox}{max width=1.0\linewidth}
-    \begin{tabular}{|c|lll|}
-      \hline
-      Operator & Operation & Comm. & Example\\
-      \hline
-      \hline
+    \begin{tabular}{clll}
+      \toprule
+      \ymirth{Operator} & \ymirth{Operation} & \ymirth{Comm.} & \ymirth{Example} \\
+      \midrule
       \token{>}      & Greater than     & No          & \token{([1, 2] > [2, 3]) == false}    \\
       \token{<}      & Lower than       & No          & \token{([1, 2] < [2, 3]) == true}     \\
       \token{>=}     & Greater or equal & No          & \token{([1, 2, 3] >= [1, 2]) == true} \\
       \token{<=}     & Lower or equal   & No          & \token{([1, 2, 3] <= [2]) == true}    \\
       \token{==}     & Equal            & Yes         & \token{([1, 2] == [1, 2]) == true}    \\
       \token{!=}     & Not equal        & Yes         & \token{([1, 2] != [1, 2]) == false}   \\
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}\end{center}
 

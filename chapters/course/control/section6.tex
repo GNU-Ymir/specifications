@@ -156,15 +156,14 @@ The three loops overlap, and choosing well makes a program easier to read.
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|}
-      \hline
-      When & Use\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{ll}
+      \toprule
+      \ymirth{When} & \ymirth{Use} \\[0pt]
+      \midrule
       The number of iterations is known before the loop starts & \token{for}\\[0pt]
       The loop goes on as long as a condition, tested first, holds & \token{while}\\[0pt]
       The decision to stop comes after some of the work & \token{loop} and \token{break}\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

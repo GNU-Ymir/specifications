@@ -92,12 +92,12 @@ Table~\ref{tab:types:float_mem_repr_ex} assembles the three.
   %% monospaced face like every other bit pattern in the book. As maths they
   %% came out in wide-spaced italics, and the 23-bit mantissa then overran its
   %% column.
-  \begin{tabular}{p{.10\textwidth}|p{.22\textwidth}|p{0.42\textwidth}}
-    \toprule[0.6pt]
-    \textbf{Sign} & \textbf{Exponent} & \textbf{Mantissa} \\
-    \toprule[0.6pt]
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Sign} & \ymirth{Exponent} & \ymirth{Mantissa} \\
+    \midrule
     \token{0} & \token{10000101} & \token{01011101000000000000000} \\
-    \bottomrule[0.2pt]
+    \bottomrule
   \end{tabular}
   \caption{\label{tab:types:float_mem_repr_ex} Memory representation of $87.25$ in a \token{f32}}
 \end{table}

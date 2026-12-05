@@ -1,15 +1,15 @@
 \begin{table}[h]
   \centering
   \adjustbox{scale=0.9, max width=\linewidth}{
-    \begin{tabular}{p{.15\textwidth}|p{.15\textwidth}|p{.2\textwidth}|p{0.2\textwidth}|p{0.2\textwidth}}
-      \toprule[0.6pt]
-      $x$ & $y$ & $x \rightarrow y$ & $x \leftrightarrow y$ & $x \oplus y$ \\
-      \toprule[0.6pt]        
+    \begin{tabular}{ccccc}
+      \toprule
+      \ymirth{$x$} & \ymirth{$y$} & \ymirth{$x \rightarrow y$} & \ymirth{$x \leftrightarrow y$} & \ymirth{$x \oplus y$} \\
+      \midrule
       \top & \top & \top & \top & \bot \\
       \top & \bot & \bot & \bot & \top \\
       \bot & \top & \top & \bot & \top \\
       \bot & \bot & \top & \top & \bot \\
-      \midrule[0.2pt]
+      \bottomrule
     \end{tabular}
   }
   \caption{\label{tab:types:boolean_operators} Secondary operators}

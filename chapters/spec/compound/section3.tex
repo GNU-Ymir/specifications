@@ -89,18 +89,17 @@ type expression. The properties are as follows:
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|ll|}
-      \hline
-      Name & Meaning & Type\\
-      \hline
-      \hline
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\
+      \midrule
       \token{init} & The initial value of the tuple, & \token{typeof(x)} \\
       & where every inner field is set to \token{T::init} & \\
       \Xhline{0.001pt}
       \token{arity} & The number of inner elements of the tuple type & \token{usize}\\
-      \hline
+      \ymirtablerule
       \token{typeid} & A string encoding the name of the type & \token{[c8]} \\
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

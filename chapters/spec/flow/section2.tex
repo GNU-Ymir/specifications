@@ -63,14 +63,13 @@ the block is a branch of a construct that has one.
 
 \begin{center}
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tabular}{|l|l|}
-      \hline
-      Code & Raised when\\[0pt]
-      \hline
-      \hline
+    \begin{tabular}{ll}
+      \toprule
+      \ymirth{Code} & \ymirth{Raised when} \\[0pt]
+      \midrule
       E4039 & a variable is declared with a value of type \token{void}, such as a block with no value\\[0pt]
       E4260 & an instruction follows a breaking instruction in the same block\\[0pt]
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}
 \end{center}

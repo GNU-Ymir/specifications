@@ -78,15 +78,14 @@ Pointer type properties can be accessed using the \token{::} operator on a type
 expression. The properties are as follows:
 
 \begin{center}\begin{adjustbox}{max width=\linewidth}
-  \begin{tabular}{|l|ll|}
-    \hline
-    Name & Meaning & Type\\
-    \hline
-    \hline
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Name} & \ymirth{Meaning} & \ymirth{Type} \\
+    \midrule
     \token{init} & The initial value \token{null} & \token{typeof(x)}\\
-    \hline
+    \ymirtablerule
     \token{typeid} & A string encoding the name of the type & \token{[c8]} \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{adjustbox}\end{center}
 
@@ -147,14 +146,13 @@ Binary operators are divided into three groups:
   type of the left operand.
 
   \begin{center}\begin{adjustbox}{max width=1\linewidth}
-    \begin{tabular}{|c|lll|}
-      \hline
-      Operator & Operation & Commutative & Example \\
-      \hline
-      \hline
+    \begin{tabular}{clll}
+      \toprule
+      \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\
+      \midrule
       \token{+} & Addition & Yes & \token{&a + 2us} \\
       \token{-} & Subtraction & No & \token{&a - 2us} \\
-      \hline
+      \bottomrule
     \end{tabular}
   \end{adjustbox}\end{center}
 
@@ -164,18 +162,17 @@ Binary operators are divided into three groups:
 
   \begin{center}\begin{adjustbox}{max width=1\linewidth}
       \begin{threeparttable}
-        \begin{tabular}{|c|lll|}
-          \hline
-          Operator & Operation & Commutative & Example \\
-          \hline
-          \hline
+        \begin{tabular}{clll}
+          \toprule
+          \ymirth{Operator} & \ymirth{Operation} & \ymirth{Commutative} & \ymirth{Example} \\
+          \midrule
           \token{==} & Equality test & Yes & \token{(&a == &a) == true}\\
           \token{!=} & Inequality test & Yes & \token{(&a != &a) == false}\\
           \token{<} & Lower than & No & \token{(&a < &a + 1us) == true}\\
           \token{>} & Greater than & No & \token{(&a > &a - 1us) == true}\\
           \token{>=} & Greater or equal & No & \token{(&a >= &a - 1us) == true}\\
           \token{<=} & Lower or equal & No & \token{(&a <= &a - 1us) == false}\\
-          \hline
+          \bottomrule
         \end{tabular}
     \end{threeparttable}
     \end{adjustbox}\end{center}
