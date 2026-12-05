@@ -1,13 +1,10 @@
 use std::{io, stream};
 
+@data
 record Date {
-  pub let year: i32;
-  pub let month: i32;
-  pub let day: i32;
-
-  pub self(year: i32, month: i32, day: i32)
-    with year = year, month = month, day = day
-  {}
+  let year: i32;
+  let month: i32;
+  let day: i32;
 
   pub fn isBefore(self, other: Date)-> bool {
     if self.year != other.year {

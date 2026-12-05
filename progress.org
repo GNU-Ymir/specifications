@@ -336,7 +336,7 @@ types/ on 2026-12-05, with /Types that keep their promises/ of the dissolved
 *** DONE List of content
 *** DONE Basic version
 *** DONE Exercises
-Six, two of them programs in =examples/records/solutions/=.
+Eight, six of them programs in =examples/records/solutions/=.
 *** TODO Editorial pass
 
 ** START Enumerations and unions

@@ -1,0 +1,41 @@
+use std::{io, math};
+
+trait Shape {
+  pub fn area(self)-> f64;
+
+  pub fn size(self)-> [c8] {
+    if self.area() < 1.0 { "small" } else { "large" }
+  }
+}
+
+@data
+record Circle {
+  let radius: f64;
+
+  impl Shape {
+    pub over area(self)-> f64 {
+      PI * self.radius * self.radius
+    }
+  }
+}
+
+@data
+record Square {
+  let side: f64;
+
+  impl Shape {
+    pub over area(self)-> f64 {
+      self.side * self.side
+    }
+  }
+}
+
+fn report {T impl Shape} (shape: T) {
+  println(shape.area(), ", ", shape.size());
+}
+
+fn main() {
+  report(Circle(0.5));
+  report(Square(0.5));
+  report(Square(3.0));
+}

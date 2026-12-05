@@ -1,0 +1,19 @@
+use std::io;
+
+@data
+record StudentId {
+  let value: i32;
+}
+
+@data
+record CourseId {
+  let value: i32;
+}
+
+fn enrol(student: StudentId, course: CourseId) {
+  println("student ", student.value, " in course ", course.value);
+}
+
+fn main() {
+  enrol(StudentId(1042), CourseId(7));
+}
