@@ -1,0 +1,74 @@
+use std::{io, conv};
+
+mod Number {
+  pub fn opMatch(text: [c8])-> i32? {
+    text.to!i32()?
+  }
+}
+
+record Robot {
+  pub let x: i32;
+  pub let y: i32;
+  pub let dx: i32;
+  pub let dy: i32;
+
+  pub self(x: i32, y: i32, dx: i32, dy: i32)
+    with x = x, y = y, dx = dx, dy = dy
+  {}
+
+  pub fn forward(self, n: i32)-> Robot {
+    Robot(self.x + n * self.dx, self.y + n * self.dy, self.dx, self.dy)
+  }
+
+  pub fn left(self)-> Robot {
+    Robot(self.x, self.y, -self.dy, self.dx)
+  }
+
+  pub fn right(self)-> Robot {
+    Robot(self.x, self.y, self.dy, -self.dx)
+  }
+}
+
+fn words(text: [c8])-> [[c8]] {
+  let mut result: [[c8]] = [];
+  let mut start = 0us;
+  for i, c in text if c == ' ' {
+    if i > start {
+      result ~= [text[start .. i]];
+    }
+    start = i + 1us;
+  }
+  if start < text.len {
+    result ~= [text[start .. $]];
+  }
+  result
+}
+
+fn obey(r: Robot, order: [c8])-> Robot {
+  match words(order) {
+    ["forward", Number(n)] if n > 0 => r.forward(n),
+    ["back", Number(n)] if n > 0 => r.forward(-n),
+    ["turn", "left"] => r.left(),
+    ["turn", "right"] => r.right(),
+    ["turn", "around"] => r.left().left(),
+    ["go", Number(x), Number(y)] => Robot(x, y, r.dx, r.dy),
+    [] => r,
+    ["report"] => {
+      println("at (", r.x, ", ", r.y, "), facing (", r.dx, ", ", r.dy, ")");
+      r
+    }
+    _ => {
+      println("unknown order: ", order);
+      r
+    }
+  }
+}
+
+fn main() {
+  let orders = ["forward 3", "turn around", "back 5", "report",
+                "turn right", "forward 2", "report"];
+  let mut robot = Robot(0, 0, 0, 1);
+  for order in orders {
+    robot = obey(robot, order);
+  }
+}

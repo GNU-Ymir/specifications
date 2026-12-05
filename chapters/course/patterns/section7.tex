@@ -1,0 +1,56 @@
+\ymirsectionbreak%
+\section{A robot that obeys orders}
+\label{sec:patterns:robot}
+
+A robot moves on a grid. It stands on a square, faces one of the four
+directions, and receives orders as text: \texttt{forward 3},
+\texttt{turn left}, \texttt{go 10 -4}, \texttt{report}. An order that it does
+not understand, it says so, and ignores. Reading such orders is a long chain of
+tests on strings, unless each order is described by a pattern.
+
+\lstinputlisting[style=coloredverbatim, caption={A robot, \textit{examples/patterns/robot.yr}}, label=lst:patterns:robot]{examples/patterns/robot.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+at (2, 3), facing (1, 0)
+unknown order: forward x
+unknown order: fly
+at (10, -4), facing (0, 1)
+\end{lstlisting}
+
+\subsection{From text to words}
+
+\token{words}, line~32, cuts an order into the words separated by spaces, and
+skips the empty ones, so that \texttt{forward\ \ 2}, with two spaces, gives the
+same two words as \texttt{forward 2}. The match of \token{obey} then works on a
+slice of words, with slice patterns
+(Section~\ref{sec:collections:match}) whose elements are mostly strings.
+
+\token{Number}, line~4, is an extractor: it fits a word that reads as an
+integer, and gives the integer. \token{["go", Number(x), Number(y)]}, on
+line~52, fits exactly three words, the first \texttt{go} and the two others
+numbers, and names the two numbers. The order \texttt{forward x} has the right
+shape, but \texttt{x} is not a number, so the arm of line~49 does not fit, and
+the order reaches the last arm.
+
+\subsection{One arm per order}
+
+Each arm of \token{obey} is one order, written as it is typed. The guard of
+line~49 refuses to move backwards, \token{[]} on line~53 ignores an empty line,
+and \token{["report"]}, line~54, fits a single word. The \token{match} is
+used as the value of \token{obey}: it must be complete, which the last arm
+\token{\_} ensures. Every arm returns a robot, a new one for the orders that
+move it, \token{r} unchanged for the others.
+
+The arms whose value is a single expression end with a comma. Each is followed
+by an arm that starts with a bracket, and without the comma, the compiler would
+read the bracket as an index of the value before it, and say
+\errmsg{E2016}{the value of the previous arm was read as the operand of the
+  operator []}, with a note: \textit{end the previous arm with a comma or put
+  its value in braces}.
+
+\token{Robot} is a record, and its methods return a new robot rather than
+change the one they are called on, as the fraction of
+Section~\ref{sec:design:invariants} will. \token{main} keeps the current robot
+in a variable, and replaces it after each order.
+
+A new order is a new arm. Exercise~5 adds two.

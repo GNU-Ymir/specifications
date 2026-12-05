@@ -1,0 +1,155 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does the following program print? Work it out by hand, then check your
+answer by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn label(s: [i32])-> [c8] {
+  match s {
+    [] => "empty",
+    [x] if x < 0 => "one negative",
+    [0, _...] => "starts with zero",
+    [a, b] if a == b => "a pair of twins",
+    [1 ... 9, _...] => "starts with a digit",
+    _ => "something else",
+  }
+}
+
+fn main() {
+  for s in [copy [0], copy [-4], copy [7, 7], copy [12, 3], copy [5, 8, 9]] {
+    println(label(s));
+  }
+}
+\end{lstlisting}
+
+\exercise{2}
+The following program should print \texttt{small large}. It contains three
+errors, one per function. Find them, correct them, and compile the program to
+test your corrections.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::{io, conv};
+
+fn parse(text: [c8])-> i32 {
+  let Ok(n) = text.to!i32()?;
+  n
+}
+
+fn size(n: i32)-> [c8] {
+  match n {
+    x if x < 10 => "small",
+    x if x >= 10 => "large",
+  }
+}
+
+fn main() {
+  let pair = (parse("4"), parse("12"));
+  if let (a, b) = pair {
+    println(size(a), " ", size(b));
+  }
+}
+\end{lstlisting}
+
+\exercise{3}
+The sequence of Collatz starts from a number, and repeats a step: an even
+number is halved, and an odd number $n$ becomes $3n + 1$. Write an extractor
+\token{Even}, which matches an even number and gives its half, and write the
+step as a \token{match} with it. How many steps does 27 take to reach 1?
+
+\exercise{4}
+Write a function \token{pairs(s: [i32])} that prints the elements of a slice two
+by two, one pair per line, with a \token{while let}. When the slice has an odd
+number of elements, the last one is printed alone on the last line.
+
+\exercise{5}
+Teach the robot of Listing~\ref{lst:patterns:robot} two new orders:
+\texttt{back} followed by a number, which moves it backwards without turning,
+and \texttt{turn around}, which makes it face the other way.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+
+\begin{lstlisting}[style=bashVerb]
+starts with zero
+one negative
+a pair of twins
+something else
+starts with a digit
+\end{lstlisting}
+
+The arms are tried in order. \token{[0]} fits \token{[x]}, but not its guard,
+and falls to \token{[0, \_...]}, which also fits a slice of one element.
+\token{[12, 3]} fits \token{[a, b]}, but not its guard, and 12 is not a digit.
+
+\exercise{2}
+The pattern of \token{parse} may fail, and needs an \token{else}. The two guards
+of \token{size} cover every integer, but the compiler does not run guards, and
+the last arm must be \token{\_}. Last, the pattern of the \token{if let} of
+\token{main} always fits, and a \token{let} is enough.
+
+\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
+use std::{io, conv};
+
+fn parse(text: [c8])-> i32 {
+  let Ok(n) = text.to!i32()? @\hcb{else \{}@
+    @\hcb{return 0;}@
+  @\hcb{\}}@;
+  n
+}
+
+fn size(n: i32)-> [c8] {
+  match n {
+    x if x < 10 => "small",
+    @\hcb{\_}@ => "large",
+  }
+}
+
+fn main() {
+  @\hcb{let (a, b) = (parse("4"), parse("12"));}@
+  println(size(a), " ", size(b));
+}
+\end{lstlisting}
+
+\exercise{3}
+\token{Even::opMatch} returns the half of an even number, and nothing for an
+odd one, which the second arm handles.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/patterns/solutions/even.yr}}]{examples/patterns/solutions/even.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+27 reaches 1 in 111 steps
+\end{lstlisting}
+
+\exercise{4}
+The loop takes two elements off the slice at each turn. When it stops, the
+slice holds one element or none, and \token{[last]} fits only the first case.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/patterns/solutions/pairs.yr}}]{examples/patterns/solutions/pairs.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1 2
+3 4
+5
+\end{lstlisting}
+
+\exercise{5}
+Each order is one more arm. Moving backwards is moving forward by a negative
+number of squares, and turning around is turning left twice.
+
+\lstinputlisting[style=coloredverbatim, firstline=47, lastline=65, caption={Solution for exercise 5, the function \token{obey} of \textit{examples/patterns/solutions/robot.yr}}]{examples/patterns/solutions/robot.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+at (0, 8), facing (0, -1)
+at (-2, 8), facing (-1, 0)
+\end{lstlisting}

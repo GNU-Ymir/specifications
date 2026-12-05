@@ -1,0 +1,127 @@
+\ymirsectionbreak%
+\section{Patterns of your own}
+\label{sec:patterns:extractors}
+
+The patterns of the earlier sections recognise the shapes of the language:
+tuples, slices, options, the fields of a record. An address \token{user@domain}
+is a string, and no pattern recognises it as an address. An
+\textit{extractor} adds such a pattern: a module with a function
+\token{opMatch}, whose name can then be written in a pattern, followed by
+patterns between parentheses.
+
+\lstinputlisting[style=coloredverbatim, caption={An extractor, \textit{examples/patterns/email.yr}}, label=lst:patterns:email]{examples/patterns/email.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+emile@ymir.org: a member of the project, emile
+alice@example.com: someone at example.com
+hello: not an address
+\end{lstlisting}
+
+The pattern \token{Email(user, "ymir.org")}, on line~14, calls
+\token{Email::opMatch} with the matched text. The function returns an option:
+nothing if the text is not an address, and the two parts of the text around the
+\token{@} otherwise. If it returns nothing, the pattern does not match. If it
+returns a pair, the patterns between the parentheses are matched against its
+fields, here a name, \token{user}, which takes the first part, and the string
+\token{"ymir.org"}, which the second part must equal. The second arm accepts any
+domain, and names it.
+
+The work of recognising an address is done once, in \token{opMatch}, and each
+\token{match} reads like a description of the cases.
+
+\subsection{One pattern, or none}
+
+An extractor has as many patterns as the tuple returned by \token{opMatch} has
+fields. When \token{opMatch} returns a single value rather than a tuple, the
+extractor takes one pattern, and with no pattern at all, \token{Even()}, it only
+tests that \token{opMatch} returned something.
+
+\begin{lstlisting}[style=coloredverbatim]
+mod Even {
+  pub fn opMatch(n: i32)-> i32? {
+    if n % 2 == 0 {
+      return (n / 2)?;
+    }
+    none
+  }
+}
+
+fn parity(n: i32)-> [c8] {
+  match n {
+    Even() => "even",
+    _ => "odd",
+  }
+}
+
+println(parity(7));
+if let Even(half) = 10 {
+  println(half);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+odd
+5
+\end{lstlisting}
+
+An extractor is a pattern like the others, and stands wherever a pattern does:
+after \token{if let}, as above, after \token{while let}, \token{let ...
+  else}, and \token{catch}, and inside another pattern, as in
+\token{Ok(Even(half))} or \token{["go", Number(x), Number(y)]}.
+
+\subsection{A view of a class}
+
+The companion module of a class (Section~\ref{sec:custom:classes}) can read its
+private fields. Given a function \token{opMatch}, it becomes an extractor named
+like the class, which takes an object apart as the class chooses, and not as
+its fields happen to be laid out.
+
+\lstinputlisting[style=coloredverbatim, caption={A companion extractor, \textit{examples/patterns/clock.yr}}, label=lst:patterns:clock]{examples/patterns/clock.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+noon
+half past 7
+midnight
+5 minutes past 9
+\end{lstlisting}
+
+\token{Time} keeps a single private field, the minutes since midnight, and its
+constructor brings 23:60 back to 0:00. The extractor, line~13, presents the time
+as hours and minutes: \token{Time(12, 0)}, on line~21, reads as the time it
+matches, and nothing outside the class knows how the time is stored. The class
+can change its field later, to seconds say, without changing a single
+\token{match}.
+
+\subsection{What an extractor cannot do}
+
+The compiler does not know what \token{opMatch} returns. It cannot tell that
+every number is \token{Even} or \token{Odd}, and a \token{match} over
+extractors used as a value needs a last arm that fits everything.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|]
+fn step(n: i32)-> i32 {
+  match n {
+    Even(half) => |\hb{half}|, // error
+    Odd(_) => 3 * n + 1,
+  }
+}
+\end{lstlisting}
+
+It says \errmsg{E4123}{the pattern matching has no default case, so each branch
+  must produce a void value not a i32}. \token{Odd(\_)} becomes \token{\_}.
+
+The variables of an extractor are copies of what \token{opMatch} returned,
+which is a value of its own, not a part of the value matched. A variable
+declared \token{ref mut} would change that copy, and nothing else, and is
+refused with \errmsg{E4394}{the extractor Email binds copies of the value it
+  produces, its patterns cannot bind references}. The compiler also checks the
+two ends of the call. An extractor whose \token{opMatch} does not accept the
+matched value is refused with \errmsg{E4390}{cannot match a value of type i32
+  with the extractor Email}, and one given more patterns than the tuple has
+fields, with \errmsg{E4393}{the extractor Email produces a value of type ([c8],
+  [c8]), it cannot be matched by 3 patterns}.
+
+\token{opMatch} is a function with a reserved name, which a construct of the
+language calls. Chapter~\ref{chap:operators} shows the methods of the same
+kind, through which a type of the program works with \token{+}, \token{==},
+\token{[]} and \token{for}.

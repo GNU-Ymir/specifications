@@ -1,0 +1,18 @@
+use std::io;
+
+enum Light
+| Red = "red"
+| Amber = "amber"
+| Green = "green";
+
+fn next(l: Light)-> Light {
+  match l {
+    Light::Red => Light::Green,
+    Light::Green => Light::Amber,
+    Light::Amber => Light::Red,
+  }
+}
+
+fn main() {
+  println(next(Light::Red), " ", next(Light::Amber));
+}

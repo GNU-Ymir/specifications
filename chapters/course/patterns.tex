@@ -1,0 +1,29 @@
+\chapter{Pattern matching}
+\label{chap:patterns}
+
+Section~\ref{sec:control:match} introduced \token{match} on integers, and every
+chapter since has added patterns to it: tuples, options and slices in
+Chapter~\ref{chap:collections}, references in Chapter~\ref{chap:mutability},
+classes, enumerations and unions in Chapter~\ref{chap:custom}. Patterns also
+appeared outside \token{match}, after \token{if let} and in \token{let ...
+  else}. Those pieces were introduced one at a time, each where it was first
+needed.
+
+This chapter puts them together and completes them. It reviews what a pattern
+is and what it can test, then shows every place where a pattern can stand, and
+the two questions the compiler asks about each: can the pattern fail, and does
+a \token{match} handle every value? It then returns to patterns that change
+what they match, and shows how a module of the program can add patterns of its
+own, called \textit{extractors}. The chapter ends with a robot that obeys
+orders written as text.
+
+\minitoc%
+
+\input{chapters/course/patterns/section1}
+\input{chapters/course/patterns/section2}
+\input{chapters/course/patterns/section3}
+\input{chapters/course/patterns/section4}
+\input{chapters/course/patterns/section5}
+\input{chapters/course/patterns/section6}
+\input{chapters/course/patterns/section7}
+\input{chapters/course/patterns/section8}

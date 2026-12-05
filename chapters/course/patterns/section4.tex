@@ -1,0 +1,70 @@
+\ymirsectionbreak%
+\section{Handling every case}
+\label{sec:patterns:complete}
+
+A \token{match} whose arms are statements can leave values out: a value that
+fits no arm runs nothing, as an \token{if} without \token{else} does. A
+\token{match} used as a value cannot, since it must produce one whatever the
+value matched. Section~\ref{sec:control:match} solved this with a last arm
+\token{\_}. The compiler accepts other ways for a \token{match} to be
+\textit{complete}, and refuses one that looks complete but is not.
+
+\subsection{What makes a match complete}
+
+A \token{match} is complete as soon as one of the following holds.
+
+\begin{itemize}
+\item An arm without a guard has a pattern that fits everything, \token{\_} or
+  a name.
+\item The value is an option, and its arms include \token{Ok(n)}, with a
+  pattern that fits every value, and \token{Err()}.
+\item The value is a member of an enumeration, and every member has an arm.
+\item The value is a union, and every member type has an arm
+  (Section~\ref{sec:custom:unions}).
+\end{itemize}
+
+The last two are worth more than they seem. A \token{match} that names every
+member of an enumeration needs no \token{\_}, and is better without one: when a
+member is added, the compiler points at every \token{match} that forgot it, with
+\errmsg{E4318}{the pattern matching over Light has no default case, so it must
+  cover each of its members}. A \token{\_} would have handled the new member
+silently, perhaps wrongly.
+
+\lstinputlisting[style=coloredverbatim, caption={A match over every member, \textit{examples/patterns/lights.yr}}, label=lst:patterns:lights]{examples/patterns/lights.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+green red
+\end{lstlisting}
+
+\subsection{What does not}
+
+The compiler does not run the guards to decide: an arm with a guard may always
+fail, so it counts for nothing. The next function covers every integer, but the
+compiler cannot see it.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+fn sign(n: i32)-> [c8] {
+  match n {
+    0 => "zero",
+    x if x > 0 => @\hb{"positive"}@, // error
+    x if x < 0 => "negative",
+  }
+}
+\end{lstlisting}
+
+It is refused with \errmsg{E4123}{the pattern matching has no default case, so
+  each branch must produce a void value not a mut [c8]}. The last arm needs no
+guard: by the time it is tried, \token{x < 0} is all that is left, and
+\token{\_ => "negative"} says so. The same holds for a \token{bool}, whose two
+arms \token{true} and \token{false} are values, and do not make the
+\token{match} complete either: an \token{if} is the better choice for a
+\token{bool}.
+
+\subsection{Arms that are never tried}
+
+Once a \token{match} is complete, an arm after it could never be selected, and
+is refused with \errmsg{E4259}{matcher expression is never evaluated}. Adding a
+\token{\_} under the three arms of \token{next} is such an arm: the compiler
+knows the three colours of the light, and that no fourth one remains. An arm
+hidden by another arm above it is refused the same way, when the compiler can
+tell, as for a name followed by an arm \token{5}.

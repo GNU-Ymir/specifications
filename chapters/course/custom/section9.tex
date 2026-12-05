@@ -103,12 +103,6 @@ write a function that takes the name of a planet, as a string, and a weight on
 the Earth, and returns the weight on that planet, or nothing if the planet is
 not in the list.
 
-\exercise{7}
-The sequence of Collatz starts from a number, and repeats a step: an even
-number is halved, and an odd number $n$ becomes $3n + 1$. Write an extractor
-\token{Even}, which matches an even number and gives its half, and write the
-step as a \token{match} with it. How many steps does 27 take to reach 1?
-
 \vfill%
 \pagebreak
 
@@ -212,14 +206,4 @@ the planet is its gravity, which multiplies the weight.
 70 kg on Earth weigh like 26.6 kg on Mars
 70 kg on Earth weigh like 163.8 kg on Jupiter
 Pluto is not a planet of the list
-\end{lstlisting}
-
-\exercise{7}
-\token{Even::opMatch} returns the half of an even number, and nothing for an
-odd one, which the second arm handles.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/custom/solutions/even.yr}}]{examples/custom/solutions/even.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-27 reaches 1 in 111 steps
 \end{lstlisting}

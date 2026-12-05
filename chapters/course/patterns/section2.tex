@@ -1,0 +1,101 @@
+\ymirsectionbreak%
+\section{Where a pattern can stand}
+\label{sec:patterns:places}
+
+A \token{match} tries several patterns on one value. Five other constructs try
+a single one, and each answers a different question.
+
+\subsection{\texttt{let}: always take apart}
+
+The name after \token{let} is itself a pattern, the simplest one, and any
+pattern that cannot fail may replace it. The declaration then takes the value
+apart into several variables at once.
+
+\begin{lstlisting}[style=coloredverbatim]
+let (quotient, remainder) = (17 / 5, 17 % 5);
+let [first, second] = [3, 8];
+println(quotient, " ", remainder, " ", first + second);
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 2 11
+\end{lstlisting}
+
+A pattern that may fail cannot stand there: if the value did not fit, the
+variables would have no value. Section~\ref{sec:patterns:refutable} shows what
+the compiler says, and the next two subsections what to write instead.
+
+\subsection{\texttt{if let}: take apart, if possible}
+
+\token{if let} runs its block when the value fits the pattern, with the names
+the pattern declares, and its \token{else} block otherwise
+(Section~\ref{sec:collections:options}). Its condition can go on after the
+pattern: \token{\&\&} followed by a condition plays the part that a guard plays
+in a \token{match}.
+
+\lstinputlisting[style=coloredverbatim, caption={A guard after \token{if let}, \textit{examples/patterns/positive.yr}}, label=lst:patterns:positive]{examples/patterns/positive.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+12 is positive
+\end{lstlisting}
+
+A \token{for} loop accepts an \token{if let} as its filter: the body then runs
+only for the elements that fit, with the names of the pattern. The loop of
+Listing~\ref{lst:patterns:positive} can drop its inner block, and be written
+\token{for text in texts if let Ok(n) = text.to!i32()? \{ ... \}}.
+
+\subsection{\texttt{while let}: take apart, again and again}
+
+\token{while let} is to \token{if let} what \token{while} is to \token{if}: it
+tries the pattern, runs the body if the value fits, and starts again, until the
+value no longer fits. The stack of Exercise~4 of Chapter~\ref{chap:custom} was
+emptied that way, by a loop that ran as long as \token{pop} returned a value.
+The value is computed anew at each turn, so the body must change what it is
+computed from. The next loop adds up a slice by taking off its first element
+at each turn, until the slice is empty and the pattern no longer fits.
+
+\begin{lstlisting}[style=coloredverbatim]
+let mut rest = copy [3, 1, 4, 1, 5];
+let mut total = 0;
+while let [head, others...] = rest {
+  total += head;
+  rest = others;
+}
+println(total);
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+14
+\end{lstlisting}
+
+\subsection{\texttt{let ... else}: take apart, or leave}
+
+\token{let} followed by a pattern that may fail, and by \token{else} and a
+block, declares the variables of the pattern when the value fits, and runs the
+block otherwise. The block must leave, with \token{return}, \token{break},
+\token{continue}, or an exception, since the lines after it use the variables.
+Section~\ref{sec:collections:options} used it on an option, and any pattern
+works: the function \token{middle} of the next listing wants a slice of exactly three elements.
+
+\lstinputlisting[style=coloredverbatim, caption={A slice of three elements, or leave, \textit{examples/patterns/middle.yr}}, label=lst:patterns:middle]{examples/patterns/middle.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 0
+\end{lstlisting}
+
+A block that does not leave is refused with \errmsg{E4396}{the else block of a
+  let must leave the scope, by a return, a throw, a break, a continue or a
+  panic}. The variables of the pattern exist only after the whole statement:
+the \token{else} block cannot use them, as nothing was put in them.
+
+\token{if let} and \token{let ... else} do the same test, and differ in where
+the rest of the work goes. With \token{if let}, the work goes in the block, one
+level of indentation deeper. With \token{let ... else}, the block handles the
+case that is not wanted, and the work goes on below, as if the value always fit.
+The second reads better when the function has nothing else to do in that case.
+
+\subsection{\texttt{catch}: take an exception apart}
+
+The block of a \token{catch} lists patterns too, tried on the exception thrown
+by the code before it. Exceptions come in Chapter~\ref{chap:exceptions}, and so
+do those patterns.

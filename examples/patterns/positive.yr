@@ -1,0 +1,9 @@
+use std::{io, conv};
+
+fn main() {
+  for text in ["12", "-3", "x"] {
+    if let Ok(n) = text.to!i32()? && n > 0 {
+      println(n, " is positive");
+    }
+  }
+}

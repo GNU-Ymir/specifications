@@ -1,0 +1,70 @@
+\ymirsectionbreak%
+\section{Patterns that can fail}
+\label{sec:patterns:refutable}
+
+A pattern that fits every value of its type, such as a name, \token{\_}, or a
+tuple of names, is said to be \textit{irrefutable}: nothing can contradict it.
+A pattern that some values do not fit, such as \token{Ok(n)}, \token{0}, or
+\token{[a, b]}, is \textit{refutable}. Each construct of the last section
+expects one kind or the other.
+
+\begin{center}
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Construct} & \ymirth{Pattern} & \ymirth{Otherwise} \\[0pt]
+      \midrule
+      \token{let} & irrefutable & E4193 \\[0pt]
+      \token{let ... else} & refutable & E4268 \\[0pt]
+      \token{if let} & refutable & E4268 \\[0pt]
+      \token{while let} & refutable & E4100 \\[0pt]
+      \token{match} & either &  \\[0pt]
+      \bottomrule
+    \end{tabular}
+  \end{adjustbox}
+  \captionof{table}{\label{tab:patterns:refutable} Which constructs accept which patterns}
+\end{center}
+
+A refutable pattern after \token{let} leaves the variables without a value when
+the value does not fit.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+fn first(s: [i32])-> i32 {
+  let @\hb{[a, \_...]}@ = s; // error
+  a
+}
+\end{lstlisting}
+
+The compiler says \errmsg{E4193}{the pattern [a, \_] with value s is
+  refutable}, and its note says what to write instead: \textit{write let ... =
+  ... else \{ ... \} to leave the scope when the value does not match}. The
+slice may be empty, and the function must say what it returns then.
+
+The opposite mistake is a test that cannot fail. An \token{if let} whose
+pattern is irrefutable always runs its block, and is refused with
+\errmsg{E4268}{conditional test is always evaluated to true, branch is always
+  entered}: it is a \token{let} and a block. A \token{let ... else} with such a
+pattern gets the same message, since its \token{else} could never run. A
+\token{while let} would never stop, and is refused with
+\errmsg{E4100}{infinite loop with always true test is not allowed, rather use a
+  loop construct}.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+fn sum(p: (i32, i32))-> i32 {
+  if let @\hb{(a, b)}@ = p { // error, a pair always fits
+    return a + b;
+  }
+  0
+}
+\end{lstlisting}
+
+\subsection{What the compiler knows}
+
+The compiler judges a pattern against everything it knows about the value, not
+only its type. When it can tell that a slice has three elements, because it was
+built from a literal a few lines above, \token{let [a, b, c] = s;} is accepted,
+and \token{let [a, b] = s;} is refused for the opposite reason, with
+\errmsg{E4006}{array pattern match len 2us never matches the value len s.len}:
+that pattern can never fit. The listings of
+this chapter therefore test their patterns on the parameters of a function,
+whose values the compiler cannot know.

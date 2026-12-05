@@ -1,0 +1,50 @@
+\ymirsectionbreak%
+\section{Patterns that change what they match}
+\label{sec:patterns:references}
+
+The variables of a pattern are copies of the parts of the value, constant
+unless declared otherwise. Section~\ref{sec:mutability:patterns} showed the two
+other kinds: a variable declared \token{dmut} shares the elements of its part,
+and one declared \token{ref mut} is a reference to the part itself, through
+which the pattern changes the value matched. The value then carries the
+keyword that a call would ask for:
+
+\begin{itemize}
+\item \token{ref}, when a variable of the pattern is declared \token{ref mut};
+\item \token{alias}, when a variable is declared \token{dmut}, and none is a
+  reference;
+\item neither, when every variable is a constant.
+\end{itemize}
+
+These rules hold in every place of Section~\ref{sec:patterns:places}, and not
+only in \token{match}. The best score of Section~\ref{sec:mutability:patterns}
+was kept with an \token{if let}. With a \token{let ... else}, the empty case is
+handled first, and the update of the score is no longer nested.
+
+\begin{lstlisting}[style=coloredverbatim]
+let dmut best: i32? = none;
+for score in [12, 17, 9] {
+  let Ok(ref mut b) = ref best else {
+    best = score?;
+    continue;
+  };
+  if score > b {
+    b = score;
+  }
+}
+println(best);
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(17)
+\end{lstlisting}
+
+\token{b} refers to the value inside \token{best}: assigning it changes
+\token{best}, which stays an option holding a value. The \token{else} block
+handles the first score, when \token{best} holds nothing yet, and moves to the
+next one with \token{continue}.
+
+The same keywords apply to a \token{while let}, whose variables are references
+into the value at each turn, and to the patterns of the fields of a record,
+\token{Point(x-> ref mut x)}. Only the patterns of the next section, the
+extractors, refuse them.

@@ -38,7 +38,8 @@ There is no day 9.
 Each line of the form \token{pattern => \{ ... \}} is an \textit{arm}. The arms
 are tried from top to bottom, as the conditions of an \token{else if} chain are,
 and the first one whose pattern fits the value runs its block. The others are
-skipped. The arms are not separated by commas.
+skipped. The arms need no separator between them, although a comma may end
+one (Section~\ref{sec:patterns:forms}).
 
 The patterns of Listing~\ref{lst:control:match} show the three forms that work on
 numbers:

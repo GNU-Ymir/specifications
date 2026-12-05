@@ -1,0 +1,27 @@
+use std::io;
+
+record Point {
+  pub let x: i32;
+  pub let y: i32;
+
+  pub self(x: i32, y: i32)
+    with x = x, y = y
+  {}
+}
+
+fn place(p: Point)-> [c8] {
+  match p {
+    Point(x-> 0, y-> 0) => "the origin",
+    Point(x-> 0, y-> _) => "on the vertical axis",
+    Point(x-> _, y-> 0) => "on the horizontal axis",
+    Point(x-> a, y-> b) if a == b || a == -b => "on a diagonal",
+    Point(x-> 1 ... 9, y-> 1 ... 9) => "near the origin",
+    _ => "far away",
+  }
+}
+
+fn main() {
+  for p in [Point(0, 0), Point(0, 4), Point(3, -3), Point(2, 5), Point(12, 1)] {
+    println(p.x, ", ", p.y, ": ", place(p));
+  }
+}

@@ -1,0 +1,12 @@
+use std::io;
+
+fn middle(s: [i32])-> i32 {
+  let [_, m, _] = s else {
+    return 0;
+  };
+  m
+}
+
+fn main() {
+  println(middle(copy [1, 2, 3]), " ", middle(copy [1, 2]));
+}

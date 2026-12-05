@@ -1,0 +1,85 @@
+\section{What a pattern does}
+\label{sec:patterns:forms}
+
+A pattern does two things at once. It \textit{tests} a value: the pattern
+\token{(0, \_)} fits a pair whose first field is 0, and no other. It also
+\textit{takes the value apart}: the pattern \token{(d, m)} fits any pair, and
+gives its two fields the names \token{d} and \token{m}. Most patterns do a
+little of both, as \token{Ok((name, 20))} does, which fits an option holding a
+pair with 20 as its second field, and names the first.
+
+\subsection{The patterns met so far}
+
+Every pattern of the earlier chapters is one of the forms of
+Table~\ref{tab:patterns:forms}. Each form inside parentheses or brackets holds
+other patterns, of any form, so that the forms nest as deep as the value does.
+
+\begin{center}
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tabular}{lll}
+      \toprule
+      \ymirth{Pattern} & \ymirth{Fits} & \ymirth{Shown in} \\[0pt]
+      \midrule
+      \token{7}, \token{"ymir.org"} & that value only & Section~\ref{sec:control:match}\\[0pt]
+      \token{6 | 7} & any of the values & Section~\ref{sec:control:match}\\[0pt]
+      \token{1 ... 5} & a value of the range & Section~\ref{sec:control:match}\\[0pt]
+      \token{\_} & anything & Section~\ref{sec:control:match}\\[0pt]
+      \token{n} & anything, and names it & Section~\ref{sec:control:match}\\[0pt]
+      \token{n = p} & what \token{p} fits, and names it & Section~\ref{sec:control:match}\\[0pt]
+      \token{(p, q)} & a tuple whose fields fit \token{p} and \token{q} & Section~\ref{sec:collections:match}\\[0pt]
+      \token{Ok(p)}, \token{Err()} & an option with a value that fits \token{p}, an empty option & Section~\ref{sec:collections:match}\\[0pt]
+      \token{[p, q, r...]} & a slice of at least two elements & Section~\ref{sec:collections:match}\\[0pt]
+      \token{ref mut n}, \token{dmut n} & anything, and names it with a reference or a copy & Section~\ref{sec:mutability:patterns}\\[0pt]
+      \token{r: \&Rectangle}, \token{Circle()} & an object of that class & Section~\ref{sec:custom:inheritance}\\[0pt]
+      \token{Suit::Hearts} & that member of an enumeration & Section~\ref{sec:custom:enums}\\[0pt]
+      \token{n: Number} & that member of a union & Section~\ref{sec:custom:unions}\\[0pt]
+      \bottomrule
+    \end{tabular}
+  \end{adjustbox}
+  \captionof{table}{\label{tab:patterns:forms} The forms of pattern}
+\end{center}
+
+Two rules hold for all of them. An arm may add a guard, \token{if} followed by
+a condition, which can read the names of its pattern: the arm then fits only
+when the pattern fits and the guard holds. And a name in a pattern always
+declares a new variable, never reads one that already exists: to compare the
+value with a variable, the pattern names the value, and a guard compares
+(Section~\ref{sec:control:match}).
+
+\subsection{The fields of a record}
+
+A record or a class can also be taken apart by its fields. The pattern
+\token{Point(x-> 0, y-> b)} fits a point whose field \token{x} is 0, and names
+its field \token{y} \token{b}: the name of the type, then, between parentheses,
+each field to test, an arrow, and the pattern that the field must fit. Fields
+that do not matter are left out.
+
+\lstinputlisting[style=coloredverbatim, caption={The fields of a record, \textit{examples/patterns/points.yr}}, label=lst:patterns:points]{examples/patterns/points.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0, 0: the origin
+0, 4: on the vertical axis
+3, -3: on a diagonal
+2, 5: near the origin
+12, 1: far away
+\end{lstlisting}
+
+The patterns of the fields are patterns like any other: a value on lines 14 to
+16, names tested by a guard on line~17, ranges on line~18. Only public fields
+can be named, as only they can be read outside the type: naming a private field
+\token{\_y} is refused with \errmsg{E3016}{\_y is private in this context}. A
+record whose fields
+are private is taken apart another way, which Section~\ref{sec:patterns:extractors}
+shows.
+
+\subsection{A comma at the end of an arm}
+
+Section~\ref{sec:collections:match} put braces around every arm of a
+\token{match} whose next arm starts with a parenthesis, so that the compiler
+does not read the value of one arm as a call. A comma after the value does the
+same, with less noise: the arms of Listing~\ref{lst:patterns:points} each end
+with one. A comma ends only an arm whose value is a single expression: after a
+block, or after a statement ended by its semicolon, it is refused with
+\errmsg{E2017}{a comma only ends an arm whose value is a simple expression,
+  neither a block nor a statement}. Here too, the convention is to put a comma
+after every such arm of a \token{match}, or after none.

@@ -1,0 +1,32 @@
+use std::io;
+
+class Time {
+  let _minutes: i32;
+
+  pub self(hours: i32, minutes: i32)
+    with _minutes = (hours * 60 + minutes) % (24 * 60)
+  {}
+}
+
+@companion
+mod Time {
+  pub fn opMatch(t: &Time)-> (i32, i32)? {
+    (t._minutes / 60, t._minutes % 60)?
+  }
+}
+
+fn say(t: &Time) {
+  match t {
+    Time(0, 0) => println("midnight");
+    Time(12, 0) => println("noon");
+    Time(h, 0) => println(h, " o'clock");
+    Time(h, 30) => println("half past ", h);
+    Time(h, m) => println(m, " minutes past ", h);
+  }
+}
+
+fn main() {
+  for t in [Time(12, 0), Time(7, 30), Time(23, 60), Time(9, 5)] {
+    say(t);
+  }
+}

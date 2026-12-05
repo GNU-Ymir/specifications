@@ -1,0 +1,16 @@
+use std::io;
+
+fn pairs(s: [i32]) {
+  let mut rest = s;
+  while let [a, b, others...] = rest {
+    println(a, " ", b);
+    rest = others;
+  }
+  if let [last] = rest {
+    println(last);
+  }
+}
+
+fn main() {
+  pairs(copy [1, 2, 3, 4, 5]);
+}
