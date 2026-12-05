@@ -87,14 +87,17 @@ arc=0pt,outer arc=0pt,
 
 \usepackage{fontspec}
 
-%% The Ymir operator `~'. The tilde of the mono font is small and sits high, so
-%% it is taken from DejaVu Sans Mono, whose tilde is centred on the line.
-\newfontfamily\ymirtildefont{DejaVu Sans Mono}[Scale=MatchLowercase]
-\newcommand{\mtildeascii}[0]{{\ymirtildefont\char"7E}}
-
 %% Times-compatible metrics, but with full Unicode coverage.
 \setmainfont{TeX Gyre Termes}
 \setsansfont{TeX Gyre Heros}
+
+%% Code: a monospace face with a true italic and a visible bold, scaled to the
+%% x-height of the body. Listings set it at its own advance width (see the
+%% \lstset below), which keeps columns aligned since every glyph has the same.
+\setmonofont{IBM Plex Mono}[Scale=MatchLowercase]
+
+%% The Ymir operator `~', kept as a macro for the listings' literate tables.
+\newcommand{\mtildeascii}[0]{{\ttfamily\char"7E}}
 
 \newfontfamily\japan{IPAMincho}
 \newfontfamily\korean{Noto Sans Mono CJK KR}
@@ -256,6 +259,10 @@ arc=0pt,outer arc=0pt,
       \string\ymir@lstlines{\the\ymir@lstseq}{\the\ymir@lstline}}%
   \fi}
 %% ---------------------------------------------------------------------------
+
+%% listings' default `fixed' columns put each character in a 0.6em cell,
+%% wider than the font's own advance, which letter-spaced every listing.
+\lstset{columns=fullflexible, keepspaces=true}
 
 \lstdefinestyle{coloredverbatim}{
 badge=\ymirbadgeymir,
