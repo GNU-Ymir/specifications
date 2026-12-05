@@ -2,10 +2,20 @@
 \section{Projects with Gyllir}
 \label{sec:modules:gyllir}
 
+The modules that the compiler reaches from one root file, through their
+\token{mod} declarations, form a \textit{package}. A package is the unit of
+Ymir that is compiled, given a version, and shared. A program is one package,
+and the standard library is another, named \token{std}, which the compiler
+adds to every program. A package uses the public modules of the packages it
+depends on, through their full names and \token{use}, as every program of this
+book uses \token{std::io}. It cannot declare a module in them with \token{mod},
+nor reach what they keep private.
+
 Section~\ref{sec:basics:gyllir} created a project with \textit{gyllir init}, and
-ran it with \textit{gyllir run}, without looking inside. Now that a program has
-several modules, the project is where they live. A Gyllir project is a directory
-with three entries.
+ran it with \textit{gyllir run}, without looking inside. A Gyllir project is the
+directory that holds one package, with what Gyllir needs to build it: a
+description of the package, its modules, and its tests. Now that a program has
+several modules, the project is where they live.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
 temperature/
@@ -19,8 +29,18 @@ temperature/
 
 \textit{src/main.yr} is the \textit{root} of the program, the file that Gyllir
 gives to the compiler. The other modules are found from there, through their
-\token{mod} declarations, as in Section~\ref{sec:modules:files}. A file of
-\textit{src} that no \token{mod} declares is not part of the program.
+\token{mod} declarations, as in Section~\ref{sec:modules:files}. Gyllir also
+reads the directory \textit{src}, which the compiler never does, and warns about
+a file that no \token{mod} reaches. A forgotten draft, \textit{src/draft.yr},
+shows in the middle of the build:
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+  @+\color{black!30!applegreen}{Compiling}@+ 1 modules in thread 3 (among 3 changed files of 3)
+  @+\color{orange!80!black}{Warning}@+ source module draft.yr not attached to package
+\end{lstlisting}
+
+The warning is the reminder of a choice to make: declare the module where it
+belongs, or remove the file.
 
 \subsection{The manifest}
 
@@ -28,14 +48,15 @@ gives to the compiler. The other modules are found from there, through their
 TOML, a format of one setting per line, a name, an equal sign, and a value.
 \textit{gyllir init} writes it from the answers it asks for.
 
-\lstinputlisting[style=bashVerb, caption={The manifest, \textit{examples/modules/temperature/gyllir.toml}}]{examples/modules/temperature/gyllir.toml}
+\lstinputlisting[style=tomlVerb, caption={The manifest, \textit{examples/modules/temperature/gyllir.toml}}]{examples/modules/temperature/gyllir.toml}
 
 \token{name} and \token{version} identify the project; the executable is named
 after it. \token{type} says what the project produces: an \token{executable},
 which has a \token{main} and runs, or a \token{library}, a set of modules other
 projects use, whose root is \textit{src/\_\_lib\_\_.yr}. \token{compiler} is the
-command Gyllir runs to compile, and \token{libraries} lists the libraries
-written in C that the program needs, which none of this book's programs do.
+command Gyllir runs to compile. \token{libraries} lists the libraries written in
+C that the program is linked with, empty as long as it calls only Ymir code. How
+a program calls a function written in C is presented later.
 
 \subsection{Building and running}
 
@@ -56,19 +77,91 @@ root. \textit{gyllir run} does the same, then runs it.
 @+\textit{(4 more lines)}@+
 \end{lstlisting}
 
-Gyllir compiles each module apart, on several threads, and keeps what it
-compiled in a hidden directory, \textit{.target}. The next build compiles only
-the modules whose file changed since, and the ones that use them, which saves
-time once a project has dozens of modules.
+The lines tell the steps of the build. Gyllir compiles each module apart, here
+\token{main} and \token{convert} at the same time, on two threads, into the
+intermediate language of Section~\ref{sec:basics:yil_language}. It then turns the whole
+into machine code, \textit{temperature.a}, and links the executable. The
+\textit{among 2 changed files of 2} says how many files changed since the last
+build: on a first build, all of them.
+
+What it compiled, Gyllir keeps in a hidden directory, \textit{.target}. The next
+build compiles a module again only if its file changed, or if it uses a module
+that was compiled again, since what it calls may have changed with it.
+Figure~\ref{fig:modules:incremental} shows the two cases of the temperature
+program. With no file changed, nothing is compiled at all, which saves time
+once a project has dozens of modules.
+
+\input{chapters/course/modules/figures/incremental}
+
+\subsection{Debug and release}
+
+\textit{gyllir build} makes a \textit{debug} build by default. The compiler is
+given the option \token{-g}, which keeps in the executable what a debugger
+needs to follow the program line by line. \textit{gyllir build --release} makes
+the build that is given to users. The compiler is given \token{-O3} instead,
+and optimizes the program, which then runs faster but no longer follows the
+source line by line.
+
+The two builds also differ on warnings. A debug build prints them, and produces
+the executable all the same: a program being written often has a variable it
+does not read yet, and refusing to run it would get in the way. A release build
+refuses. A warning left in a program about to be shipped is a mistake left in
+it, and the build stops.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/temperature$ gyllir build --release
+Warning[E4038] : the symbol unused was declared but never used
+ --> src/main.yr:(5,7)
+@+\textit{(the rest of the message)}@+
+  @+\color{red!70!black}{Error}@+ failed to compile target 'temperature' of 'temperature'
+\end{lstlisting}
+
+The compiler alone behaves the same way: \textit{gyc} makes a debug build when
+it is given \token{-g}, and a release build otherwise, as the commands of
+Section~\ref{sec:modules:files} did.
+
+\subsection{Documentation}
+
+The documentation comments of Section~\ref{sec:modules:files}, opened with
+\token{/**}, are read by \textit{gyllir doc}, which turns them into web pages,
+in the directory \textit{\_\_doc} of the project. \textit{\_\_doc/index.html}
+opens them in a browser, with a page per module.
+
+A page starts with the comment written above \token{in}, which describes the
+module. Each public function follows, with its signature and the comment
+written above it. In that comment, a line \token{@params:} starts the list of
+the parameters, one per line after a dash, and a line \token{@returns:}
+describes the result. Listing~\ref{lst:modules:convert} documents its two
+functions that way, and Figure~\ref{fig:modules:documentation} shows where each
+line ends up.
+
+\input{chapters/course/modules/figures/documentation}
+
+The documentation shows what a project offers to others: its public modules,
+and their public functions. The temperature program offers nothing, since
+\token{mod .convert;} is private, and \textit{gyllir doc} writes an empty page
+for \token{main}. The option \token{--private} documents every module and every
+function, which is what the authors of a program want to read.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/temperature$ gyllir doc --private
+  @+\color{black!30!applegreen}{Compiling}@+ documentation of temperature for temperature v0.1.0
+  @+\color{black!30!applegreen}{Generate}@+ documentation pages in '/home/alice/temperature/__doc'
+\end{lstlisting}
+
+A library is the other way round. Its root, \textit{src/\_\_lib\_\_.yr},
+declares its modules with \token{pub mod}, and the documentation without the
+option is the one its users read: what they can call, and nothing they cannot.
 
 \subsection{Depending on another project}
 
 A project can use the modules of another, a library, which Gyllir fetches and
-compiles before it. Each library the project depends on gets a section of the
+compiles before it. The library is a package of its own, with its own root,
+\textit{src/\_\_lib\_\_.yr}, and its own version. Each library the project depends on gets a section of the
 manifest, with the versions it accepts and where to find it: a directory of the
 machine, after \token{local:}, or a git repository, after \token{git:}.
 
-\begin{lstlisting}[style=bashVerb]
+\begin{lstlisting}[style=tomlVerb]
 [dependencies.numerals]
 version = ">=1.0.0"
 url = "local:/home/alice/numerals"

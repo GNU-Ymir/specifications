@@ -1,0 +1,45 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[src/.style={anchor=west, font=\ttfamily\scriptsize,
+        inner sep=1.5pt, minimum height=4.2mm},
+      hit/.style={src, fill=ymirfighit},
+      page/.style={anchor=west, font=\sffamily\scriptsize, inner sep=1.5pt,
+        minimum height=4.2mm},
+      head/.style={page, font=\sffamily\scriptsize\bfseries}]
+      \node[src] (s0) at (0, 0) {/**};
+      \node[hit] (s1) at (0, -0.45) {\ * Conversions between degrees Celsius and degrees Fahrenheit.};
+      \node[src] (s2) at (0, -0.9) {\ */};
+      \node[src] (s3) at (0, -1.35) {in convert;};
+      \node[src] (s4) at (0, -2.0) {/**};
+      \node[hit] (s5) at (0, -2.45) {\ * Convert a temperature to degrees Fahrenheit.};
+      \node[src] (s6) at (0, -2.9) {\ * @params:};
+      \node[hit] (s7) at (0, -3.35) {\ *\ \ \ \ - celsius: the temperature, in degrees Celsius};
+      \node[hit] (s8) at (0, -3.8) {\ * @returns: the same temperature, in degrees Fahrenheit};
+      \node[src] (s9) at (0, -4.25) {\ */};
+      \node[src] (s10) at (0, -4.7) {pub fn toFahrenheit(celsius: f64)-> f64 \{};
+      \node[memframe, fit=(s0)(s1)(s10)] (code) {};
+      \node[memtitle] at ([xshift=2mm]code.north west) {src/convert.yr};
+
+      \coordinate (px) at ([xshift=14mm]code.east);
+      \node[head, font=\sffamily\small\bfseries] (p0) at (px |- s0) {convert};
+      \node[page] (p1) at (px |- s1) {Conversions between degrees Celsius and degrees Fahrenheit.};
+      \node[page, font=\ttfamily\scriptsize] (p10) at (px |- s4) {pub fn toFahrenheit(celsius: f64)-> f64};
+      \node[page] (p5) at (px |- s5) {Convert a temperature to degrees Fahrenheit.};
+      \node[head] (p6) at (px |- s6) {Parameters};
+      \node[page] (p7) at (px |- s7) {\texttt{celsius}\quad the temperature, in degrees Celsius};
+      \node[head] (p8h) at (px |- s8) {Returns};
+      \node[page] (p8) at ([xshift=2mm]p8h.east) {the same temperature, in degrees Fahrenheit};
+      \node[memframe, fit=(p0)(p1)(p7)(p8)(s10 -| px)] (doc) {};
+      \node[memtitle] at ([xshift=2mm]doc.north west) {\_\_doc/convert.html};
+
+      \foreach \s/\p in {s1/p1, s5/p5, s7/p7, s8/p8h}
+        \draw[cfflow] (code.east |- \s) -- (\p.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:modules:documentation} From the comments of
+    \textit{convert.yr} to the page \textit{gyllir doc} writes for it. The
+    comment above \token{in} describes the module, and the comment above a
+    function describes it, its parameters and its result. The signature above
+    them is copied from the declaration.}
+\end{figure}

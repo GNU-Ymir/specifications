@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum width=24mm, minimum height=6mm, font=\ttfamily\footnotesize},
+      edited/.style={sym, fill=ymirfighit},
+      again/.style={sym, fill=ymirfigaddr},
+      kept/.style={sym, fill=ymirfigvalue}]
+      \node[again] (m1) at (0, 0) {main.yr};
+      \node[edited] (c1) at (0, -1.6) {convert.yr};
+      \draw[cfflow] (m1) -- node[cflab, right] {uses} (c1);
+      \node[memframe, fit=(m1)(c1), inner xsep=8mm] (p1) {};
+      \node[memtitle] at ([xshift=2mm]p1.north west) {convert.yr edited};
+      \node[cflab, below=2mm of p1] {2 modules compiled};
+
+      \node[edited] (m2) at (6, 0) {main.yr};
+      \node[kept] (c2) at (6, -1.6) {convert.yr};
+      \draw[cfflow] (m2) -- node[cflab, right] {uses} (c2);
+      \node[memframe, fit=(m2)(c2), inner xsep=8mm] (p2) {};
+      \node[memtitle] at ([xshift=2mm]p2.north west) {main.yr edited};
+      \node[cflab, below=2mm of p2] {1 module compiled};
+
+      \node[edited, minimum width=5mm, minimum height=3.5mm] (k1) at (10.2, 0) {};
+      \node[cflab, right=1mm of k1] {edited};
+      \node[again, minimum width=5mm, minimum height=3.5mm, below=3mm of k1] (k2) {};
+      \node[cflab, right=1mm of k2] {compiled again, uses an edited module};
+      \node[kept, minimum width=5mm, minimum height=3.5mm, below=3mm of k2] (k3) {};
+      \node[cflab, right=1mm of k3] {kept from \textit{.target}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:modules:incremental} What a second \textit{gyllir build}
+    compiles. A module is compiled again when its file changed, or when it uses
+    a module that was compiled again. Any other module is taken from the
+    \textit{.target} directory, as the previous build left it.}
+\end{figure}
