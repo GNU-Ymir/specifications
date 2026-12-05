@@ -2,11 +2,16 @@
 \section{Privacy}
 \label{sec:records:privacy}
 
-A field declared without \token{pub} is \textit{private} to its type: only the
-methods of the type read and write it. The same holds for a method, and for a
-constructor, declared without \token{pub}, or with \token{prv}, which says the
-same thing more visibly. The convention is to start the name of a private field
-with an underscore, so that \token{self.\_seconds} reads as an internal detail.
+A member of a record declared without \token{pub} is \textit{private} to its
+type: only the methods of the type use it. That holds for a field, a method and
+a constructor alike. The keyword \token{prv} says the same thing more visibly.
+The convention is to start the name of a private field with an underscore, so
+that \token{self.\_seconds} reads as an internal detail.
+
+A \token{@data} record (Section~\ref{sec:records:records}) reverses the rule
+for its fields only: they are public without \token{pub}, and a field that must
+stay hidden is declared \token{prv}. Its methods are private unless declared
+\token{pub}, as in any record.
 
 \lstinputlisting[style=coloredverbatim, caption={A duration, kept in seconds, \textit{examples/records/duration.yr}}, label=lst:records:duration]{examples/records/duration.yr}
 \vspace{-10pt}%
@@ -23,11 +28,46 @@ which a user of the type does not need to know about. The second constructor,
 line~10, builds a duration from a number of seconds, and is private as well:
 \token{plus} uses it, line~27, but \token{main} cannot.
 
-Outside the type, each private member is refused. Reading \token{d.\_seconds} in
-\token{main} gives \errmsg{E3016}{\_seconds is private in this context}, and
-calling \token{d.part(60, 60)} gives \errmsg{E4019}{class \errhole{} has no field
-  named part}, with a note that says why: the method \textit{is private in this
-  context}.
+Outside the type, each private member is refused, as in this shorter
+\token{Duration}.
+
+\begin{lstlisting}[style=coloredverbatimError]
+use std::io;
+
+record Duration {
+  let _seconds: i32;
+
+  pub self(hours: i32, minutes: i32, seconds: i32)
+    with _seconds = hours * 3600 + minutes * 60 + seconds
+  {}
+
+  pub fn minutes(self)-> i32 {
+    self.part(60, 60)
+  }
+
+  fn part(self, unit: i32, count: i32)-> i32 {
+    self._seconds / unit % count
+  }
+}
+
+fn main() {
+  let d = Duration(1, 52, 30);
+  println(d.minutes());
+  println(d._seconds);     // error
+  println(d.part(60, 60)); // error
+}
+\end{lstlisting}
+
+\token{d.minutes()}, line~21, calls a public method, which calls
+\token{part} and reads \token{\_seconds} for it. Read from \token{main}
+directly, line~22, the field gives \errmsg{E3016}{\_seconds is private in this
+  context}. Calling \token{d.part(60, 60)}, line~23, gives
+\errmsg{E4019}{class \errhole{} has no field named part}, with a note that says
+why: the method \textit{is private in this context}. A private constructor is
+not even offered: \token{Duration(6900)} in the \token{main} of
+Listing~\ref{lst:records:duration} is refused with \errmsg{E4226}{the call
+  operator is not defined for \errhole{}}, and the only candidate the compiler
+lists is the public constructor, which expects three parameters.
 
 \subsection{What privacy is for}
 
@@ -38,7 +78,10 @@ hours, minutes and seconds, instead of one: \token{plus} would then have to
 carry the seconds over into minutes, and the minutes into hours, but
 \token{main} and \token{show} would not change by a character. Had the field
 been public, any function of the program could read it, and changing it would
-mean finding them all.
+mean finding them all. Figure~\ref{fig:records:privacy} shows the line that
+privacy draws through the type.
+
+\input{chapters/course/records/figures/privacy}
 
 Privacy also protects the values of the type. A public field can be set to
 anything, by anyone; a private one changes only through the methods of the

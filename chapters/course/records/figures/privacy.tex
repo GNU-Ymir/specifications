@@ -1,0 +1,39 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum height=5.5mm, font=\ttfamily\footnotesize},
+      seen/.style={sym, fill=ymirfighit},
+      hidden/.style={sym, fill=ymirfigalt}]
+      \node[seen] (ctor) at (0, 0) {pub self(hours, minutes, seconds)};
+      \node[seen, right=2mm of ctor] (hours) {hours};
+      \node[seen, right=2mm of hours] (minutes) {minutes};
+      \node[seen, right=2mm of minutes] (seconds) {seconds};
+      \node[seen, right=2mm of seconds] (plus) {plus};
+      \node[hidden, anchor=west] (field) at (ctor.west |- 0, -1.2) {\_seconds};
+      \node[hidden, right=2mm of field] (pctor) {prv self(seconds)};
+      \node[hidden, right=2mm of pctor] (part) {part};
+      \node[memnote, left=3mm of ctor] (pubn) {public};
+      \node[memnote, left=3mm of field] {private};
+      \node[memframe, fit=(pubn)(plus)(field)] (rec) {};
+      \node[memtitle] at ([xshift=2mm]rec.north west) {record Duration};
+      \draw[memsep] (rec.west |- 0, -0.6) -- (rec.east |- 0, -0.6);
+
+      \node[seen, anchor=east] (main) at ($(rec.north) + (-1.5mm, 14mm)$) {fn main};
+      \node[seen, anchor=west] (show) at ($(rec.north) + (1.5mm, 14mm)$) {fn show};
+      \node[memframe, fit=(main)(show)] (out) {};
+      \node[memtitle] at ([xshift=2mm]out.north west) {outside the record};
+      \draw[cfflow] (out.south) -- (rec.north);
+
+      \node[seen] (total) at ([xshift=27mm]rec.east |- field) {fn total};
+      \node[memframe, fit=(total), minimum width=40mm] (comp) {};
+      \node[memtitle] at ([xshift=2mm]comp.north west) {@companion mod Duration};
+      \draw[cfflow] (comp.west) -- (rec.east |- comp.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:records:privacy} The members of \token{Duration}, in
+    Listing~\ref{lst:records:duration}. \token{main} and \token{show}, outside
+    the record, reach its public members only. The record and its companion
+    module reach the private ones as well: the field \token{\_seconds}, the
+    constructor from a number of seconds, and \token{part}.}
+\end{figure}
