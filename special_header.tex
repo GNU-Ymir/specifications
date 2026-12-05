@@ -560,9 +560,16 @@ size=fbox
 %% code read as one object. Both are indented by the listings' own
 %% `xleftmargin' (0.05\linewidth); they used to start at 0.02 and end at 0.93,
 %% aligning with neither the code band nor the text block.
+%% The text stops short of the listing's badge, set on its last line.
+\makeatletter
 \DeclareCaptionFormat{listing}{%
   \hspace*{0.05\linewidth}{\color{black!45}\rule{0.95\linewidth}{0.8pt}}\par
-  \hspace*{0.05\linewidth}#1#2#3\vspace{1pt}}
+  \settowidth\@tempdima{\ymir@badge}%
+  \leftskip=0.05\linewidth
+  \rightskip=\dimexpr0.05\linewidth+\@tempdima+0.8em\relax plus 1fil
+  \hyphenpenalty\@M \exhyphenpenalty\@M
+  \noindent#1#2#3\vspace{1pt}}
+\makeatother
 \captionsetup[lstlisting]{format=listing, singlelinecheck=false,
   margin=0pt, font={sf,small}, labelfont={sf,small,bf}}
 
