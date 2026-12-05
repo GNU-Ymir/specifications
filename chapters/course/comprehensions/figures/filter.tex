@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \foreach \p/\kept [count=\i from 0] in {12/1, 45/0, 8/1, 30/0} {
+        \ifnum\kept=1
+          \node[memcell] (p\i) at (\i * 3.1, 0) {\p};
+        \else
+          \node[memcell, fill=ymirfigalt] (p\i) at (\i * 3.1, 0) {\p};
+        \fi
+        \node[cftest] (t\i) at (\i * 3.1, -1.5) {\p{} < 20};
+        \draw[cfflow] (p\i) -- (t\i);
+      }
+      \foreach \i in {1, 3} {
+        \node[memnote] (d\i) at (\i * 3.1, -2.9) {dropped};
+        \draw[cfflow] (t\i) -- node[cflab, right] {false} (d\i);
+      }
+      \node[memhit] (r0) at (4.15, -3.6) {12};
+      \node[memhit] (r1) at (5.15, -3.6) {8};
+      \draw[cfflow] (t0) |- node[cflab, right, pos=0.35] {true} (r0.west);
+      \draw[cfflow] (t2) |- node[cflab, right, pos=0.35] {true} (r1.east);
+
+      \node[cflab, anchor=east] at (-1.8, 0) {\token{prices}};
+      \node[cflab, anchor=east] at (-1.8, -1.5) {\token{if p < 20}};
+      \node[cflab, anchor=east, font=\sffamily\footnotesize] at (-1.8, -3.6)
+        {\token{cheap}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:filter} The filter of \token{cheap}, in
+    Listing~\ref{lst:comprehensions:filters}. Each price is tested, and only
+    those that pass give an element. How many pass is known once the
+    comprehension has run.}
+\end{figure}

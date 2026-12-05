@@ -7,7 +7,7 @@ A loop of Chapter~\ref{chap:collections} can skip elements with
 condition, and only the elements that satisfy it give an element of the result.
 The condition is called a \textit{filter}.
 
-\begin{lstlisting}[style=coloredverbatim]
+\begin{lstlisting}[style=coloredverbatim, caption=Three filters, label=lst:comprehensions:filters]
 use std::io;
 
 fn main() {
@@ -23,12 +23,15 @@ fn main() {
 [12, 8] [1, 3] oeeio
 \end{lstlisting}
 
-\token{cheap} holds the prices below 20. \token{expensive} holds the indices of
+\token{cheap} holds the prices below 20: Figure~\ref{fig:comprehensions:filter}
+tests each of them, and only two give an element. \token{expensive} holds the indices of
 the prices above 20, since its value before the \token{for} is \token{i}: the
 filter reads the element, and the comprehension keeps whatever it is asked to.
 \token{vowels} goes through the characters of a string, and keeps those that
 are in the string \token{"aeiou"}: the result is a slice of characters, a
 string, which \token{println} prints as one.
+
+\input{chapters/course/comprehensions/figures/filter}
 
 A filter can call a function, which then reads like a sentence.
 
