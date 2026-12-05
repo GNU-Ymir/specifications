@@ -1,0 +1,30 @@
+\chapter{Records}
+\label{chap:records}
+
+The gradebook of Chapter~\ref{chap:collections} kept each student as a tuple,
+\token{([c8], i32)}, and read the grade as \token{student.1}. A reader has to
+remember that field 1 is the grade, and the compiler cannot tell a grade from
+any other integer. As programs grow, their values deserve names of their own: a
+point, a date, an amount of money, each with fields that say what they hold, and
+with the functions that work on them.
+
+Putting the data and the functions that work on it together, in a type, is the
+first idea of \textit{object-oriented programming}. This chapter presents it on
+the simplest kind of type, the \textit{record}, a value made of named fields,
+with its \textit{methods}. A record can hide its fields, and then keep promises
+about them: a fraction that is always reduced, a temperature that never goes
+below absolute zero. The chapter calls these promises \textit{contracts}, and
+shows how constructors, methods and \textit{traits} state and keep them. It then
+gives the first \textit{design patterns}, small solutions that come back in
+program after program, and ends with a till receipt.
+
+Chapter~\ref{chap:enums} adds types that list their values, and
+Chapter~\ref{chap:classes} types whose values are shared.
+
+\minitoc%
+
+\input{chapters/course/records/section1}
+\input{chapters/course/records/section2}
+\input{chapters/course/records/section4}
+\input{chapters/course/records/section5}
+\input{chapters/course/records/section8}

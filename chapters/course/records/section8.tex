@@ -1,0 +1,91 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+Write a record \token{Date} with a year, a month and a day, a method
+\token{isBefore(other: Date)-> bool}, and an implementation of
+\token{Streamable} that prints a date as \texttt{1969-07-20}, with two digits for
+the month and the day.
+
+\exercise{2}
+The following program should warm a temperature by 5 degrees, and print 25. It
+contains three errors. Find them, correct them, and compile the program to test
+your corrections.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+record Temperature {
+  let _celsius: f64;
+
+  pub self(celsius: f64)
+    with _celsius = celsius
+  {}
+
+  pub fn celsius(self)-> f64 {
+    self._celsius
+  }
+
+  pub fn warm(mut self, degrees: f64) {
+    self._celsius += degrees;
+  }
+}
+
+fn main() {
+  let mut t = Temperature(20.0);
+  t.warm(5.0);
+  println(t._celsius);
+}
+\end{lstlisting}
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+Two dates are compared field by field, from the year down, the first field that
+differs deciding. The two-digit month and day are written with a leading zero
+when they are below 10.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 1, \textit{examples/records/solutions/date.yr}}]{examples/records/solutions/date.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1969-07-20 is before 1991-08-06: true
+false false
+\end{lstlisting}
+
+\exercise{2}
+\token{warm} assigns \token{\_celsius}, which must be declared \token{mut}. The
+call of \token{warm} changes \token{t}, and is written with \token{:.}. Last,
+\token{\_celsius} is private, and \token{main} reads it through the method
+\token{celsius}.
+
+\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
+use std::io;
+
+record Temperature {
+  let @\hcb{mut}@ _celsius: f64;
+
+  pub self(celsius: f64)
+    with _celsius = celsius
+  {}
+
+  pub fn celsius(self)-> f64 {
+    self._celsius
+  }
+
+  pub fn warm(mut self, degrees: f64) {
+    self._celsius += degrees;
+  }
+}
+
+fn main() {
+  let mut t = Temperature(20.0);
+  t@\hcb{:.}@warm(5.0);
+  println(t@\hcb{.celsius()}@);
+}
+\end{lstlisting}

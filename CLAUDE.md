@@ -79,8 +79,8 @@ a failing listing.
   `\input`, not `\includegraphics`.
 - Labels: `kind:topic:name`, with kind one of `chap`, `sec`, `fig`, `tab`, `lst`
   and topic the chapter's directory name (`basics types control functions
-  collections mutability modules comprehensions custom patterns operators design
-  exceptions generators layout async concurrency notation scalars flow compound
+  collections mutability modules comprehensions records enums classes patterns
+  operators exceptions entities generators layout async concurrency notation scalars flow compound
   memory global compr error lazy codes`), e.g.
   `sec:global:extern_var`. A chapter
   label is the topic alone (`chap:scalars`).

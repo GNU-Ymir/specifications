@@ -1,13 +1,13 @@
 \ymirsectionbreak%
 \section{Unions}
-\label{sec:custom:unions}
+\label{sec:enums:unions}
 
 An enumeration lists values. A \textit{union} lists types: a value of the union
 is a value of one of them, and knows which. A program that reads an arithmetic
 expression cuts it into \textit{tokens}, each a number, an operator or a name,
 which carry different fields. A union of three records holds any of them.
 
-\lstinputlisting[style=coloredverbatim, caption={A union of records, \textit{examples/custom/tokens.yr}}, label=lst:custom:tokens]{examples/custom/tokens.yr}
+\lstinputlisting[style=coloredverbatim, caption={A union of records, \textit{examples/enums/tokens.yr}}, label=lst:enums:tokens]{examples/enums/tokens.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 the name x, a name
@@ -24,7 +24,7 @@ members are either all records, as here, or all classes.
 \subsection{Taking a union apart}
 
 A \token{match} tells the members apart, as it told the children of a class
-apart in Section~\ref{sec:custom:inheritance}: the pattern \token{n: Number} of
+apart in Section~\ref{sec:classes:inheritance}: the pattern \token{n: Number} of
 line~37 matches a number, and names it, with the type \token{Number}, so that its
 field \token{value} can be read. A \token{match} that gives a value must name
 every member, or have a \token{\_} arm: one that forgets \token{Name} is refused
@@ -39,18 +39,16 @@ and result, can be called on the union itself: \token{t.text()}, on line~41,
 calls the \token{text} of the member that \token{t} holds. A method that one of
 the members lacks cannot be called on the union. Traits follow the same rule: a
 union whose members all implement a trait implements it too. When every member
-implements \token{Streamable} (Section~\ref{sec:custom:traits}),
+implements \token{Streamable} (Section~\ref{sec:records:traits}),
 \token{println} prints a value of the union as the member it holds would be
 printed.
 
-\subsection{Unions or inheritance}
+\subsection{Records in unions}
 
-A union and a parent class both group types, from opposite ends. A class says,
-when it is declared, which parent it has, and anyone can add a child later. A
-union lists its members, and nobody can add one without changing it; in
-exchange, the compiler knows them all, and checks that each \token{match}
-handles them all. A union also accepts records, which have no parent, and
-groups types that have nothing in common, as a number and a name do. Choose a
-parent class when new kinds will be added and each answers the same questions
-by its own methods; choose a union when the kinds are known, few, and handled
-case by case.
+A union of records, as the tokens of Listing~\ref{lst:enums:tokens}, is the
+lightest form of all: no allocation, values copied, compared by content, and
+taken apart by \token{match}. It suits data that is not recursive, and that has
+no identity, which covers more cases than one might think: a message, an event,
+a command, a result. Many programs are best written as a few sealed unions of
+immutable records, and functions that match on them, with classes kept for the
+few things that have an identity and change over time.

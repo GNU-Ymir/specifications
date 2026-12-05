@@ -1,0 +1,23 @@
+\chapter{Enumerations and unions}
+\label{chap:enums}
+
+Some types are less a group of fields than a list of cases. A card has one of
+four suits. A turnstile is locked or unlocked. A token of an arithmetic
+expression is a number or an operator, and each carries something different: a
+value for the one, a symbol for the other. A record could hold any of them, with
+a field that says which case it is, but nothing would stop that field from
+holding a fifth suit, or a token from being a number and an operator at once.
+
+This chapter presents the two kinds of type that list their cases.
+An \textit{enumeration} lists values, each with a name. A \textit{union} lists
+types, and a value of the union is a value of one of them. In both, the list is
+closed: the compiler knows every case, and checks that a \token{match} handles
+them all. The chapter shows the designs that this makes possible, the
+\textit{state machine}, states that carry data, and messages written as unions of
+records, and it ends with a calculator.
+
+\minitoc%
+
+\input{chapters/course/enums/section1}
+\input{chapters/course/enums/section3}
+\input{chapters/course/enums/section6}

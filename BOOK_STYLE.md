@@ -110,8 +110,8 @@ thresholds (`\ymirlstkeepwhole`, `\ymirlstkeephead`, `\ymirlstkeeptail`) instead
 
 ```
 Part I    basics  types  control  functions  collections  mutability  modules
-          comprehensions  custom  patterns  operators  design  exceptions
-          generators  layout  async  concurrency
+          comprehensions  records  enums  classes  patterns  operators
+          exceptions  entities  generators  layout  async  concurrency
 Part II   notation  scalars  flow  compound  memory  global  compr  error  lazy
 Appendix  codes
 ```

@@ -1,10 +1,12 @@
 \ymirsectionbreak%
 \section{Values and identities}
-\label{sec:design:identity}
+\label{sec:classes:identity}
 
-Section~\ref{sec:custom:classes} said that a record suits a value, and a class
-a thing with an identity. The distinction is worth making precise, since it
-decides more than where the fields are kept.
+A record is the right choice for a small value that is copied freely and
+compared by its content: a point, a date, a card. A class is the right choice
+for a thing with an identity, that several parts of a program share and change:
+an account, a player, a window on a screen. The distinction is worth making
+precise, since it decides more than where the fields are kept.
 
 Two fractions 1/2 are the same fraction: nothing tells them apart, and a program
 can replace one with the other anywhere. That is a \textit{value}. Two accounts

@@ -1,0 +1,31 @@
+\chapter{Classes}
+\label{chap:classes}
+
+The records of Chapter~\ref{chap:records} are values: an assignment copies them,
+and two equal records are interchangeable. Some things are not values. A bank
+account is a single account, and two parts of a program that handle it must see
+the same balance; two accounts with the same balance are still two accounts.
+Such things are written as \textit{classes}, whose values, the
+\textit{objects}, are kept in the heap and shared.
+
+This chapter presents classes, and compares them with records point by point.
+It then turns to what only classes do: \textit{inherit} from one another, so that
+code written for a parent works with children written after it. That is the
+second idea of object-oriented programming, \textit{polymorphism}. The chapter
+also says when not to inherit, and what to do instead, and returns to the unions
+of Chapter~\ref{chap:enums} to compare them with a hierarchy of classes. Along
+the way, it names the design patterns that its programs use. It ends with a game
+of cards, which uses records, an enumeration and classes, each where it fits.
+
+\minitoc%
+
+\input{chapters/course/classes/section1}
+\input{chapters/course/classes/section2}
+\input{chapters/course/classes/section3}
+\input{chapters/course/classes/section4}
+\input{chapters/course/classes/section5}
+\input{chapters/course/classes/section6}
+\input{chapters/course/classes/section7}
+\input{chapters/course/classes/section8}
+\input{chapters/course/classes/section9}
+\input{chapters/course/classes/section10}

@@ -1,6 +1,5 @@
-\ymirsectionbreak%
 \section{Classes}
-\label{sec:custom:classes}
+\label{sec:classes:classes}
 
 A record is a value, copied whole by an assignment. Some things should not be
 copied: a bank account is a single account, and two parts of a program that
@@ -8,7 +7,7 @@ handle it must see the same balance. A \textit{class} is declared as a record
 is, with \token{class} instead of \token{record}, but its values are kept in the
 heap and shared, as the elements of a slice are.
 
-\lstinputlisting[style=coloredverbatim, caption={A class, \textit{examples/custom/account.yr}}, label=lst:custom:account]{examples/custom/account.yr}
+\lstinputlisting[style=coloredverbatim, caption={A class, \textit{examples/classes/account.yr}}, label=lst:classes:account]{examples/classes/account.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 Refused: Alice has only 100
@@ -43,19 +42,5 @@ negative balance: the class keeps its own rule.
 
 \token{println(account)} prints \token{account::Account()}: the name of the
 class, and only its public fields, of which \token{Account} has none.
-Section~\ref{sec:custom:traits} shows how a type chooses how it is printed.
+Section~\ref{sec:records:traits} showed how a type chooses how it is printed.
 
-\subsection{Records or classes}
-
-A record is the right choice for a small value that is copied freely and
-compared by its content: a point, a date, a card. A class is the right choice
-for a thing with an identity, that several parts of a program share and change:
-an account, a player, a window on a screen. A class can also inherit from
-another, which a record cannot, and the next section shows what that gives.
-
-\notebox{A module declared just after a class, with the same name and the
-  attribute \token{@companion} on the line above \token{mod}, is the
-  \textit{companion} of the class: its functions can read the private fields of
-  the class. It holds the functions that belong with the class without being
-  called on an object, such as functions that build one in a particular way.
-  They are called through the name of the class, \token{Account::named("Alice")}.}

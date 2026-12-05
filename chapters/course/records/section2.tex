@@ -1,9 +1,9 @@
 \ymirsectionbreak%
 \section{Methods}
-\label{sec:custom:methods}
+\label{sec:records:methods}
 
 The functions declared inside a record, such as \token{distance} and
-\token{moveBy} in Listing~\ref{lst:custom:point}, are its \textit{methods}.
+\token{moveBy} in Listing~\ref{lst:records:point}, are its \textit{methods}.
 Their first parameter is \token{self}, written without a type: it is the value
 the method is called on. \token{p.distance(origin)}, on line~26, calls
 \token{distance} with \token{self} being \token{p}, and \token{other} being
@@ -50,3 +50,10 @@ refuse an amount that would make it negative. The next section writes it.
 \tipbox{Make a field public when reading it is part of what the type is for, as
   the coordinates of a point. Make it private, behind methods, when its value
   must obey a rule.}
+
+\notebox{A module declared just after a class, with the same name and the
+  attribute \token{@companion} on the line above \token{mod}, is the
+  \textit{companion} of the class: its functions can read the private fields of
+  the class. It holds the functions that belong with the class without being
+  called on an object, such as functions that build one in a particular way.
+  They are called through the name of the class, \token{Account::named("Alice")}.}

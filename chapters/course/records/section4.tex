@@ -1,5 +1,5 @@
 \section{Types that keep their promises}
-\label{sec:design:invariants}
+\label{sec:records:invariants}
 
 A type is more than a group of fields: it makes promises about them. A fraction
 promises that its denominator is not negative, and that it is reduced, so that
@@ -14,7 +14,7 @@ every way of creating or changing a value goes through its constructors and
 methods, which check or restore the rule. This is \textit{encapsulation}, the
 first idea of object-oriented programming.
 
-\lstinputlisting[style=coloredverbatim, caption={A fraction, always reduced, \textit{examples/design/fraction.yr}}, label=lst:design:fraction]{examples/design/fraction.yr}
+\lstinputlisting[style=coloredverbatim, caption={A fraction, always reduced, \textit{examples/records/fraction.yr}}, label=lst:records:fraction]{examples/records/fraction.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 1/2 + -1/3 = 1/6

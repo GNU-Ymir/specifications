@@ -1,0 +1,30 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+An enumeration can have values of type \token{f64}. Write an enumeration of a few
+planets, whose values are their gravity compared with that of the Earth: 0.38
+for Mercury and Mars, 0.91 for Venus, 1 for the Earth and 2.34 for Jupiter. Then
+write a function that takes the name of a planet, as a string, and a weight on
+the Earth, and returns the weight on that planet, or nothing if the planet is
+not in the list.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\token{\_\_valueOf\_\_} gives the planet named by the string, and the value of
+the planet is its gravity, which multiplies the weight.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 1, \textit{examples/enums/solutions/planets.yr}}]{examples/enums/solutions/planets.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+70 kg on Earth weigh like 26.6 kg on Mars
+70 kg on Earth weigh like 163.8 kg on Jupiter
+Pluto is not a planet of the list
+\end{lstlisting}

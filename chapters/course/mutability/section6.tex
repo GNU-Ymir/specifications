@@ -130,7 +130,7 @@ the type of \token{b}, which holds that of its elements, without end. The type
 of a slice is always one level deeper than that of its elements, so no slice,
 array or map can hold itself, and \token{dcopy} always reaches the bottom.
 
-The classes of Chapter~\ref{chap:custom_types} can refer to each other, and to
+The classes of Chapter~\ref{chap:classes} can refer to each other, and to
 themselves through others: two objects each naming the other form a cycle. The
 compiler therefore does not deep-copy a class by itself: \token{dcopy} on an
 object whose class does not say how it is copied is refused with

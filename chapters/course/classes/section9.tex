@@ -1,6 +1,6 @@
 \ymirsectionbreak%
 \section{A game of cards}
-\label{sec:custom:cards}
+\label{sec:classes:cards}
 
 \textit{Blackjack} is played with a deck of 52 cards, four suits of thirteen
 ranks. Each card is worth points: its number from 2 to 10, 10 for a jack, a
@@ -9,7 +9,7 @@ player and the bank each receive two cards, and draw more one at a time. A hand
 over 21 loses; otherwise, the higher hand wins. In the next program, both draw
 until their hand is worth at least 17, the rule a casino's bank follows.
 
-\lstinputlisting[style=coloredverbatim, caption={Blackjack, \textit{examples/custom/cards.yr}}, label=lst:custom:cards]{examples/custom/cards.yr}
+\lstinputlisting[style=coloredverbatim, caption={Blackjack, \textit{examples/classes/cards.yr}}, label=lst:classes:cards]{examples/classes/cards.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 Player: [ace of spades, 8 of hearts] (19)
@@ -23,7 +23,7 @@ The deck is shuffled differently at each run, and so is the output.
 \subsection{Three types}
 
 Each type of the program is chosen by the questions of
-Section~\ref{sec:custom:classes}.
+Section~\ref{sec:classes:identity}.
 
 \begin{itemize}
 \item \token{Suit} has four values, known in advance: an enumeration.

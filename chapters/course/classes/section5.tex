@@ -1,6 +1,6 @@
 \ymirsectionbreak%
 \section{When inheritance misleads}
-\label{sec:design:substitution}
+\label{sec:classes:substitution}
 
 Inheritance is often explained as ``is a'': a circle is a shape, so
 \token{Circle} is declared over \token{Shape}. The test is necessary, but it is
@@ -10,7 +10,7 @@ called the \textit{substitution principle}, after the computer scientist Barbara
 Liskov, who stated it. A square is a rectangle, in geometry. In a program, it
 may not be.
 
-\lstinputlisting[style=coloredverbatim, caption={A square that breaks a rectangle's promise, \textit{examples/design/square.yr}}, label=lst:design:square]{examples/design/square.yr}
+\lstinputlisting[style=coloredverbatim, caption={A square that breaks a rectangle's promise, \textit{examples/classes/square.yr}}, label=lst:classes:square]{examples/classes/square.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 expected an area of 20, got 20

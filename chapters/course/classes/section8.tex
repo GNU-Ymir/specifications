@@ -1,6 +1,6 @@
 \ymirsectionbreak%
 \section{Open hierarchies and sealed unions}
-\label{sec:design:unions}
+\label{sec:classes:unions}
 
 An arithmetic expression such as $2 \times (3 + 4)$ is a tree: a product, whose
 operands are the number 2 and a sum, whose operands are 3 and 4. A program that
@@ -15,7 +15,7 @@ The first design is the one of the previous sections: an abstract class
 \token{Expr}, with a method for each operation, and a child for each kind of
 node, which overrides them all.
 
-\lstinputlisting[style=coloredverbatim, caption={Expressions as a hierarchy, \textit{examples/design/expr\_classes.yr}}, label=lst:design:expr_classes]{examples/design/expr_classes.yr}
+\lstinputlisting[style=coloredverbatim, caption={Expressions as a hierarchy, \textit{examples/classes/expr\_classes.yr}}, label=lst:classes:expr_classes]{examples/classes/expr_classes.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 2 * (3 + 4) = 14
@@ -33,7 +33,7 @@ The second design keeps the data and the operations apart. Each kind of node is 
 class with public fields and no method, the union \token{Expr} lists them, and
 each operation is a function that takes the union apart with a \token{match}.
 
-\lstinputlisting[style=coloredverbatim, caption={Expressions as a union, \textit{examples/design/expr\_union.yr}}, label=lst:design:expr_union]{examples/design/expr_union.yr}
+\lstinputlisting[style=coloredverbatim, caption={Expressions as a union, \textit{examples/classes/expr\_union.yr}}, label=lst:classes:expr_union]{examples/classes/expr_union.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 2 * (3 + 4) = 14
@@ -41,10 +41,17 @@ each operation is a function that takes the union apart with a \token{match}.
 
 The union is \textit{sealed}: its list of members, line~29, is closed, and the
 compiler checks that each \token{match} handles every member
-(Section~\ref{sec:custom:unions}). Each function holds everything about one
+(Section~\ref{sec:enums:unions}). Each function holds everything about one
 operation: \token{eval}, line~34, knows how to compute every kind of node.
 
 \subsection{What each makes easy}
+
+A union and a parent class both group types, from opposite ends. A class says,
+when it is declared, which parent it has, and anyone can add a child later. A
+union lists its members, and nobody can add one without changing it; in
+exchange, the compiler knows them all, and checks that each \token{match}
+handles them all. A union also accepts records, which have no parent, and
+groups types that have nothing in common, as a number and a name do.
 
 The two programs print the same thing, and differ in what the next change costs.
 
@@ -66,16 +73,6 @@ states of a traffic light, and whose operations keep coming, should use a sealed
 union. A program whose operations are fixed and whose kinds keep coming, the
 notifiers of the alarm, the weapons of the game, plugins written by others,
 should use a hierarchy.
-
-\subsection{Records in unions}
-
-A union of records, as the tokens of Listing~\ref{lst:custom:tokens}, is the
-lightest form of all: no allocation, values copied, compared by content, and
-taken apart by \token{match}. It suits data that is not recursive, and that has
-no identity, which covers more cases than one might think: a message, an event,
-a command, a result. Many programs are best written as a few sealed unions of
-immutable records, and functions that match on them, with classes kept for the
-few things that have an identity and change over time.
 
 \tipbox{A sealed union of records, immutable, and functions that match on it:
   start there. Move to classes when a value needs an identity, and to a

@@ -1,6 +1,6 @@
 \ymirsectionbreak%
 \section{Code that works with types it does not know}
-\label{sec:design:polymorphism}
+\label{sec:classes:polymorphism}
 
 An alarm watches a temperature, and warns when it is too high. How it warns, on
 a screen, by mail, by a message on a phone, is a separate question, whose answer
@@ -9,7 +9,7 @@ change for it. The alarm therefore does not know the ways of warning. It knows a
 parent class, \token{Notifier}, with one method, \token{send}, and works with
 any child.
 
-\lstinputlisting[style=coloredverbatim, caption={An alarm and its notifiers, \textit{examples/design/alarm.yr}}, label=lst:design:alarm]{examples/design/alarm.yr}
+\lstinputlisting[style=coloredverbatim, caption={An alarm and its notifiers, \textit{examples/classes/alarm.yr}}, label=lst:classes:alarm]{examples/classes/alarm.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 [screen] too hot: 34
