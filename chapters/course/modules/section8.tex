@@ -3,6 +3,16 @@
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
 \exercise{1}
+A program has four modules. Its root, \textit{main.yr}, uses \token{geometry}
+and \token{units}. \token{geometry} uses \token{units} too, and keeps a part of
+its work in a module \token{circle}, which no other module needs. Write the
+\token{mod} declarations of the program, and say which file holds each one.
+Give the layout of the directory \textit{src}, and the full name of each
+module. \token{circle} needs the private function \token{square} of
+\token{geometry}: can it call it? Can \token{main} call a public function of
+\token{circle}?
+
+\exercise{2}
 The calendar of Listing~\ref{lst:functions:calendar} is to become a module,
 \token{dates}, that other programs can use. Its functions are
 \token{isLeapYear}, the two \token{daysIn}, \token{monthName},
@@ -10,7 +20,7 @@ The calendar of Listing~\ref{lst:functions:calendar} is to become a module,
 \token{askNumber}. Which of them should be public, which private, and which
 should not be in the module at all?
 
-\exercise{2}
+\exercise{3}
 The following program should print the area of two circles and of a square. It
 contains three errors. Find them, correct them, and compile the program to test
 your corrections.
@@ -35,28 +45,28 @@ fn main() {
 }
 \end{lstlisting}
 
-\exercise{3}
-Write unit tests for the function \token{gcd} of Exercise~7 of
-Chapter~\ref{chap:functions}: two numbers with a common divisor, two coprime
-numbers, and 0 as either argument. Then add a test with one negative argument.
-What does \token{gcd(12, -18)} return? The greatest common divisor is never
-negative: correct the function, so that all the tests pass.
-
 \exercise{4}
-Write a module \token{stats} with three public functions, \token{mean},
-\token{minimum} and \token{maximum}, that take a slice of \token{i32}. A slice
-with no element has no mean, no minimum and no maximum: what should the
-functions return? Write their tests first, for the empty slice, a slice of one
-element, and a slice of several, then the functions.
+Run \textit{gyllir doc} in the project of Section~\ref{sec:modules:roman}.
+Which pages does it write, and why does none of them document
+\token{toRoman}? Give two ways of documenting the module \token{numerals}, and
+say which of its functions each one shows.
 
 \exercise{5}
+Bob, who works with Alice, clones the repository of the program
+\textit{forecast} of Section~\ref{sec:modules:gyllir}, and runs
+\textit{gyllir run}. Which version of the library \textit{thermo} does his
+build use, and where does it come from? Alice then fixes a mistake in
+\textit{/home/alice/thermo}. Her next build of \textit{forecast} has the fix,
+Bob's does not: why? What must Alice do, and then Bob, so that his build has it?
+
+\exercise{6}
 The function \token{fibonacci} of Exercise~6 of Chapter~\ref{chap:functions}
 calls itself twice for each number above 1. Use a mutable global variable to
 count the calls it makes, and print how many it takes to compute
 \token{fibonacci(10)}, \token{fibonacci(20)} and \token{fibonacci(30)}. What
 does it tell about the function?
 
-\exercise{6}
+\exercise{7}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -78,12 +88,40 @@ fn main() {
 }
 \end{lstlisting}
 
-\exercise{7}
+What does it print once both \token{lazy} are replaced by \token{def}? Back
+to \token{lazy}, what happens if the value of \token{B} becomes
+\token{announce("B", A - 1)}?
+
+\exercise{8}
+Write unit tests for the function \token{gcd} of Exercise~7 of
+Chapter~\ref{chap:functions}, in a Gyllir project: two numbers with a common
+divisor, two coprime numbers, and 0 as either argument. Then add a test with
+one negative argument, and run it alone. What does \token{gcd(12, -18)}
+return? The greatest common divisor is never negative: correct the function, so
+that all the tests pass.
+
+\exercise{9}
+Write a module \token{stats} with three public functions, \token{mean},
+\token{minimum} and \token{maximum}, that take a slice of \token{i32}. A slice
+with no element has no mean, no minimum and no maximum: what should the
+functions return? Write their tests first, for the empty slice, a slice of one
+element, and a slice of several, then the functions. Last, add a function
+\token{summarize}, which returns the three results at once, in a tuple. Give the
+type of that tuple a name.
+
+\exercise{10}
 Add a function \token{addRoman(a: [c8], b: [c8])-> [c8]?} to the module
 \token{numerals} of Section~\ref{sec:modules:roman}. It returns the numeral of
 the sum of two numerals, and nothing if one of them is not a numeral, or if the
 sum is larger than 3999. Write its tests first, in the directory \textit{test}
 of the project.
+
+\exercise{11}
+The module \token{numerals} of Section~\ref{sec:modules:roman} does two jobs,
+writing and reading. Split it into two children, \token{numerals::writing} and
+\token{numerals::reading}, each in a file of its own, without changing
+\textit{main.yr} nor the tests of the directory \textit{test}. What becomes of
+the name of the test of \token{value}?
 
 \vfill%
 \pagebreak
@@ -93,6 +131,30 @@ of the project.
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
 \exercise{1}
+\token{geometry} and \token{units} serve \token{main}, and could serve any other
+module: they are siblings of \textit{main.yr}, declared with a dot.
+\token{circle} is a part of \token{geometry}: it is its child, declared with two
+colons, and its file is in the directory named after its parent.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+src/
+  main.yr        @+\textit{mod .geometry; mod .units;}@+
+  units.yr
+  geometry.yr    @+\textit{mod ::circle;}@+
+  geometry/
+    circle.yr
+\end{lstlisting}
+
+The modules are \token{main}, \token{units}, \token{geometry}, and
+\token{geometry::circle}. \token{geometry} calls the functions of
+\token{units} by their full names, or after a \token{use units;} of its own,
+since a file does not inherit the \token{use} of another. \token{circle} calls \token{square} by its short name: a child sees the
+private functions of its parent, and needs neither a \token{use} nor a
+\token{pub}. \token{main} cannot call a function of \token{circle}, which is
+private to \token{geometry}, public functions included: the call is refused
+with E4223, until \textit{geometry.yr} writes \token{pub mod ::circle;}.
+
+\exercise{2}
 \token{askNumber} reads the keyboard, which a module of dates has no reason to
 do: it stays in the program, with \token{main}. \token{printDay} only serves
 the two \token{printCalendar}, and stays private, so that the way a day is
@@ -100,13 +162,15 @@ printed can change. The others are what a program using dates would want:
 whether a year is a leap year, how many days a month or a year has, the name of
 a month, the day of the week of a date, and the two calendars. They are public.
 
-\exercise{2}
+\exercise{3}
 \token{square} is private to \token{shapes}, so \token{main} cannot call it:
 it becomes public. \token{circleArea} is called by its short name, which needs
-a \token{use shapes;}. Last, nothing uses \token{std::rand}, and its
-\token{use} is refused; the compiler reports it once the other two are fixed.
+a \token{use shapes;}. Last, nothing uses \token{std::rand}: the compiler
+reports it once the other two are fixed, with a warning. A debug build still
+runs the program, but a release build refuses it, and the line is better
+removed.
 
-\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
+\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 3]
 use std::io;
 
 mod shapes {
@@ -132,44 +196,36 @@ fn main() {
 3.14159
 \end{lstlisting}
 
-\exercise{3}
-\token{gcd(12, -18)} returns -6: the remainder of a division keeps the sign of
-the number divided, and the sign travels down to the last call. The last call
-returns the absolute value of \token{a}, which removes it.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/modules/solutions/gcd.yr}}]{examples/modules/solutions/gcd.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc -funittest gcd.yr -o gcd-tests
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./gcd-tests
-@+\textit{(4 lines of progress)}@+
-4 tests: 4 passed, 0 failed in 98@+\ensuremath{\mu}@+s
-\end{lstlisting}
-
 \exercise{4}
-Each function returns an option, which has no value for the empty slice. A
-caller then has to decide what to do without a mean, as \token{main} does with
-\token{??}. The tests are in the module, as are the functions. A slice of one
-element is the smallest that has a mean, and is worth a test of its own: the
-minimum and the maximum are then the same element. Since a file is a module
-named after it, the file is not named \textit{stats.yr}: the module
-\token{stats} would then be inside a module \token{stats}, and
-\token{use stats;} would name the outer one.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/modules/solutions/summary.yr}}]{examples/modules/solutions/summary.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-mean 13.6
-from 9 to 18
-\end{lstlisting}
-
-The test \token{several\_values} writes \token{(-2)?} with parentheses:
-\token{-2?} would apply the \token{?} to 2, before the minus sign.
+\textit{gyllir doc} writes the page of \token{main}, and no other. The program
+declares \token{mod .numerals;}, a private module: the documentation shows what
+a project offers to others, and the program offers nothing, not even
+\token{main}, which has no public function. The option \token{--private}
+documents every module, and every function: the page of \token{numerals} then
+shows \token{toRoman}, \token{fromRoman}, and \token{value}. Declaring the
+module \token{pub mod .numerals;} gives it a page without the option, with its
+two public functions only. The first suits the authors of a program, who want
+to read everything; the second suits a library, whose users read only what
+they can call.
 
 \exercise{5}
+The file \textit{gyllir.toml.override} is not in the repository: it is listed
+in the \textit{.gitignore}, and it is Alice's alone. Bob's build reads
+\textit{gyllir.toml} without it, clones the repository of \textit{thermo} that
+the url names, and checks out its highest tag that \token{>=1.0.0} accepts,
+\token{1.0.0}. It writes that version in Bob's \textit{gyllir.lock}.
+
+Alice's fix is only in her directory, which her override links: no tag of the
+repository holds it. She commits it, tags it with a new version,
+\token{1.0.1}, and pushes both. Bob's builds still use \token{1.0.0}, which his
+\textit{gyllir.lock} records: that is its purpose. \textit{gyllir update}
+resolves the dependencies again, and rewrites the lock file with
+\token{1.0.1}.
+
+\exercise{6}
 \token{main} sets the counter back to 0 before each computation.
 
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/modules/solutions/fibonacci\_calls.yr}}]{examples/modules/solutions/fibonacci_calls.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/modules/solutions/fibonacci\_calls.yr}}]{examples/modules/solutions/fibonacci_calls.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 fibonacci(10) = 55 in 177 calls
@@ -183,7 +239,7 @@ again: \token{fibonacci(30)} computes \token{fibonacci(28)} twice, once
 directly and once for \token{fibonacci(29)}, and so on down, as the solution of
 that exercise explained. Its version with a loop makes \token{n} steps.
 
-\exercise{6}
+\exercise{7}
 
 \begin{lstlisting}[style=bashVerb]
 main
@@ -197,7 +253,69 @@ Nothing is built before \token{main} starts. \token{A} is read first, and its
 value needs \token{B + 1}, which builds \token{B} before \token{A} can call
 \token{announce} for itself. On the last line, both are built already.
 
-\exercise{7}
+With \token{def}, nothing is kept, and every use of a name builds its value
+again. Each \token{A} builds a \token{B} for itself, then calls
+\token{announce} for \token{A}; each \token{B} calls \token{announce} once.
+
+\begin{lstlisting}[style=bashVerb]
+main
+building B
+building A
+building B
+11 10
+building B
+building A
+building B
+21
+\end{lstlisting}
+
+With \token{announce("B", A - 1)}, the values of \token{A} and \token{B} read
+each other, and neither can be built first: the compiler refuses the program
+with E4069.
+
+\exercise{8}
+The tests are next to \token{gcd}, in \textit{src/main.yr}, since the function
+is private, and \textit{test/\_\_test\_\_.yr} is empty.
+\token{gcd(12, -18)} returns -6: the remainder of a division keeps the sign of
+the number divided, and the sign travels down to the last call. The last call
+returns the absolute value of \token{a}, which removes it.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/modules/solutions/gcd/src/main.yr}}]{examples/modules/solutions/gcd/src/main.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/gcd$ gyllir test -f '*::negative'
+@+\textit{(the lines of the compilation)}@+
+[100%] 1/1, 0 failed
+1 tests: 1 passed, 0 failed in 52@+\ensuremath{\mu}@+s
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/gcd$ gyllir test
+@+\textit{(the lines of the compilation, and of the progress)}@+
+4 tests: 4 passed, 0 failed in 47@+\ensuremath{\mu}@+s
+\end{lstlisting}
+
+The quotes around the pattern keep the shell from reading the \token{*} itself.
+
+\exercise{9}
+Each function returns an option, which has no value for the empty slice. A
+caller then has to decide what to do without a mean, as \token{main} does with
+its \token{match}. The tests are in the module, as are the functions. A slice
+of one element is the smallest that has a mean, and is worth a test of its own:
+the minimum and the maximum are then the same element. Since a file is a module
+named after it, the file is not named \textit{stats.yr}: the module
+\token{stats} would then be inside a module \token{stats}, and
+\token{use stats;} would name the outer one.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/modules/solutions/summary.yr}}]{examples/modules/solutions/summary.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+mean 13.6, from 9 to 18
+\end{lstlisting}
+
+The test \token{several\_values} writes \token{(-2)?} with parentheses:
+\token{-2?} would apply the \token{?} to 2, before the minus sign. The name
+\token{Summary} is declared \token{pub}, as the function that returns it, so
+that the users of the module can write it too.
+
+\exercise{10}
 A \token{match} on the pair of the two options handles every case at once:
 both are numerals whose sum fits, or not.
 
@@ -214,4 +332,23 @@ pub fn addRoman(a: [c8], b: [c8])-> [c8]? {
 The tests check sums that the rule of subtraction affects, the largest sum
 allowed, and the three cases of refusal.
 
-\lstinputlisting[style=coloredverbatim, firstline=26, caption={Solution for exercise 7, the new tests of \textit{examples/modules/solutions/roman\_add/test/\_\_test\_\_.yr}}]{examples/modules/solutions/roman_add/test/__test__.yr}
+\lstinputlisting[style=coloredverbatim, firstline=26, caption={Solution for exercise 10, the new tests of \textit{examples/modules/solutions/roman\_add/test/\_\_test\_\_.yr}}]{examples/modules/solutions/roman_add/test/__test__.yr}
+
+\exercise{11}
+The two children are declared in \textit{numerals.yr}, with two colons, so
+their files are \textit{numerals/writing.yr} and \textit{numerals/reading.yr}.
+The table and \token{toRoman} go to the first, and \token{fromRoman},
+\token{value} and its test to the second. The two children are private, and
+\token{numerals} keeps its interface with two \token{pub use}: \textit{main.yr}
+and the tests still call \token{toRoman} and \token{fromRoman} after a
+\token{use numerals;}.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 11, \textit{examples/modules/solutions/roman\_split/src/numerals.yr}}]{examples/modules/solutions/roman_split/src/numerals.yr}
+
+\textit{numerals/writing.yr} starts with \token{in writing;}, and
+\textit{numerals/reading.yr} with \token{in reading;}; the rest is the code of
+Listing~\ref{lst:modules:numerals}, unchanged. \token{fromRoman} calls
+\token{toRoman} without a \token{use}: a child sees what its parent declares,
+and the name that \token{numerals} exports is one of them. The test of
+\token{value} follows the function, and is now named
+\token{numerals::reading::letters}.

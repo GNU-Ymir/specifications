@@ -1,0 +1,8 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+compiler = "gyc"
+description = "Computes the greatest common divisor of two numbers"
+libraries = []
+license = "proprietary"
+name = "gcd"
+type = "executable"
+version = "0.1.0"

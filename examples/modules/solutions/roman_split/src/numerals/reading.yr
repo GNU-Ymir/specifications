@@ -1,0 +1,46 @@
+in reading;
+
+/**
+ * Read a number written in roman numerals.
+ *
+ * @params:
+ *    - text: the roman numeral, in capital letters
+ * @returns: its value, nothing if text is not a roman numeral
+ */
+pub fn fromRoman(text: [c8])-> i32? {
+  let mut total = 0;
+  for i in 0us .. text.len {
+    let current = value(text[i]);
+    if current == 0 {
+      return none;
+    }
+    let next = if i + 1us < text.len { value(text[i + 1us]) } else { 0 };
+    if current < next {
+      total -= current;
+    } else {
+      total += current;
+    }
+  }
+  if total == 0 || toRoman(total) != text {
+    return none;
+  }
+  total?
+}
+
+fn value(letter: c8)-> i32 {
+  match letter {
+    'I' => 1
+    'V' => 5
+    'X' => 10
+    'L' => 50
+    'C' => 100
+    'D' => 500
+    'M' => 1000
+    _ => 0
+  }
+}
+
+__test letters {
+  assert(value('X') == 10);
+  assert(value('x') == 0);
+}

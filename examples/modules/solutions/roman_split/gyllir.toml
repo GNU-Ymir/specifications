@@ -1,0 +1,8 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+compiler = "gyc"
+description = "Converts numbers to and from roman numerals"
+libraries = []
+license = "proprietary"
+name = "roman"
+type = "executable"
+version = "0.1.0"
