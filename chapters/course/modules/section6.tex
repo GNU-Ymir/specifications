@@ -79,7 +79,10 @@ check, and in the modules of the directory \textit{test}, whose root is
 use the modules of the program as another module would, through \token{use}.
 They therefore see only their public functions, while a test written inside a
 module sees its private functions too. The tests of \token{isLeap}, a private
-function of \token{main}, can only be written next to it.
+function of \token{main}, are therefore written next to it. \textit{Mocks},
+which a later chapter presents, about where the book reaches compile-time
+evaluation, templates, tags and macros, give a unit test another way to work
+with the private functions of a module.
 
 \textit{gyllir test} needs the root \textit{test/\_\_test\_\_.yr} all the same,
 and \textit{gyllir init} writes one, with an example test. In the leap project,
