@@ -27,7 +27,7 @@ fn main() {
 Five lines say one thing: the new prices are the old ones with the tax. A
 comprehension says it directly.
 
-\begin{lstlisting}[style=coloredverbatim]
+\begin{lstlisting}[style=coloredverbatim, caption=Adding the tax with a comprehension, label=lst:comprehensions:tax]
 use std::io;
 
 fn withTax(prices: [i32])-> [i32] {
@@ -46,6 +46,9 @@ brackets around it all say that the result is a sequence, as the brackets of
 \token{[1, 2, 3]} do. The iterator follows the rules of \token{for}: it can be a
 range, an array, a slice or a map, and a slice can be gone through with its
 indices, \token{for i, p in prices}.
+Figure~\ref{fig:comprehensions:map} follows the four prices through it.
+
+\input{chapters/course/comprehensions/figures/map_elements}
 
 The second version has no variable that changes, and nothing to get wrong: the
 order of the elements, their number and the starting empty slice are all
@@ -57,7 +60,7 @@ The \token{copy} in front of the comprehension plays its usual part
 (Section~\ref{sec:collections:copy}): the result is a slice, whose elements are
 in a block of the heap. Without \token{copy}, a comprehension builds an array,
 kept in the variable itself, whose length must be known when the program is
-compiled.
+compiled. Figure~\ref{fig:mutability:array_slice} drew the two.
 
 \begin{lstlisting}[style=coloredverbatim]
 use std::io;

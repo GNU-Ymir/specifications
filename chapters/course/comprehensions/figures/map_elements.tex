@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \foreach \p/\r [count=\i from 0] in {12/14, 45/54, 8/9, 30/36} {
+        \node[memcell] (p\i) at (\i * 3.1, 0) {\p};
+        \node[cfstep, font=\ttfamily\scriptsize] (e\i) at (\i * 3.1, -1.4)
+          {\p{} * 120 / 100};
+        \node[memhit] (r\i) at (\i * 3.1, -2.8) {\r};
+        \draw[cfflow] (p\i) -- (e\i);
+        \draw[cfflow] (e\i) -- (r\i);
+      }
+      \node[cflab, anchor=east] at (-1.8, 0) {\token{prices}};
+      \node[cflab, anchor=east] at (-1.8, -1.4) {\token{p * 120 / 100}};
+      \node[cflab, anchor=east, font=\sffamily\footnotesize] at (-1.8, -2.8)
+        {result};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:map} The comprehension of
+    Listing~\ref{lst:comprehensions:tax}. Each price \token{p} gives one element
+    of the result, the value of \token{p * 120 / 100}, so the result has as many
+    elements as \token{prices}, in the same order.}
+\end{figure}
