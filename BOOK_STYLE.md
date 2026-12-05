@@ -213,9 +213,11 @@ no Overflowing — rather than carrying an empty one.
 
 Set once in `special_header.tex`; nothing in `chapters/` should override it.
 
-- **Measure** 15cm on a 21.5cm page, about 85 characters. It was 18.4cm — some
-  110 characters, half again what a reader tracks comfortably, and the reason
-  the body read like a web page.
+- **Body face** XCharter at 11pt; heads and furniture in Heros; code in IBM
+  Plex Mono. Termes, a Times clone, set 95 characters on the 16cm measure and
+  read densely on screen.
+- **Measure** 16cm on a 21.5cm page, about 85 characters in Charter. It was
+  18.4cm, some 110 characters, half again what a reader tracks comfortably.
 - **Paragraphs** are block-style: no indent, elastic space between. The space
   was a rigid 10pt, which gave the page-breaker nothing to work with.
 - **Links** are a dark desaturated blue, not boxed in red. The table of contents

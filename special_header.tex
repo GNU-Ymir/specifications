@@ -15,7 +15,7 @@
 %% The text block used to be 18.4cm wide on a 21.5cm page, i.e. about 110
 %% characters per line -- roughly half again the 65-75 a reader's eye tracks
 %% comfortably, and the reason the body text read like a web page rather than a
-%% book. It is now 16cm, about 90 characters at 11pt Termes, with the classic
+%% book. It is now 16cm, about 85 characters at 11pt Charter, with the classic
 %% 2:3 inner-to-outer margin ratio of a two-sided book (2.2cm and 3.3cm).
 %%
 %% Vertically, a 2:3 top-to-bottom ratio on a 23cm block left 3.7cm under the
@@ -78,8 +78,7 @@ arc=0pt,outer arc=0pt,
 %% NOTE: do *not* load `times' here: it selects the legacy Type1 `ptm' family,
 %% whose 8-bit encoding has no glyph for U+2019 ('), U+2014 (---) or U+2011
 %% (non-breaking hyphen), all of which occur in the prose. Under lualatex the
-%% Unicode-complete Times clone (TeX Gyre Termes) is selected via fontspec
-%% below instead.
+%% body face is selected via fontspec below instead.
 
 %% Home-directory tilde in shell prompts. Must be the ASCII tilde: the mono
 %% font used for listings has no glyph for U+02F7 (\texttildelow).
@@ -87,8 +86,9 @@ arc=0pt,outer arc=0pt,
 
 \usepackage{fontspec}
 
-%% Times-compatible metrics, but with full Unicode coverage.
-\setmainfont{TeX Gyre Termes}
+%% Body: Charter, drawn for legibility at small sizes and low resolution. Its
+%% larger x-height and wider set suit a screen better than a Times clone did.
+\setmainfont{XCharter}
 \setsansfont{TeX Gyre Heros}
 
 %% Code: a monospace face with a true italic and a visible bold, scaled to the
@@ -783,8 +783,8 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.6\baselineskip plus 3pt minus 2pt}
 
-%% Termes, like the Times it clones, is a narrow face with tight default
-%% leading; opening it slightly is what makes a long paragraph readable.
+%% The default leading is tight for an 85-character line; opening it slightly
+%% is what makes a long paragraph readable.
 \linespread{1.06}
 
 \widowpenalty=10000
@@ -817,7 +817,7 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
 %% ---------------------------------------------------------------------------
 %% Part, chapter and section heads.
 %%
-%% The body is Termes (a Times clone) and the furniture -- figure labels,
+%% The body is Charter and the furniture -- figure labels,
 %% listing badges, captions -- is Heros (a Helvetica clone). The heads join the
 %% furniture rather than the body: sans-serif heads over a seriffed text block
 %% is the standard technical-book pairing, and it makes a head unmistakably a

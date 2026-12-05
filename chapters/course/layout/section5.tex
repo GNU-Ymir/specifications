@@ -44,8 +44,8 @@ no block, and its type is a plain \token{fn}, an address alone.
 
 \subsection{A lazy value}
 
-A lazy value is a closure and room for its result. The declaration
-\token{let lazy x = lazy expensive(k);} becomes:
+A lazy value is a closure and room for its result. The following
+declaration, \token{let lazy x = lazy expensive(k);}, becomes:
 
 \begin{lstlisting}[style=lyilVerb]
     YI_1 = (k(#1));

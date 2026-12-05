@@ -179,8 +179,9 @@ fn sorted(values: [i32])-> [i32] {
 }
 \end{lstlisting}
 
-\token{sorted} never changes its argument, but every call copies it, including
-\token{scores = sorted(scores);}, which throws the old elements away at once.
+\token{sorted} never changes its argument, but every call copies it. Even
+\token{scores = sorted(scores);} makes a copy, and throws the old elements away
+at once.
 The caller of \token{sorted} cannot avoid the copy, whereas the caller of
 \token{sort} makes one only when it needs one. A function that changes
 elements is therefore best written in place, with a \token{dmut} parameter, and
