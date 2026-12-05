@@ -1,0 +1,42 @@
+\ymirsectionbreak%
+\section{A cursor that gives back what it took}
+\label{sec:entities:logbook}
+
+A \token{for} loop over a type of the program goes through a \textit{cursor},
+the value that \token{begin} returns (Section~\ref{sec:operators:iteration}).
+A loop may take something when it starts, that it must give back when it stops:
+a lock, a file, a count of readers. The loop may stop at its end, or earlier, on
+a \token{break}, a \token{return} or an exception. The cursor is the place to
+give it back, since it lives exactly as long as the loop, and an entity cursor
+can, in its destructor.
+
+\lstinputlisting[style=coloredverbatim, caption={A cursor that gives back what it took, \textit{examples/entities/logbook.yr}}, label=lst:entities:logbook]{examples/entities/logbook.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+boot
+login
+cannot add logout while it is read
+[boot, login, crash, reboot]
+\end{lstlisting}
+
+A logbook refuses new entries while a loop goes through it, line~10, so that a
+loop never sees it change. It counts its readers: \token{begin}, line~17, adds
+one, and the destructor of the cursor, line~57, takes it back. The loop of
+line~67 stops at \token{login} with a \token{break}, line~71, and its cursor is
+destroyed on the way out: the count is back to zero, and the entry of line~74 is
+accepted. The comprehension of line~75 has a cursor of its own, destroyed when
+it ends.
+
+\subsection{An entity that refers to an object}
+
+The cursor holds the logbook in a field, line~36, as a \token{dmut \&Logbook}:
+not the logbook itself, which is an object shared with \token{main}, but its
+address. An entity may hold objects, as it may hold integers or slices; what it
+cannot be is held by one (Section~\ref{sec:entities:limits}). The logbook is
+not destroyed with the cursor, only told, through \token{release}, that one
+reader fewer is reading it.
+
+With \token{Reader} declared as a class, the destructor would run when the
+collector reclaims the cursor, long after the loop, or never, and the logbook
+would also refuse \token{reboot}. With a cursor written as a record, nothing
+would take the count back at all.

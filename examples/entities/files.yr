@@ -1,0 +1,40 @@
+use std::{io, fs};
+
+entity TextFile {
+  let mut _file: File;
+  let _name: [c8];
+
+  pub self(name: [c8])
+    with _file = File::open(Path(name)), _name = name
+    throws FsError
+  {
+    println("(", name, " opened)");
+  }
+
+  pub fn text(mut self)-> [c8]
+    throws FsError
+  {
+    self._file:.readAll()
+  }
+
+  __dtor(mut self) {
+    println("(", self._name, " closing)");
+  }
+}
+
+fn size(name: [c8])-> usize
+  throws FsError
+{
+  let mut file = TextFile(name);
+  file:.text().len
+}
+
+fn main() {
+  for name in ["scores.txt", "missing.txt"] {
+    {
+      println(name, ": ", size(name), " characters");
+    } catch {
+      _: &FsError => println(name, ": cannot be read");
+    }
+  }
+}

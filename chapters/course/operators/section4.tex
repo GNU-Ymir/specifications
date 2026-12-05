@@ -82,43 +82,10 @@ reads \tokennolst{discarding the constant property is prohibited}. Since
 \token{begin} takes \token{mut self}, every loop over the team gives it with
 \token{alias}, even the loop of line~66, which only reads the players.
 
-\subsection{Giving something back when the loop stops}
-
-A loop may take something when it starts, that it must give back when it
-stops: a lock, a file, a count of readers. The loop may stop at its end, or
-earlier, on a \token{break} or a \token{return}. The cursor is the place to
-give it back, since it lives exactly as long as the loop. Neither a record nor
-a class can run code when it disappears, but an \textit{entity} can.
-
-An entity is declared as a record, with the keyword \token{entity}, and may
-declare a \textit{destructor}, a method named \token{\_\_dtor} that takes
-\token{mut self}. The destructor runs when the value disappears, at the end of
-the block that holds it, whichever way the block ends.
-
-\lstinputlisting[style=coloredverbatim, caption={A cursor that gives back what it took, \textit{examples/operators/logbook.yr}}, label=lst:operators:logbook]{examples/operators/logbook.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-boot
-login
-cannot add logout while it is read
-[boot, login, crash, reboot]
-\end{lstlisting}
-
-A logbook refuses new entries while a loop goes through it, line~10, so that a
-loop never sees it change. It counts its readers: \token{begin},
-line~17, adds one, and the destructor of the cursor, line~57, takes it back.
-The loop of line~67 stops at \token{login} with a \token{break}, line~71, and
-its cursor is destroyed on the way out: the count is back to zero, and the entry
-of line~74 is accepted. The comprehension of line~75 has a cursor of its own,
-destroyed when it ends.
-
-A class may declare a destructor too, but the garbage collector runs it when it
-reclaims the object, long after the loop, or never. With \token{Reader} declared
-as a class, the logbook above also refuses \token{reboot}. A record declares no
-destructor at all. An exception that leaves the loop destroys the cursor as
-well (Chapter~\ref{chap:exceptions}).
+\subsection{Shorter cursors}
 
 Chapter~\ref{chap:generators} shows a much shorter way to write a cursor, a
-function that \textit{yields} the elements one after the other. Such a function
-cannot hold a value that has a destructor, so a loop that must give something
-back keeps the cursor of this section.
+function that \textit{yields} the elements one after the other. A cursor can
+also give back, when the loop stops, what it took when the loop started, which
+the cursors of this section cannot do yet: Section~\ref{sec:entities:logbook}
+shows how.

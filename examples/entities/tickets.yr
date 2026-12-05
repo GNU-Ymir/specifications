@@ -1,0 +1,44 @@
+use std::io;
+
+entity Ticket {
+  let _number: i32;
+
+  pub self()
+    with _number = 0
+  {}
+
+  pub self(number: i32)
+    with _number = number
+  {
+    println("ticket ", number, " taken");
+  }
+
+  pub fn number(self)-> i32 {
+    self._number
+  }
+
+  __dtor(mut self) {
+    if self._number != 0 {
+      println("ticket ", self._number, " given back");
+    }
+  }
+}
+
+fn serve(ticket: Ticket) {
+  println("serving ticket ", ticket.number());
+}
+
+fn take(number: i32)-> Ticket {
+  let mut ticket = Ticket(number);
+  move ticket
+}
+
+fn main() {
+  let mut mine = take(17);
+  let mut yours = move mine;
+  println("mine: ", mine.number(), ", yours: ", yours.number());
+  serve(move yours);
+  println("yours after serving: ", yours.number());
+  let next = move (18) mine;
+  println("mine: ", mine.number(), ", next: ", next.number());
+}

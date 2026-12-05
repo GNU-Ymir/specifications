@@ -1,0 +1,54 @@
+use std::io;
+
+lazy mut depth = 0;
+
+fn indent() {
+  for _ in 0 .. depth {
+    print("  ");
+  }
+}
+
+entity Section {
+  let _name: [c8];
+
+  pub self(name: [c8])
+    with _name = name
+  {
+    indent();
+    println("begin ", name);
+    depth += 1;
+  }
+
+  __dtor(mut self) {
+    depth -= 1;
+    indent();
+    println("end ", self._name);
+  }
+}
+
+fn check(n: i32)
+  throws AssertError
+{
+  let _s_ = Section("check " ~ (if n < 0 { "negative" } else { "positive" }));
+  assert(n >= 0, "negative number");
+  indent();
+  println("ok");
+}
+
+fn main() {
+  let _all_ = Section("main");
+  {
+    let _a_ = Section("first");
+    let _b_ = Section("second");
+  }
+  for n in [3, -1] {
+    {
+      check(n);
+    } catch {
+      _: &AssertError => {
+        indent();
+        println("refused ", n);
+      }
+    }
+  }
+}

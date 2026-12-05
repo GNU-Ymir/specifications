@@ -1,0 +1,45 @@
+\ymirsectionbreak%
+\section{Files that close themselves}
+\label{sec:entities:files}
+
+The file of Section~\ref{sec:exceptions:scores} was closed by an \token{exit}
+guard, which also said so. The guard was not needed to close it: \token{File},
+in \token{std::fs}, is an entity, whose destructor closes the file. A file a
+function opens is closed when the variable that holds it disappears, at the end
+of the function, or when an exception leaves it. The guard only closed it a
+little earlier.
+
+An entity can hold another entity in a field. The next program wraps a
+\token{File} in an entity of its own, \token{TextFile}, which reads the whole
+text of the file, and says when it is opened and when it closes.
+
+\lstinputlisting[style=coloredverbatim, caption={A file that closes itself, \textit{examples/entities/files.yr}}, label=lst:entities:files]{examples/entities/files.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+(scores.txt opened)
+(scores.txt closing)
+scores.txt: 49 characters
+missing.txt: cannot be read
+\end{lstlisting}
+
+\token{size}, line~25, opens the file, reads its text and returns its length.
+It closes nothing: \token{file} disappears when \token{size} returns, and the
+file closes then, before \token{main} prints the length. When an entity
+disappears, its destructor runs first, line~20, and the entities of its fields
+are destroyed after it, here the \token{File} of line~4, whose destructor
+closes the file. A destructor can therefore still use its fields, which are
+all there until it returns.
+
+\subsection{A constructor that throws}
+
+\textit{missing.txt} does not exist. \token{File::open}, on line~8, throws an
+\token{FsError}, so the constructor of \token{TextFile} throws it too, as its
+\token{throws} says, line~9, and \token{main} catches it. No line says that the
+file is closing: a value whose constructor did not finish was never built, and
+its destructor never runs. The rule is the one that makes entities safe to use.
+Whatever was built is destroyed exactly once, and nothing that was not built is
+ever destroyed.
+
+\tipbox{When a resource is used in one block, a scope guard is enough. When it
+  is kept in a value, returned or passed along, make the value an entity, and
+  let its destructor give the resource back.}

@@ -1,0 +1,41 @@
+use std::io;
+
+class Door {
+  pub let mut locked: bool = false;
+
+  pub self() {}
+}
+
+entity Lock {
+  let dmut _door: &Door;
+
+  pub self(dmut door: &Door)
+    with _door = alias door
+  {
+    door.locked = true;
+  }
+
+  __dtor(mut self) {
+    self._door.locked = false;
+  }
+}
+
+fn repair(dmut door: &Door, broken: bool)
+  throws AssertError
+{
+  let _lock_ = Lock(alias door);
+  println("repairing, locked: ", door.locked);
+  assert(!broken, "cannot be repaired");
+}
+
+fn main() {
+  let dmut door = copy Door();
+  for broken in [false, true] {
+    {
+      repair(alias door, broken);
+    } catch {
+      _: &AssertError => println("failed");
+    }
+    println("locked: ", door.locked);
+  }
+}

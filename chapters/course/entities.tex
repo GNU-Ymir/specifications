@@ -1,0 +1,27 @@
+\chapter{Resources and entities}
+\label{chap:entities}
+
+Some things a program takes must be given back: a file it opened, a lock it
+holds, a place in a queue, a count of the readers of a logbook. The
+\textit{scope guards} of Chapter~\ref{chap:exceptions} give them back when a
+block ends, however it ends. A guard belongs to a block, though, and a resource
+does not always stay in the block that took it: it is returned by a function,
+kept in a field, handed from one part of the program to another. What must be
+given back is then not tied to a block, but to a value.
+
+This chapter presents the \textit{entity}, a value that runs code of its own,
+its \textit{destructor}, at the moment it disappears. It shows when that moment
+comes, and why a class cannot offer the same. An entity has a single owner,
+so it is never copied, only \textit{moved} from one variable to another, and the
+chapter shows how a move works, what it leaves behind, and what an entity
+therefore cannot be part of. It ends with a cursor that gives back what it took
+whichever way its loop stops.
+
+\minitoc%
+
+\input{chapters/course/entities/section1}
+\input{chapters/course/entities/section2}
+\input{chapters/course/entities/section3}
+\input{chapters/course/entities/section4}
+\input{chapters/course/entities/section5}
+\input{chapters/course/entities/section6}

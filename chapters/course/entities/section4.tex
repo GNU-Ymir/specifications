@@ -1,0 +1,46 @@
+\ymirsectionbreak%
+\section{What an entity cannot be part of}
+\label{sec:entities:limits}
+
+A single owner leaves no room for the places where a value is copied or
+shared. A slice of tickets would be shared by every variable that names it, and
+copied by \token{copy}; a tuple of tickets would be copied by an assignment. The
+compiler therefore refuses an entity in an array, a slice or a tuple.
+
+\begin{lstlisting}[style=coloredverbatimError]
+entity Ticket {
+  let _number: i32;
+
+  pub self(number: i32)
+    with _number = number
+  {}
+
+  pub fn number(self)-> i32 {
+    self._number
+  }
+}
+
+fn main() {
+  let queue = [Ticket(1), Ticket(2)]; // error
+  println(queue[0us].number());
+}
+\end{lstlisting}
+
+The message is \errmsg{E4029}{movable type \errhole{} cannot be embedded within
+  another type}. A class cannot hold an entity in a field either: an object is
+shared, and its fields with it. The note under the same error says what can:
+\textit{only an entity type can contain another entity type}, as
+\token{TextFile} holds its \token{File}.
+
+The standard library says the same of its files: they cannot be kept in a
+slice, which is meant to prevent files left open by mistake. A program that
+handles many resources keeps many entities, each in a variable or a field of
+another entity, or keeps in a collection something that describes the resource,
+such as the name of a file, and opens it when it needs it.
+
+A generator, a function that \textit{yields} the elements of a sequence
+(Chapter~\ref{chap:generators}), cannot hold an entity either. Its variables
+live on between two elements, for as long as its caller goes on asking for
+them, and a variable of an entity there is refused with \errmsg{E4297}{a
+  generator or an async cannot hold a value of type \errhole{}, which has a
+  destructor}.

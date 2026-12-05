@@ -1,0 +1,142 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does the following program print? Work it out by hand, then check your
+answer by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+entity Echo {
+  let _word: [c8];
+
+  pub self()
+    with _word = ""
+  {}
+
+  pub self(word: [c8])
+    with _word = word
+  {}
+
+  __dtor(mut self) {
+    if self._word != "" {
+      println(self._word);
+    }
+  }
+}
+
+fn main() {
+  let mut a = Echo("one");
+  {
+    let _b_ = Echo("two");
+    let _c_ = move a;
+    println("three");
+  }
+  let _d_ = Echo("four");
+  println("five");
+}
+\end{lstlisting}
+
+\exercise{2}
+A \token{Door} is a class with a public field \token{locked}. Write an entity
+\token{Lock}, whose constructor takes a door and locks it, and whose destructor
+unlocks it. Then write a function \token{repair} that locks the door while it
+works, and fails with an assertion when the door is broken. Check that the door
+is unlocked after a repair, whether it succeeded or not.
+
+\exercise{3}
+A program must keep the tickets of the people waiting in a queue, in the order
+they arrived. Why can it not keep them in a slice of \token{Ticket}
+(Listing~\ref{lst:entities:tickets})? What could it keep instead?
+
+\exercise{4}
+\token{TextFile}, in Listing~\ref{lst:entities:files}, cannot be moved. Why?
+Can a function \token{fn open(name: [c8])-> TextFile} still return an open
+file? Write it.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+
+\begin{lstlisting}[style=bashVerb]
+three
+one
+two
+five
+four
+\end{lstlisting}
+
+\token{move a} gives the word \textit{one} to \token{\_c\_}, and resets
+\token{a} with the constructor without argument, whose empty word the destructor
+does not print. The block ends after \textit{three}, and destroys its variables
+in the reverse order of their declaration: \token{\_c\_}, which prints
+\textit{one}, then \token{\_b\_}. At the end of \token{main}, \token{\_d\_} prints
+\textit{four}, and \token{a} prints nothing.
+
+\exercise{2}
+\token{repair} holds the lock in a variable named between underscores, which
+it never reads: the lock only has to exist until \token{repair} ends. When the
+assertion throws, the lock is destroyed on the way out, and the door is
+unlocked before \token{main} catches the exception.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/entities/solutions/lock.yr}}]{examples/entities/solutions/lock.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+repairing, locked: true
+locked: false
+repairing, locked: true
+failed
+locked: false
+\end{lstlisting}
+
+\exercise{3}
+A slice is shared by every variable that names it, and copied by \token{copy}:
+a ticket in it would have several owners, so the compiler refuses it, with
+E4029. The queue can keep the numbers of the tickets, a slice of \token{i32},
+and the program builds a \token{Ticket} only when someone is served, in a
+variable that gives it back when the service ends.
+
+\exercise{4}
+A move resets the variable it moves from with a constructor that takes no
+argument, and \token{TextFile} has none: its only constructor opens a file. A
+function can still return one, if it returns the value as it builds it, without
+keeping it in a variable first: nothing then needs to be reset.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, fs};
+
+entity TextFile {
+  let mut _file: File;
+
+  pub self(name: [c8])
+    with _file = File::open(Path(name))
+    throws FsError
+  {}
+
+  pub fn text(mut self)-> [c8]
+    throws FsError
+  {
+    self._file:.readAll()
+  }
+}
+
+fn open(name: [c8])-> TextFile
+  throws FsError
+{
+  TextFile(name)
+}
+
+fn main()
+  throws FsError
+{
+  let mut file = open("scores.txt");
+  println(file:.text().len);
+}
+\end{lstlisting}

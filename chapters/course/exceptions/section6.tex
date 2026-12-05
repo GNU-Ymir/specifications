@@ -63,7 +63,9 @@ A file that a program opens must be closed, to give it back to the system.
 \token{readFile} closes it in an \token{exit} guard, line~48: whether
 \token{readAll} returns the text or throws, the file is closed, and the guard
 says so. The message comes first in the output, since the file is read and
-closed before any line is parsed.
+closed before any line is parsed. A \token{File} also closes itself when its
+variable disappears, as Section~\ref{sec:entities:files} shows: the guard closes
+it at a moment the program chooses, and says so.
 
 \subsection{Taking a line apart}
 

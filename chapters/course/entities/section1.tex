@@ -1,0 +1,71 @@
+\section{Values that clean up after themselves}
+\label{sec:entities:destructors}
+
+An \textit{entity} is declared as a record is, with the keyword \token{entity},
+and may declare a \textit{destructor}: a method named \token{\_\_dtor}, which
+takes \token{mut self} and returns nothing. The destructor runs when the value
+disappears: at the end of the block that holds it, whichever way the block
+ends. The next program logs the sections it goes through, each indented under
+the section that contains it. A section begins when an entity is built, and
+ends when it disappears.
+
+\lstinputlisting[style=coloredverbatim, caption={Sections of a log, \textit{examples/entities/sections.yr}}, label=lst:entities:sections]{examples/entities/sections.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+begin main
+  begin first
+    begin second
+    end second
+  end first
+  begin check positive
+    ok
+  end check positive
+  begin check negative
+  end check negative
+  refused -1
+end main
+\end{lstlisting}
+
+The constructor of \token{Section}, line~14, prints the beginning of the
+section and indents what follows, through the global variable \token{depth}
+(Section~\ref{sec:modules:globals}). The destructor, line~22, takes the indent
+back and prints the end. No line of \token{main} ever ends a section: each
+\token{Section} ends by itself, when its variable disappears. The variables are
+named between underscores, \token{\_a\_}, so that the compiler does not ask for
+them to be read (Section~\ref{sec:functions:parameters}): their whole purpose is
+to exist until the end of their block.
+
+\subsection{When a destructor runs}
+
+The block of lines 40 to 43 declares two sections, and ends. Its variables
+disappear in the reverse order of their declaration: \token{\_b\_} first, then
+\token{\_a\_}. The section begun last ends first, which is what makes the
+sections nest. The last line of the output comes from \token{\_all\_}, the
+first variable of \token{main}, destroyed when \token{main} returns.
+
+\token{check}, line~29, begins a section, then asserts that its argument is not
+negative. For -1, the assertion throws, and the exception leaves
+\token{check} before \token{ok} is printed. The section still ends, and before
+\token{main} catches the exception: \textit{end check negative} comes before
+\textit{refused -1}. A variable that disappears because an exception leaves its
+block is destroyed as it would be at the normal end of the block, exactly as a
+scope guard runs (Section~\ref{sec:exceptions:guards}). So is a variable left by
+a \token{return} or a \token{break}.
+
+\subsection{Why not a class}
+
+A class may declare a destructor too, but it runs at another moment. An object
+is kept in the heap, and its variable holds only its address: when the variable
+disappears, other variables may still refer to the object, and the object lives
+on. It is only when the garbage collector notices that nothing refers to it
+any more that it reclaims the object, and runs its destructor
+(Chapter~\ref{chap:layout} describes the collector). That happens long after, or never, if
+the program ends first. A destructor of a class is fit to give back memory, and
+for nothing that must be given back at a known time. A record has no
+destructor at all: it is copied freely, and a copy that ran the destructor
+would give back what the original still holds.
+
+An entity is neither shared, as an object is, nor copied, as a record is. It has
+a single owner, the variable that holds it, and disappears with it.
+Section~\ref{sec:entities:move} shows what that rule costs, and how a value with
+a single owner can still change hands.
