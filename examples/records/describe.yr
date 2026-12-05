@@ -8,12 +8,9 @@ trait Describe {
   }
 }
 
+@data
 record Coin {
-  pub let value: i32;
-
-  pub self(value: i32)
-    with value = value
-  {}
+  let value: i32;
 
   impl Describe {
     pub over name(self)-> [c8] {
@@ -28,9 +25,21 @@ record Coin {
   }
 }
 
+@data
+record Date {
+  let day: i32;
+  let month: i32;
+
+  impl Describe {
+    pub over name(self)-> [c8] {
+      if self.month == 1 && self.day == 1 { "new year's day" } else { "a date" }
+    }
+  }
+}
+
 impl Describe for bool {
   pub over name(self)-> [c8] {
-    if self { "yes" } else { "no" }
+    if self { "true" } else { "false" }
   }
 }
 
@@ -41,6 +50,8 @@ fn introduce {T impl Describe} (x: T) {
 fn main() {
   let c = Coin(20);
   introduce(c);
+  introduce(Date(1, 1));
+  introduce(Date(14, 7));
   introduce(true);
   println(c, " ", copy [c, Coin(5)]);
 }
