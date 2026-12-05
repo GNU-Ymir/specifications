@@ -190,7 +190,7 @@ value is wrong, means reading them all. The threads of
 Chapter~\ref{chap:concurrency} make it worse, since they all share the same
 global variables (Section~\ref{sec:concurrency:thread_globals}).
 
-\subsection{A name for a value}
+\subsection{Names for values and types}
 
 A value that never changes does not always need a variable. The keyword
 \token{def} gives a name to a value: the compiler replaces each use of the name
@@ -224,7 +224,47 @@ building lazy
 A name suits a value that costs nothing to build, such as a number or a string
 literal, and it can never be changed, since there is no variable to assign. A
 global variable suits a value that is expensive to build, or that must be built
-only once. Section~\ref{sec:global:global_alias_names} describes what else
+only once.
+
+\token{def} names a type too, with \token{:} in place of \token{=}. A tuple or
+a slice that comes back in several signatures gets a name that says what it
+holds.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+def Score: ([c8], i32);
+def Table: [Score];
+
+fn best(table: Table)-> Score {
+  let mut res = table[0];
+  for s in table {
+    if s._1 > res._1 {
+      res = s;
+    }
+  }
+  res
+}
+
+fn main() {
+  let bob: ([c8], i32) = ("Bob", 17);
+  let table: Table = copy [("Alice", 14), bob, ("Carol", 12)];
+  let (name, points) = best(table);
+  println(name, " leads with ", points, " points");
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Bob leads with 17 points
+\end{lstlisting}
+
+\token{Score} is not a new type, but a second name for \token{([c8], i32)}.
+\token{bob}, declared on line~17 with the type written in full, goes into a
+\token{Table} as any \token{Score} does, and line~19 takes the tuple that
+\token{best} returns apart as any other. The name changes nothing for the
+compiler, and much for the reader: the signature of \token{best} says that it
+takes a table of scores, where \token{[([c8], i32)]} only says that it takes a
+slice of pairs. Section~\ref{sec:global:global_alias_names} describes what else
 \token{def} can name.
 
 \tipbox{Keep global variables for values that the whole program shares, and
