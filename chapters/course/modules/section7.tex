@@ -42,7 +42,10 @@ takes one \texttt{M}, leaving 994, then one \texttt{CM}, leaving 94, then one
 
 The table does not change, and the whole module reads it: it is the kind of
 value that Section~\ref{sec:modules:globals} recommends making global. Its
-name is in capitals, as the advice of that section has it.
+name is in capitals, as the advice of that section has it. It is declared with
+\token{lazy} rather than \token{def}: a name would build the array again at
+each use, at each call of \token{toRoman}, where the global variable builds it
+once, at the first call.
 
 \subsection{Reading a number}
 
@@ -64,9 +67,10 @@ works, and nothing outside the module needs it.
 
 \subsection{The tests}
 
-The module tests \token{value} itself, on line~69, since it is private and only
-a test of its own module can reach it. The public functions are tested from the
-directory \textit{test}.
+The module tests \token{value} itself, in the test \token{letters} of
+line~69, since it is private and only a test of its own module can reach it.
+The public functions are tested from the directory \textit{test}, whose root
+reaches the module \token{numerals} through \token{use}, as \token{main} does.
 
 \lstinputlisting[style=coloredverbatim, caption={The tests, \textit{examples/modules/roman/test/\_\_test\_\_.yr}}, label=lst:modules:roman_tests]{examples/modules/roman/test/__test__.yr}
 
@@ -88,11 +92,39 @@ catches any number that the two functions do not agree on.
 [60%] 3/5, 0 failed
 [80%] 4/5, 0 failed
 [100%] 5/5, 0 failed
-5 tests: 5 passed, 0 failed in 7ms650@+\ensuremath{\mu}@+s
+5 tests: 5 passed, 0 failed in 4ms391@+\ensuremath{\mu}@+s
 \end{lstlisting}
 
+The five tests are the four of \textit{test/\_\_test\_\_.yr}, named after
+their module \token{\_\_test\_\_}, and the test \token{numerals::letters}.
+
+\subsection{When a test fails}
+
 The tests are worth what they catch. Removing the pair \token{(4, "IV")} from
-the table makes \token{toRoman(4)} write \texttt{IIII}: \token{to\_roman} fails,
-and so does \token{not\_roman}, since \texttt{IIII} has become the numeral of 4.
-\token{round\_trip} still passes, the two functions agreeing on the wrong
-numeral, which is why it is not the only test.
+the table makes \token{toRoman(4)} write \texttt{IIII}.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/roman$ gyllir test
+@+\textit{(the lines of the compilation, and of the progress)}@+
+[ERROR] | test-rt::runner: failed __test__::not_roman
+        | core::exception::assertion::AssertError ():
+        | @+\textit{(where the assertion failed)}@+
+[ERROR] | test-rt::runner: failed __test__::to_roman
+        | core::exception::assertion::AssertError ():
+        | @+\textit{(\ldots)}@+
+        | @+\lstbox{\textSFviii{}}\lstbox{\textSFx{}}@+ bt @+\lstbox{\textSFiii{}}@+ #2 in function __test__::__test::to_roman (...)
+        | @+\lstbox{\textSFxi{}}@+     @+\lstbox{\textSFii{}}\lstbox{\textSFx{}}@+> /home/alice/roman/test/__test__.yr:5
+        | @+\textit{(\ldots)}@+
+5 tests: 3 passed, 2 failed in 125ms273@+\ensuremath{\mu}@+s
+\end{lstlisting}
+
+\token{to\_roman} fails, and so does \token{not\_roman}, since \texttt{IIII}
+has become the numeral of 4. \token{round\_trip} still passes, the two
+functions agreeing on the wrong numeral, which is why it is not the only test.
+
+The assertions of these tests have no message, and the error only says
+\token{()}. What follows it, the \textit{stack trace}, lists the calls that
+led to the failure, the last one first. The first line in the project, here
+line~5 of \textit{test/\_\_test\_\_.yr}, is the assertion that failed:
+\token{toRoman(4) == "IV"}. A message saves that search, and tells at once
+what went wrong, as the tests of Listing~\ref{lst:modules:leap} do.
