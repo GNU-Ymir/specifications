@@ -1,0 +1,108 @@
+use std::io;
+
+enum Op
+| Plus = '+'
+| Minus = '-'
+| Times = '*'
+| Divide = '/'
+| Modulo = '%';
+
+@data
+record Number {
+  pub let value: i64;
+}
+
+@data
+record Operator {
+  pub let op: Op;
+}
+
+union Token
+| Number
+| Operator;
+
+fn toOp(c: c8)-> Op? {
+  for op in Op::members {
+    if op == c {
+      return op?;
+    }
+  }
+  none
+}
+
+fn read(text: [c8])-> [Token]? {
+  let mut tokens: [Token] = [];
+  let mut value = 0i64;
+  let mut digits = 0;
+  for c in text ~ " " {
+    if c >= '0' && c <= '9' {
+      value = value * 10i64 + cast!i64(cast!u8(c) - cast!u8('0'c8));
+      digits += 1;
+      continue;
+    }
+    if digits > 0 {
+      let t: Token = Number(value);
+      tokens ~= [t];
+      value = 0i64;
+      digits = 0;
+    }
+    if c == ' ' {
+      continue;
+    }
+    if let Ok(op) = toOp(c) {
+      let t: Token = Operator(op);
+      tokens ~= [t];
+    } else {
+      return none;
+    }
+  }
+  tokens?
+}
+
+fn apply(op: Op, a: i64, b: i64)-> i64? {
+  match op {
+    Op::Plus => (a + b)?
+    Op::Minus => (a - b)?
+    Op::Times => (a * b)?
+    Op::Divide => if b == 0i64 { none } else { (a / b)? }
+    Op::Modulo => if b == 0i64 { none } else { (a % b)? }
+  }
+}
+
+fn eval(tokens: [Token])-> i64? {
+  let mut stack: [i64] = [];
+  for t in tokens {
+    match t {
+      n: Number => stack ~= [n.value];
+      o: Operator => {
+        if stack.len < 2us {
+          return none;
+        }
+        let (a, b) = (stack[$ - 2us], stack[$ - 1us]);
+        stack = stack[0us .. $ - 2us];
+        if let Ok(r) = apply(o.op, a, b) {
+          stack ~= [r];
+        } else {
+          return none;
+        }
+      }
+    }
+  }
+  if stack.len != 1us {
+    return none;
+  }
+  stack[0us]?
+}
+
+fn main() {
+  for text in ["17 5 %", "3 4 + 2 *", "10 2 8 * + 3 -", "1 0 /", "2 +", "7 x"] {
+    if let Ok(tokens) = read(text) {
+      match eval(tokens) {
+        Ok(v) => println(text, " = ", v);
+        _ => println(text, ": cannot be computed");
+      }
+    } else {
+      println(text, ": not an expression");
+    }
+  }
+}

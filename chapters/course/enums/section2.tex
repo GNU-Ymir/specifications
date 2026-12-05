@@ -1,0 +1,54 @@
+\ymirsectionbreak%
+\section{State machines}
+\label{sec:enums:states}
+
+A turnstile at the entrance of a metro station is locked. A coin unlocks it; a
+push lets one person through, and locks it again. A push on a locked turnstile
+does nothing, and neither does a second coin on an unlocked one. The turnstile
+is always in one of two \textit{states}, and each \textit{event}, a coin or a
+push, moves it from one state to another, or leaves it where it is. A program
+built this way is a \textit{state machine}, and it is among the most common
+designs there are: a traffic light, a vending machine, a door, the connection of
+a program to a server, the characters of a text read one by one.
+
+\lstinputlisting[style=coloredverbatim, caption={A turnstile, \textit{examples/enums/turnstile.yr}}, label=lst:enums:turnstile]{examples/enums/turnstile.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+locked + push -> locked
+locked + coin -> unlocked
+unlocked + coin -> unlocked
+unlocked + push -> locked
+\end{lstlisting}
+
+The states and the events are both enumerations, lines 3 and 7: each has a
+short list of values, known in advance. \token{step}, line~11, is the whole
+machine. It takes the current state and an event, and gives the next state, by
+a \token{match} on the pair: one arm for each \textit{transition} that changes
+the state, lines 13 and 14, and a last arm for every pair that changes nothing.
+The arms end with a comma, since the next arm starts with a parenthesis, which
+would otherwise be read as a call; Section~\ref{sec:patterns:forms} comes
+back to it.
+
+\subsection{One function, one table}
+
+Each arm of \token{step} reads as a line of a table: in this state, on this
+event, go to that state. A state machine written so can be checked line by line
+against its description, and grows by adding lines. The rest of the program
+does not decide anything: \token{main} only feeds events to \token{step}, and
+keeps the state it returns.
+
+\subsection{When a state is added}
+
+A turnstile can also be broken, and a third member, \token{Broken}, is added to
+\token{State}. \token{step} still compiles, since its last arm takes every pair
+the others do not, broken included. A function that gives a value for each
+state without such an arm, the colour of the light on top of the turnstile for
+instance, is refused until it handles the new state:
+\errmsg{E4318}{the pattern matching over State has no default case, so it must
+  cover each of its members}, with a note naming the member it forgot. The
+compiler knows every state, because the enumeration lists them all.
+
+\tipbox{A \token{\_} arm in a \token{match} on an enumeration is a decision: it
+  says that every member added later is handled the same way. When each member
+  must be thought about, list them all, and let the compiler point at the
+  \token{match} when a member is added.}

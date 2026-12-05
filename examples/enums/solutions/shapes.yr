@@ -1,0 +1,31 @@
+use std::io;
+
+@data
+record Circle {
+  pub let radius: f64;
+}
+
+@data
+record Rectangle {
+  pub let width: f64;
+  pub let height: f64;
+}
+
+union Shape
+| Circle
+| Rectangle;
+
+fn area(s: Shape)-> f64 {
+  match s {
+    c: Circle => 3.14159 * c.radius * c.radius
+    r: Rectangle => r.width * r.height
+  }
+}
+
+fn main() {
+  let disc: Shape = Circle(1.0);
+  let door: Shape = Rectangle(0.9, 2.1);
+  for s in [disc, door] {
+    println(area(s));
+  }
+}

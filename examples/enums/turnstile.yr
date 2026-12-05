@@ -1,0 +1,26 @@
+use std::io;
+
+enum State
+| Locked = "locked"
+| Unlocked = "unlocked";
+
+enum Event
+| Coin = "coin"
+| Push = "push";
+
+fn step(state: State, event: Event)-> State {
+  match (state, event) {
+    (State::Locked, Event::Coin) => State::Unlocked,
+    (State::Unlocked, Event::Push) => State::Locked,
+    _ => state
+  }
+}
+
+fn main() {
+  let mut s = State::Locked;
+  for e in [Event::Push, Event::Coin, Event::Coin, Event::Push] {
+    let next = step(s, e);
+    println(s, " + ", e, " -> ", next);
+    s = next;
+  }
+}

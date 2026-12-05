@@ -1,0 +1,53 @@
+\ymirsectionbreak%
+\section{A calculator}
+\label{sec:enums:calculator}
+
+An arithmetic expression such as $(3 + 4) \times 2$ needs parentheses, and rules
+of priority, before a program can compute it. Written in \textit{reverse Polish
+notation}, it needs neither: \texttt{3 4 + 2 *}. The numbers come first, and each
+operator applies to the two values just before it. Calculators of the 1970s
+worked this way, and computing such an expression takes a few lines, with a
+\textit{stack}, a slice where values are added at the end and taken from the
+end. Each number is added to the stack. Each operator takes the last two values
+off, and adds its result. At the end, the stack holds one value, the result.
+
+\lstinputlisting[style=coloredverbatim, caption={A calculator in reverse Polish notation, \textit{examples/enums/calculator.yr}}, label=lst:enums:calculator]{examples/enums/calculator.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 4 + 2 * = 14
+10 2 8 * + 3 - = 23
+1 0 /: cannot be computed
+2 +: cannot be computed
+7 x: not an expression
+\end{lstlisting}
+
+\subsection{Two kinds of type}
+
+The program uses both kinds of type of this chapter. The four operators are an
+enumeration, line~3, whose values are their symbols. A token is a union, line~19,
+of a number, which carries its value, and of an operator, which carries a member
+of \token{Op}. \token{toOp}, line~23, finds the operator of a character by
+going through \token{Op::members}: a member compares with a value of the type
+of the values, here a \token{c8}, as \token{op == c} does on line~25.
+
+\subsection{From text to tokens}
+
+\token{read}, line~32, cuts the text into tokens. It builds each number digit by
+digit, as the till of Section~\ref{sec:records:receipt} read its prices, and adds
+it to the tokens when a character that is not a digit ends it. A space at the
+end of the text, line~36, makes sure that the last number is ended too. A
+character that is neither a digit, nor a space, nor an operator makes the text
+unreadable: the result is an option, and \token{x} gives \token{none}.
+
+\subsection{Computing}
+
+\token{eval}, line~70, goes through the tokens with a \token{match}, one arm per
+member of the union, so that a member added to \token{Token} later is pointed
+out by the compiler. A number is added to the stack, line~74. An operator takes
+the last two values, line~79, keeps the rest of the stack, line~80, and adds the
+result of \token{apply}. Three things can go wrong, and each gives
+\token{none}: an operator that finds fewer than two values (\texttt{2 +}), a
+division by zero (\texttt{1 0 /}), and a stack that holds more than one value at
+the end. \token{apply}, line~61, has no \token{\_} arm: each operator is listed,
+and an operator added to \token{Op} will not compile until \token{apply} knows
+how to compute it.

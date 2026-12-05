@@ -19,18 +19,18 @@ The union is declared with \token{union}, its name, and its members, each after
 a vertical bar, on lines 30 to 33. A value of a member becomes a value of the
 union when it is assigned to a variable of that type, on lines 45 to 47, or
 passed to a parameter of that type, such as \token{t} of \token{show}. The
-members are either all records, as here, or all classes.
+members are either all records, as here, or all classes, the types of
+Chapter~\ref{chap:classes}.
 
 \subsection{Taking a union apart}
 
-A \token{match} tells the members apart, as it told the children of a class
-apart in Section~\ref{sec:classes:inheritance}: the pattern \token{n: Number} of
+A \token{match} tells the members apart: the pattern \token{n: Number} of
 line~37 matches a number, and names it, with the type \token{Number}, so that its
 field \token{value} can be read. A \token{match} that gives a value must name
 every member, or have a \token{\_} arm: one that forgets \token{Name} is refused
-with \errmsg{E4318}{the pattern matching over Token has no default case, so it
-  must cover each of its members}. When a member is added to the union later, the
-compiler then points at every \token{match} that must handle it.
+with E4318, the error that a \token{match} on an enumeration gets
+(Section~\ref{sec:enums:states}). When a member is added to the union later,
+the compiler then points at every \token{match} that must handle it.
 
 \subsection{Methods the members share}
 
@@ -42,13 +42,3 @@ union whose members all implement a trait implements it too. When every member
 implements \token{Streamable} (Section~\ref{sec:records:traits}),
 \token{println} prints a value of the union as the member it holds would be
 printed.
-
-\subsection{Records in unions}
-
-A union of records, as the tokens of Listing~\ref{lst:enums:tokens}, is the
-lightest form of all: no allocation, values copied, compared by content, and
-taken apart by \token{match}. It suits data that is not recursive, and that has
-no identity, which covers more cases than one might think: a message, an event,
-a command, a result. Many programs are best written as a few sealed unions of
-immutable records, and functions that match on them, with classes kept for the
-few things that have an identity and change over time.

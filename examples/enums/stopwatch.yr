@@ -1,0 +1,51 @@
+use std::io;
+
+enum Button
+| Start = "start"
+| Stop = "stop"
+| Reset = "reset";
+
+@data
+record Stopped {
+  pub let elapsed: i32;
+}
+
+@data
+record Running {
+  pub let since: i32;
+  pub let before: i32;
+}
+
+union Watch
+| Stopped
+| Running;
+
+fn press(watch: Watch, button: Button, now: i32)-> Watch {
+  match (watch, button) {
+    (s: Stopped, Button::Start) => return Running(now, s.elapsed);
+    (Stopped(), Button::Reset) => return Stopped(0);
+    (r: Running, Button::Stop) => return Stopped(r.before + now - r.since);
+    _ => {}
+  }
+  watch
+}
+
+fn show(watch: Watch, now: i32) {
+  match watch {
+    s: Stopped => println("stopped at ", s.elapsed, " s");
+    r: Running => println("running for ", r.before + now - r.since, " s");
+  }
+}
+
+fn main() {
+  let presses = [(0, Button::Start), (5, Button::Stop), (7, Button::Stop),
+                 (9, Button::Start), (11, Button::Reset), (14, Button::Stop),
+                 (20, Button::Reset)];
+  let mut watch: Watch = Stopped(0);
+  for p in presses {
+    let (now, button) = p;
+    watch = press(watch, button, now);
+    print(now, " s, ", button, ": ");
+    show(watch, now);
+  }
+}

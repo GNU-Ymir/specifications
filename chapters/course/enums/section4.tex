@@ -1,0 +1,60 @@
+\ymirsectionbreak%
+\section{States that carry data}
+\label{sec:enums:data}
+
+The states of the turnstile are bare names: knowing that it is locked is all
+there is to know. A stopwatch has two states as well, stopped and running, but
+each needs data of its own. A stopped watch shows the time it measured; a
+running watch needs the moment it was started, and the time it had measured
+before, if it was stopped and started again. An enumeration cannot hold that,
+but a union of records can: each state is a record, with exactly the fields
+that this state needs.
+
+\lstinputlisting[style=coloredverbatim, caption={A stopwatch, \textit{examples/enums/stopwatch.yr}}, label=lst:enums:stopwatch]{examples/enums/stopwatch.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0 s, start: running for 0 s
+5 s, stop: stopped at 5 s
+7 s, stop: stopped at 5 s
+9 s, start: running for 5 s
+11 s, reset: running for 7 s
+14 s, stop: stopped at 10 s
+20 s, reset: stopped at 0 s
+\end{lstlisting}
+
+The buttons are an enumeration, line~3, and the states the union
+\token{Watch}, line~19, of the records \token{Stopped} and \token{Running}. A
+running watch has no field \token{elapsed}, and a stopped watch no field
+\token{since}: a field that means nothing in a state does not exist in it, and
+cannot be read by mistake.
+
+\token{press}, line~23, is the machine, written as the turnstile's: a
+\token{match} on the pair of the state and the event, one arm per transition.
+The patterns take the state apart as they test it: \token{s: Stopped} names the
+stopped watch, so that the next state can be built from its \token{elapsed}.
+Each arm \token{return}s its state rather than giving it as the value of the
+\token{match}: the arms of a \token{match} that gives a value must all have the
+same type, and \token{Running} and \token{Stopped} are two types, refused
+together with \errmsg{E4095}{incompatible types \errhole{} and \errhole{}}.
+Returned from \token{press}, each becomes a \token{Watch}. The last arm,
+line~28, covers the buttons that change nothing, such as a reset of a running
+watch, at 11 seconds: the watch goes on.
+
+\subsection{Messages, events and commands}
+
+A union of records, as the tokens of Listing~\ref{lst:enums:tokens} and the
+states of the watch, is the lightest form of all: no allocation, values
+copied, compared by content, and taken apart by \token{match}. It suits data
+that is not recursive, and that has no identity, which covers more cases than
+one might think: a state, a message, an event, a command, a result. A program
+that receives orders, from its user, from a file or from another program, can
+read each into a member of a union of orders, one record per kind of order with
+the fields that kind needs, and handle them all in one \token{match}.
+
+Many programs are best written as a few such unions of immutable records, and
+functions that match on them. Chapter~\ref{chap:classes} adds classes, for the
+few things that have an identity and change over time, and compares a union
+with a hierarchy of classes in Section~\ref{sec:classes:unions}.
+
+\tipbox{A union of immutable records, and functions that match on it: start
+  there when a value can be one of a few kinds, each with data of its own.}
