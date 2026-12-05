@@ -22,7 +22,9 @@ Line~9 builds a set, a map whose values are empty tuples
 map only once: when a later pair has the same key as an earlier one, it
 replaces it. \token{"the"} gives three pairs, and the set keeps one, so that
 \token{distinct} holds each word once. Its length is the number of distinct
-words.
+words. Figure~\ref{fig:comprehensions:set} adds the eight pairs one by one.
+
+\input{chapters/course/comprehensions/figures/set}
 
 A map comprehension always needs \token{copy}: a map is always kept in the
 heap, whatever its number of entries.

@@ -1,0 +1,40 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[key/.style={memcell, minimum width=12mm,
+          minimum height=6mm}]
+      \foreach \w/\n/\h/\new [count=\r from 0] in {the/1/0/1, cat/2/1/1,
+          saw/3/2/1, the/3/0/0, bird/4/3/1, and/5/4/1, the/5/0/0, cat/5/1/0} {
+        \edef\pair{\noexpand\token{"\w" => ()}}
+        \node[cflab, anchor=east] at (-0.9, -\r * 0.75) {\pair};
+        \foreach \k [count=\c from 0] in {the, cat, saw, bird, and} {
+          \ifnum\c<\n
+            \ifnum\c=\h
+              \ifnum\new=1
+                \node[key, fill=ymirfighit] at (\c * 1.2, -\r * 0.75) {\k};
+              \else
+                \node[key, fill=ymirfigalt] at (\c * 1.2, -\r * 0.75) {\k};
+              \fi
+            \else
+              \node[key] at (\c * 1.2, -\r * 0.75) {\k};
+            \fi
+          \fi
+        }
+        \ifnum\new=1
+          \node[memnote, anchor=west] at (5.8, -\r * 0.75) {new key};
+        \else
+          \node[memnote, anchor=west] at (5.8, -\r * 0.75)
+            {already a key: replaced};
+        \fi
+      }
+      \node[memnote, anchor=east] at (-0.9, 0.65) {pair added};
+      \node[memnote, anchor=west] at (-0.6, 0.65)
+        {keys of \token{distinct} after it};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:set} The set \token{distinct} of
+    Listing~\ref{lst:comprehensions:words}, built pair by pair. A pair whose
+    key is already in the set replaces the earlier one, so the eight words give
+    five keys. The keys are drawn in the order they were added. The set keeps
+    them in an order of its own.}
+\end{figure}
