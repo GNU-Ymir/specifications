@@ -158,6 +158,10 @@ grepping for `Chapter~\ref{sec:` after any move.
   captions already did this.
 - Part, chapter and section heads are set by `titlesec` in `special_header.tex`,
   in the sans face; no chapter-style package is loaded.
+- A section file begins (Part I) or ends (Part II) with `\ymirsectionbreak`,
+  never a hand-written `\vfill\pagebreak`. It starts a new page only when less
+  than `\ymirsecbreakroom` (a third of the page) is left. The break before
+  Solutions stays a `\vfill\pagebreak` followed by `\forceevenpage`.
 - Nothing in `chapters/` adjusts the space under a chapter head. Chapters 1 to 3
   each carried a `\vspace{-50pt}` tuned against the old `fncychap` heads, and
   chapters 4 to 7 did not, so the two halves of the book opened differently.
@@ -232,11 +236,7 @@ review a change to `special_header.tex` can get.
    `\midrule[0.2pt]` used as a bottom rule. Roughly 45 tables; a sweep to
    booktabs (no vertical rules) would be uniform but is a visible change to
    every one of them.
-2. **`\vfill\pagebreak` at the end of every section file.** Every section
-   therefore starts on a fresh page, and a section that ends two lines into one
-   leaves most of a page blank — see the page after §2.4 and the one after
-   §1.2.1. Deliberate for a reference work, expensive for a course.
-3. **The title on the title page** still reads "Ymir language specification
+2. **The title on the title page** still reads "Ymir language specification
    1.2", which `BOOK_PLAN.md` records as one of the three things the book used
    to say about itself. The two-part split resolved the other two; this one is
    still the pre-split wording.

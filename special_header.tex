@@ -929,6 +929,17 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
   {\color{black!55}\thesection}{0.7em}{}
 \titlespacing*{\section}{0pt}{1.6\baselineskip plus 4pt minus 2pt}{0.5\baselineskip}
 
+%% A section starts on a new page only when less than \ymirsecbreakroom is
+%% left on the current one; otherwise it follows the previous section.
+\newlength{\ymirsecbreakroom}
+\setlength{\ymirsecbreakroom}{0.33\textheight}
+\makeatletter
+\newcommand{\ymirneed}[1]{\par\penalty-100\begingroup
+  \dimen@=\pagegoal\advance\dimen@-\pagetotal
+  \ifdim\dimen@<#1\relax\vfill\pagebreak\fi\endgroup}
+\makeatother
+\newcommand{\ymirsectionbreak}{\ymirneed{\ymirsecbreakroom}}
+
 \titleformat{\subsection}
   {\normalfont\sffamily\fontsize{12.5}{15}\selectfont\bfseries}
   {\color{black!55}\thesubsection}{0.7em}{}
