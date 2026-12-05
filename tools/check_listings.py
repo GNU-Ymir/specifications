@@ -214,9 +214,9 @@ def module_name(body):
 # The harness imports std::io for the many listings that call `println` without
 # importing it.  The compiler rejects a `use` that resolves nothing (E3038), so
 # when it reports that very line, the unit is rebuilt without it.
-IO_HEADER = "use std::io;\n"
+IO_HEADER = "use ::std::io;\n"
 UNUSED_HEADER_RE = re.compile(
-    r"no symbol is resolved through the use of std::io\s*\n\s*--> \S+:\(1,"
+    r"no symbol is resolved through the use of (?:::)?std::io\s*\n\s*--> \S+:\(1,"
 )
 
 
