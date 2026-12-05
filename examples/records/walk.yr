@@ -1,0 +1,27 @@
+use std::{io, math};
+
+@data
+record Point {
+  let mut x: f64;
+  let mut y: f64;
+
+  pub fn distance(self, other: Point)-> f64 {
+    let dx = self.x - other.x;
+    let dy = self.y - other.y;
+    sqrt(dx * dx + dy * dy)
+  }
+
+  pub fn moveBy(mut self, dx: f64, dy: f64) {
+    self.x += dx;
+    self.y += dy;
+  }
+}
+
+fn main() {
+  let home = Point(0.0, 0.0);
+  let mut walker = home;
+  for step in [(3.0, 4.0), (6.0, 4.0), (-3.0, 0.0)] {
+    walker:.moveBy(step.0, step.1);
+    println(walker.x, " ", walker.y, ": ", walker.distance(home), " from home");
+  }
+}

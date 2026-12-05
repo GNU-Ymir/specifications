@@ -2,32 +2,87 @@
 \section{Methods}
 \label{sec:records:methods}
 
-The functions declared inside a record, such as \token{distance} and
-\token{moveBy} in Listing~\ref{lst:records:point}, are its \textit{methods}.
-Their first parameter is \token{self}, written without a type: it is the value
-the method is called on. \token{p.distance(origin)}, on line~26, calls
-\token{distance} with \token{self} being \token{p}, and \token{other} being
-\token{origin}. Inside, \token{self.x} reads the field \token{x} of the point.
+The records of the previous section hold data, and the functions that work on
+them would be written beside them, in the module. A function can also be
+declared inside the record, after its fields: it is then a \textit{method} of
+the record, and it is called on a value of it.
+
+\lstinputlisting[style=coloredverbatim, caption={A point that walks, \textit{examples/records/walk.yr}}, label=lst:records:walk]{examples/records/walk.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 4: 5 from home
+9 8: 12.0416 from home
+6 8: 10 from home
+\end{lstlisting}
+
+\token{distance}, line~8, and \token{moveBy}, line~14, are the methods of
+\token{Point}. Their first parameter is \token{self}, written without a type:
+it is the value the method is called on. \token{walker.distance(home)}, on
+line~25, calls \token{distance} with \token{self} being \token{walker}, and
+\token{other} being \token{home}. Inside, \token{self.x} reads the field
+\token{x} of the point, as \token{other.x} reads that of the other.
 
 The call is written as the uniform call syntax of
 Section~\ref{sec:functions:ucs} writes any call: the value first, then a dot and
 the method. A method is a function that belongs to its type, and its name does
 not collide with the functions of the module. Two records can each have a
-\token{distance} method, and \token{p.distance(origin)} calls the one of the type
-of \token{p}.
+\token{distance} method, and \token{walker.distance(home)} calls the one of the
+type of \token{walker}.
 
 \subsection{Methods that change the value}
 
 A method whose \token{self} is declared \token{mut} may change the fields of the
-value it is called on, as \token{moveBy} does on line~18. Such a method is a
-function that changes its argument, the subject of
+value it is called on, as \token{moveBy} does on lines 15 and 16. Such a method
+is a function that changes its argument, the subject of
 Section~\ref{sec:mutability:references}, and its call says so: it is written
-with \token{:.} instead of a dot, \token{p:.moveBy(1.0, -1.0)} on line~28. The
-same operator removed an entry of a map in Section~\ref{sec:collections:maps},
-since \token{remove} is a method that changes the map.
+with \token{:.} instead of a dot, \token{walker:.moveBy(step.0, step.1)} on
+line~24. The same operator removed an entry of a map in
+Section~\ref{sec:collections:maps}, since \token{remove} is a method that
+changes the map. \token{walker} starts as a copy of \token{home}, line~22, and
+moves on its own: \token{home} stays at the origin.
 
-A call of a \token{mut} method with a plain dot is refused. The compiler finds
-no method it may call, and says \errmsg{E4019}{class \errhole{} has no field
-  named moveBy}, with a note giving the reason: \textit{implicit alias \dots\ is
-  prohibited}. The value must be declared \token{mut} as well: a constant point
-cannot move.
+A method whose \token{self} is not \token{mut} cannot change the fields:
+\token{self.x = 0.0;} in the body of \token{distance} is refused with
+\errmsg{E4082}{left operand of type f64 is immutable}. The kind of
+\token{self} is a promise of the method, and the call must match it, in both
+directions.
+
+\begin{lstlisting}[style=coloredverbatimError]
+use std::{io, math};
+
+@data
+record Point {
+  let mut x: f64;
+  let mut y: f64;
+
+  pub fn distance(self, other: Point)-> f64 {
+    let dx = self.x - other.x;
+    let dy = self.y - other.y;
+    sqrt(dx * dx + dy * dy)
+  }
+
+  pub fn moveBy(mut self, dx: f64, dy: f64) {
+    self.x += dx;
+    self.y += dy;
+  }
+}
+
+fn main() {
+  let home = Point(0.0, 0.0);
+  let mut walker = home;
+  home:.moveBy(1.0, 1.0);          // error
+  println(walker:.distance(home)); // error
+}
+\end{lstlisting}
+
+Line~23 calls a \token{mut} method on a value that cannot change: \token{home}
+is not declared \token{mut}, and the compiler says \errmsg{E4082}{left operand
+  of type \dots Point is immutable}. Line~24 is the other way round:
+\token{walker} can change, but \token{distance} does not change its
+\token{self}, and \token{:.} offers to let it. The compiler finds no method to
+call, and says \errmsg{E4019}{class \errhole{} has no field named distance}.
+Its notes give the reason, \textit{aliasing the value \dots\ to create a
+  constant borrowing is prohibited}, and point at the method, which \textit{is
+  defined as constant}. A plain dot to call \token{moveBy} is refused the same
+way, \token{walker.moveBy(1.0, 1.0)} with E4019 and the note \textit{implicit
+  alias \dots\ is prohibited}: a call that changes the value must be visible.

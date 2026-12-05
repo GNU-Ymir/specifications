@@ -8,36 +8,10 @@ the same way. Such a solution, once it has a name, is called a
 who reads that a function is a \textit{smart constructor} knows what it does
 before reading its body. The patterns of object-oriented programming were
 collected in 1994 by Gamma, Helm, Johnson and Vlissides, in a book that gave
-most of them the names they still have. This section shows three, which need
-nothing but records; Chapters~\ref{chap:enums} and~\ref{chap:classes} add
-others.
-
-\subsection{Named constructors}
-
-A point of the plane can be given by its two coordinates, or by its distance to
-the origin and an angle: two \token{f64} either way. Two constructors that each
-take two \token{f64} cannot both be written, since the compiler could not tell
-them apart, and \token{Point(2.0, 1.0)} would not say which it means. A
-constructor can have a name, written after \token{self}, and is then called
-through the name of the type, as a function of a module is.
-
-\lstinputlisting[style=coloredverbatim, caption={Named constructors, \textit{examples/records/polar.yr}}, label=lst:records:polar]{examples/records/polar.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-3 4 at 5
-1 1.73205 at 2
-\end{lstlisting}
-
-\token{cartesian}, line~7, and \token{polar}, line~11, are the two constructors
-of \token{Point}, and \token{main} calls them as \token{Point::cartesian(3.0,
-  4.0)} and \token{Point::polar(2.0, PI / 3.0)}, lines 22 and 23. Both fill the
-same two fields; \token{polar} computes them from its parameters, with the
-cosine and the sine of the angle, given in radians. Each \textit{named
-  constructor} says what its arguments are, and the call reads as what it does.
-A constructor that has a name is called by its name only: \token{Point(3.0,
-  4.0)} finds no constructor, and is refused with E4168. The standard library
-builds its files this way: \token{File::open(path)} and
-\token{File::create(path)} are the two named constructors of \token{File}.
+most of them the names they still have. The named constructors of
+Section~\ref{sec:records:named_constructors} are one. This section shows two
+more, which need nothing but records; Chapters~\ref{chap:enums}
+and~\ref{chap:classes} add others.
 
 \subsection{Smart constructors}
 

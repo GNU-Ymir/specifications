@@ -1,0 +1,41 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \foreach \name/\x/\y [count=\i from 0] in {p/4.0/3.0, q/3.0/4.0} {
+        \node[memcell] (\name x) at (0, -\i * 1.0) {\x};
+        \node[memcell, right=0mm of \name x] (\name y) {\y};
+      }
+      \node[cflab, left=3mm of px] (pn) {\token{p}};
+      \node[cflab, left=3mm of qx] {\token{q}};
+      \node[memnote, above=0.5mm of px] (xn) {x};
+      \node[memnote, above=0.5mm of py] {y};
+      \node[memframe, fit=(pn)(xn)(qy)] (main) {};
+      \node[memtitle] at ([xshift=2mm]main.north west) {main};
+      \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
+
+      \draw[memsep] (2.0, 1.3) -- (2.0, -1.6);
+
+      \node[memcell, minimum width=16mm] (rx) at (6.0, 0) {x};
+      \node[memcell, minimum width=16mm, right=0mm of rx] (ry) {y};
+      \node[cflab, left=3mm of rx] {\token{Point}};
+      \node[memcell, minimum width=16mm] (t0) at (6.0, -1.0) {0};
+      \node[memcell, minimum width=16mm, right=0mm of t0] (t1) {1};
+      \node[cflab, left=3mm of t0] {\token{(f64, f64)}};
+      \foreach \at/\off in {rx.north west/0, ry.north west/8, ry.north east/16} {
+        \node[memnote, above=0.5mm of \at] {\off};
+      }
+      \node[memnote, below=0.5mm of t0] {f64};
+      \node[memnote, below=0.5mm of t1] {f64};
+      \node[memregion] at ({$(rx)!0.5!(ry)$} |- stack.base) {layout};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:records:record_tuple} Left, the variables of
+    \token{main} in Listing~\ref{lst:records:point}, after line~13. Each point
+    holds its two fields in the variable itself, and \token{q}, copied from
+    \token{p} before its fields changed, keeps the old values. Right, a
+    \token{Point} and a tuple \token{(f64, f64)} have the same layout: two
+    \token{f64}, one after the other, at offsets 0 and 8. \token{p.x} reads the
+    first, as \token{t.0} reads the first field of a tuple \token{t}: the
+    compiler turns each name into an offset.}
+\end{figure}

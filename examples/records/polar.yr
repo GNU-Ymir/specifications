@@ -11,15 +11,11 @@ record Point {
   pub self polar(distance: f64, angle: f64)
     with x = distance * cos(angle), y = distance * sin(angle)
   {}
-
-  pub fn distance(self)-> f64 {
-    sqrt(self.x * self.x + self.y * self.y)
-  }
 }
 
 fn main() {
   let a = Point::cartesian(3.0, 4.0);
   let b = Point::polar(2.0, PI / 3.0);
-  println(a.x, " ", a.y, " at ", a.distance());
-  println(b.x, " ", b.y, " at ", b.distance());
+  println(a.x, " ", a.y);
+  println(b.x, " ", b.y);
 }
