@@ -418,6 +418,74 @@ programming, testing, …); which ones is part of the decision.
 - **Pairing.** Each specification chapter pairs with a Part I chapter. The new
   part has no specification counterpart, and does not change that rule.
 
+## Proposed: a chapter on debugging with GDB
+
+Proposed by the author on 2026-12-05. **Idea only**: no chapter is written, no
+directory or label exists, and nothing below is scheduled.
+
+A Part I chapter on following a Ymir program in GDB. Ch. 7 § Gyllir already
+says a debug build (`-g`) "keeps in the executable what a debugger needs to
+follow the program line by line", and nothing in the book uses it. Candidate
+content:
+
+- starting a debug build under GDB, `run` with arguments, a crash from an
+  uncaught exception or a stack overflow (the Ackermann of ch. 4);
+- breakpoints on a line or a function, `step`, `next`, `finish`, `continue`;
+- reading values: `print`, `info locals`, `display`, watchpoints;
+- the call stack: `backtrace`, `frame`, `up`, `down`;
+- why a release build (`-O3`) no longer follows the source.
+
+### What it would take
+
+- **Placement.** It needs debug builds (ch. 7). Two places fit: right after
+  ch. 7, so the reader has a debugger for every later chapter, or after ch. 12,
+  whose call frames and stack explain what `backtrace` shows. A Part I chapter
+  inserted renumbers those that follow it; labels are not affected.
+- **What GDB shows of Ymir.** How symbols, slices, options, classes and
+  exceptions appear in GDB (mangled names, `catch throw`) must be checked
+  against `ymirc` before writing; `gymir` accepts `-ggdb`.
+- **Listings.** GDB sessions are transcripts (`bashVerb`), not checked by the
+  harness; the programs they debug are files of `examples/`.
+- **Pairing.** Like the reference chapters at the end of Part II, it has no
+  counterpart on the other side.
+
+## Proposed: a chapter on building without Gyllir
+
+Proposed by the author on 2026-12-05. **Idea only**: no chapter is written, no
+directory or label exists, and nothing below is scheduled.
+
+A Part I chapter on what Gyllir does for the reader, done by hand with `gyc`.
+Ch. 1 shows the chain from source files to object files to executable, and
+says the linker is never invoked by hand; ch. 7 shows `gyc main.yr -o ...` and
+Gyllir's `Compiling object file temperature.a from YIL bytecodes` line without
+explaining it. Candidate content:
+
+- what an object file is: machine code, symbols defined and symbols missing,
+  read with `nm` (mangled Ymir names, `-fdump-syms`);
+- compiling each module apart (`-c`), then linking the object files, and the
+  linker errors a missing file or library produces;
+- where the compiler finds modules and the standard library (`-I`, `-nostdinc`,
+  `-nomidgardlib`), and what `-fdump-deps` reports;
+- the YIL step: `-fyil`, and compiling from YIL to machine code, as Gyllir does;
+- static libraries (`ar`, the `.a` Gyllir produces) and linking with a C
+  library (`-l`, the manifest's `libraries`);
+- a Makefile that rebuilds only what changed, to compare with ch. 7's
+  incremental builds.
+
+### What it would take
+
+- **Placement.** It needs modules and Gyllir (ch. 7). Right after ch. 7 fits,
+  and the GDB chapter proposed above could follow it, the two forming a short
+  run on tools. Linking a C library leans on calling C, which Part I does not
+  teach yet (ch. 7 promises it "later").
+- **Checking the commands.** The Ymir options above are listed in `gymir`'s
+  `lang.opt` (`-c` and `-l` are GCC's), but what Gyllir actually runs (the YIL step, the archive, the
+  link line) must be read from Gyllir's sources and checked with `ymirc`.
+- **Listings.** Shell transcripts (`bashVerb`, not checked); the programs built
+  are files of `examples/`, a multi-module one at least.
+- **Pairing.** No Part II counterpart; the compiler options might later get a
+  reference chapter of their own.
+
 ## Open decisions
 
 - **Is Part II's *Global constructions* one chapter or two?** Its §Modules and
@@ -432,6 +500,11 @@ programming, testing, …); which ones is part of the decision.
   moving the specification to Part III? See "Proposed: a part on programming in
   general". To decide: which chapters, where the part starts relative to Part I,
   and its page colour.
+- **Should Part I gain a chapter on debugging with GDB**, and where: right
+  after ch. 7 or after ch. 12? See "Proposed: a chapter on debugging with GDB".
+- **Should Part I gain a chapter on building without Gyllir** (object files,
+  linking, libraries), and does it come with the GDB chapter, after ch. 7? See
+  "Proposed: a chapter on building without Gyllir".
 - **Does Part I teach compile-time programming?** No Part I chapter covers
   templates, `cte`, macros or, since 1.11, tags, although Part II will have a
   chapter on each. One option is a Part I chapter after *Structures and custom
