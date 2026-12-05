@@ -1,0 +1,42 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[unread/.style={memcell, draw=black!25, fill=white,
+          text=black!35}]
+      \foreach \p [count=\i from 0] in {12, 45, 8, 30} {
+        \ifnum\i=1
+          \node[memhit] (l\i) at (\i * 1.6, 0) {\p};
+          \node[memhit] (c\i) at (\i * 1.6, -2.0) {\p};
+        \else
+          \ifnum\i<2
+            \node[memcell] (l\i) at (\i * 1.6, 0) {\p};
+          \else
+            \node[unread] (l\i) at (\i * 1.6, 0) {\p};
+          \fi
+          \node[memcell] (c\i) at (\i * 1.6, -2.0) {\p};
+        \fi
+      }
+      \node[cfterm] (lend) at (7.4, 0) {after the loop};
+      \node[cfterm] (cend) at (7.4, -2.0) {result \upshape\texttt{[45]}};
+
+      \draw[cfflow] (l0) -- (l1);
+      \draw[cfflow, rounded corners=3pt] (l1.north) -- ++(0, 5mm)
+        -| node[cfjump, above, pos=0.25] {break} (lend.north);
+      \node[memnote] at ($(l2)!0.5!(l3) + (0, -6mm)$) {never read};
+
+      \draw[cfflow] (c0) -- (c1);
+      \draw[cfflow] (c1) -- (c2);
+      \draw[cfflow] (c2) -- (c3);
+      \draw[cfflow] (c3) -- (cend);
+
+      \node[cflab, anchor=east, font=\sffamily\footnotesize] at (-1.0, 0)
+        {loop};
+      \node[cflab, anchor=east, font=\sffamily\footnotesize] at (-1.0, -2.0)
+        {comprehension};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:early_stop} The two searches of
+    Listing~\ref{lst:comprehensions:early_stop}. The loop reads prices until it
+    finds one above 40, then leaves with \token{break}. The comprehension reads
+    them all, even after it has found 45.}
+\end{figure}

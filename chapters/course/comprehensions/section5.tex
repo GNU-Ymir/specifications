@@ -22,6 +22,32 @@ things that a loop does well, it does badly or not at all.
   loop it is.
 \end{itemize}
 
+The next listing looks for a price above 40, once with a loop and once with a
+comprehension. Both find 45, but Figure~\ref{fig:comprehensions:early_stop}
+shows that they do not read the same prices to find it.
+
+\begin{lstlisting}[style=coloredverbatim, caption=Searching with a loop and with a comprehension, label=lst:comprehensions:early_stop]
+use std::io;
+
+fn main() {
+  let prices = copy [12, 45, 8, 30];
+  for p in prices {
+    if p > 40 {
+      println("loop: ", p);
+      break;
+    }
+  }
+  println("comprehension: ", copy [p for p in prices if p > 40]);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+loop: 45
+comprehension: [45]
+\end{lstlisting}
+
+\input{chapters/course/comprehensions/figures/early_stop}
+
 The iterator of a comprehension can be declared \token{ref} or \token{dmut},
 with the same rules as for a loop (Section~\ref{sec:mutability:loops}), so that
 a comprehension may change the elements it goes through while it builds its
