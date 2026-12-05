@@ -120,64 +120,41 @@ arc=0pt,outer arc=0pt,
 \def\ymir@badge{}
 \lst@Key{badge}{}{\def\ymir@badge{#1}}
 
-%% A sheet of paper bearing a letter, in the style of the file icons used by
-%% the figures of chapter 1. #1 is the fill color, #2 the letter.
-\newcommand{\ymir@sheeticon}[2][white]{%
-  \begin{tikzpicture}[baseline=-0.3ex]
-    \filldraw[fill=#1, draw=black!55, line width=0.3pt]
-    (0,0) -- (0,1.9ex) -- (1.05ex,1.9ex) -- (1.5ex,1.45ex) -- (1.5ex,0) -- cycle;
-    \draw[draw=black!55, line width=0.3pt]
-    (1.05ex,1.9ex) -- (1.05ex,1.45ex) -- (1.5ex,1.45ex);
-    \node[inner sep=0pt, text=black!75] at (0.72ex,0.72ex)
-    {\fontsize{5}{5}\selectfont\sffamily\bfseries #2};
-  \end{tikzpicture}%
-}
+%% A badge is a small tab tinted like the listing's band, holding an icon and
+%% the name of the language; a terminal's is dark, an invalid listing's red.
+\newtcbox{\ymir@pill}[2]{on line, colback=#1, colframe=#1, coltext=#2,
+  boxrule=0pt, arc=1.5pt, boxsep=0pt, left=2.6pt, right=2.6pt, top=1.3pt,
+  bottom=1.1pt, fontupper=\sffamily\fontsize{6.5}{7}\selectfont}
+\newcommand{\ymir@badgelabel}[4]{\ymir@pill{#1}{#2}{#3\hspace{0.35em}#4}}
 
-%% A terminal window showing a prompt.
-\newcommand{\ymir@shellicon}{%
-  \begin{tikzpicture}[baseline=-0.3ex]
-    \filldraw[fill=black!65, draw=black!65, line width=0.3pt]
-    (0,0) rectangle (1.8ex,1.9ex);
-    \node[inner sep=0pt, text=white] at (0.9ex,0.9ex)
-    {\fontsize{5}{5}\selectfont\ttfamily \$\_};
-  \end{tikzpicture}%
-}
+\definecolor{ymirbadgeymirbg}{RGB}{241, 229, 206}
+\definecolor{ymirbadgeerrorbg}{RGB}{248, 213, 210}
 
-%% A warning sign, for a listing whose code is deliberately wrong and does not
-%% compile.
-\newcommand{\ymir@erroricon}{%
-  \begin{tikzpicture}[baseline=-0.3ex]
-    \filldraw[fill=highlightcolor, draw=black!55, line width=0.3pt,
-    line join=round]
-    (0,0) -- (2.1ex,0) -- (1.05ex,1.9ex) -- cycle;
-    \node[inner sep=0pt, text=black!75] at (1.05ex,0.55ex)
-    {\fontsize{5}{5}\selectfont\sffamily\bfseries !};
-  \end{tikzpicture}%
-}
-
-\newcommand{\ymir@badgelabel}[2]{%
-  #1\,\textsf{\fontsize{7}{7}\selectfont\textcolor{black!60}{#2}}%
-}
-
-\newcommand{\ymirbadgeymir}{\ymir@badgelabel{\ymir@sheeticon[background!40]{Y}}{Ymir}}
-\newcommand{\ymirbadgemyil}{\ymir@badgelabel{\ymir@sheeticon[teal!15]{M}}{M-YIL}}
-\newcommand{\ymirbadgelyil}{\ymir@badgelabel{\ymir@sheeticon[olive!15]{L}}{L-YIL}}
-\newcommand{\ymirbadgeshell}{\ymir@badgelabel{\ymir@shellicon}{Terminal}}
-\newcommand{\ymirbadgeerror}{\ymir@badgelabel{\ymir@erroricon}{Invalid Ymir}}
-\newcommand{\ymirbadgec}{\ymir@badgelabel{\ymir@sheeticon[purple!12]{C}}{C}}
-\newcommand{\ymirbadgegrammar}{\ymir@badgelabel{\ymir@sheeticon[PigBlue!12]{G}}{Grammar}}
+\newcommand{\ymirbadgeymir}{\ymir@badgelabel{ymirbadgeymirbg}{black!70}{\faCode}{Ymir}}
+\newcommand{\ymirbadgeerror}{\ymir@badgelabel{ymirbadgeerrorbg}{red!55!black}{\faTimesCircle}{Invalid Ymir}}
+\newcommand{\ymirbadgeshell}{\ymir@badgelabel{black!72}{white}{\faTerminal}{Terminal}}
+\newcommand{\ymirbadgemyil}{\ymir@badgelabel{teal!22}{teal!45!black}{\faLayerGroup}{M-YIL}}
+\newcommand{\ymirbadgelyil}{\ymir@badgelabel{olive!25}{olive!45!black}{\faLayerGroup}{L-YIL}}
+\newcommand{\ymirbadgec}{\ymir@badgelabel{purple!14}{purple!55!black}{\faCode}{C}}
+\newcommand{\ymirbadgegrammar}{\ymir@badgelabel{PigBlue!12}{PigBlue}{\faSitemap}{Grammar}}
 
 %% Typeset the badge of the current listing, flush with the right edge of the
-%% band of color, on the line above it. It occupies no vertical space, so the
-%% listing itself is not moved. Inline listings (\token and friends) are left
-%% alone: the badge only makes sense for a display listing.
+%% band of color: on the caption line, or on a line of its own above the band
+%% when the listing has no caption. Inline listings (\token and friends) are
+%% left alone: the badge only makes sense for a display listing.
 \newcommand{\ymir@typesetbadge}{%
   \lst@ifdisplaystyle
     \ifx\ymir@badge\@empty\else
       \nobreak % keep the badge with the caption above it
+      %% Back up over the caption's skip (its format adds 1pt) and one line.
+      \ifx\lst@caption\@empty\else
+        \vskip-\dimexpr\baselineskip+\lst@belowcaption+1pt\relax
+      \fi
+      \begingroup\parskip\z@skip
       \noindent\hb@xt@\dimexpr\linewidth+\lst@xleftmargin\relax{\hfil
         \raisebox{0.2ex}[\z@][\z@]{\ymir@badge}}%
-      \par\nointerlineskip
+      \par\endgroup\nointerlineskip
+      \ifx\lst@caption\@empty\else\vskip 3pt\relax\fi
     \fi
   \fi
 }
@@ -295,7 +272,7 @@ arc=0pt,outer arc=0pt,
 %% left, line numbers in the margin, the caption above.
 \lstdefinestyle{ymircode}{
 numbers=left,
-numberstyle=\tiny\color{purple!80!white},
+numberstyle=\sffamily\tiny\color{black!40},
 numbersep=1em,
 xleftmargin=0.05\linewidth,
 xrightmargin=-2pt,
@@ -360,9 +337,11 @@ badge=\ymirbadgelyil,
 backgroundcolor=\color{olive!10}
 }
 
+%% Program output and shell sessions: no language, so nothing is highlighted,
+%% and no line numbers, which the prose never cites.
 \lstdefinestyle{bashVerb}{
 style=ymircode,
-language=bash,
+numbers=none,
 badge=\ymirbadgeshell,
 backgroundcolor=\color{gray!10},
 breaklines=false,
