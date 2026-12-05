@@ -2,8 +2,7 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 The calendar of Listing~\ref{lst:functions:calendar} is to become a module,
 \token{dates}, that other programs can use. Its functions are
 \token{isLeapYear}, the two \token{daysIn}, \token{monthName},
@@ -11,8 +10,7 @@ The calendar of Listing~\ref{lst:functions:calendar} is to become a module,
 \token{askNumber}. Which of them should be public, which private, and which
 should not be in the module at all?
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 The following program should print the area of two circles and of a square. It
 contains three errors. Find them, correct them, and compile the program to test
 your corrections.
@@ -37,32 +35,28 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 Write unit tests for the function \token{gcd} of Exercise~7 of
 Chapter~\ref{chap:functions}: two numbers with a common divisor, two coprime
 numbers, and 0 as either argument. Then add a test with one negative argument.
 What does \token{gcd(12, -18)} return? The greatest common divisor is never
 negative: correct the function, so that all the tests pass.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Write a module \token{stats} with three public functions, \token{mean},
 \token{minimum} and \token{maximum}, that take a slice of \token{i32}. A slice
 with no element has no mean, no minimum and no maximum: what should the
 functions return? Write their tests first, for the empty slice, a slice of one
 element, and a slice of several, then the functions.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 The function \token{fibonacci} of Exercise~6 of Chapter~\ref{chap:functions}
 calls itself twice for each number above 1. Use a mutable global variable to
 count the calls it makes, and print how many it takes to compute
 \token{fibonacci(10)}, \token{fibonacci(20)} and \token{fibonacci(30)}. What
 does it tell about the function?
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -84,8 +78,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 Add a function \token{addRoman(a: [c8], b: [c8])-> [c8]?} to the module
 \token{numerals} of Section~\ref{sec:modules:roman}. It returns the numeral of
 the sum of two numerals, and nothing if one of them is not a numeral, or if the
@@ -99,8 +92,7 @@ of the project.
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 \token{askNumber} reads the keyboard, which a module of dates has no reason to
 do: it stays in the program, with \token{main}. \token{printDay} only serves
 the two \token{printCalendar}, and stays private, so that the way a day is
@@ -108,8 +100,7 @@ printed can change. The others are what a program using dates would want:
 whether a year is a leap year, how many days a month or a year has, the name of
 a month, the day of the week of a date, and the two calendars. They are public.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 \token{square} is private to \token{shapes}, so \token{main} cannot call it:
 it becomes public. \token{circleArea} is called by its short name, which needs
 a \token{use shapes;}. Last, nothing uses \token{std::rand}, and its
@@ -141,8 +132,7 @@ fn main() {
 3.14159
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 \token{gcd(12, -18)} returns -6: the remainder of a division keeps the sign of
 the number divided, and the sign travels down to the last call. The last call
 returns the absolute value of \token{a}, which removes it.
@@ -156,8 +146,7 @@ returns the absolute value of \token{a}, which removes it.
 4 tests: 4 passed, 0 failed in 98@+\ensuremath{\mu}@+s
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Each function returns an option, which has no value for the empty slice. A
 caller then has to decide what to do without a mean, as \token{main} does with
 \token{??}. The tests are in the module, as are the functions. A slice of one
@@ -177,8 +166,7 @@ from 9 to 18
 The test \token{several\_values} writes \token{(-2)?} with parentheses:
 \token{-2?} would apply the \token{?} to 2, before the minus sign.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 \token{main} sets the counter back to 0 before each computation.
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/modules/solutions/fibonacci\_calls.yr}}]{examples/modules/solutions/fibonacci_calls.yr}
@@ -195,7 +183,7 @@ again: \token{fibonacci(30)} computes \token{fibonacci(28)} twice, once
 directly and once for \token{fibonacci(29)}, and so on down, as the solution of
 that exercise explained. Its version with a loop makes \token{n} steps.
 
-\subsection*{Exercise 6}
+\exercise{6}
 
 \begin{lstlisting}[style=bashVerb]
 main
@@ -209,8 +197,7 @@ Nothing is built before \token{main} starts. \token{A} is read first, and its
 value needs \token{B + 1}, which builds \token{B} before \token{A} can call
 \token{announce} for itself. On the last line, both are built already.
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 A \token{match} on the pair of the two options handles every case at once:
 both are numerals whose sum fits, or not.
 

@@ -2,22 +2,19 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 A sensor sends readings, each a record of a \token{bool} that says whether the
 reading is valid, an \token{f64} value and the \token{i32} number of the sensor,
 in that order. How many bytes does a reading take? Write the fields in another
 order to make it smaller, and check both sizes with \token{::size}. How much
 does an array of 1000 readings save?
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 Give the size of each of the following types, then check your answers with a
 program: \token{(u8, u8, u16)}, \token{(u8, u16, u8)}, \token{[(i32, bool) ; 4]},
 \token{[[i32]]}, \token{[c8]?}.
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The function \token{scaler} below returns a closure. Compile it with
 \token{-fdump-ymir}, find the call to \token{\_yrt\_dup\_tuple} in the L-YIL, and
 explain the number it receives as its last argument.
@@ -35,8 +32,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Write two functions marked \token{@nogc}: \token{total}, the sum of a slice of
 \token{i32}, and \token{largest}, its largest element. Then try to add a third,
 \token{withTotal}, that returns the slice with its sum appended. Why is it
@@ -49,8 +45,7 @@ refused?
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 In the given order, the \token{bool} is followed by 7 bytes of padding, so that
 the \token{f64} starts at offset 8, and the \token{i32} by 4, so that the record
 is a multiple of 8 long: 24 bytes. From the largest field to the smallest, the
@@ -63,8 +58,7 @@ Reading: 24, Compact: 16
 1000 readings: 24000 bytes, or 16000 compacted
 \end{lstlisting}
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 \token{(u8, u8, u16)} takes 4 bytes, the \token{u16} starting at offset 2.
 \token{(u8, u16, u8)} takes 6: a byte of padding before the \token{u16}, and one
 at the end, so that the size is a multiple of 2. A \token{(i32, bool)} takes 8,
@@ -72,7 +66,7 @@ and the array of 4 takes 32. \token{[[i32]]} is a slice, 24 bytes, whatever it
 holds. \token{[c8]?} holds a flag and, in the same bytes, a slice or the address
 of an exception: 32 bytes.
 
-\subsection*{Exercise 3}
+\exercise{3}
 
 \begin{lstlisting}[style=lyilVerb]
     YI_1 = (offset(#2), factor(#1));
@@ -85,8 +79,7 @@ The closure encloses \token{offset} and \token{factor}, in a tuple of an
 the block that \token{\_yrt\_dup\_tuple} reserves. The program prints 9, which
 is $(4 + 2) \times 1.5$.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 \token{total} and \token{largest} only read the slice, and keep their results in
 the frame.
 

@@ -2,14 +2,12 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 Write a Ymir program that declares a mutable \token{i32} variable named
 \token{score}, initialized to \token{5}, and prints it. Then, update
 \token{score} so that it holds its own square, and print it again.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 What does the following program print? Work out the result by hand using the
 precedence rules from Table~\ref{tab:types:operator_precedence}, then check
 your answer by compiling and running the program.
@@ -27,8 +25,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The following program contains two errors, one for each kind of mistake this
 chapter introduced.
 
@@ -49,8 +46,7 @@ fn main() {
 Correct both errors and compile the program with \token{gyc} to test your
 corrections.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 What does the following program print? \token{u8} is an unsigned 8-bit
 integer type.
 
@@ -65,8 +61,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 What does the following program print? For each of the five variables, state
 which floating-point or integer type it holds, and explain why.
 
@@ -88,8 +83,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 What does the following program print? The word \textit{café} has four
 characters. Explain why the printed value is not 4.
 
@@ -103,8 +97,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 What does the following program print? List, in order, which calls to
 \token{check} are actually made, and explain why the other ones are skipped.
 
@@ -134,7 +127,7 @@ fn main() {
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
+\exercise{1}
 
 \begin{lstlisting}[style=coloredverbatim, caption=Solution for exercise 1]
 use std::io;
@@ -148,8 +141,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 The multiplication \token{b * c} is evaluated first, since \token{*} has
 higher precedence than \token{+} and \token{-}. The remaining two operators
 share the same precedence, so they are evaluated left to right:
@@ -159,8 +151,7 @@ share the same precedence, so they are evaluated left to right:
 R : 15
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The variable \token{x} is declared with \token{let} but not \token{let mut},
 so it is a constant and cannot be reassigned. The variable \token{y} is
 declared with the type \token{f32}, but the value on the right-hand side of
@@ -181,8 +172,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Adding \token{10} to \token{250} exceeds the maximum value representable by a
 \token{u8} (\token{255}), so the result overflows and wraps around:
 \token{250 + 10 = 260}, and \token{260 mod 256 = 4}.
@@ -191,7 +181,7 @@ Adding \token{10} to \token{250} exceeds the maximum value representable by a
 X : 4
 \end{lstlisting}
 
-\subsection*{Exercise 5}
+\exercise{5}
 
 \begin{lstlisting}[style=bashVerb]
 A : 12
@@ -208,7 +198,7 @@ the suffix \token{f}, so it is an \token{f32}. \token{e} is again an
 \token{i32}; the underscores only group the digits for readability and do not
 change the value or the type.
 
-\subsection*{Exercise 6}
+\exercise{6}
 
 \begin{lstlisting}[style=bashVerb]
 5
@@ -220,7 +210,7 @@ and requires two bytes to be encoded in UTF‑8, while every other character of
 whose \token{.len} reports a number of bytes, not a number of characters, so
 the printed length is $3 + 2 = 5$.
 
-\subsection*{Exercise 7}
+\exercise{7}
 
 \begin{lstlisting}[style=bashVerb]
 Checking a

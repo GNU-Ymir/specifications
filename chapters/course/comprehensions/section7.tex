@@ -2,8 +2,7 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 Rewrite each of the following functions as a single comprehension.
 
 \begin{lstlisting}[style=coloredverbatim]
@@ -32,8 +31,7 @@ fn evenPositions(values: [i32])-> [i32] {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -48,8 +46,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The following program contains three errors. Find them, correct them, and
 compile the program to test your corrections.
 
@@ -68,28 +65,24 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 A number is \textit{perfect} when it is the sum of its divisors, itself
 excluded: $6 = 1 + 2 + 3$. Write a function \token{divisors(n: i32)-> [i32]}
 with a comprehension, and use it to print the perfect numbers below 10000, with
 another comprehension.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 Section~\ref{sec:comprehensions:maps} counted words with a comprehension that
 goes through all the words for each word. Write a function
 \token{count(words: [[c8]])-> [[c8] => usize]} that goes through the words only
 once, with a loop. Why can it not be a comprehension?
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 A map from countries to their capitals can be turned around, into a map from
 capitals to their countries. Write the comprehension that does it. What would
 happen if two countries had the same capital?
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 The numbers of Fibonacci can be computed with matrices: the element at row 0
 and column 1 of the matrix
 $\left(\begin{smallmatrix}1 & 1\\ 1 & 0\end{smallmatrix}\right)$ multiplied
@@ -105,8 +98,7 @@ Listing~\ref{lst:comprehensions:matrix}, written for \token{i64}, and print
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 Each loop builds a slice from an empty one, so each comprehension takes a
 \token{copy}. The filter and the indices of the loops move as they are.
 
@@ -124,7 +116,7 @@ fn evenPositions(values: [i32])-> [i32] {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 2}
+\exercise{2}
 
 \begin{lstlisting}[style=bashVerb]
 [0, 1, 2, 0, 1, 2, 0] 3 4 [0, 3, 6]
@@ -135,8 +127,7 @@ element of \token{a} to its index, and the values 0, 1 and 2 appear several
 times: each later pair replaces the earlier one, so \token{b} has 3 keys, and
 1 is mapped to its last index, 4. \token{c} keeps the indices of the zeros.
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The three comprehensions need a \token{copy}. In \token{plusOne}, the length of
 \token{values} is not known at compile time (E4109). \token{evens} is filtered,
 so its length is known only once it has run (E4302). \token{squares} is a map,
@@ -158,8 +149,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 The divisors of \token{n} that exclude \token{n} itself are those of the range
 \token{1 .. n}. The sum is a single number, so it is a loop.
 
@@ -170,8 +160,7 @@ The divisors of \token{n} that exclude \token{n} itself are those of the range
 [6, 28, 496, 8128]
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 Each word adds 1 to its count, which the loop reads before writing it, with a
 default of 0 the first time. A comprehension cannot do that: each of its
 elements is computed apart from the others, and none can read what the
@@ -183,8 +172,7 @@ previous ones gave.
 [the => 3, saw => 1, bird => 1, and => 1, cat => 2]
 \end{lstlisting}
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 The comprehension goes through the map with its keys and values, and makes
 pairs the other way around.
 
@@ -198,8 +186,7 @@ Ok(Peru)
 If two countries had the same capital, the two pairs would have the same key,
 and the map would keep only one of them: one of the two countries would be lost.
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 \token{power} starts from the identity and multiplies by \token{m}, \token{n}
 times. The functions of the listing are written again with \token{i64}, since
 \token{fibonacci(50)} is too large for an \token{i32}, and \token{dot} sums

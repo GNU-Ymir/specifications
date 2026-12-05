@@ -2,8 +2,7 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -29,8 +28,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 The following program contains three errors. Find them, correct them, and
 compile the program to test your corrections.
 
@@ -51,16 +49,14 @@ async main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 Write an async \token{countdown(name: [c8], from: i32, step: u64)} that counts
 down from \token{from} to 1, printing each number with the name, and awaiting
 \token{step} milliseconds between two numbers. Run a fast countdown from 3, with
 a step of 10, and a slow one from 2, with a step of 25, in a pool of one worker.
 Predict the order of the lines before running it.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Change the server of Section~\ref{sec:async:echo} so that each answer also gives
 the number of the message in the conversation with its client:
 \texttt{echo how are you? (message 2)}.
@@ -72,7 +68,7 @@ the number of the message in the conversation with its client:
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
+\exercise{1}
 
 \begin{lstlisting}[style=bashVerb]
 start
@@ -86,8 +82,7 @@ Nothing runs before \token{run}, so ``start'' comes first. Creating \token{a}
 and \token{b} runs neither, so ``created'' comes next. The asyncs run when they
 are awaited, \token{b} first.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 \token{parse} calls \token{to}, which may throw, and an async cannot throw: it
 returns an option instead. \token{pause} awaits, so it must be an async itself,
 and \token{main} cannot be async (\errmsg{E4343}{the main function cannot be
@@ -114,8 +109,7 @@ async parse(text: [c8])-> i32@\hcb{?}@ {
 Ok(4)
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The fast countdown prints at 0, 10 and 20 milliseconds, the slow one at 0 and
 25: their lines interleave in that order.
 
@@ -131,8 +125,7 @@ fast done
 slow done
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Each \token{echo} counts its own messages, in a variable of its frame: the two
 conversations have a count each, since each client has an async of its own.
 

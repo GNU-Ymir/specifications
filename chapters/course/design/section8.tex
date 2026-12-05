@@ -2,35 +2,30 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 For each of the following, would you write a record or a class? Say why. A
 colour, a game of chess in progress, a playing card, a book of a library that
 can be borrowed, an amount of money, a timer that counts down.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 Add a subtraction to the expressions of Listing~\ref{lst:design:expr_union},
 then a function \token{count} that gives the number of numbers in an expression.
 Note what each change required, then do the same in
 Listing~\ref{lst:design:expr_classes}, on paper. Which design made which change
 easy?
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 Write a notifier for the tests of the alarm of Listing~\ref{lst:design:alarm},
 which records the messages it receives instead of sending them, and two unit
 tests: a temperature of 34 sends exactly one message, \texttt{too hot: 34}, and
 a temperature of 25 sends none.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Redesign the rectangle and the square of Section~\ref{sec:design:substitution}
 so that both can be used as shapes, without breaking any promise: make them
 immutable, with methods that return a new shape instead of changing one.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 A chess program needs pieces: king, queen, rook, bishop, knight and pawn, each
 moving in its own way. Would you write them as a hierarchy of classes, or as a
 sealed union? What operations would the program need on them, and which is
@@ -43,16 +38,14 @@ likely to change more, the list of pieces or the list of operations?
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 A colour, a playing card and an amount of money are values: two equal ones are
 interchangeable, and they need not change. They are records, immutable. A game
 of chess in progress, a borrowed book and a running timer have an identity, and
 change over time: the game whose move it is, the copy of the book that Alice
 holds, the timer of the oven and not that of the microwave. They are classes.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 With the union, the subtraction is a new class and member, and a new arm in
 \token{eval} and in \token{show}: two functions to edit, which the compiler
 pointed at. \token{count} is a new function, and nothing else.
@@ -67,8 +60,7 @@ With the hierarchy, the subtraction is a single new class. \token{count} is a
 method to declare in \token{Expr}, and to override in each of the four classes.
 The union made the new operation easy, and the hierarchy the new kind.
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 \token{send} does not change its notifier, so the recorder keeps the messages in
 a global variable, which each test empties first.
 
@@ -76,8 +68,7 @@ a global variable, which each test empties first.
 
 \lstinputlisting[style=coloredverbatim, firstline=62, lastline=74, caption={Solution for exercise 3, the tests}]{examples/design/solutions/alarm_test.yr}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Neither class changes once built, so neither can break a promise about how it
 changes. A square is no longer a rectangle; both are shapes, and promise only an
 area.
@@ -90,8 +81,7 @@ area.
 9
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 The six pieces have been the same for centuries, and the program will keep
 adding operations: the moves of a piece, its value, how it is drawn, how it is
 written in the notation of a game. The list of pieces is closed, the list of

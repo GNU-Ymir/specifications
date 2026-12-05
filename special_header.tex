@@ -587,7 +587,30 @@ size=fbox
 
 \usetikzlibrary{chains,shadows.blur}
 \usepackage{afterpage}
-\usepackage{pagecolor}
+%% Part II thumb tabs. From \ymirthumbtabs on, every page carries a dark tab
+%% on its outer edge, one step lower for each chapter, with the chapter number
+%% in it: Part II is found, and a chapter of it, with the book closed.
+\makeatletter
+\newif\ifymirthumbs
+\newcount\ymir@thumbfirst
+\newcommand{\ymirthumbtabs}{\global\ymirthumbstrue
+  \global\ymir@thumbfirst=\value{chapter}}
+\newlength{\ymirthumbwidth}  \setlength{\ymirthumbwidth}{7mm}
+\newlength{\ymirthumbheight} \setlength{\ymirthumbheight}{20mm}
+\newlength{\ymirthumbstep}   \setlength{\ymirthumbstep}{24mm}
+\newlength{\ymirthumbtop}    \setlength{\ymirthumbtop}{35mm}
+\newcommand{\ymir@thumb}{%
+  \makebox[0pt][l]{\color{black!68}\rule{\ymirthumbwidth}{\ymirthumbheight}}%
+  \makebox[\ymirthumbwidth][c]{\raisebox{\dimexpr0.5\ymirthumbheight-0.6ex\relax}{%
+    \color{white}\sffamily\bfseries\small\thechapter}}}
+\AddToHook{shipout/background}{%
+  \ifymirthumbs\ifnum\value{chapter}>\ymir@thumbfirst
+    \dimen@=\ifodd\value{page}\dimexpr\paperwidth-\ymirthumbwidth\relax\else\z@\fi
+    \dimen@ii=\dimexpr\ymirthumbtop+\ymirthumbheight
+      +\ymirthumbstep*(\value{chapter}-\ymir@thumbfirst-1)\relax
+    \put(\strip@pt\dimen@,-\strip@pt\dimen@ii){\ymir@thumb}%
+  \fi\fi}
+\makeatother
 
 \usepackage{siunitx}
 
@@ -894,6 +917,11 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
   {\ymirsecrule\normalfont\sffamily\fontsize{15}{18}\selectfont\bfseries}
   {}{0pt}{\hspace*{\ymirsecnumwidth}}
 \titlespacing*{\section}{0pt}{1.6\baselineskip plus 4pt minus 2pt}{0.5\baselineskip}
+
+%% An exercise opens with its number run into its first paragraph, in the sans
+%% face of the heads; an exercise that opens on a listing has the number alone.
+\newcommand{\exercise}[1]{\par\addvspace{0.5\baselineskip plus 2pt}%
+  \noindent{\sffamily\bfseries Exercise~#1}\hspace{0.7em}\ignorespaces}
 
 %% A section starts on a new page only when less than \ymirsecbreakroom is
 %% left on the current one; otherwise it follows the previous section.

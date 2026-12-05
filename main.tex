@@ -46,7 +46,6 @@
 \endgroup
 
 %% Part I is the course: white pages, read in order.
-\nopagecolor{}
 \part{Learning Ymir}
 \input{chapters/course/basics}
 \input{chapters/course/types}
@@ -64,12 +63,12 @@
 \input{chapters/course/async}
 \input{chapters/course/concurrency}
 
-%% Part II is the specification: light gray pages, consulted rather than read.
+%% Part II is the specification, consulted rather than read: its pages carry a
+%% thumb tab per chapter on their outer edge.
 %% Ordered by the language, not by part I; the comments name each part I pair.
-%% \pagecolor also colours the current page: ship Part I's last page first.
 \cleardoublepage
-\pagecolor{gray!10!white}
 \part{Language specification}
+\ymirthumbtabs
 \input{chapters/spec/notation} % <- conventions shared by the whole part
 \input{chapters/spec/scalars}  % <- part I, Fundamental types
 \input{chapters/spec/compound} % <- part I, Compound types

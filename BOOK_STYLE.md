@@ -234,6 +234,10 @@ Set once in `special_header.tex`; nothing in `chapters/` should override it.
   `ymirfigalt` (what it warns about); strokes and text use the code colours
   (`ymirstring`, `ymirtype`, ...). Labels are sans by default; code values in a
   figure are `\texttt`.
+- **Part II** is marked by a thumb tab on the outer edge of each page, one
+  step lower per chapter (`\ymirthumbtabs` in `main.tex`), not by a page
+  colour, which cost ink on paper and contrast on screen.
+- **Exercises** open with `\exercise{n}`, a run-in head, not a subsection.
 - **Callout boxes** (`\notebox`, `\tipbox`, `\cautionbox`, `\warningbox`,
   `\importantbox`) are one `tcolorbox` that names its kind in its first line.
   Their text starts with a capital, as a sentence does.

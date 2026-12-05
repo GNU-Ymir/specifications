@@ -2,15 +2,13 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 Write a record \token{Date} with a year, a month and a day, a method
 \token{isBefore(other: Date)-> bool}, and an implementation of
 \token{Streamable} that prints a date as \texttt{1969-07-20}, with two digits for
 the month and the day.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -52,8 +50,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The following program should warm a temperature by 5 degrees, and print 25. It
 contains three errors. Find them, correct them, and compile the program to test
 your corrections.
@@ -84,24 +81,21 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 A \textit{stack} is a collection where the last value put in is the first taken
 out, as in a stack of plates. Write a class \token{Stack} of integers, with the
 methods \token{push}, which puts a value on the top, \token{pop}, which takes the
 top value out and returns it, or nothing if the stack is empty, and
 \token{size}. Write a unit test for it.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 Add a class \token{Triangle} to Listing~\ref{lst:custom:shapes}, built from the
 lengths of its three sides. Its area is given by the formula of Heron:
 $\sqrt{s(s-a)(s-b)(s-c)}$, where $s$ is half the sum of the sides. Then write a
 function \token{totalArea(shapes: [\&Shape])-> f64}. Does it need to change when
 a new shape is added?
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 An enumeration can have values of type \token{f64}. Write an enumeration of a few
 planets, whose values are their gravity compared with that of the Earth: 0.38
 for Mercury and Mars, 0.91 for Venus, 1 for the Earth and 2.34 for Jupiter. Then
@@ -109,8 +103,7 @@ write a function that takes the name of a planet, as a string, and a weight on
 the Earth, and returns the weight on that planet, or nothing if the planet is
 not in the list.
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 The sequence of Collatz starts from a number, and repeats a step: an even
 number is halved, and an odd number $n$ becomes $3n + 1$. Write an extractor
 \token{Even}, which matches an even number and gives its half, and write the
@@ -123,8 +116,7 @@ step as a \token{match} with it. How many steps does 27 take to reach 1?
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 Two dates are compared field by field, from the year down, the first field that
 differs deciding. The two-digit month and day are written with a leading zero
 when they are below 10.
@@ -136,7 +128,7 @@ when they are below 10.
 false false
 \end{lstlisting}
 
-\subsection*{Exercise 2}
+\exercise{2}
 
 \begin{lstlisting}[style=bashVerb]
 1 2 3 3
@@ -146,8 +138,7 @@ false false
 own calls. \token{Counter} is a class: \token{c} and \token{d} are two names for
 the same object, which counts the three calls.
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 \token{warm} assigns \token{\_celsius}, which must be declared \token{mut}. The
 call of \token{warm} changes \token{t}, and is written with \token{:.}. Last,
 \token{\_celsius} is private, and \token{main} reads it through the method
@@ -179,8 +170,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 The values are kept in a slice, whose last element is the top of the stack.
 \token{main} empties the stack with a \token{while let}, which stops when
 \token{pop} returns nothing.
@@ -195,8 +185,7 @@ The values are kept in a slice, whose last element is the top of the stack.
 Err()
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 \token{Triangle} overrides \token{area} and \token{describe}, and the loop of
 \token{main} prints it as it prints the other shapes. \token{totalArea} calls
 \token{area} on each shape, and needs no change for a new shape: each shape
@@ -213,8 +202,7 @@ a triangle of area 6
 total: 15.1416
 \end{lstlisting}
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 \token{\_\_valueOf\_\_} gives the planet named by the string, and the value of
 the planet is its gravity, which multiplies the weight.
 
@@ -226,8 +214,7 @@ the planet is its gravity, which multiplies the weight.
 Pluto is not a planet of the list
 \end{lstlisting}
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 \token{Even::opMatch} returns the half of an even number, and nothing for an
 odd one, which the second arm handles.
 

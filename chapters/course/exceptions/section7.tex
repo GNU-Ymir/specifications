@@ -2,8 +2,7 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -35,8 +34,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 The following program contains three errors. Find them, correct them, and
 compile the program to test your corrections. The value 100 stands for a number
 that is too large.
@@ -74,23 +72,20 @@ fn main()
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The average of a slice with no element does not exist. Write a function
 \token{average(values: [i32])-> i32} that throws an exception of a class
 \token{EmptyList} of your own in that case, and a \token{main} that prints the
 average of a few slices, the empty one among them, with a message for it.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Write a function \token{divide(a: i32, b: i32)-> i32} that throws a
 \token{DivisionByZero}, which keeps the number that was to be divided, when
 \token{b} is 0. Then call it in three ways: turned into an option and printed,
 with a default value of 0, and turned into an option taken apart by a
 \token{match} that prints the number that could not be divided.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 A student who appears twice in the file of Section~\ref{sec:exceptions:scores}
 is a mistake too. Change the program so that the second line of a student is
 reported as \texttt{line 3 ignored: Alice appears twice}, and not counted.
@@ -102,7 +97,7 @@ reported as \texttt{line 3 ignored: Alice appears twice}, and not counted.
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
+\exercise{1}
 
 \begin{lstlisting}[style=bashVerb]
 read 4
@@ -123,8 +118,7 @@ which throws: \token{check("5")} is never called, and the \token{catch} gives
 On the last line, \token{??} catches the exception of the second call, and
 gives the default value 0 instead.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 \token{parse} lets the exception of \token{to} pass, and must declare it. The
 \token{catch} of \token{main} must handle every exception of the block, so it
 also handles \token{TooLarge}. Once it does, nothing leaves \token{main}, whose
@@ -164,8 +158,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The exception needs no field: its class says it all.
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/exceptions/solutions/average.yr}}]{examples/exceptions/solutions/average.yr}
@@ -175,7 +168,7 @@ average: 12
 no value, no average
 \end{lstlisting}
 
-\subsection*{Exercise 4}
+\exercise{4}
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/exceptions/solutions/divide.yr}}]{examples/exceptions/solutions/divide.yr}
 \vspace{-10pt}%
@@ -185,8 +178,7 @@ Ok(3) Err(divide::DivisionByZero ())
 7 cannot be divided by zero
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 \token{main} keeps the names already read in a set. The check is in the guarded
 block, so that a \token{BadLine} thrown there is reported as the others, by the
 same \token{catch}.

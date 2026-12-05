@@ -2,26 +2,22 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 The counter of Listing~\ref{lst:concurrency:counter} takes its lock two million
 times. Rewrite \token{work} so that each thread counts in a variable of its own,
 and adds its count to the shared counter once, in an \token{atomic} block. Is the
 result still right? Why is it faster?
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 Write a program that computes the sum of the squares of the numbers from 1 to
 1000, held in a slice, by splitting the slice into four parts, each summed by a
 thread. What would go wrong with 3 parts instead of 4, and how would you fix it?
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 Write a thread that sends words through an \token{AsyncMailBox!\{[c8]\}}, and an
 async that receives them and counts their letters, until the box is closed.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Run the program of Listing~\ref{lst:concurrency:primes} with 1, 2, 4 and 8
 parts, measuring each with the \textit{time} command of your terminal. How does
 the time change? What limits the gain? How many processors does your machine
@@ -34,8 +30,7 @@ have?
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 The result is still 2\,000\,000: the only operation on the shared counter is the
 final addition of each thread, under the lock. The loop counts in \token{mine},
 a variable of the stack of the thread, which no other thread sees. The lock is
@@ -48,8 +43,7 @@ other while they count.
 2000000
 \end{lstlisting}
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 Each thread receives a part of the slice, which shares the elements without
 copying them: the threads only read them, so nothing needs a lock.
 
@@ -63,7 +57,7 @@ With 3 parts, \token{size} would be 333, and the three parts would cover the
 first 999 numbers: 1000 would be forgotten. The last part must run to the end of
 the slice, \token{values[2us * size .. \$]}, whatever the size of the others.
 
-\subsection*{Exercise 3}
+\exercise{3}
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/concurrency/solutions/letters.yr}}]{examples/concurrency/solutions/letters.yr}
 \vspace{-10pt}%
@@ -71,8 +65,7 @@ the slice, \token{values[2us * size .. \$]}, whatever the size of the others.
 19 letters
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 On a machine with 8 processors, the times were 0.43, 0.26, 0.13 and 0.08
 seconds: each doubling of the parts nearly halves the time, as long as there are
 processors for them. Beyond the number of processors, more parts only take

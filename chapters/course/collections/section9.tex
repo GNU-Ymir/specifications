@@ -2,14 +2,12 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 Write a function \token{reverse(values: [i32])-> [i32]} that returns a new slice
 holding the elements of \token{values} in the reverse order. Check it on a slice
 of five numbers, on a slice of one, and on the empty slice.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -35,8 +33,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The following program should replace the first of three readings, which was
 wrong, with 12, and raise an alert when the highest reading is above 10. It
 contains three errors. Find them, correct them, and compile the program to test
@@ -66,8 +63,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 The function \token{average} of Listing~\ref{lst:collections:average} divides by
 0 when the slice is empty. Change it so that it returns an \token{i32?}, with no
 value for an empty slice. Then write a function \token{minMax} that returns the
@@ -77,8 +73,7 @@ Listing~\ref{lst:collections:numbers} does, and prints their average, their
 smallest and their largest. (\textit{Hint: a single \token{match} can take apart
 a pair of options.})
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 A palindrome reads the same from left to right and from right to left, such as
 \textit{kayak}. Write a function \token{isPalindrome(text: [c8])-> bool}, and a
 program that reads a line and says whether it is a palindrome. Compare the first
@@ -86,30 +81,26 @@ character with the last, the second with the one before last, and so on. Spaces
 count as characters, so \textit{never odd or even} is not a palindrome for this
 program.
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 The calendar of Listing~\ref{lst:functions:calendar} used a \token{match} to
 name the months and another to count their days. Rewrite \token{monthName} and
 \token{daysIn(month, year)} with arrays, as in
 Listing~\ref{lst:collections:months}, without forgetting the leap years, and
 write a \token{main} that prints the number of days of each month of 2024.
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 Write a program that reads numbers until the user types 0, then prints each
 number that was typed more than once, with the number of times it was typed.
 (\textit{Hint: use a map.}) In what order are the numbers printed?
 
-\subsection*{Exercise 8}
-
+\exercise{8}
 Pascal's triangle starts with a row holding a single 1. Each next row starts and
 ends with 1, and each of its other numbers is the sum of the two numbers above
 it: after \token{[1, 3, 3, 1]} comes \token{[1, 4, 6, 4, 1]}. Write a function
 \token{nextRow(row: [i32])-> [i32]} that computes the row after \token{row}, and
 use it to print the first ten rows of the triangle.
 
-\subsection*{Exercise 9}
-
+\exercise{9}
 A tic-tac-toe board is a grid of 3 by 3 cells, each holding \token{'X'},
 \token{'O'}, or \token{'.'} when it is empty. A player wins with three of their
 letters on a row, on a column or on one of the two diagonals. Write a function
@@ -118,8 +109,7 @@ winner, if there is one, and test it on a few boards. (\textit{Hint: a function
 that tells whether three cells hold the same letter, and which, is useful eight
 times.})
 
-\subsection*{Exercise 10}
-
+\exercise{10}
 Rewrite the function \token{winner} of Exercise~9 for a board stored in a single
 array of 9 cells, \token{[c8 ; 9]}, row after row, as in
 Section~\ref{sec:collections:flat_grid}. At what index is the cell of row
@@ -133,8 +123,7 @@ the two diagonals? Test the function on the boards of Exercise~9.
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 The loop goes through the indices from the last to the first, and appends each
 element to the result. On an empty slice, \token{0 .. 0} is empty, and the
 result stays empty.
@@ -147,7 +136,7 @@ result stays empty.
 []
 \end{lstlisting}
 
-\subsection*{Exercise 2}
+\exercise{2}
 
 \begin{lstlisting}[style=bashVerb]
 (20, 50, 5)
@@ -163,8 +152,7 @@ it. The indices printed are those of \token{part}, from 0. The pair matched is
 \token{(3, 60)}, which the first arm fits; the second would fit it too, but
 comes too late.
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 \token{[3, 9, 4]} is an array, and a slice needs a \token{copy}. The first
 reading is changed in place, so the slice must be \token{dmut}. And
 \token{highest} returns an option, which cannot be compared with 10 before its
@@ -195,8 +183,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 \token{average} and \token{minMax} test the empty slice first, and return
 \token{none}. The \token{match} of \token{main} takes apart a tuple of two
 options, and the pattern \token{(Ok(avg), Ok((low, high)))} takes apart the
@@ -217,8 +204,7 @@ Number (0 to stop): 0
 No numbers, no statistics.
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 The loop needs to go only halfway: the character at index \token{i} is compared
 with the one at the same distance from the end, \token{text.len - 1 - i}, and
 the second half would compare the same pairs again. The function returns
@@ -232,8 +218,7 @@ Text: kayak
 "kayak" reads the same both ways.
 \end{lstlisting}
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 February is the one month whose length depends on the year, so \token{daysIn}
 handles it before reading the array.
 
@@ -246,8 +231,7 @@ March 2024: 31 days
 @+\textit{(9 more lines)}@+
 \end{lstlisting}
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 A map from numbers to counts is filled as in
 Listing~\ref{lst:collections:letters}. The numbers are printed in the order the
 map keeps them, which is neither the order they were typed in nor their
@@ -268,8 +252,7 @@ Number (0 to stop): 0
 5 was typed 2 times.
 \end{lstlisting}
 
-\subsection*{Exercise 8}
-
+\exercise{8}
 \token{nextRow} starts the new row with 1, appends the sum of each pair of
 neighbours of the row above, and ends with 1. A row of \token{n} numbers has
 \token{n - 1} pairs, so the new row has \token{n + 1} numbers.
@@ -289,8 +272,7 @@ neighbours of the row above, and ends with 1. A row of \token{n} numbers has
 [1, 9, 36, 84, 126, 126, 84, 36, 9, 1]
 \end{lstlisting}
 
-\subsection*{Exercise 9}
-
+\exercise{9}
 \token{line} returns the letter of three cells when they hold the same one, and
 nothing otherwise, an empty cell included. \token{winner} tries each row and
 each column in one loop, then the two diagonals.
@@ -314,8 +296,7 @@ O X X
 No winner.
 \end{lstlisting}
 
-\subsection*{Exercise 10}
-
+\exercise{10}
 The cell of row \token{i} and column \token{j} is at index \token{i * 3 + j}.
 Row \token{i} is therefore made of the indices \token{i * 3} to
 \token{i * 3 + 2}, and column \token{j} of the indices \token{j}, \token{3 + j}

@@ -2,14 +2,12 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 Write a function \token{smallest} that returns the smaller of two \token{i32}.
 Then overload it with a version that takes three, written with calls to the
 first, and no \token{if} of its own.
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -33,8 +31,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The following program should print the average of 4 and 10, kept within the
 bounds 0 and 5. It contains three errors. Find them, correct them, and compile the
 program to test your corrections.
@@ -59,23 +56,20 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Write a recursive function \token{power(base: i64, exponent: i32)-> i64} that
 computes \token{base} to the power \token{exponent}, knowing that any number to
 the power 0 is 1, and that $b^e = b \times b^{e - 1}$. What happens if it is
 called with a negative exponent? Change the function so that it returns 1
 instead.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 Exercise~4 of Chapter~\ref{chap:control} computed the sum of the digits of a
 number with a loop. Write it as a recursive function instead. (\textit{Hint: a
 number below 10 is its own sum of digits; for a larger one, what is the relation
 between the sum of the digits of \token{n} and that of \token{n / 10}?})
 
-\subsection*{Exercise 6}
-
+\exercise{6}
 The Fibonacci sequence starts with 0 and 1, and each number after them is the sum
 of the two before it: 0, 1, 1, 2, 3, 5, 8, 13, \dots\ Write a recursive function
 \token{fibonacci(n: i64)-> i64} that returns the number at position \token{n},
@@ -83,8 +77,7 @@ counting from 0, straight from that definition. Run it for 30, 40 and 45. Why
 does it get so slow, when a loop adds up millions of numbers in the blink of an
 eye? Write a version with a loop that answers at once, even for 90.
 
-\subsection*{Exercise 7}
-
+\exercise{7}
 The greatest common divisor of two numbers is the largest number that divides
 both. Euclid found, some 2\,300 years ago, that the greatest common divisor of
 \token{a} and 0 is \token{a}, and that the greatest common divisor of \token{a}
@@ -92,28 +85,24 @@ and \token{b} is that of \token{b} and \token{a \% b}. Write a recursive functio
 \token{gcd} from these two rules, and check that the greatest common divisor of
 1071 and 462 is 21. Why does the recursion always end?
 
-\subsection*{Exercise 8}
-
+\exercise{8}
 Following the rules of Section~\ref{sec:functions:ackermann}, compute
 \token{ackermann(1, 2)} by hand, writing each call that the function makes. How
 many calls are there in all?
 
-\subsection*{Exercise 9}
-
+\exercise{9}
 Write a program that asks for a date and prints the day of the week it fell on,
 such as \textit{That day is a Sunday.} for July 20th, 1969. Reuse the functions of
 Listing~\ref{lst:functions:calendar} that you need, and make sure that the day
 typed exists in the month typed.
 
-\subsection*{Exercise 10}
-
+\exercise{10}
 Write a function \token{sumOf(f: dg(i32)-> i32, n: i32)-> i32} that returns
 \token{f(1) + f(2) + ... + f(n)}. Use it to print the sum of the squares of the
 numbers from 1 to 10, with a lambda, then the sum of the first 10 multiples of a
 number \token{k} read from the user, with a closure.
 
-\subsection*{Exercise 11}
-
+\exercise{11}
 Write a function \token{compose} that takes two functions \token{f} and
 \token{g} of type \token{dg(i32)-> i32}, and returns the function that applies
 \token{g} to its argument, then \token{f} to the result. With \token{double}
@@ -127,14 +116,13 @@ do \token{compose(double, next)(5)} and \token{compose(next, double)(5)} give?
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 The smallest of three numbers is the smallest of the third and of the smaller of
 the first two. The version with three parameters calls the one with two, twice.
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 1, \textit{examples/functions/solutions/smallest.yr}}]{examples/functions/solutions/smallest.yr}
 
-\subsection*{Exercise 2}
+\exercise{2}
 
 \begin{lstlisting}[style=bashVerb]
 n: 5
@@ -148,8 +136,7 @@ names \token{value}, so the positional \token{"four times"} goes to the first
 free parameter, \token{label}. In the last, \token{unit} is named first, and the
 two positional arguments fill \token{label} and \token{value} in order.
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The body of \token{average} ends with a semicolon, so it has no value.
 \token{value} is a parameter, and cannot be assigned: the three cases are
 written as one \token{if} used as a value. And \token{low} and \token{high} are
@@ -179,8 +166,7 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 With the base case \token{exponent == 0}, a negative exponent moves away from 0
 at each call, and the recursion never ends: the program crashes with a stack
 overflow, as in Section~\ref{sec:functions:infinite_recursion}. Testing
@@ -195,14 +181,13 @@ overflow, as in Section~\ref{sec:functions:infinite_recursion}. Testing
 1
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 The sum of the digits of \token{n} is its last digit, \token{n \% 10}, plus the
 sum of the digits of the others, \token{n / 10}.
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/functions/solutions/digits.yr}}]{examples/functions/solutions/digits.yr}
 
-\subsection*{Exercise 6}
+\exercise{6}
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, recursive, \textit{examples/functions/solutions/fibonacci.yr}}]{examples/functions/solutions/fibonacci.yr}
 
@@ -225,7 +210,7 @@ n = 90
 fibonacci(90) = 2880067194370816120
 \end{lstlisting}
 
-\subsection*{Exercise 7}
+\exercise{7}
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/functions/solutions/gcd.yr}}]{examples/functions/solutions/gcd.yr}
 \vspace{-10pt}%
@@ -240,8 +225,7 @@ The remainder of a division by \token{b} is smaller than \token{b}, so for
 positive numbers the second argument gets smaller at each call, and eventually
 reaches the base case, 0.
 
-\subsection*{Exercise 8}
-
+\exercise{8}
 Each line is one call. The calls with $m = 1$ wait for the value of their inner
 call, then make one more call with $m = 0$.
 
@@ -257,8 +241,7 @@ ackermann(0, 3) = 4          so ackermann(1, 2) = 4
 There are 6 calls in all, three with $m = 1$ and three with $m = 0$. The value,
 4, is the one in the table of Listing~\ref{lst:functions:ackermann}.
 
-\subsection*{Exercise 9}
-
+\exercise{9}
 \token{weekday} and the functions it calls are copied unchanged. The upper bound
 of the day depends on the month and the year, so it is computed by
 \token{daysIn}, and the numbers from 0 to 6 are turned into names by a
@@ -274,8 +257,7 @@ Day: 20
 That day is a Sunday.
 \end{lstlisting}
 
-\subsection*{Exercise 10}
-
+\exercise{10}
 The first call gives \token{sumOf} a lambda, which needs nothing but its
 parameter. The second needs \token{k}, a variable of \token{main}, and gives a
 closure that encloses a copy of it.
@@ -289,8 +271,7 @@ k = 3
 165
 \end{lstlisting}
 
-\subsection*{Exercise 11}
-
+\exercise{11}
 The function returned is a closure, which encloses copies of \token{f} and
 \token{g}: \token{compose} has returned by the time it is called.
 

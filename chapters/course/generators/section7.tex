@@ -2,8 +2,7 @@
 
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
-\subsection*{Exercise 1}
-
+\exercise{1}
 What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
@@ -27,28 +26,24 @@ fn main() {
 }
 \end{lstlisting}
 
-\subsection*{Exercise 2}
-
+\exercise{2}
 Write a function \token{orDefault(value: i32?, lazy fallback: i32)-> i32} that
 returns the value of the option, or the fallback if it has none, and check, with
 a fallback that prints a message, that the fallback is computed only when it is
 needed.
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 Write a generator \token{fibonacci()} that yields the numbers of Fibonacci,
 without end. Use it to print the first 15 of them, then the first one above
 1000.
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 Write a generator \token{words(text: [c8])-> [c8]} that yields the words of a
 text, separated by spaces, skipping the empty words that two spaces in a row
 would give. Use it in a comprehension that keeps the words of more than four
 letters.
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 Write a generator \token{collatz(start: i64)} that yields the sequence of
 Collatz of Exercise~7 of Chapter~\ref{chap:custom}, from \token{start} down to
 1, and a function that counts the values of any generator of \token{i64}. Which
@@ -61,7 +56,7 @@ number below 100 has the longest sequence?
 
 \section*{Solutions}
 \markright{\MakeUppercase{Solutions}}%
-\subsection*{Exercise 1}
+\exercise{1}
 
 \begin{lstlisting}[style=bashVerb]
 start
@@ -76,7 +71,7 @@ argument of \token{twice} is computed when \token{twice} reads it, and only once
 although it reads it twice. \token{a} is computed at its first read, on the last
 line, and read a second time without being computed again.
 
-\subsection*{Exercise 2}
+\exercise{2}
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/generators/solutions/fallback.yr}}]{examples/generators/solutions/fallback.yr}
 \vspace{-10pt}%
@@ -86,8 +81,7 @@ line, and read a second time without being computed again.
 -1
 \end{lstlisting}
 
-\subsection*{Exercise 3}
-
+\exercise{3}
 The generator keeps the last two numbers between two values. The first loop
 counts the values it prints, and the second has a filter, and stops at the
 first value that passes it.
@@ -99,8 +93,7 @@ first value that passes it.
 the first above 1000 is 1597
 \end{lstlisting}
 
-\subsection*{Exercise 4}
-
+\exercise{4}
 The generator yields the part of the text between the end of the previous word
 and each space, if it is not empty, and the last word after the loop.
 
@@ -111,8 +104,7 @@ and each space, if it is not empty, and the last word after the loop.
 [quick, brown, jumps]
 \end{lstlisting}
 
-\subsection*{Exercise 5}
-
+\exercise{5}
 \token{length} takes a \token{yield-> i64}, and works for any generator of that
 type. A sequence of $n$ values takes $n - 1$ steps.
 
