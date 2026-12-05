@@ -573,7 +573,7 @@ size=fbox
 \captionsetup[table]{font={sf,small}, labelfont={sf,small,bf}}
 %\renewcommand\lstlistingname{Example}
 
-\usepackage{awesomebox}
+\usepackage{fontawesome5}
 \usepackage{subcaption}
 
 \usetikzlibrary{chains,shadows.blur}
@@ -585,33 +585,27 @@ size=fbox
 %% ---------------------------------------------------------------------------
 %% Callout boxes.
 %%
-%% The book used to have two visual treatments for the same thing: awesomebox's
-%% own \notebox, \warningbox and \importantbox, which put an icon and a rule
-%% beside plain text, and locally defined \mynotebox, \mytipbox and
-%% \mycautionbox, which additionally laid a grey tint behind it. Which one an
-%% aside got was a matter of which chapter it was written in. All five are now
-%% tinted, so an aside looks like an aside wherever it appears, and the icon
-%% alone says what kind it is.
-%%
-%% The minipage has to leave room for the padding \colorbox puts around it, or
-%% the tint -- and the text inside it -- overruns the box by 2\fboxsep.
-\newcommand{\ymirtintedbox}[1]{%
-  \colorbox{gray!10!white}{%
-    \begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}#1\end{minipage}}}
+%% An aside opens with its kind, a small icon and a word, and runs the full
+%% width of the text under a pale tint, with a rule of the kind's colour on its
+%% left. It may break across pages.
+\newtcolorbox{ymircallout}[3]{enhanced, breakable, colback=#1!5!white,
+  colframe=#1, boxrule=0pt, leftrule=2.2pt, arc=0pt, outer arc=0pt,
+  left=9pt, right=9pt, top=5pt, bottom=6pt, boxsep=0pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt,
+  width=\linewidth, enlarge left by=0mm,
+  before upper={{\sffamily\small\bfseries\color{#1}#2\hspace{0.45em}#3}\par
+    \smallskip}}
 
-\makeatletter
-%% Wrap an existing callout command so that its content is tinted, keeping the
-%% original under a private name.
-\newcommand{\ymir@tintbox}[1]{%
-  \expandafter\let\csname ymir@plain#1\expandafter\endcsname\csname #1\endcsname
-  \expandafter\renewcommand\csname #1\endcsname[1]{%
-    \csname ymir@plain#1\endcsname{\ymirtintedbox{##1}}}}
-\ymir@tintbox{notebox}
-\ymir@tintbox{tipbox}
-\ymir@tintbox{cautionbox}
-\ymir@tintbox{warningbox}
-\ymir@tintbox{importantbox}
-\makeatother
+\definecolor{ymirnote}{RGB}{22, 82, 160}
+\definecolor{ymirtip}{RGB}{28, 118, 56}
+\definecolor{ymircaution}{RGB}{176, 84, 0}
+\definecolor{ymirwarning}{RGB}{180, 30, 30}
+
+\newcommand{\notebox}[1]{\begin{ymircallout}{ymirnote}{\faInfoCircle}{Note}#1\end{ymircallout}}
+\newcommand{\tipbox}[1]{\begin{ymircallout}{ymirtip}{\faLightbulb}{Tip}#1\end{ymircallout}}
+\newcommand{\cautionbox}[1]{\begin{ymircallout}{ymircaution}{\faExclamationTriangle}{Caution}#1\end{ymircallout}}
+\newcommand{\warningbox}[1]{\begin{ymircallout}{ymirwarning}{\faExclamationCircle}{Warning}#1\end{ymircallout}}
+\newcommand{\importantbox}[1]{\begin{ymircallout}{ymirwarning}{\faExclamationCircle}{Important}#1\end{ymircallout}}
 
 \newcommand{\fileicon}[4][gray!10]{%
 % #1 = fill color (optional, default gray!10)

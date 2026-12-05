@@ -223,8 +223,9 @@ Set once in `special_header.tex`; nothing in `chapters/` should override it.
 - **Figures** that need scaling use `\adjustbox{scale=k, max width=\linewidth}`,
   never a bare `\scalebox{k}`: a hard scale factor is tuned against one measure
   and overruns the margin as soon as that changes. *(9 converted.)*
-- **Callout boxes** need `\aweboxleftmargin` wide enough for a `\Huge` icon;
-  0.05\linewidth was not, and every aside in the book ran into the margin.
+- **Callout boxes** (`\notebox`, `\tipbox`, `\cautionbox`, `\warningbox`,
+  `\importantbox`) are one `tcolorbox` that names its kind in its first line.
+  Their text starts with a capital, as a sentence does.
 
 The book builds with **0 missing glyphs and 0 overfull boxes**; both should stay
 at zero. `make refs` reports them, and a diff of the counts is the cheapest
