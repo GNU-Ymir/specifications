@@ -1,0 +1,69 @@
+use std::io;
+
+class Player {
+  pub let name: [c8];
+  pub let mut score: i32 = 0;
+
+  pub self(name: [c8])
+    with name = name
+  {}
+}
+
+class Team {
+  let dmut _players: [&Player];
+
+  pub self(dmut players: [&Player])
+    with _players = alias players
+  {}
+
+  pub fn begin(mut self)-> dmut Cursor {
+    Cursor(alias self._players)
+  }
+
+  pub fn end(self)-> usize {
+    self._players.len
+  }
+}
+
+record Cursor {
+  let dmut _players: [&Player];
+  let mut _index: usize = 0us;
+
+  pub self(dmut players: [&Player])
+    with _players = alias players
+  {}
+
+  pub fn get {0us, 1us} (mut self)-> dmut &Player {
+    alias self._players[self._index]
+  }
+
+  pub fn get {0us, 2us} (self)-> usize {
+    self._index
+  }
+
+  pub fn get {1us, 2us} (mut self)-> dmut &Player {
+    alias self._players[self._index]
+  }
+
+  impl Iterable {
+    pub over next(mut self) {
+      self._index += 1us;
+    }
+  }
+
+  pub fn opEquals(self, end: usize)-> bool {
+    self._index == end
+  }
+}
+
+fn main() {
+  let dmut players = copy [copy Player("Ada"), copy Player("Bo"),
+                           copy Player("Cy")];
+  let dmut team = copy Team(alias players);
+  for i, dmut player in alias team {
+    player.score += 10 * (cast!i32(i) + 1);
+  }
+  for player in alias team {
+    println(player.name, ": ", player.score);
+  }
+}

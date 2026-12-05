@@ -38,12 +38,87 @@ The loop of line~44 runs as follows.
 \token{next} is the method of the trait \token{Iterable} of the standard
 library, which the cursor implements. \token{get} has two numbers between
 braces, \token{\{0us, 1us\}}: it gives the iterator at position 0, of a loop
-that has 1 iterator. A cursor that also allowed \token{for i, song in list}
-would add a \token{get \{0us, 2us\}} and a \token{get \{1us, 2us\}}, giving the
-two iterators of such a loop.
+that has 1 iterator.
 
 The comprehension of line~47 goes through the playlist the same way: a class
 that a loop accepts, a comprehension accepts too, which is what
-Chapter~\ref{chap:comprehensions} promised. Chapter~\ref{chap:generators} shows
-a much shorter way to write the same, a function that \textit{yields} the
-elements one after the other.
+Chapter~\ref{chap:comprehensions} promised.
+
+\subsection{Several iterators, and iterators that change}
+
+A cursor is not always a class. It belongs to the loop that asked for it, and
+nothing else shares it, so a record does as well, without the allocation of a
+class. A cursor also decides how many iterators a loop may declare, and whether
+they may change the elements.
+
+\lstinputlisting[style=coloredverbatim, caption={A cursor that gives mutable elements, \textit{examples/operators/team.yr}}, label=lst:operators:team]{examples/operators/team.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ada: 10
+Bo: 20
+Cy: 30
+\end{lstlisting}
+
+The cursor is the record of line~28, and \token{begin}, line~19, returns it by
+value. The result is \token{dmut}: the record holds the players in a
+\token{dmut} slice, and lets the loop change them.
+
+There is one \token{get} per iterator and per number of iterators. The second
+number between braces is the number of iterators of the loop, and the first is
+the position of the one \token{get} gives. A loop with two iterators,
+\token{for i, player in ...}, calls \token{get \{0us, 2us\}}, line~40, for the
+index, and \token{get \{1us, 2us\}}, line~44, for the player. A loop with one
+iterator calls \token{get \{0us, 1us\}}, line~36. The methods need not return
+the same type, and a loop with a number of iterators that no \token{get}
+answers is refused.
+
+The \token{get} of line~44 returns \token{dmut \&Player}: the player itself, not
+a copy. The loop of line~63 can then declare the iterator \token{dmut}, and
+change the players of the team, as \token{for dmut row in alias grid} changed
+the rows of a grid (Section~\ref{sec:mutability:loops}). With a \token{get}
+that returns \token{\&Player}, the same loop is refused, with
+\errmsg{E4072}{overriding the for loop operation on a class type \errhole{}}, whose note
+reads \tokennolst{discarding the constant property is prohibited}. Since
+\token{begin} takes \token{mut self}, every loop over the team gives it with
+\token{alias}, even the loop of line~66, which only reads the players.
+
+\subsection{Giving something back when the loop stops}
+
+A loop may take something when it starts, that it must give back when it
+stops: a lock, a file, a count of readers. The loop may stop at its end, or
+earlier, on a \token{break} or a \token{return}. The cursor is the place to
+give it back, since it lives exactly as long as the loop. Neither a record nor
+a class can run code when it disappears, but an \textit{entity} can.
+
+An entity is declared as a record, with the keyword \token{entity}, and may
+declare a \textit{destructor}, a method named \token{\_\_dtor} that takes
+\token{mut self}. The destructor runs when the value disappears, at the end of
+the block that holds it, whichever way the block ends.
+
+\lstinputlisting[style=coloredverbatim, caption={A cursor that gives back what it took, \textit{examples/operators/logbook.yr}}, label=lst:operators:logbook]{examples/operators/logbook.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+boot
+login
+cannot add logout while it is read
+[boot, login, crash, reboot]
+\end{lstlisting}
+
+A logbook refuses new entries while a loop goes through it, line~10, so that a
+loop never sees it change. It counts its readers: \token{begin},
+line~17, adds one, and the destructor of the cursor, line~57, takes it back.
+The loop of line~67 stops at \token{login} with a \token{break}, line~71, and
+its cursor is destroyed on the way out: the count is back to zero, and the entry
+of line~74 is accepted. The comprehension of line~75 has a cursor of its own,
+destroyed when it ends.
+
+A class may declare a destructor too, but the garbage collector runs it when it
+reclaims the object, long after the loop, or never. With \token{Reader} declared
+as a class, the logbook above also refuses \token{reboot}. A record declares no
+destructor at all. An exception that leaves the loop destroys the cursor as
+well (Chapter~\ref{chap:exceptions}).
+
+Chapter~\ref{chap:generators} shows a much shorter way to write a cursor, a
+function that \textit{yields} the elements one after the other. Such a function
+cannot hold a value that has a destructor, so a loop that must give something
+back keeps the cursor of this section.

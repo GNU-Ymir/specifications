@@ -1,0 +1,76 @@
+use std::io;
+
+class Logbook {
+  let mut _entries: [[c8]] = [];
+  let mut _readers: usize = 0us;
+
+  pub self() {}
+
+  pub fn add(mut self, entry: [c8]) {
+    if self._readers > 0us {
+      println("cannot add ", entry, " while it is read");
+    } else {
+      self._entries ~= [entry];
+    }
+  }
+
+  pub fn begin(mut self)-> Reader {
+    self._readers += 1us;
+    Reader(alias self)
+  }
+
+  pub fn end(self)-> usize {
+    self._entries.len
+  }
+
+  pub fn entry(self, index: usize)-> [c8] {
+    self._entries[index]
+  }
+
+  pub fn release(mut self) {
+    self._readers -= 1us;
+  }
+}
+
+entity Reader {
+  let dmut _book: &Logbook;
+  let mut _index: usize = 0us;
+
+  pub self(dmut book: &Logbook)
+    with _book = alias book
+  {}
+
+  pub fn get {0us, 1us} (self)-> [c8] {
+    self._book.entry(self._index)
+  }
+
+  impl Iterable {
+    pub over next(mut self) {
+      self._index += 1us;
+    }
+  }
+
+  pub fn opEquals(self, end: usize)-> bool {
+    self._index == end
+  }
+
+  __dtor(mut self) {
+    self._book:.release();
+  }
+}
+
+fn main() {
+  let dmut book = copy Logbook();
+  book:.add("boot");
+  book:.add("login");
+  book:.add("crash");
+  for entry in alias book {
+    println(entry);
+    if entry == "login" {
+      book:.add("logout");
+      break;
+    }
+  }
+  book:.add("reboot");
+  println(copy [entry for entry in alias book]);
+}
