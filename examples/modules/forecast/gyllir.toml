@@ -1,0 +1,12 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+compiler = "gyc"
+description = "Prints the forecast of the week"
+libraries = []
+license = "proprietary"
+name = "forecast"
+type = "executable"
+version = "0.1.0"
+
+[dependencies.thermo]
+version = ">=1.0.0"
+url = "git:https://git.example.com/alice/thermo.git"

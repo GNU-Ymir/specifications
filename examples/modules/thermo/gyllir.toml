@@ -1,0 +1,8 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+compiler = "gyc"
+description = "Conversions between temperature scales"
+libraries = []
+license = "proprietary"
+name = "thermo"
+type = "library"
+version = "1.0.0"

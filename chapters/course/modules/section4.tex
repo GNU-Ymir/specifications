@@ -173,17 +173,105 @@ documentation too.
 
 A project can use the modules of another, a library, which Gyllir fetches and
 compiles before it. The library is a package of its own, with its own root,
-\textit{src/\_\_lib\_\_.yr}, and its own version. Each library the project depends on gets a section of the
-manifest, with the versions it accepts and where to find it: a directory of the
-machine, after \token{local:}, or a git repository, after \token{git:}.
+\textit{src/\_\_lib\_\_.yr}, and its own version.
 
-\begin{lstlisting}[style=tomlVerb]
-[dependencies.numerals]
-version = ">=1.0.0"
-url = "local:/home/alice/numerals"
+Alice now writes a second program, which prints the forecast of the week in
+degrees Fahrenheit. Rather than copying \textit{convert.yr} into it, she moves
+the conversions into a library, \textit{thermo}, and the two programs depend on
+it. The library and the new program are two projects, next to each other in her
+home directory.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+/home/alice/
+  thermo/
+    gyllir.toml
+    src/
+      __lib__.yr           @+\textit{the root of the library}@+
+      thermo.yr
+  forecast/
+    gyllir.toml
+    gyllir.toml.override   @+\textit{the settings of Alice's machine, below}@+
+    src/
+      main.yr
 \end{lstlisting}
 
-The modules of the library are then available to the project as those of
-\token{std} are, through their names and \token{use}. Gyllir writes the exact
-version it chose in a file \textit{gyllir.lock}, so that the next build uses the
-same one, even if the library has had a new version since.
+The manifest of the library says \token{type = "library"}: Gyllir builds an
+archive, \textit{libthermo.a}, that other packages link, and no executable. Its
+root declares one public module, named after the package, as \token{std} is.
+\textit{thermo.yr} is Listing~\ref{lst:modules:convert}, whose first line is
+now \token{in thermo;}.
+
+\lstinputlisting[style=tomlVerb, caption={The manifest of the library, \textit{examples/modules/thermo/gyllir.toml}}]{examples/modules/thermo/gyllir.toml}
+
+\lstinputlisting[style=coloredverbatim, caption={The root of the library, \textit{examples/modules/thermo/src/\_\_lib\_\_.yr}}]{examples/modules/thermo/src/__lib__.yr}
+
+Each library the project depends on gets a section of the manifest, named
+\token{dependencies.} followed by the name of the library. It gives the
+versions the project accepts, and the url of the library: a git repository,
+after \token{git:}.
+
+\lstinputlisting[style=tomlVerb, caption={The manifest of the program, \textit{examples/modules/forecast/gyllir.toml}}]{examples/modules/forecast/gyllir.toml}
+
+The module of the library is then available to the program as those of
+\token{std} are, through its name and \token{use}.
+
+\lstinputlisting[style=coloredverbatim, caption={The program, \textit{examples/modules/forecast/src/main.yr}}, label=lst:modules:forecast]{examples/modules/forecast/src/main.yr}
+
+Gyllir clones the repository in the directory \textit{.deps} of the project.
+The versions of a library are the tags of its repository, \token{1.0.0} or
+\token{v1.0.0}: Gyllir checks out the highest tag that the filter
+\token{>=1.0.0} accepts, and builds the library at that version. Gyllir
+writes the exact version it chose in a file \textit{gyllir.lock}, so that the
+next build uses the same one, even if the library has had a new version since.
+
+\subsubsection*{A library of the same machine}
+
+While Alice writes both projects, the library she wants is not the one of the
+repository, but the one in \textit{/home/alice/thermo}, with the change she has
+just made. Pushing and tagging a version for each change would be tedious, and
+writing the path of her directory in \textit{gyllir.toml} would break the build
+of everyone else, who has no such directory.
+
+A file \textit{gyllir.toml.override}, next to \textit{gyllir.toml}, holds the
+settings of one machine. Gyllir reads it on top of the manifest: a section it
+declares replaces the entries of the same name, and the rest of the manifest is
+kept. It is not committed, and \textit{gyllir init} already lists it in the
+\textit{.gitignore} it writes.
+
+\begin{lstlisting}[style=tomlVerb]
+[dependencies.thermo]
+version = "*"
+url = { local = "/home/alice/thermo" }
+\end{lstlisting}
+
+The url \token{local} names a directory of the machine, which Gyllir links in
+\textit{.deps} instead of cloning: a change saved in \textit{thermo} is in the
+next build of \textit{forecast}. The directory must still be a git repository,
+since Gyllir checks out the version the filter selects in it. The filter
+\token{*} accepts any version, and the branch the directory is on, so that
+Gyllir leaves it as it is.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/forecast$ gyllir run
+  @+\color{black!30!applegreen}{Resolving}@+ dependency thermo to /home/alice/forecast/.deps/thermo
+  @+\color{black!30!applegreen}{Fetched}@+ local dependency thermo
+  @+\color{black!30!applegreen}{Compiling}@+ thermo of thermo vmain
+  @+\textit{(\ldots)}@+
+  @+\color{black!30!applegreen}{Produced}@+ library file libthermo.a
+  @+\color{black!30!applegreen}{Compiling}@+ forecast of forecast v0.1.0
+  @+\textit{(\ldots)}@+
+  @+\color{black!30!applegreen}{Produced}@+ executable file forecast
+  @+\color{black!30!applegreen}{Lock}@+ 'gyllir.lock' is left as it is: the dependencies redeclared by
+       'gyllir.toml.override' only hold on this machine
+  @+\color{black!30!applegreen}{Executing}@+ project forecast v0.1.0
+
+12 C is 53.6 F
+15.5 C is 59.9 F
+9 C is 48.2 F
+\end{lstlisting}
+
+The version of the library is the name of its branch, \textit{main}. The
+lock file is left untouched: what the override resolves holds on Alice's
+machine only, and \textit{gyllir.lock} is shared with everyone. Once the
+library is ready, Alice tags it \token{1.0.0}, pushes it, and removes the
+override.
