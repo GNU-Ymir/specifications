@@ -1,0 +1,44 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, fill=ymirfigvalue,
+        inner sep=3pt, minimum height=5.5mm, font=\ttfamily\footnotesize},
+      door/.style={sym, fill=ymirfighit},
+      refused/.style={thick, red!65!black, -{Bar[width=3mm]}, shorten >=1pt}]
+      \node[sym] (c1) at (0, 0) {convert::toFahrenheit(100.0)};
+      \node[sym, anchor=west] (c2) at (c1.west |- 0,-1.2) {convert::toKelvin(100.0)};
+      \node[sym, anchor=west] (c3) at (c1.west |- 0,-2.9) {convert::kelvin::fromCelsius(100.0)};
+      \node[memframe, fit=(c1)(c2)(c3)] (main) {};
+      \node[memtitle] at ([xshift=2mm]main.north west) {main};
+
+      \coordinate (wall) at (7.6, 0);
+      \node[door] (d1) at (wall |- c1) {pub use toFahrenheit};
+      \node[door] (d2) at (wall |- c2) {pub use toKelvin};
+
+      \node[sym, anchor=west] (fc) at ([xshift=12mm]d1.east) {pub fn fromCelsius};
+      \node[memframe, fit=(fc)] (fahr) {};
+      \node[memtitle] at ([xshift=2mm]fahr.north west) {fahrenheit, private};
+      \node[sym, anchor=west] (kc) at (fc.west |- 0,-2.2) {pub fn fromCelsius};
+      \node[memframe, fit=(kc), minimum height=17mm] (kel) {};
+      \node[memtitle] at ([xshift=2mm]kel.north west) {kelvin, private};
+
+      \coordinate (top) at ($(fahr.north) + (0, 0.5)$);
+      \coordinate (bot) at ($(kel.south) + (0, -0.3)$);
+      \draw[memframe] (wall |- bot) rectangle (top -| {$(kel.east) + (0.4, 0)$});
+      \node[memtitle] at ([xshift=2mm]wall |- top) {convert};
+      \node[door] at (wall |- c1) {pub use toFahrenheit};
+      \node[door] at (wall |- c2) {pub use toKelvin};
+
+      \draw[cfflow] (c1.east) -- (d1.west);
+      \draw[cfflow] (c2.east) -- (d2.west);
+      \draw[cfflow] (d1.east) -- (fc.west);
+      \draw[cfflow, rounded corners=3pt] (d2.east) -- ++(0.5, 0) |- (kc.west);
+      \draw[refused] (c3.east) -- (kel.west |- c3);
+      \node[cflab, above] at ($(c3.east)!0.5!(wall |- c3)$) {private: E4223};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:modules:reexport} The interface of \token{convert} is its
+    two public uses. Each passes a call through to a function of a private
+    child, and \token{main} sees the names \token{convert} exports, not the
+    modules behind them.}
+\end{figure}

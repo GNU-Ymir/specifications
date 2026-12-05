@@ -1,0 +1,44 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, fill=ymirfigvalue,
+        inner sep=3pt, minimum height=5.5mm, font=\ttfamily\footnotesize},
+      clash/.style={sym, fill=ymirfigalt}]
+      \node[sym] (own) at (0, 0) {main};
+      \node[memframe, fit=(own), minimum width=36mm] (f1) {};
+      \node[memtitle] at ([xshift=2mm]f1.north west) {the file, and around it};
+
+      \node[clash] (m) at (4.2, 0) {unitName};
+      \node[memframe, fit=(m), minimum width=30mm] (f2) {};
+      \node[memtitle] at ([xshift=2mm]f2.north west) {metric, used};
+
+      \node[clash] (i) at (8.2, 0) {unitName};
+      \node[memframe, fit=(i), minimum width=30mm] (f3) {};
+      \node[memtitle] at ([xshift=2mm]f3.north west) {imperial, used};
+
+      \node[sym] (p) at (11.6, 0) {println};
+      \node[sym, right=2mm of p] (pp) {\dots};
+      \node[memframe, fit=(p)(pp), minimum width=30mm] (f4) {};
+      \node[memtitle] at ([xshift=2mm]f4.north west) {std::io, used};
+
+      \node[cfstep] (call) at (6.2, 2.0) {unitName()};
+      \coordinate (bus) at (0, 1.15);
+      \draw[cfflow, rounded corners=3pt] (call.south) -- (call.south |- bus) -| ([xshift=-5mm]f1.north east);
+      \foreach \f in {f2, f3, f4}
+        \draw[cfflow, rounded corners=3pt] (call.south |- bus) -| ([xshift=-5mm]\f.north east);
+      \node[cflab, anchor=west] at ([xshift=2mm]call.east) {looked for in all of them};
+
+      \node[sym, fill=ymirfigalt, align=center] (cand) at (6.2, -1.9)
+        {metric::unitName\\imperial::unitName};
+      \draw[cfflow, rounded corners=3pt] (m.south) |- (cand.west);
+      \draw[cfflow, rounded corners=3pt] (i.south) |- (cand.east);
+      \node[cflab, anchor=west] at ([xshift=2mm, yshift=-5mm]cand.east)
+        {two candidates: E4280};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:modules:short_names} Where the compiler looks for a
+    short name. The names declared in the file, those of the modules around it,
+    and the public names of every used module are looked for together, with no
+    order among them. Two of them answer the call \token{unitName()}, and the
+    compiler does not choose.}
+\end{figure}

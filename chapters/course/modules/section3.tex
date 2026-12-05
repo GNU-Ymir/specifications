@@ -31,19 +31,29 @@ fn main() {
 A \token{use} applies to the file that writes it, and to the modules written
 inside that file. A module in a file of its own does not inherit the
 \token{use} of the file that declares it: each file states the modules it uses,
-at its top, and a reader finds them there.
+at its top, and a reader finds them there. A file that calls \token{println}
+without a \token{use std::io;} of its own is refused with
+\errmsg{E3027}{undefined symbol println}, even if the root of the program has
+one.
 
 Several modules of a same parent are used in one line, with braces:
 \token{use std::\{io, rand\};} uses \token{std::io} and \token{std::rand}. A
 \token{use} that serves no call, because the functions of the module are all
-called by their full name, or not at all, is refused with
-\errmsg[Warning]{E3038}{no symbol is resolved through the use of std::rand},
-which stops the compilation as an error would.
+called by their full name, or not at all, is reported with
+\errmsg[Warning]{E3038}{no symbol is resolved through the use of std::rand}.
+A warning does not stop the compiler, which goes on and reports whatever else it
+finds. A debug build, the one Gyllir makes by default, still produces the
+program; a release build refuses to, so that a program is not shipped with a
+line that does nothing.
 
-\subsection{Two functions with the same short name}
+\subsection{Where a short name is looked for}
 
-Two modules can each have a function of the same name. Used together, they
-make a call by the short name ambiguous.
+A short name is looked for in several places at once: the names declared in the
+file, those of the modules around it (Section~\ref{sec:modules:visibility}), and
+the public names of every module it uses. None of these places comes first. A
+name found in one of them is called; a name found in none is refused with
+\errmsg{E3027}{undefined symbol \errhole{}}; and a name found in two is a
+problem, which the next listing shows.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A short name shared by two used modules]
 use std::io;
@@ -67,14 +77,109 @@ fn main() {
 The compiler says that \token{unitName} \textit{called with \{\} works with
   multiple candidates} (E4280), and lists both, as it did for two overloaded
 functions that the arguments could not tell apart
-(Section~\ref{sec:functions:overloading}). The full names,
-\token{metric::unitName()} and \token{imperial::unitName()}, remove the doubt,
-and can always be written, with or without a \token{use}.
+(Section~\ref{sec:functions:overloading}). Figure~\ref{fig:modules:short_names}
+shows where the two candidates come from.
 
-\subsection{Giving a module another name}
+\input{chapters/course/modules/figures/short_names}
 
-A \token{use} can also give a module a name of its own, written before an equal
-sign. The module is then reached through that name.
+Since no place comes first, a function of the file itself does not win either.
+Declaring a third \token{unitName} in the file above adds a third candidate, and
+the call stays ambiguous. The full names, \token{metric::unitName()} and
+\token{imperial::unitName()}, remove the doubt, and can always be written, with
+or without a \token{use}.
+
+\subsection{Relative and absolute paths}
+
+The path of a \token{use} is \textit{relative}: its first name is looked for
+from where the \token{use} is written, among the names visible there, as a short
+name is. \token{use convert;} finds \token{convert} because the file that writes
+it can see a module of that name. The packages, such as \token{std}
+(Section~\ref{sec:modules:gyllir}), come last:
+\token{std} is looked for among them only if the program has nothing named
+\token{std} where the \token{use} is written.
+
+Inside a module, a relative path can therefore find more than one module.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A relative use that finds two modules]
+use std::io;
+
+mod units {
+  pub fn name()-> [c8] { "top" }
+}
+
+mod shop {
+  mod units {
+    pub fn name()-> [c8] { "inner" }
+  }
+
+  use units;
+
+  pub fn show() {
+    println(@\hb{name}@()); // error
+  }
+}
+
+fn main() {
+  shop::show();
+}
+\end{lstlisting}
+
+From \token{shop}, two modules named \token{units} are visible: its own child,
+and the module of the file around it. The \token{use} takes both, and the call
+of \token{name} has two candidates (E4280). A path whose first name is visible
+only once removes the doubt: \token{use shop::units;} starts from
+\token{shop}, and takes its child alone.
+
+For the same reason, a module of the program can hide a package. A file that
+declares a module named \token{std} of its own makes \token{use std::io;} look
+for \token{io} in that module, and the line is refused with
+\errmsg{E3012}{no module named io found inside module \errhole{}}.
+
+A path that starts with two colons is \textit{absolute}: its first name is
+looked for at the top of the program only, among its files and the packages it
+uses, whatever the modules around the \token{use} declare.
+\token{use ::std::io;} always reaches the module \token{io} of the standard
+library.
+
+\begin{lstlisting}[style=coloredverbatim]
+mod std {
+  pub fn version()-> [c8] { "1.0" }
+}
+
+mod report {
+  use ::std::io;
+
+  pub fn show() {
+    println("version ", std::version());
+  }
+}
+
+fn main() {
+  report::show();
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+version 1.0
+\end{lstlisting}
+
+\token{std::version} is the function of the program, found by the relative path
+\token{std}, and \token{println} comes from the standard library, reached by the
+absolute path of the \token{use}. Full names can be absolute too:
+\token{::std::io::println("version")} calls the same function, whatever the
+program calls \token{std}.
+
+The programs of this book write \token{use std::io;}, which is shorter, and
+right as long as nothing else in the program is called \token{std}. Naming a
+module \token{std}, or after any other package, is not a good practice: every
+reader takes \token{std} for the standard library, and every relative path
+starting with it then leads somewhere else. The listing above does it only to
+show what the two colons are for.
+
+\subsection{Giving a name}
+
+A \token{use} can also give a name of its own to what it reaches, written before
+an equal sign. The module is then reached through that name.
 
 \begin{lstlisting}[style=coloredverbatim]
 use std::io;
@@ -97,10 +202,82 @@ foot
 foot
 \end{lstlisting}
 
-\token{imp} is a second name for \token{imperial}, and does not make its
-functions callable by their short names. The second \token{use} gives a name to
-a function rather than to a module: \token{say} is \token{std::io::println}.
+\token{imp} is a second name for \token{imperial}. It does not make the
+functions of the module callable by their short names: \token{unitName()} alone
+would be refused with E3027. The second \token{use} gives a name to a function
+rather than to a module: \token{say} is \token{std::io::println}. The new name
+must be free: a \token{use} that takes the name of a function or a module the
+file already declares is refused with \errmsg{E3018}{declaration of \errhole{}
+  shadows a previous declaration}.
+
 Such a name is useful to shorten a long path used often, or to tell apart two
 modules that the standard library and a program both call \token{config}, for
 instance. Used everywhere, it makes a program harder to read: the reader has to
 look for what each name stands for.
+
+A \token{use} can also end with an underscore, which stands for every module
+under a path. \token{use units::\_;} uses all the public modules of
+\token{units} at once, and \token{use u = units::\_;} gives them a single
+prefix: \token{u::metre()} then finds \token{metre} in whichever of them
+declares it.
+
+\subsection{Re-exporting with \texttt{pub use}}
+
+Section~\ref{sec:modules:files} imagined \token{convert} growing until its
+conversions needed children of their own. The other modules call
+\token{convert::toFahrenheit}, and Section~\ref{sec:modules:visibility} showed
+that a public function is a promise: moving it into a child,
+\token{convert::fahrenheit::fromCelsius}, would break every one of those calls.
+
+A \token{use} declared \token{pub} keeps the promise. The name it gives becomes
+a public member of the module that declares it, reached from outside as its
+public functions are.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+mod convert {
+  mod fahrenheit {
+    pub fn fromCelsius(celsius: f64)-> f64 {
+      celsius * 9.0 / 5.0 + 32.0
+    }
+  }
+
+  mod kelvin {
+    pub fn fromCelsius(celsius: f64)-> f64 {
+      celsius + 273.15
+    }
+  }
+
+  pub use toFahrenheit = fahrenheit::fromCelsius;
+  pub use toKelvin = kelvin::fromCelsius;
+}
+
+fn main() {
+  println(convert::toFahrenheit(100.0));
+  println(convert::toKelvin(100.0));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+212
+373.15
+\end{lstlisting}
+
+\token{main} calls \token{convert::toFahrenheit} as before, and does not know
+that the function now lives in a child. It could not know: the two children
+are private, and \token{convert::kelvin::fromCelsius} is refused with E4223.
+Figure~\ref{fig:modules:reexport} shows the result. The interface of
+\token{convert} is the two names it exports, and the way it is split behind
+them is its own business, as the body of a private function is.
+
+\input{chapters/course/modules/figures/reexport}
+
+A name exported this way behaves as a function of the module in every respect:
+after a \token{use convert;}, \token{toFahrenheit(100.0)} is enough. A
+\token{pub use} is also never reported as unused, even if the module that
+declares it calls nothing through it, since it is there for the others.
+
+\tipbox{A \token{pub use} lets a module change its organisation without
+  changing its interface. Split a module behind it when it grows, rather than
+  asking every caller to follow.}
