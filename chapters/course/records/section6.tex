@@ -34,10 +34,15 @@ below absolute zero
 
 The temperature is kept in kelvins, whatever unit it was given in. The only
 constructor, line~6, is private. \token{fromKelvin}, line~21, returns
-\token{none} when the value is impossible, line~23, and a temperature otherwise.
-\token{fromCelsius} and \token{fromFahrenheit} convert their argument and go
-through it, so the check is written once, and \token{main} builds temperatures
-through them, lines 38 and 39.
+\token{none} when the value is impossible, line~23, and otherwise
+\token{Temperature(kelvin)?}, line~25: the option that holds the new
+temperature, as \token{i?} held an index in
+Section~\ref{sec:collections:options}. \token{fromCelsius} and
+\token{fromFahrenheit} convert their argument and go through it, so the check
+is written once, and \token{main} builds temperatures through them, lines 38
+and 39. Figure~\ref{fig:records:smart} shows the ways to a temperature.
+
+\input{chapters/course/records/figures/smart}
 
 A function that checks its arguments, and builds a value only if they respect
 the invariant, is a \textit{smart constructor}. Since the real constructor is
@@ -90,7 +95,15 @@ fn main() {
 The compiler says \errmsg{E4226}{the call operator is not defined for
   \errhole{}}, and its note, \textit{incompatible types \dots Meters and \dots
   Feet}, gives the reason. Such a \textit{wrapper type} costs nothing when the
-program runs: a record of one \token{f64} is stored as the \token{f64} itself
-(Section~\ref{sec:records:records}). It is worth writing whenever two numbers of
-the same type mean different things, a price and a quantity, an identifier of a
-student and one of a course.
+program runs: a record of one \token{f64} is stored as the \token{f64} itself,
+as a \token{Point} is stored as its two fields
+(Figure~\ref{fig:records:record_tuple}). It is worth writing whenever two
+numbers of the same type mean different things, a price and a quantity, an
+identifier of a student and one of a course.
+
+The field of a \token{@data} wrapper is public, so \token{Meters(truck.value)}
+still compiles, and still takes feet for meters. A wrapper does not forbid the
+mistake; it makes it impossible to write by accident, since the conversion must
+be spelled out where it happens. A wrapper whose conversions must be right,
+such as an amount of money, keeps its field private, as
+Section~\ref{sec:records:receipt} does.

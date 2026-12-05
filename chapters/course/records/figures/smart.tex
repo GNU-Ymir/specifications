@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum height=5.5mm, font=\ttfamily\footnotesize},
+      seen/.style={sym, fill=ymirfighit},
+      hidden/.style={sym, fill=ymirfigalt}]
+      \node[seen, minimum width=30mm] (fc) at (0, 0) {fromCelsius};
+      \node[seen, minimum width=30mm, below=4mm of fc] (ff) {fromFahrenheit};
+      \node[seen, minimum width=30mm] (fk) at ($(fc)!0.5!(ff) + (40mm, 0)$) {fromKelvin};
+      \draw[cfflow] (ff.east) -| ($(ff.east)!0.5!(fk.west |- ff.east)$) |- (fk.west);
+      \draw[cfflow] (fc.east) -| ($(fc.east)!0.5!(fk.west |- fc.east)$) |- (fk.west);
+      \node[cftest, right=8mm of fk] (test) {kelvin < 0.0};
+      \draw[cfflow] (fk) -- (test);
+      \node[hidden, right=22mm of test] (ctor) {prv self(kelvin)};
+      \draw[cfflow] (test.east) -- node[cflab, above, pos=0.62] {false} (ctor.west);
+      \node[cfterm, right=8mm of ctor] (ok) {Ok(temperature)};
+      \draw[cfflow] (ctor) -- (ok);
+      \node[cfterm] (none) at (test |- 0, -24mm) {none};
+      \draw[cfflow] (test.south) -- node[cflab, right] {true} (none.north);
+
+      \node[memframe, fit=(fc)(ff)(test)(none), inner sep=4mm] (comp) {};
+      \node[memtitle] at ([xshift=2mm]comp.north west) {@companion mod Temperature};
+      \node[memframe, fit=(ctor), inner sep=3mm] (rec) {};
+      \node[memtitle] at ([xshift=2mm]rec.north west) {record Temperature};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:records:smart} The ways to a \token{Temperature} in
+    Listing~\ref{lst:records:temperature}. Its constructor is private, and only
+    its companion module calls it. Both public functions of the module go
+    through \token{fromKelvin}, which checks the invariant once: a temperature
+    below absolute zero gives \token{none}, and the caller never holds one.}
+\end{figure}
