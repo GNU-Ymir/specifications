@@ -5,15 +5,17 @@
 A type is more than a group of fields: it makes promises about them, and asks
 for some in return. A fraction promises that its denominator is not negative,
 and that it is reduced, so that 1/2 and 2/4 are the same fraction, written the
-same way. In return, it asks never to be inverted when it is zero. These
+same way. In return, it asks never to be given a denominator of zero, nor to be
+inverted when it is zero. These
 promises, on both sides, are the \textit{contract} of the type, and they come
 in three kinds.
 
 \begin{itemize}
 \item An \textit{invariant} holds for every value of the type, at every moment a
   function outside the type can look: the fraction is reduced.
-\item A \textit{precondition} is what a method requires of its caller before it
-  is called: \token{inverse} requires a fraction that is not zero.
+\item A \textit{precondition} is what a constructor or a method requires of its
+  caller before it is called: \token{inverse} requires a fraction that is not
+  zero.
 \item A \textit{postcondition} is what a method promises once it returns:
   \token{plus} returns the sum, reduced.
 \end{itemize}
@@ -24,11 +26,11 @@ in three kinds.
 1/2 + -1/3 = 1/6
 1/2 * 4 = 2
 1/2 and -3
-Panic in file "fraction.yr", at line 27, in function
+Panic in file "fraction.yr", at line 33, in function
 "fraction::Fraction::inverse" !!!
 \end{lstlisting}
 
-The method \token{toStream}, line~33, says how a fraction is printed;
+The method \token{toStream}, line~39, says how a fraction is printed;
 Section~\ref{sec:records:traits} explains how.
 
 \subsection{Invariants}
@@ -39,12 +41,18 @@ every way of creating or changing a value goes through its constructors and
 methods, which check or restore the rule. This is \textit{encapsulation}, and
 it is what the privacy of the previous section is for.
 
-The only constructor of \token{Fraction}, line~11, moves the sign to the
-numerator and divides both numbers by their greatest common divisor:
+The only constructor of \token{Fraction}, line~18, divides both numbers by
+\token{divisor(num, den)}, line~7: their greatest common divisor, with the sign
+of the denominator, so that the sign moves to the numerator.
 \token{Fraction(2, -6)} becomes -1/3. The fields are private, so no fraction can
-be anything but reduced. Every operation, \token{plus} and \token{times}, builds
-its result with the constructor, which reduces it, and never has to think about
-it again. \token{Fraction(2, 4)}, on line~48, prints as 1/2.
+be anything but reduced. Every operation, \token{plus}, \token{times} and
+\token{inverse}, builds its result with the constructor, which reduces it, and
+never has to think about it again. This is also how \token{plus} keeps its
+postcondition: the sum it returns is reduced because the constructor built it.
+\token{Fraction(2, 4)}, on line~54, prints as 1/2.
+Figure~\ref{fig:records:invariant} shows the single way in.
+
+\input{chapters/course/records/figures/invariant}
 
 \subsection{Values that do not change}
 
@@ -61,16 +69,24 @@ colours, amounts of money are naturally immutable values.
 
 \subsection{Preconditions}
 
-The inverse of 0 does not exist, and \token{inverse} cannot return a fraction
-that makes sense. It checks its precondition first, line~26, and if the caller
-broke it, stops the program with \token{panic}, line~27. That is the last line
-of the output: \token{main} asked for the inverse of zero, on line~49, and the
-program says where it gave up.
+A fraction whose denominator is zero does not exist, and the constructor
+cannot build one that makes sense. Its precondition is checked by
+\token{divisor}, which it calls first: if the caller broke it, line~8, the
+program stops with \token{panic}, line~9. In the same way, the inverse of 0
+does not exist. \token{inverse} checks its own precondition first, line~32,
+and stops the program on line~33. That is the last line of the output:
+\token{main} asked for the inverse of zero, on line~55, and the program says
+where it gave up.
+
+Without that check, \token{inverse} would call \token{Fraction(1, 0)}, and the
+program would still stop, in \token{divisor}. The check is there for the
+message: it names \token{inverse}, the method the caller misused, and not a
+function deep inside the type that the caller never called.
 
 Stopping is the right answer to a broken precondition. A caller that inverts
-zero has a bug, and the bug is the caller's, not the method's: the fix is to
-change the caller, and the sooner the program stops, the closer it stops to the
-mistake. A method that went on, and returned some fraction, would only hide the
+zero, or builds a fraction over zero, has a bug, and the bug is the caller's,
+not the method's: the fix is to change the caller, and the sooner the program
+stops, the closer it stops to the mistake. A method that went on, and returned some fraction, would only hide the
 bug until much later, far from where it happened.
 
 \token{assert(self.\_num != 0)} would check the same condition. It stops the

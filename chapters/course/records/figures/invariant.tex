@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[node distance=6mm and 4mm]
+      \node[cfstep, minimum width=18mm, align=center] (mainc) at (0, 0) {main};
+      \node[cfstep, minimum width=18mm, align=center, below=3mm of mainc] (plus) {plus};
+      \node[cfstep, minimum width=18mm, align=center, below=3mm of plus] (times) {times};
+      \node[cfstep, minimum width=18mm, align=center, below=3mm of times] (inverse) {inverse};
+
+      \coordinate (bus) at ($(mainc.east) + (12mm, 0)$);
+      \node[cftest] (test) at ($(bus |- plus)!0.5!(bus |- times) + (22mm, 0)$) {den == 0};
+      \node[cfstep, right=10mm of test] (reduce) {num / divisor(num, den)\\den / divisor(num, den)};
+      \node[memframe, fit=(test)(reduce), inner xsep=4mm, inner ysep=5mm] (ctor) {};
+      \node[memtitle] at ([xshift=2mm]ctor.north west) {pub self(num, den)};
+      \node[cfterm, right=10mm of ctor] (out) {a reduced fraction};
+      \node[cfterm] (panic) at ($(test) + (0, -24mm)$) {panic};
+
+      \foreach \n in {mainc, plus, times, inverse}
+        \draw[thick] (\n.east) -- (bus |- \n.east);
+      \draw[thick] (bus |- mainc.east) -- (bus |- inverse.east);
+      \draw[cfflow] (bus |- test) -- (test.west);
+      \draw[cfflow] (test.east) -- node[cflab, above] {false} (reduce.west);
+      \draw[cfflow] (reduce.east) -- (out.west);
+      \draw[cfflow] (test.south) -- node[cflab, right, pos=0.7] {true} (panic.north);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:records:invariant} Every fraction of
+    Listing~\ref{lst:records:fraction} comes out of its constructor: the one
+    \token{main} builds, and those that \token{plus}, \token{times} and
+    \token{inverse} return. The constructor checks its precondition first,
+    through \token{divisor}, and stops the program on a zero denominator. Otherwise it reduces the fraction,
+    so that each fraction that exists respects the invariant.}
+\end{figure}
