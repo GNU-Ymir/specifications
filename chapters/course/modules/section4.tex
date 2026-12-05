@@ -153,6 +153,22 @@ A library is the other way round. Its root, \textit{src/\_\_lib\_\_.yr},
 declares its modules with \token{pub mod}, and the documentation without the
 option is the one its users read: what they can call, and nothing they cannot.
 
+The pages can also be opened through a small web server, which
+\textit{gyllir doc serve} starts once it has written them. It takes the same
+options as \textit{gyllir doc}, and listens on
+\textit{http://127.0.0.1:8000/} until it is stopped with Ctrl-C. The options
+\token{--host} and \token{--port} change the address and the port: with
+\token{--host 0.0.0.0}, the other machines of the network can read the
+documentation too.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/temperature$ gyllir doc serve --private
+  @+\color{black!30!applegreen}{Compiling}@+ documentation of temperature for temperature v0.1.0
+  @+\color{black!30!applegreen}{Generate}@+ documentation pages in '/home/alice/temperature/__doc'
+  @+\color{black!30!applegreen}{Serving}@+ documentation of '/home/alice/temperature/__doc'
+          on http://127.0.0.1:8000/
+\end{lstlisting}
+
 \subsection{Depending on another project}
 
 A project can use the modules of another, a library, which Gyllir fetches and
