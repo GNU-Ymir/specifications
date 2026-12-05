@@ -160,7 +160,8 @@ grepping for `Chapter~\ref{sec:` after any move.
   in the sans face; no chapter-style package is loaded.
 - A section head has a hairline above it and its number in a column of fixed
   width (`\ymirsecnumwidth`), so that titles line up; Exercises and Solutions
-  align on the same column.
+  align on the same column. The first section of a chapter and a section that
+  opens a page have no hairline: there is no section above them to separate.
 - A section file begins (Part I) or ends (Part II) with `\ymirsectionbreak`,
   never a hand-written `\vfill\pagebreak`. It starts a new page only when less
   than `\ymirsecbreakroom` (a third of the page) is left. The break before
