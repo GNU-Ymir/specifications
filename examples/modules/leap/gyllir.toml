@@ -1,0 +1,8 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+compiler = "gyc"
+description = "Tells whether a year is a leap year"
+libraries = []
+license = "proprietary"
+name = "leap"
+type = "executable"
+version = "0.1.0"

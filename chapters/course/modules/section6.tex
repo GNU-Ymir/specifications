@@ -9,7 +9,7 @@ unrelated. A \textit{unit test} is a piece of code that checks a function,
 written once and run again after every change, by a machine that does not get
 tired of reading outputs.
 
-\lstinputlisting[style=coloredverbatim, caption={A function and its tests, \textit{examples/modules/leap.yr}}, label=lst:modules:leap]{examples/modules/leap.yr}
+\lstinputlisting[style=coloredverbatim, caption={A function and its tests, \textit{examples/modules/leap/src/main.yr}}, label=lst:modules:leap]{examples/modules/leap/src/main.yr}
 
 A test is declared with \token{\_\_test}, followed by a name and a block. It has
 no parameter and returns nothing: it calls the function it tests, and checks the
@@ -20,16 +20,21 @@ message printed when it fails.
 
 \subsection{Running the tests}
 
-Compiled as usual, the program ignores its tests, and runs \token{main}.
-Compiled with the option \token{-funittest}, it does the opposite: it ignores
-\token{main}, and runs the tests, one after the other.
+The program is a Gyllir project, laid out as in Section~\ref{sec:modules:gyllir}.
+\textit{gyllir build} and \textit{gyllir run} ignore its tests, and run
+\token{main}. \textit{gyllir test} does the opposite: it compiles the program a
+second time, with its tests, into an executable \textit{leap.test} that ignores
+\token{main}, and runs the tests one after the other.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc -funittest leap.yr -o leap-tests
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./leap-tests
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/leap$ gyllir test
+@+\textit{(the lines of the compilation)}@+
+  @+\color{black!30!applegreen}{Produced}@+ executable file leap.test
+  @+\color{black!30!applegreen}{Executing}@+ tests leap v0.1.0
+
 [50%] 1/2, 0 failed
 [100%] 2/2, 0 failed
-2 tests: 2 passed, 0 failed in 88@+\ensuremath{\mu}@+s
+2 tests: 2 passed, 0 failed in 33@+\ensuremath{\mu}@+s
 \end{lstlisting}
 
 The tests should fail when the function is wrong, which is worth checking once.
@@ -38,17 +43,23 @@ A first version of \token{isLeap} might forget the centuries, and return
 failure, with the name of the test and the message of its assertion.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/leap$ gyllir test
+@+\textit{(the lines of the compilation)}@+
 [50%] 1/2, 1 failed
 [100%] 2/2, 1 failed
-[ERROR] | test-rt::runner: failed leap::centuries
-        | core::exception::assertion::AssertError (2000 is a leap year)
-2 tests: 1 passed, 1 failed in 156@+\ensuremath{\mu}@+s
+[ERROR] | test-rt::runner: failed main::centuries
+        | core::exception::assertion::AssertError (2000 is a leap year):
+        | @+\textit{(where the assertion failed)}@+
+2 tests: 1 passed, 1 failed in 99ms489@+\ensuremath{\mu}@+s
 \end{lstlisting}
 
-The test is named \token{leap::centuries}: the name of its module, then its own.
+The test is named \token{main::centuries}: the name of its module, then its own.
 A test declared without a name, \token{\_\_test \{ ... \}}, is named after its
-position in its module instead, \token{leap::0} for the first, which says much
-less when it fails.
+position among the tests of its module instead, from 0: \token{main::2} for a
+third test, which says much less when it fails.
+
+The compiler alone does the same with the option \token{-funittest}: the
+executable it then makes runs the tests instead of \token{main}.
 
 \subsection{What to test}
 
@@ -60,21 +71,41 @@ likely to get wrong. Good tests look for the boundaries of a function, where its
 rule changes: the smallest and the largest value it accepts, the first one it
 refuses, the empty slice, the slice of one element.
 
-\subsection{Tests in a Gyllir project}
+\subsection{Where to write the tests}
 
-A Gyllir project runs its tests with \textit{gyllir test}. Tests can be written
-in any module of \textit{src}, next to the functions they check, and in the
-modules of the directory \textit{test}, whose root is
+Tests can be written in any module of \textit{src}, next to the functions they
+check, and in the modules of the directory \textit{test}, whose root is
 \textit{test/\_\_test\_\_.yr}. The latter are compiled only for the tests, and
 use the modules of the program as another module would, through \token{use}.
 They therefore see only their public functions, while a test written inside a
-module sees its private functions too.
+module sees its private functions too. The tests of \token{isLeap}, a private
+function of \token{main}, can only be written next to it.
 
-\textit{gyllir test} accepts options to choose what to run: \token{-l} lists the
-tests without running them, \token{-f} followed by a part of a name runs only
-the tests whose name contains it, and \token{--resume} runs again only those
-that failed the last time. Section~\ref{sec:modules:roman} shows a project
-tested this way.
+\textit{gyllir test} needs the root \textit{test/\_\_test\_\_.yr} all the same,
+and \textit{gyllir init} writes one, with an example test. In the leap project,
+it is an empty file. Section~\ref{sec:modules:roman} shows a project whose
+tests live in \textit{test}.
+
+\subsection{Choosing the tests to run}
+
+\textit{gyllir test} accepts options to choose what to run. \token{-l} lists the
+tests without running them.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/leap$ gyllir test -l
+@+\textit{(the lines of the compilation)}@+
+main::centuries
+main::ordinary_years
+\end{lstlisting}
+
+\token{-f}, followed by a pattern, runs only the tests whose name matches it.
+The pattern is compared with the name part by part, between the \token{::}, and
+a \token{*} stands for any text within a part: \token{main::*years} selects
+\token{main::ordinary\_years}, and \token{*::cent*} the test \token{centuries}
+of any module. A pattern of a single part, such as \token{centuries}, matches
+no test, since every name has at least two. \token{--resume} runs again only
+the tests that did not pass the last time, which is what a programmer wants
+while fixing them.
 
 \tipbox{Writing the tests of a function before the function itself is a good
   way to think about what it must do. They fail at first, of course, and the
