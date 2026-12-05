@@ -108,7 +108,9 @@ thresholds (`\ymirlstkeepwhole`, `\ymirlstkeephead`, `\ymirlstkeeptail`) instead
 `chapters/course/` or `chapters/spec/`:
 
 ```
-Part I    basics  types  control  functions  collections  mutability
+Part I    basics  types  control  functions  collections  mutability  modules
+          comprehensions  custom  patterns  operators  design  exceptions
+          generators  layout  async  concurrency
 Part II   notation  scalars  flow  compound  memory  global  compr  error  lazy
 Appendix  codes
 ```
@@ -117,9 +119,8 @@ The error-code appendix (`chapters/appendix/`, built apart as
 `error_codes.pdf`) labels a theme `sec:codes:<theme>` and a code's page
 `sec:codes:e4193`.
 
-Planned chapters take `custom`, `layout`, `async` and `concurrency`
-(`BOOK_PLAN.md`). A topic names one chapter only, so a Part I chapter needs a
-topic distinct from its Part II counterpart's.
+A topic names one chapter only, so a Part I chapter needs a topic distinct from
+its Part II counterpart's.
 
 Chapter labels are the topic alone: `\label{chap:scalars}`.
 
