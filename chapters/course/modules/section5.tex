@@ -24,31 +24,209 @@ program starts, but the first time it is read. The output shows it. ``Start'' is
 printed before \token{makeGreeting} runs, since \token{main} prints it before
 the first call of \token{greet}, which is the first function to read
 \token{GREETING}. The second call reads the value already built, and
-\token{makeGreeting} does not run again.
+\token{makeGreeting} does not run again. Figure~\ref{fig:modules:lazy_global}
+follows the run.
 
-A program can have global variables in several modules, whose values depend on
-one another. Building them all when the program starts would require building
-each one after those it depends on, an order the compiler cannot always find.
-Building each one when it is first needed settles the question: by the time a
-global variable is read, those it reads have been built, since reading them
-built them. Chapter~\ref{chap:generators} shows that local variables can be
-lazy too.
+\input{chapters/course/modules/figures/lazy_global}
+
+A global variable whose value is never read is never built: a program pays only
+for the global variables it uses. Chapter~\ref{chap:generators} shows that
+local variables can be lazy too.
+
+\subsection{Declaring a global variable}
+
+A global variable is declared at the top level of a module, among its
+functions, with \token{lazy}, a name, and a value. The type can be written after
+the name, as for a local variable
+(Section~\ref{sec:types:variable_declaration}), and is otherwise the type of the
+value.
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+lazy GREETING: [c8] = makeGreeting();
+\end{lstlisting}
+
+The value cannot be left out, as for a local variable: it is what the first
+read builds. The keyword \token{let}, for its part, declares the variables of a
+function only. At the top level of a module, the compiler refuses it, and lists
+what it expected there instead.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+use std::io;
+
+@\hb{let}@ GREETING = "Hello"; // error, a global variable is declared with lazy
+
+fn main() {
+  println(GREETING);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true]
+Error[E2009] : read let, but expected {def, enum, macro, mod, trait, __test, __mock, class, fn, lazy, record, static, entity, union, tag, extern, use, pub, prv, impl}
+ --> main.yr:(3,1)
+\end{lstlisting}
+
+\subsection{Global variables that read each other}
+
+The value of a global variable can read other global variables, in any order of
+declaration. In the next program, \token{AREA} is declared first, and is built
+first, since \token{main} reads it. Building it reads \token{SIDE}, which is
+built at that moment.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+lazy AREA = makeArea();
+lazy SIDE = makeSide();
+
+fn makeArea()-> i32 {
+  println("(AREA is built)");
+  SIDE * SIDE
+}
+
+fn makeSide()-> i32 {
+  println("(SIDE is built)");
+  12
+}
+
+fn main() {
+  println("the area is ", AREA);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+(AREA is built)
+(SIDE is built)
+the area is 144
+\end{lstlisting}
+
+That is the other reason for \token{lazy}. A program can have global variables
+in several modules, whose values depend on one another. Building them all when
+the program starts would require building each one after those it depends on,
+an order the compiler cannot always find. Building each one when it is first
+needed settles the question: by the time a global variable is read, those it
+reads have been built, since reading them built them.
+
+Two global variables cannot be built from each other, though: building the
+first would need the second, whose building would need the first. The compiler
+refuses such a pair, whose values read each other.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+use std::io;
+
+lazy A = @\hb{B}@ + 1; // error, B is built from A
+lazy B = A + 1;
+
+fn main() {
+  println(A);
+}
+\end{lstlisting}
+
+The compiler sees this cycle because the two values read each other directly. A
+cycle that goes through a function escapes it. What building a global variable
+reads depends on the body of every function its value calls, and of every
+function these call in turn, a body the compiler does not always know, when the
+function comes from another package. The next program compiles.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+lazy A = makeA();
+lazy B = A + 1;
+
+fn makeA()-> i32 {
+  println("(A is built)");
+  B * 2
+}
+
+fn main() {
+  println(A);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./cycle
+(A is built)
+(A is built)
+@+\textit{(about 22\,700 more lines)}@+
+Segmentation fault (core dumped)
+\end{lstlisting}
+
+Building \token{A} calls \token{makeA}, which reads \token{B}. Building
+\token{B} reads \token{A}, which is not built yet, and starts building it again:
+\token{makeA} runs once more, and reads \token{B}, which is not built yet
+either. No call ever returns, and the program ends with a stack overflow, as
+the recursion of Section~\ref{sec:functions:infinite_recursion} did. When a
+program crashes as it reads a global variable, a cycle between the values of
+global variables is a cause to look for.
 
 \subsection{Mutable global variables}
 
-\token{greeted}, on line~4, is declared \token{mut}, and \token{greet} adds 1 to
-it at each call. Every function of the module sees the same variable, and
-\token{main} reads the count that \token{greet} kept. A global variable can be
-\token{pub} too, and the other modules then read it by its full name,
-\token{greeter::GREETING}.
+\token{greeted}, on line~4 of Listing~\ref{lst:modules:greeter}, is declared
+\token{mut}, and \token{greet} adds 1 to it at each call. Every function of the
+module sees the same variable, and \token{main} reads the count that
+\token{greet} kept. Without \token{mut}, the assignment is refused, as it is for
+a local variable.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+use std::io;
+
+lazy greeted = 0;
+
+fn main() {
+  @\hb{greeted}@ += 1; // error, greeted is not mutable
+  println(greeted);
+}
+\end{lstlisting}
+
+A global variable can be \token{pub} too. The other modules then read it by its
+full name, \token{greeter::GREETING}, and write it, when it is mutable.
 
 A global variable is convenient, and that is its danger. A function that reads
 or changes one does more than its parameters and its result say: to know what
 \token{greet} does, the reader has to know that it counts. Every function of the
 program can change a public mutable global, and finding which one did, when its
-value is wrong, means reading them all.
+value is wrong, means reading them all. The threads of
+Chapter~\ref{chap:concurrency} make it worse, since they all share the same
+global variables (Section~\ref{sec:concurrency:thread_globals}).
 
-\tipbox{Keep global variables for values that the whole program shares and that
-  do not change, such as a table of constants, and name them in capitals, as
-  \token{GREETING}. A value that changes is usually better passed as a
-  parameter, or returned.}
+\subsection{A name for a value}
+
+A value that never changes does not always need a variable. The keyword
+\token{def} gives a name to a value: the compiler replaces each use of the name
+by the value, which is built again at each use, and stored nowhere.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+def D = make("def");
+lazy L = make("lazy");
+
+fn make(s: [c8])-> i32 {
+  println("building ", s);
+  1
+}
+
+fn main() {
+  println(D + D);
+  println(L + L);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+building def
+building def
+2
+building lazy
+2
+\end{lstlisting}
+
+A name suits a value that costs nothing to build, such as a number or a string
+literal, and it can never be changed, since there is no variable to assign. A
+global variable suits a value that is expensive to build, or that must be built
+only once. Section~\ref{sec:global:global_alias_names} describes what else
+\token{def} can name.
+
+\tipbox{Keep global variables for values that the whole program shares, and
+  name the ones that do not change in capitals, as \token{GREETING}. A value
+  that changes is usually better passed as a parameter, or returned.}
