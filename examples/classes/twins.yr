@@ -2,8 +2,8 @@ use std::io;
 
 @data
 record Size {
-  pub let mut width: i32;
-  pub let mut height: i32;
+  let mut width: i32;
+  let mut height: i32;
 }
 
 class Frame {

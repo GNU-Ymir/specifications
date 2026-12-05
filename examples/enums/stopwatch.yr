@@ -7,13 +7,13 @@ enum Button
 
 @data
 record Stopped {
-  pub let elapsed: i32;
+  let elapsed: i32;
 }
 
 @data
 record Running {
-  pub let since: i32;
-  pub let before: i32;
+  let since: i32;
+  let before: i32;
 }
 
 union Watch

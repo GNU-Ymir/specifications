@@ -24,14 +24,15 @@ Total: 14.45, loyalty discount: 0.72
 
 \token{Money}, line~3, wraps a number of cents, an \token{i64}, so that an amount
 cannot be mixed up with the number of items bought, an \token{i64} as well. Its
-field and its constructor are private: an amount is built by the companion
-module, as \token{Money::zero()} or from a string, and changed by nothing, since
-\token{plus}, \token{times} and \token{percent} return a new amount. Its
-\token{toStream}, line~23, prints the cents after a point, with a 0 in front of
+field is private, and so is the constructor that takes a number of cents,
+line~10. A program builds an amount with the named constructor
+\token{Money::zero()}, line~6, or from a string, through the companion module,
+and changes it with nothing, since \token{plus}, \token{times} and
+\token{percent} return a new amount. Its \token{toStream}, line~27, prints the cents after a point, with a 0 in front of
 them when there are fewer than ten, so that 4 euros and 6 cents print as 4.06
 and not 4.6.
 
-\token{percent}, line~18, rounds to the nearest cent: adding 50 before dividing
+\token{percent}, line~22, rounds to the nearest cent: adding 50 before dividing
 by 100 makes a remainder of half a cent or more count as a whole cent. The
 discount of 5\% of 14.45 is 0.7225, which prints as 0.72.
 

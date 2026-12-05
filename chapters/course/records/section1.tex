@@ -2,20 +2,24 @@
 \label{sec:records:records}
 
 A \textit{record} is a type made of named fields. It is declared with
-\token{record}, a name, and the list of its fields between braces, each
-declared as a variable with \token{let}.
+\token{record}, a name, and between braces the list of its fields, each declared
+as a variable with \token{let}, and the function that builds a value of the
+record, its \textit{constructor}.
 
 \begin{lstlisting}[style=coloredverbatim]
 use std::io;
 
-@data
 record Size {
   pub let width: i32;
   pub let height: i32;
+
+  pub self(width: i32, height: i32)
+    with width = width, height = height
+  {}
 }
 
 fn main() {
-  let door = Size(width-> 90, height-> 210);
+  let door = Size(90, 210);
   println(door.width * door.height, " ", door);
 }
 \end{lstlisting}
@@ -24,13 +28,19 @@ fn main() {
 18900 main::Size(90, 210)
 \end{lstlisting}
 
-\token{Size} is a type, as \token{i32} or \token{[c8]} are, and
-\token{Size(width-> 90, height-> 210)} builds a value of it, giving each field
-its value by name. The fields are read with a dot followed by their name,
-\token{door.width}, as the fields of a tuple are read by their number. The
-\token{pub} in front of each field lets the code outside the record read it.
-\token{println} prints a record with the name of its type, preceded by its
-module, and its fields.
+\token{Size} is a type, as \token{i32} or \token{[c8]} are. The constructor is
+the function named \token{self}, line~7. It takes two parameters, and gives the
+fields their values after the keyword \token{with}, one by one, separated by
+commas: in \token{width = width}, the first \token{width} is the field, and the
+second the parameter. The block after it, empty here, runs once the fields have
+their values. A call to the constructor is written with the name of the type:
+\token{Size(90, 210)}, line~13, builds a value of the record.
+
+The fields are read with a dot followed by their name, \token{door.width}, as
+the fields of a tuple are read by their number. The \token{pub} in front of each
+field, and in front of the constructor, lets the code outside the record use
+them. \token{println} prints a record with the name of its type, preceded by its
+module, and its public fields.
 
 A name for each field is what a record has over a tuple: \token{door.height}
 says what it reads, \token{door.1} does not. The type has a name too, and a
@@ -39,12 +49,13 @@ is expected, even with the same fields.
 
 \subsection{Constructors}
 
-The attribute \token{@data}, on the line above \token{record}, asks the compiler
-to write the function that builds the record, which takes one argument per
-field. Without it, the record declares its own \textit{constructor}, a function
-named \token{self}. A record without \token{@data} or constructor cannot be
-built: the compiler says \errmsg{E4168}{no constructor found for class
-  \errhole{}}.
+A record without a constructor cannot be built: the compiler says
+\errmsg{E4168}{no constructor found for class \errhole{}}. A record can have
+several constructors, as several functions can share a name, as long as their
+parameters differ; Section~\ref{sec:records:patterns} shows how to give each a
+name of its own. A field can also be given a value where it is declared, as a
+variable is: \token{let mut \_index: usize = 0us;}. The constructor then has
+nothing to write for it.
 
 \lstinputlisting[style=coloredverbatim, caption={A record with a constructor and methods, \textit{examples/records/point.yr}}, label=lst:records:point]{examples/records/point.yr}
 \vspace{-10pt}%
@@ -53,17 +64,46 @@ built: the compiler says \errmsg{E4168}{no constructor found for class
 4 3 and 3 4
 \end{lstlisting}
 
-The constructor of lines 7 to 9 takes two parameters, and gives the fields their
-values after the keyword \token{with}, one by one, separated by commas: in
-\token{x = x}, the first \token{x} is the field, and the second the parameter.
-The block after it, empty here, runs once the fields have their values. A call
-to a constructor is written with the name of the type, \token{Point(3.0, 4.0)},
-on line~25. A record can have several constructors, as several functions can
-share a name, as long as their parameters differ.
+\token{Point} has the same kind of constructor as \token{Size}, lines 7 to 9,
+and \token{main} builds two points with it, lines 25 and 26. The functions
+declared after the constructor are the subject of the next section.
 
-A field can also be given a value where it is declared, as a variable is:
-\token{let mut \_index: usize = 0us;}. The constructor then has nothing to
-write for it.
+\subsection{A constructor written by the compiler}
+
+A constructor that only copies each of its parameters into the field of the same
+name says nothing that the fields do not already say. A record can ask the
+compiler to write it, with \token{pub self;} in place of the constructor.
+
+\lstinputlisting[style=coloredverbatim, caption={Constructors written by the compiler, \textit{examples/records/generated.yr}}, label=lst:records:generated]{examples/records/generated.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+generated::Box(2, 1, 1) generated::Box(2, 1, 5)
+generated::Card(12, hearts) generated::Card(1, spades)
+\end{lstlisting}
+
+The constructor that \token{pub self;} asks for, line~8, has one parameter for
+each public field, in the order of the fields. A field declared with a value
+gives its parameter that value by default: \token{Box(2)} is a box of width 2,
+and of height and depth 1. The arguments can also be named, as those of any
+function (Section~\ref{sec:functions:named_arguments}): \token{Box(2, depth-> 5)} gives
+the depth, and leaves the height to its default. A field that is not public is
+not a parameter, so it must be declared with a value; otherwise the compiler
+says \errmsg{E4079}{the field \errhole{} is not public, and has no initial value
+  to be constructed from}.
+
+Some records are nothing but their fields: a card is a rank and a suit, and
+there is nothing to hide or check about it. The attribute \token{@data}, on the
+line above \token{record}, line~11, declares such a record. It does two things:
+its fields are public without a \token{pub}, and it has the constructor of
+\token{pub self;} without asking for it. A field of a \token{@data} record that
+must stay private is declared \token{prv}. Its constructor cannot be asked for a
+second time: \token{pub self;} in a \token{@data} record is refused with
+\errmsg{E3007}{the ctor built from the fields is implicit in a data record}.
+
+\tipbox{Write the constructor when it has something to do, such as checking its
+  arguments (Section~\ref{sec:records:contracts}). Ask for it with
+  \token{pub self;} when it only fills the fields, and write \token{@data} when
+  every field is public and the record holds nothing but them.}
 
 \subsection{A record is a value}
 

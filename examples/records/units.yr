@@ -2,12 +2,12 @@ use std::io;
 
 @data
 record Meters {
-  pub let value: f64;
+  let value: f64;
 }
 
 @data
 record Feet {
-  pub let value: f64;
+  let value: f64;
 
   pub fn toMeters(self)-> Meters {
     Meters(self.value * 0.3048)

@@ -2,16 +2,16 @@ use std::io;
 
 @data
 record Reading {
-  pub let valid: bool;
-  pub let value: f64;
-  pub let sensor: i32;
+  let valid: bool;
+  let value: f64;
+  let sensor: i32;
 }
 
 @data
 record Compact {
-  pub let value: f64;
-  pub let sensor: i32;
-  pub let valid: bool;
+  let value: f64;
+  let sensor: i32;
+  let valid: bool;
 }
 
 fn main() {

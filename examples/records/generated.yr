@@ -1,0 +1,20 @@
+use std::io;
+
+record Box {
+  pub let width: i32;
+  pub let height: i32 = 1;
+  pub let depth: i32 = 1;
+
+  pub self;
+}
+
+@data
+record Card {
+  let rank: i32;
+  let suit: [c8];
+}
+
+fn main() {
+  println(Box(2), " ", Box(2, depth-> 5));
+  println(Card(12, "hearts"), " ", Card(suit-> "spades", rank-> 1));
+}

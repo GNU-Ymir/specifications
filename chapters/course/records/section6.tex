@@ -14,15 +14,43 @@ others.
 
 \subsection{Named constructors}
 
-A temperature can be given in degrees Celsius, in degrees Fahrenheit or in
-kelvins, three numbers of type \token{f64}. A record with three constructors
-that each take an \token{f64} cannot be written: the compiler could not tell
-them apart. And \token{Temperature(20.0)} would not say which unit it means.
-The answer is to make the constructor private, and to give the companion module
-one function per way of building a value, each with a name that says what it
-takes.
+A point of the plane can be given by its two coordinates, or by its distance to
+the origin and an angle: two \token{f64} either way. Two constructors that each
+take two \token{f64} cannot both be written, since the compiler could not tell
+them apart, and \token{Point(2.0, 1.0)} would not say which it means. A
+constructor can have a name, written after \token{self}, and is then called
+through the name of the type, as a function of a module is.
 
-\lstinputlisting[style=coloredverbatim, caption={Named and smart constructors, \textit{examples/records/temperature.yr}}, label=lst:records:temperature]{examples/records/temperature.yr}
+\lstinputlisting[style=coloredverbatim, caption={Named constructors, \textit{examples/records/polar.yr}}, label=lst:records:polar]{examples/records/polar.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 4 at 5
+1 1.73205 at 2
+\end{lstlisting}
+
+\token{cartesian}, line~7, and \token{polar}, line~11, are the two constructors
+of \token{Point}, and \token{main} calls them as \token{Point::cartesian(3.0,
+  4.0)} and \token{Point::polar(2.0, PI / 3.0)}, lines 22 and 23. Both fill the
+same two fields; \token{polar} computes them from its parameters, with the
+cosine and the sine of the angle, given in radians. Each \textit{named
+  constructor} says what its arguments are, and the call reads as what it does.
+A constructor that has a name is called by its name only: \token{Point(3.0,
+  4.0)} finds no constructor, and is refused with E4168. The standard library
+builds its files this way: \token{File::open(path)} and
+\token{File::create(path)} are the two named constructors of \token{File}.
+
+\subsection{Smart constructors}
+
+A temperature can be given in degrees Celsius, in degrees Fahrenheit or in
+kelvins, and no temperature is below absolute zero, 0 kelvin: that is the
+invariant of \token{Temperature}. Named constructors would give each unit its
+name, but a constructor cannot refuse to build a value. It can only stop the
+program, which is right for a broken precondition
+(Section~\ref{sec:records:contracts}) but not for a reading that may simply be
+wrong. The answer is to make the constructor private, and to build temperatures
+through functions of the companion module, which can return an option.
+
+\lstinputlisting[style=coloredverbatim, caption={Smart constructors, \textit{examples/records/temperature.yr}}, label=lst:records:temperature]{examples/records/temperature.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 20 C is 68 F
@@ -31,21 +59,11 @@ below absolute zero
 \end{lstlisting}
 
 The temperature is kept in kelvins, whatever unit it was given in. The only
-constructor, line~6, is private, and \token{main} builds temperatures through
-\token{Temperature::fromCelsius} and \token{Temperature::fromFahrenheit}, lines
-38 and 39. Each \textit{named constructor} converts its argument, and the call
-reads as what it does. Adding a fourth unit means adding a fourth function,
-without touching the others.
-
-\subsection{Smart constructors}
-
-No temperature is below absolute zero, 0 kelvin: that is the invariant of
-\token{Temperature}. A constructor cannot refuse to build a value, it can only
-stop the program, which is right for a broken precondition
-(Section~\ref{sec:records:contracts}) but not for a reading that may simply be
-wrong. \token{fromKelvin}, line~21, therefore returns an option: \token{none}
-when the value is impossible, line~23, and a temperature otherwise. The two
-other functions go through it, so the check is written once.
+constructor, line~6, is private. \token{fromKelvin}, line~21, returns
+\token{none} when the value is impossible, line~23, and a temperature otherwise.
+\token{fromCelsius} and \token{fromFahrenheit} convert their argument and go
+through it, so the check is written once, and \token{main} builds temperatures
+through them, lines 38 and 39.
 
 A function that checks its arguments, and builds a value only if they respect
 the invariant, is a \textit{smart constructor}. Since the real constructor is
@@ -78,12 +96,12 @@ line~24. Forgetting to convert is refused:
 \begin{lstlisting}[style=coloredverbatimError]
 @data
 record Meters {
-  pub let value: f64;
+  let value: f64;
 }
 
 @data
 record Feet {
-  pub let value: f64;
+  let value: f64;
 }
 
 fn passesUnder(height: Meters)-> bool {

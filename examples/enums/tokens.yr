@@ -2,7 +2,7 @@ use std::io;
 
 @data
 record Number {
-  pub let value: i32;
+  let value: i32;
 
   pub fn text(self)-> [c8] {
     "a number"
@@ -11,7 +11,7 @@ record Number {
 
 @data
 record Operator {
-  pub let symbol: c8;
+  let symbol: c8;
 
   pub fn text(self)-> [c8] {
     "an operator"
@@ -20,7 +20,7 @@ record Operator {
 
 @data
 record Name {
-  pub let name: [c8];
+  let name: [c8];
 
   pub fn text(self)-> [c8] {
     "a name"

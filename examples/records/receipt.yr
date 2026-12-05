@@ -3,6 +3,10 @@ use std::{io, stream};
 record Money {
   let _cents: i64;
 
+  pub self zero()
+    with _cents = 0i64
+  {}
+
   prv self(cents: i64)
     with _cents = cents
   {}
@@ -29,10 +33,6 @@ record Money {
 
 @companion
 mod Money {
-  pub fn zero()-> Money {
-    Money(0i64)
-  }
-
   pub fn parse(text: [c8])-> Money? {
     let mut cents = 0i64;
     let mut decimals = -1;
@@ -57,9 +57,9 @@ mod Money {
 
 @data
 record Line {
-  pub let name: [c8];
-  pub let price: Money;
-  pub let count: i64;
+  let name: [c8];
+  let price: Money;
+  let count: i64;
 
   pub fn total(self)-> Money {
     self.price.times(self.count)

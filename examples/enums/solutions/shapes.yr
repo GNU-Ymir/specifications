@@ -2,13 +2,13 @@ use std::io;
 
 @data
 record Circle {
-  pub let radius: f64;
+  let radius: f64;
 }
 
 @data
 record Rectangle {
-  pub let width: f64;
-  pub let height: f64;
+  let width: f64;
+  let height: f64;
 }
 
 union Shape
