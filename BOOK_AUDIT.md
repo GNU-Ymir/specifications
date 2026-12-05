@@ -34,6 +34,20 @@ make check GYC=/path/to/gyc   # override the reference compiler
 
 ### Current numbers
 
+With `ymirc` built for 1.16, after chapter 9 was split into *Records*,
+*Enumerations and unions* and *Classes*, *Designing with types* dissolved into
+them, and *Resources and entities* added (2026-12-05):
+
+```
+484/490 plain listings compile; 133/133 error demos fail as intended; 465 skipped.
+failures by cause:
+     6  undefined-symbol
+```
+
+The 6 failures are those of §2.3. Every program of `examples/records/`,
+`examples/enums/`, `examples/classes/` and `examples/entities/` was also run,
+and prints what the book shows. The figures below are from before it.
+
 With `ymirc` built for 1.16, after Part I *Memory, mutability and references*
 (2026-12-04, §1.12):
 

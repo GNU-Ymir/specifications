@@ -1,7 +1,7 @@
 #+title: Book current state
 #+todo: TODO START | DONE
 
-What is written and what is not, updated 2026-12-04 against the sources. The
+What is written and what is not, updated 2026-12-05 against the sources. The
 book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
 
 - TODO: not started. START: drafted, with known gaps or no editorial pass
@@ -13,39 +13,44 @@ book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
 - Chapter directories are named after the chapter's label topic, under
   =chapters/course/= (Part I) and =chapters/spec/= (Part II).
 
-|------+----+--------------------------------------------+-------------------------------+--------------------+-------------------------|
-| Part |  # | Chapter                                    | Source                        | Label              | State                   |
-|------+----+--------------------------------------------+-------------------------------+--------------------+-------------------------|
-| I    |  1 | Fundamentals                               | =chapters/course/basics=      | =chap:basics=      | reviewed                |
-| I    |  2 | Fundamental types, constants and variables | =chapters/course/types=       | =chap:types=       | reviewed                |
-| I    |  3 | Control flow                               | =chapters/course/control=     | =chap:control=     | reviewed                |
-| I    |  4 | Functions                                  | =chapters/course/functions=   | =chap:functions=   | not reviewed            |
-| I    |  5 | Compound types and collections             | =chapters/course/collections= | =chap:collections= | not reviewed            |
-| I    |  6 | Memory, mutability and references          | =chapters/course/mutability=  | =chap:mutability=  | not reviewed            |
-| I    |  7 | Program structure                          |                               |                    | missing                 |
-| I    |  8 | Comprehensions                             |                               |                    | missing                 |
-| I    |  9 | Structures and custom types                |                               |                    | missing                 |
-| I    | 10 | Error handling                             |                               |                    | missing                 |
-| I    | 11 | Laziness and generators                    |                               |                    | missing                 |
-| I    | 12 | Memory layout and execution                |                               |                    | missing                 |
-| I    | 13 | Asynchronous programming                   |                               |                    | missing                 |
-| I    | 14 | Concurrency                                |                               |                    | missing                 |
-| II   |  7 | Notation                                   | =chapters/spec/notation=      | =chap:notation=    | not reviewed            |
-| II   |  8 | Native scalar types                        | =chapters/spec/scalars=       | =chap:scalars=     | reviewed                |
-| II   |  9 | Native compound types                      | =chapters/spec/compound=      | =chap:compound=    | reviewed                |
-| II   | 10 | Control flows                              | =chapters/spec/flow=          | =chap:flow=        | rewritten, not reviewed |
-| II   | 11 | Variables and memory management            | =chapters/spec/memory=        | =chap:memory=      | not reviewed            |
-| II   | 12 | Global constructions                       | =chapters/spec/global=        | =chap:global=      | reviewed                |
-| II   | 13 | Comprehensions                             | =chapters/spec/compr=         | =chap:compr=       | not reviewed            |
-| II   | 14 | Error handling                             | =chapters/spec/error=         | =chap:error=       | not reviewed            |
-| II   | 15 | Laziness                                   | =chapters/spec/lazy=          | =chap:lazy=        | not reviewed            |
-|------+----+--------------------------------------------+-------------------------------+--------------------+-------------------------|
+|------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
+| Part |  # | Chapter                                    | Source                           | Label                 | State                   |
+|------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
+| I    |  1 | Fundamentals                               | =chapters/course/basics=         | =chap:basics=         | reviewed                |
+| I    |  2 | Fundamental types, constants and variables | =chapters/course/types=          | =chap:types=          | reviewed                |
+| I    |  3 | Control flow                               | =chapters/course/control=        | =chap:control=        | reviewed                |
+| I    |  4 | Functions                                  | =chapters/course/functions=      | =chap:functions=      | not reviewed            |
+| I    |  5 | Compound types and collections             | =chapters/course/collections=    | =chap:collections=    | not reviewed            |
+| I    |  6 | Memory, mutability and references          | =chapters/course/mutability=     | =chap:mutability=     | not reviewed            |
+| I    |  7 | Program structure                          | =chapters/course/modules=        | =chap:modules=        | drafted                 |
+| I    |  8 | Comprehensions                             | =chapters/course/comprehensions= | =chap:comprehensions= | drafted                 |
+| I    |  9 | Records                                    | =chapters/course/records=        | =chap:records=        | drafted 2026-12-05      |
+| I    | 10 | Enumerations and unions                    | =chapters/course/enums=          | =chap:enums=          | drafted 2026-12-05      |
+| I    | 11 | Classes                                    | =chapters/course/classes=        | =chap:classes=        | drafted 2026-12-05      |
+| I    | 12 | Pattern matching                           | =chapters/course/patterns=       | =chap:patterns=       | drafted                 |
+| I    | 13 | Operator overloading                       | =chapters/course/operators=      | =chap:operators=      | drafted                 |
+| I    | 14 | Error handling                             | =chapters/course/exceptions=     | =chap:exceptions=     | drafted                 |
+| I    | 15 | Resources and entities                     | =chapters/course/entities=       | =chap:entities=       | drafted 2026-12-05      |
+| I    | 16 | Laziness and generators                    | =chapters/course/generators=     | =chap:generators=     | drafted                 |
+| I    | 17 | Memory layout and execution                | =chapters/course/layout=         | =chap:layout=         | drafted                 |
+| I    | 18 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
+| I    | 19 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
+| II   | 20 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
+| II   | 21 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
+| II   | 22 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
+| II   | 23 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
+| II   | 24 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
+| II   | 25 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
+| II   | 26 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
+| II   | 27 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
+| II   | 28 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
+|------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
 
 Each specification chapter answers the course chapter on the same subject, but
 Part II is ordered by the language rather than by the course: /Control flows/
 comes after /Native compound types/. Part II has no chapter yet for
-Part I chapters 9 and 12 to 14 (=BOOK_PLAN.md=). LaTeX numbers chapters across
-the whole book, so Part II starts at 7. Its first chapter, /Notation/, answers
+Part I chapters 9 to 13, 15 and 17 to 19 (=BOOK_PLAN.md=). LaTeX numbers chapters across
+the whole book, so Part II starts at 20. Its first chapter, /Notation/, answers
 no course chapter: it holds the conventions every other chapter of the part
 uses.
 
@@ -319,13 +324,42 @@ comprehension. Counterpart: Part II Comprehensions.
 *** TODO Basic version
 *** TODO Exercises
 
-** TODO Structures and custom types
-Records, classes, methods, traits, inheritance, and making a type iterable so
-=for= and comprehensions accept it. Counterpart: Part II Custom types
-(missing).
-*** TODO List of content
-*** TODO Basic version
-*** TODO Exercises
+** START Records
+Records, constructors, methods; privacy (private fields, methods and
+constructors, companion modules); contracts (invariants, preconditions with
+=panic=, traits, against options); first design patterns (named and smart
+constructors, wrapper types); a till receipt. Split from /Structures and custom
+types/ on 2026-12-05, with /Types that keep their promises/ of the dissolved
+/Designing with types/. Counterpart: Part II Custom types (missing).
+*** DONE List of content
+*** DONE Basic version
+*** DONE Exercises
+Six, two of them programs in =examples/records/solutions/=.
+*** TODO Editorial pass
+
+** START Enumerations and unions
+Enumerations, =members=, =__valueOf__=; state machines; unions of records,
+=match= over them, methods the members share; states that carry data, messages
+as unions of records; a calculator in reverse Polish notation. Split from
+/Structures and custom types/ on 2026-12-05.
+*** DONE List of content
+*** DONE Basic version
+*** DONE Exercises
+Five, four of them programs in =examples/enums/solutions/=.
+*** TODO Editorial pass
+
+** START Classes
+Classes and objects; records against classes point by point, =is=;
+inheritance, abstract classes, overriding; polymorphism; the substitution
+principle; composition; traits or parent classes; open hierarchies against
+sealed unions; the template method, observer, strategy and composite patterns;
+a game of cards. Split from /Structures and custom types/ and /Designing with
+types/ on 2026-12-05.
+*** DONE List of content
+*** DONE Basic version
+*** DONE Exercises
+Eight, from the two chapters it was made of.
+*** TODO Editorial pass
 
 ** TODO Error handling
 Exceptions, =throws=, =catch=, scope guards, options revisited. Counterpart:
@@ -334,6 +368,20 @@ Part II Error handling.
 *** TODO Basic version
 *** TODO Exercises
 
+
+
+** START Resources and entities
+Entities and destructors, when they run (end of block, exceptions, nested
+entities); files that close themselves; =move=, the reset constructor,
+=move (args)= and =move::name=, =@no_move= and =@only_move=; what an entity
+cannot be part of (E4029, E4297); the logbook cursor, moved from /Operator
+overloading/. New on 2026-12-05, placed after /Error handling/ because a
+destructor is a scope guard carried by a value. Counterpart: none yet.
+*** DONE List of content
+*** DONE Basic version
+*** DONE Exercises
+Four, one of them a program in =examples/entities/solutions/=.
+*** TODO Editorial pass
 
 ** TODO Advanced functions
 Lambdas, functional programming - pure functions, unsafe functions...
