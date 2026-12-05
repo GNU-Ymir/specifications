@@ -101,12 +101,17 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 6 | Memory, mutability and references | **drafted**, not reviewed; owes 1.16 additions | where values are kept (stack and heap), two names for the same elements, the two levels of mutability, `alias`, functions that change their arguments, `copy` and `dcopy`, references, loops and patterns that change what they go through, a game of life; *since 1.8:* the least mutability that works, now enforced by warning E4329 (declared mutable, never mutated), and the fix the compiler offers for a missing `ref` or `alias` at a call site | changing data in place |
 | 7 | Program structure | *missing* | modules, packages, visibility, global variables, unit tests, Gyllir; *since 1.8:* `mod` paths rooted with `::` (child) or `.` (sibling), named uses (`use X = A::_;`, `pub use` re-exports), mocks (`__mock`) in unit tests | a multi-file project with tests |
 | 8 | Comprehensions | *missing* | list comprehension, filters, nested `for`, `ref`/`mut` iterators, map comprehension | one expression instead of a loop |
-| 9 | Structures and custom types | *missing* | records, classes, methods, traits, inheritance; making a type iterable (`begin`/`end`/`next`); *since 1.8:* `impl Trait for Type` outside the type, blanket impls (`impl {T impl A} B for T`), companion modules, enums and `__valueOf__`, extractor patterns (`opMatch`) in `match` | your own types work in `for`, in comprehensions and in `match` |
-| 10 | Error handling | *missing* | exceptions, `throws`, `catch`, scope guards, options revisited | failure handled, cleanup guaranteed |
-| 11 | Laziness and generators | *missing* | `lazy` values, parameters and globals, how they are built as closures, `yield` functions | values computed only when needed |
-| 12 | Memory layout and execution | *missing* | stack and heap, call frames, what a function call does, where each type lives (scalars and tuples inline, static arrays, slices as pointer and length, class instances on the heap), the garbage collector, size and alignment (`size`, `@packed`), what a closure, a lazy value and a generator keep in memory, read through YIL; *since 1.8:* the concurrent collector and its write barriers, `@nogc` functions and destructors, a generator frame kept off the heap | knowing what the machine does with your program |
-| 13 | Asynchronous programming | *missing*, **unblocked** since 1.11 | `async` functions, lambdas and methods, `async-> T`, `await` and `await;`, `run`, `poll` and wakers, awaiting a class with a `poll` method; std 4.2's async files, TCP and the IO reactor | waiting without blocking: an echo server |
-| 14 | Concurrency | *missing* | threads: `spawn`, `future`, `.value`, `.finished`, `await` on a future; shared data: `atomic` blocks, `@thread` globals, synchronization; threads against coroutines | work done in parallel |
+| 9 | Records | **split** from *Structures and custom types*, 2026-12-05 | the ideas of object-oriented programming on values: records, constructors, methods; privacy (private fields, constructors and companion modules); contracts (invariants kept by constructors, preconditions checked with `assert`, traits as the contract a type signs with the code that uses it, `impl Trait for Type`); first design patterns (named constructors, smart constructors returning an option, wrapper types); a till receipt | your own values, which keep their promises |
+| 10 | Enumerations and unions | **split** from *Structures and custom types*, 2026-12-05 | enumerations, `members`, `__valueOf__`; state machines over an enumeration; unions of records, `match` over them, methods the members share; states that carry data, messages and commands as sealed unions of immutable records; a calculator | a closed list of cases, checked by the compiler |
+| 11 | Classes | **split** from *Structures and custom types* and *Designing with types*, 2026-12-05 | classes, objects and identity; records against classes, point by point; inheritance, abstract classes, overriding (template method); polymorphism (observer, strategy); the substitution principle, `@final`, `prot`; composition; traits or parent classes; open hierarchies against sealed unions (composite); a game of cards | things with an identity, and code that works with types it does not know |
+| 12 | Pattern matching | **drafted** | patterns reviewed and completed, places, refutability, completeness, references, extractors (`opMatch`) | |
+| 13 | Operator overloading | **drafted** | arithmetic, comparison, indexing and `in`, making a type iterable (`begin`/`end`/`next`) | your own types work in `for`, in comprehensions and in `match` |
+| 14 | Error handling | **drafted** | exceptions, `throws`, `catch`, scope guards, options revisited | failure handled, cleanup guaranteed |
+| 15 | Resources and entities | *new*, 2026-12-05 | why a class cannot give back what it took at a known time; entities and their destructor (`__dtor`), run at the end of the block, on an exception too; nested entities; `move`, the reset constructor, `move (args)` and `move::name`, `@no_move` and `@only_move`; what an entity cannot be embedded in (E4029); a cursor that gives back what it took (the logbook, moved from *Operator overloading*) | a resource given back exactly when its owner disappears |
+| 16 | Laziness and generators | **drafted** | `lazy` values, parameters and globals, how they are built as closures, `yield` functions | values computed only when needed |
+| 17 | Memory layout and execution | **drafted** | stack and heap, call frames, what a function call does, where each type lives, the garbage collector, size and alignment (`size`, `@packed`), what a closure, a lazy value and a generator keep in memory, read through YIL | knowing what the machine does with your program |
+| 18 | Asynchronous programming | **drafted** | `async` functions, lambdas and methods, `async-> T`, `await` and `await;`, `run`, `poll` and wakers, awaiting a class with a `poll` method; std 4.2's async files, TCP and the IO reactor | waiting without blocking: an echo server |
+| 19 | Concurrency | **drafted** | threads: `spawn`, `future`, `.value`, `.finished`, `await` on a future; shared data: `atomic` blocks, `@thread` globals, synchronization; threads against coroutines | work done in parallel |
 
 Two ordering notes from the first version of this plan still hold:
 
@@ -120,6 +125,39 @@ Two ordering notes from the first version of this plan still hold:
 
 Chapters 7 to 14 were reordered on 2026-09-26; the reasons are in "Advanced
 control flow moved out of the early chapters", below.
+
+## Chapter 9 split in three, and *Designing with types* dissolved
+
+Decided 2026-12-05. *Structures and custom types* declared records, methods,
+classes, inheritance, traits, enumerations and unions in one chapter, and
+*Designing with types*, three chapters later, came back to the same types to say
+how to choose between them. A reader met every kind of type in a row, without
+the time to use one before the next, and met the reasons for each only after
+two unrelated chapters.
+
+The material is now in three chapters, each with its design questions next to
+the declarations they are about:
+
+| Chapter | Takes from *Structures and custom types* | Takes from *Designing with types* | New |
+|---|---|---|---|
+| 9 *Records* | Records, Methods (with Private fields), Traits, the companion note of Classes | Types that keep their promises | privacy as a section, contracts (preconditions with `assert`, against options), named and smart constructors, wrapper types, a till receipt |
+| 10 *Enumerations and unions* | Enumerations, Unions (less "Unions or inheritance") | Records in unions | state machines, states that carry data, a calculator |
+| 11 *Classes* | Classes, Inheritance, A game of cards | Values and identities, Code that works with types it does not know, When inheritance misleads, Composition, Traits or parent classes, Open hierarchies and sealed unions | records against classes point by point, and the design patterns named where the code already shows them (template method, observer, strategy, composite) |
+
+Traits go with records rather than classes: they are the second half of a
+contract, and records and native types implement them as well as classes do.
+
+Entities get a chapter of their own, after *Error handling*. An entity is what
+a class cannot be: a value whose destructor runs at a known time. That is a
+scope guard carried by a value, so the chapter needs the guards of
+*Error handling* first; and the move semantics an entity brings (`move`, reset
+constructors, E4088, E4029) are too much for a subsection. The logbook cursor
+of *Operator overloading* § Making a type iterable moves there, since it was
+the only place the book declared an entity.
+
+Labels move with their sections, from `custom` and `design` to `records`,
+`enums` and `classes`; the example files move from `examples/custom/` and
+`examples/design/` to the directories of those topics.
 
 ## Part II — Language specification
 
