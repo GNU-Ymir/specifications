@@ -7,18 +7,16 @@ main: build
 	cd .build ; lualatex main
 	cp .build/main.pdf .
 
+# Reruns lualatex only until the auxiliary files kept in .build/ settle.
 refs: build
-	cd .build ; lualatex main
-	# cd .build ; bibtex main
-	# cd .build ; bibtex main
-	cd .build ; lualatex main
-	cd .build ; lualatex main
+	cd .build ; latexmk -lualatex -interaction=nonstopmode main
 	cp .build/main.pdf .
 
+# Keeps the auxiliary files of earlier runs, so cross-references start resolved.
 build:
-	rm -rf ./.build
 	mkdir -p ./.build
-	rsync -av --exclude='.build' ./* .build/
+	rsync -a --delete --exclude='.build' --filter='P main.*' \
+		--filter='P error_codes.*' --filter='P luatex.*' ./* .build/
 	printf '%s\n' '\newcommand{\gycversion}{$(GYC_VERSION)}' \
 		'\newcommand{\gyllirversion}{$(GYLLIR_VERSION)}' > .build/versions.tex
 
@@ -37,9 +35,7 @@ check-listings:
 
 # The compiler error codes, a separate PDF: one page per code.
 error-codes: build
-	cd .build ; lualatex error_codes
-	cd .build ; lualatex error_codes
-	cd .build ; lualatex error_codes
+	cd .build ; latexmk -lualatex -interaction=nonstopmode error_codes
 	cp .build/error_codes.pdf .
 
 # The programs of examples/, zipped to be downloaded alongside the book.
