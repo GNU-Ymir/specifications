@@ -264,44 +264,77 @@ arc=0pt,outer arc=0pt,
 %% wider than the font's own advance, which letter-spaced every listing.
 \lstset{columns=fullflexible, keepspaces=true}
 
-\lstdefinestyle{coloredverbatim}{
-badge=\ymirbadgeymir,
-backgroundcolor=\color{background!40}, % Background color
-numbers=left,                    % Position of line numbers
-numberstyle=\tiny\color{purple!80!white},   % Style of line numbers
-numbersep=1em,                   % Space between code and line numbers
-xleftmargin=0.05\linewidth,                % Left margin
+%% Code colours, one per kind of token. Keywords are also bold and comments
+%% italic, so the kinds stay apart in a black and white print.
+\definecolor{ymirkeyword}{RGB}{138, 28, 108}
+\definecolor{ymirtype}{RGB}{22, 82, 160}
+\definecolor{ymirmemory}{RGB}{176, 84, 0}
+\definecolor{ymirstring}{RGB}{28, 118, 56}
+\definecolor{ymircomment}{gray}{0.45}
+
+%% The Ymir language, after the compiler's lexer (ymirc/lexing/keys.yr):
+%% [1] keywords, [2] primitive types and literals, [3] memory and aliasing.
+\lstdefinelanguage{Ymir}{
+  sensitive=true,
+  morekeywords=[1]{assert, async, atomic, await, break, catch, class, const,
+    continue, cte, def, dg, else, entity, enum, exit, extern, failure, fn, for,
+    future, if, impl, in, inline, is, lazy, let, loop, macro, match, mod, of,
+    over, panic, prot, prv, pub, real, record, ref, return, self, spawn, static,
+    success, super, template, throw, throws, trait, typeid, typeinfo, typeof,
+    union, unsafe, use, while, with, yield, __version, __pragma, __test},
+  morekeywords=[2]{bool, c8, c16, c32, f32, f64, f80, fsize, i8, i16, i32, i64,
+    isize, u8, u16, u32, u64, usize, true, false, Ok, Err},
+  morekeywords=[3]{alias, cast, copy, dcopy, dmut, expand, move, mut, none, null},
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]'
+}
+
+%% What every display listing shares: a band of colour with a hairline on its
+%% left, line numbers in the margin, the caption above.
+\lstdefinestyle{ymircode}{
+numbers=left,
+numberstyle=\tiny\color{purple!80!white},
+numbersep=1em,
+xleftmargin=0.05\linewidth,
 xrightmargin=-2pt,
-belowskip=10pt,
 aboveskip=10pt,
-frame=l,                    % Frame around the code
+belowskip=10pt,
+frame=l,
 rulecolor=\color{black!40},
 framerule=0.1pt,
-breaklines=true,                 % Allow line breaks
-showstringspaces=false,          % Don't show spaces in strings
-linewidth=0.95\linewidth,            % Fixed width size
-basicstyle=\ttfamily\footnotesize, % Font style and size
-captionpos=t,                     % Caption position
+breaklines=true,
+showstringspaces=false,
+linewidth=0.95\linewidth,
+basicstyle=\ttfamily\footnotesize,
+captionpos=t,
 literate={π}{{$\pi$}}1
 {Ω}{{\ensuremath{\Omega}}}1
 {🙂}{\emojiF \emoji{slightly-smiling-face}}1
 {~}{\mtildeascii}1,
-language=C,
-keywordstyle=[1]\color{purple},       % keyword style
-morekeywords=[1]{let, is, fn, unsafe, class, record, spawn, dg, trait, in, throw, throws, match, over, pub, prv, prot, self, cte, of, in, future, impl, macro, assert, atomic, \_\_version, \_\_pragma, mod, use, ref, lazy, def, with, exit, success, failure, catch, \_\_test, loop, panic, entity, real}, % if you want to add more keywords to the set
-keywordstyle=[2]\color{PigBlue!80},
-keywords=[2]{i32, f32, i8, i16, i64, isize, u8, u16, u32, u64, usize, fsize, f32, f64, f80, fsize, c8, c16, c32, Ok, Err, false, true, typeof, typeof, bool},
-keywordstyle=[3]\color{purple2!80!white},
-keywords=[3]{expand, alias, copy, dcopy, mut, dmut, none, null, @overlaid, move, cast},
-stringstyle = \color{black!30!applegreen}
+keywordstyle=[1]\color{ymirkeyword}\bfseries,
+keywordstyle=[2]\color{ymirtype},
+keywordstyle=[3]\color{ymirmemory},
+stringstyle=\color{ymirstring},
+commentstyle=\color{ymircomment}\itshape
+}
+
+\lstdefinestyle{coloredverbatim}{
+style=ymircode,
+language=Ymir,
+badge=\ymirbadgeymir,
+backgroundcolor=\color{background!40}
 }
 
 %% C source shown for interoperability: same presentation, but the badge says
 %% the listing is not Ymir -- which is also what keeps it out of the listing
 %% checker (see tools/check_listings.py).
 \lstdefinestyle{cVerb}{
-style=coloredverbatim,
-badge=\ymirbadgec
+style=ymircode,
+language=C,
+badge=\ymirbadgec,
+backgroundcolor=\color{background!40}
 }
 
 %% Ymir code that is deliberately wrong: same presentation as an ordinary Ymir
@@ -311,96 +344,28 @@ style=coloredverbatim,
 badge=\ymirbadgeerror
 }
 
-%% NOTE: there used to be a third Ymir style here, `coloredverbatimCorrect',
-%% used by two listings that carry a green correction highlight. It was a
-%% verbatim copy of `coloredverbatim' that had since drifted: it still
-%% highlighted `struct' and `@union', the spellings that became `record' and
-%% `@overlaid', and it had missed twenty keywords added to the main style
-%% afterwards. Since the correction highlight comes from `escapechar' at the
-%% call site and not from the style, the two listings simply use
-%% `coloredverbatim' and the fork is gone.
-
+%% YIL, the compiler's intermediate language, reuses the Ymir vocabulary; the
+%% background and the badge tell its two levels apart.
 \lstdefinestyle{myilVerb}{
+style=ymircode,
+language=Ymir,
 badge=\ymirbadgemyil,
-backgroundcolor=\color{teal!10}, % Background color
-numbers=left,                    % Position of line numbers
-numberstyle=\tiny\color{purple!80!white},   % Style of line numbers
-numbersep=1em,                   % Space between code and line numbers
-xleftmargin=0.05\linewidth,                % Left margin
-xrightmargin=-2pt,
-aboveskip=10pt,
-belowskip=10pt,
-frame=l,                    % Frame around the code
-rulecolor=\color{black!40},
-framerule=0.1pt,
-breaklines=true,                 % Allow line breaks
-showstringspaces=false,          % Don't show spaces in strings
-linewidth=0.95\linewidth,            % Fixed width size
-basicstyle=\ttfamily\footnotesize, % Font style and size
-captionpos=t,                     % Caption position
-literate={π}{{$\pi$}}1
-{Ω}{{\ensuremath{\Omega}}}1      
-{~}{\mtildeascii}1,
-language=C,
-keywordstyle=[1]\color{purple},       % keyword style
-morekeywords=[1]{let, is, fn, unsafe, class, struct, in, throw, throws, match, over, pub, prv, prot, self, cte, mod, use, exit, success, failure, catch, \_\_test, def, lazy, ref, loop, panic}, % if you want to add more keywords to the set
-keywordstyle=[2]\color{PigBlue!100},
-keywords=[2]{i32, f32, i8, i16, i64, isize, u8, u16, u32, u64, usize, fsize, f32, f64, c8, c16, c32, Ok, Err, false, true},
-keywordstyle=[3]\color{purple!70!white},
-keywords=[3]{expand, alias, copy, dcopy, mut, dmut, none, null, @union},
-stringstyle = \color{black!30!applegreen}
+backgroundcolor=\color{teal!10}
 }
 
 \lstdefinestyle{lyilVerb}{
+style=ymircode,
+language=Ymir,
 badge=\ymirbadgelyil,
-backgroundcolor=\color{olive!10}, % Background color
-numbers=left,                    % Position of line numbers
-numberstyle=\tiny\color{purple!80!white},   % Style of line numbers
-numbersep=1em,                   % Space between code and line numbers
-xleftmargin=0.05\linewidth,                % Left margin
-xrightmargin=-2pt,
-aboveskip=10pt,
-belowskip=10pt,
-frame=l,                    % Frame around the code
-rulecolor=\color{black!40},
-framerule=0.1pt,
-breaklines=true,                 % Allow line breaks
-showstringspaces=false,          % Don't show spaces in strings
-linewidth=0.95\linewidth,            % Fixed width size
-basicstyle=\ttfamily\footnotesize, % Font style and size
-captionpos=t,                     % Caption position
-literate={π}{{$\pi$}}1
-{Ω}{{\ensuremath{\Omega}}}1      
-{~}{\mtildeascii}1,
-language=C,
-keywordstyle=[1]\color{purple},       % keyword style
-morekeywords=[1]{let, is, fn, unsafe, class, struct, in, throw, throws, match, over, pub, prv, prot, self, cte, mod, use, exit, success, failure, catch, \_\_test, def, lazy, ref, loop, panic}, % if you want to add more keywords to the set
-keywordstyle=[2]\color{PigBlue!100},
-keywords=[2]{i32, f32, i8, i16, i64, isize, u8, u16, u32, u64, usize, fsize, f32, f64, c8, c16, c32, Ok, Err, false, true},
-keywordstyle=[3]\color{purple!70!white},
-keywords=[3]{expand, alias, copy, dcopy, mut, dmut, none, null, @union},
-stringstyle = \color{black!30!applegreen}
+backgroundcolor=\color{olive!10}
 }
 
 \lstdefinestyle{bashVerb}{
-badge=\ymirbadgeshell,
-numbers=left,                    % Position of line numbers
-numberstyle=\tiny\color{purple!80!white},   % Style of line numbers
-numbersep=1em,
-backgroundcolor=\color{gray!10}, % Background color
-xleftmargin=0.05\linewidth,                % Left margin
-xrightmargin=-2pt,
-aboveskip=10pt,
-belowskip=10pt,
-frame=l,                    % Frame around the code
-rulecolor=\color{black!40},
-framerule=0.1pt,
-breaklines=false,                 % Allow line breaks
-showstringspaces=false,          % Don't show spaces in strings
-linewidth=0.95\linewidth,            % Fixed width size
-basicstyle=\ttfamily\footnotesize, % Font style and size
-captionpos=t,                     % Caption position
+style=ymircode,
 language=bash,
+badge=\ymirbadgeshell,
+backgroundcolor=\color{gray!10},
+breaklines=false,
 literate=
 {┐}{\textSFiii{}}1%
 {└}{\textSFii{}}1%
@@ -411,7 +376,7 @@ literate=
 {┼}{\textSFv{}}1%
 {│}{\textSFxi{}}1%
 {~}{{\mtildeascii}}1
-{🙂}{\emoji {🙂}}1%      
+{🙂}{\emoji {🙂}}1%
 }
 
 %% Grammar productions of Part II. Not code in any language: the badge says
@@ -434,7 +399,7 @@ linewidth=0.95\linewidth,
 basicstyle=\ttfamily\footnotesize,
 captionpos=t,
 morestring=[b]',
-stringstyle=\color{purple},
+stringstyle=\color{ymirkeyword},
 literate={~}{{\mtildeascii}}1
 }
 
