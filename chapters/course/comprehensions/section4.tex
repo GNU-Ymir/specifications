@@ -27,11 +27,14 @@ fn main() {
 
 The outer comprehension goes through the rows, \token{i}, and for each one, the
 inner comprehension goes through the columns, \token{j}. Its value is a row of
-the table, and the outer comprehension collects the rows. The ranges have known
+the table, and the outer comprehension collects the rows, as
+Figure~\ref{fig:comprehensions:nested} shows. The ranges have known
 lengths, so \token{table} is an array of arrays, a \token{[[i32 ; 5] ; 5]}. A
 grid of slices would write \token{copy} in front of both comprehensions, and
 each of its rows would be a block of the heap of its own, which
 Chapter~\ref{chap:mutability} recommends for a grid whose rows change.
+
+\input{chapters/course/comprehensions/figures/nested}
 
 \subsection{Comprehensions and functions}
 

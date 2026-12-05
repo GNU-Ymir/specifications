@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[cell/.style={memcell, minimum width=10mm,
+          minimum height=6mm}]
+      \foreach \i in {1, ..., 5} {
+        \foreach \j in {1, ..., 5} {
+          \pgfmathtruncatemacro{\v}{\i * \j}
+          \ifnum\i=3
+            \node[cell, fill=ymirfighit] (c\i\j) at (1.8 + \j, -\i * 0.8) {\v};
+          \else
+            \node[cell] (c\i\j) at (1.8 + \j, -\i * 0.8) {\v};
+          \fi
+        }
+      }
+      \node[memframe, fit=(c11)(c55), inner sep=2mm] (table) {};
+      \node[memtitle] at ([xshift=2mm]table.south west) {table};
+      \foreach \i in {1, ..., 5} {
+        \node[cfstep] (i\i) at (0.5, -\i * 0.8) {i = \i};
+        \draw[cfflow] (i\i) -- (i\i -| table.west);
+      }
+      \foreach \j in {1, ..., 5} {
+        \node[cflab, font=\ttfamily\footnotesize] at (1.8 + \j, 0.25) {\j};
+      }
+      \node[memnote] at (0.5, -0.2) {outer};
+      \node[memnote, anchor=east] at (2.3, 0.25) {inner, \token{j} =};
+      \node[memnote, anchor=west, align=left] at ($(table.east |- c35) + (3mm, 0)$)
+        {the inner comprehension\\with \token{i} = 3};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:comprehensions:nested} The comprehensions of
+    \token{table}. The outer one goes through \token{i}, and for each value the
+    inner one goes through \token{j} and builds a row of \token{i * j}. The
+    outer one collects the five rows.}
+\end{figure}
