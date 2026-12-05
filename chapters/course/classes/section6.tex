@@ -28,6 +28,12 @@ is a weapon, and keeps every promise of one. The hero changes weapon with
 Armour and mounts would be two more fields, and two more small hierarchies: the
 number of classes grows by addition, not multiplication.
 
+An object that holds another to do part of its work, and can be given a
+different one, follows the design pattern called \textit{strategy}: the weapon
+is the hero's strategy for attacking. The notifiers of the alarm were
+strategies as well, for warning, and the field holding a function, below, is the
+lightest strategy of all.
+
 \subsection{Has a, or is a}
 
 Composition is the default; inheritance is the exception, for a child that is a

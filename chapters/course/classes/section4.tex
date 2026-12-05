@@ -24,6 +24,12 @@ writing a class \token{Phone over Notifier}, and giving one to the alarm in
 \token{main}: \token{Alarm} does not change, is not compiled again, and cannot be
 broken by the new class.
 
+An object that keeps a list of other objects, and tells each of them when
+something happens, follows the design pattern called \textit{observer}: the
+alarm is observed, and the notifiers observe it. The alarm does not know how many
+observers it has, nor what each does with the message, and an observer can be
+added without the alarm knowing it, as a reader subscribes to a newspaper.
+
 \subsection{Depend on what does not change}
 
 The design rests on a direction. \token{Alarm}, the part of the program that

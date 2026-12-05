@@ -1,29 +1,77 @@
 \ymirsectionbreak%
-\section{Values and identities}
+\section{Records and classes}
 \label{sec:classes:identity}
 
-A record is the right choice for a small value that is copied freely and
-compared by its content: a point, a date, a card. A class is the right choice
-for a thing with an identity, that several parts of a program share and change:
-an account, a player, a window on a screen. The distinction is worth making
-precise, since it decides more than where the fields are kept.
+A record and a class are declared the same way, with fields, constructors,
+methods, private members and traits, and everything
+Chapter~\ref{chap:records} said about privacy and contracts holds for both. They
+differ in what their values are, and that difference shows wherever a value is
+created, assigned, compared or changed. The next program makes a record and a
+class of the same two fields, and treats them the same way.
 
-Two fractions 1/2 are the same fraction: nothing tells them apart, and a program
-can replace one with the other anywhere. That is a \textit{value}. Two accounts
-with a balance of 100 are not the same account: a deposit into one must not
-appear in the other, even if they are equal today. That is an \textit{identity}:
-the account is itself, whatever its fields hold, and it changes over time while
-staying the same account.
+\lstinputlisting[style=coloredverbatim, caption={A record and a class side by side, \textit{examples/classes/twins.yr}}, label=lst:classes:twins]{examples/classes/twins.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+sizes:  2 10
+frames: 10 10
+true false
+\end{lstlisting}
+
+\subsection{Creating}
+
+A record is built by calling its constructor, \token{Size(2, 3)} on line~19, and
+the value is kept in the variable, as an integer is. An object is built with
+\token{copy} in front of the call, line~24: the fields are kept in the heap, and
+the variable holds their address, which its type says: \token{\&Frame}. Each
+object costs an allocation, which a record never does.
+
+\subsection{Assigning and passing}
+
+Line~20 copies the size \token{a} into \token{b}, and changing \token{b}, line~21,
+leaves \token{a} as it was: the first line of the output prints 2 and 10. Line~25
+gives the frame \token{p} a second name, and changing the frame through
+\token{q}, line~26, changes it for \token{p} too, since there is only one frame:
+the second line prints 10 twice. A record passed to a function is copied, as
+by an assignment; an object passed to a function is shared, and the function
+sees and changes the caller's object. Chapter~\ref{chap:mutability} said the
+same of tuples and slices, and for the same reason: the fields of a record are
+in its variable, those of an object are not.
+
+The mutability follows. A record is changed through a variable declared
+\token{mut}, which owns its fields. An object is changed through a variable
+declared \token{dmut}, since what changes is not the variable but what it points
+to, and a second name for it is created with \token{alias}, as for a slice.
+
+\subsection{Comparing}
+
+Two objects are compared by \token{is}, which tells whether two variables name
+the same object, line~28. \token{p is q} is \token{true}: one frame, two names.
+\token{p is copy Frame(10, 3)} is \token{false}, although the new frame has the
+same fields: it is another frame. A record has no such question, since it has no
+place of its own to be compared: two sizes are the same size when their fields
+are equal. Neither a record nor a class compares with \token{==} unless it says
+what equality means, which Chapter~\ref{chap:operators} shows how to do.
+
+\subsection{Values and identities}
+
+These differences come from one. Two fractions 1/2 are the same fraction:
+nothing tells them apart, and a program can replace one with the other
+anywhere. That is a \textit{value}. Two accounts with a balance of 100 are not
+the same account: a deposit into one must not appear in the other, even if they
+are equal today. That is an \textit{identity}: the account is itself, whatever
+its fields hold, and it changes over time while staying the same account.
 
 \begin{center}
 \begin{tabular}{p{0.45\linewidth}p{0.45\linewidth}}
 \toprule
 \ymirth{A record, a value} & \ymirth{A class, an identity} \\
 \midrule
-Equal when its fields are equal & Equal only to itself \\
-Copied by an assignment & Shared by an assignment \\
-Best immutable & Changes over time \\
+Built by its constructor & Built by \token{copy} and its constructor \\
 Kept in its variable, no allocation & Kept in the heap \\
+Copied by an assignment & Shared by an assignment, with \token{alias} \\
+Changed through a \token{mut} variable & Changed through a \token{dmut} variable \\
+The same when its fields are equal & The same only as itself, \token{is} \\
+Best immutable & Changes over time \\
 No inheritance & Can inherit and be inherited \\
 A fraction, a date, a point, a card & An account, a player, a file, a window \\
 \bottomrule

@@ -25,7 +25,9 @@ Each class holds everything about its kind of node: \token{Add} knows how to
 compute a sum and how to print one. The fields \token{\_left} and \token{\_right}
 are \token{\&Expr}, so that a sum may hold any expression, a sum of products
 included: the type is recursive, which a class allows, since its fields hold
-addresses.
+addresses. An object made of objects of its own parent, and used as any one of
+them, follows the design pattern called \textit{composite}: a sum is an
+expression made of expressions, and computes its value by asking theirs.
 
 \subsection{A sealed union}
 

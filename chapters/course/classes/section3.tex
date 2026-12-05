@@ -15,11 +15,12 @@ a circle of area 3.14159
   round
 a shape of area 6
   a rectangle 2 by 3
+true
 \end{lstlisting}
 
 \token{Shape} is the \textit{parent} class, and \token{Circle} and
 \token{Rectangle} are its \textit{children}, declared with
-\token{class Circle over Shape}. A circle is a shape: the slice of line~44 is a
+\token{class Circle over Shape}. A circle is a shape: the slice of line~48 is a
 slice of \token{\&Shape}, and holds a circle and a rectangle.
 
 \subsection{Methods without a body}
@@ -30,18 +31,18 @@ class with such a method is \textit{abstract}, marked by the attribute
 \token{@abstract}, and cannot be instantiated: there is no object that is only a
 shape. Its constructor is \token{prot}, for \textit{protected}: only its children
 call it, from their own constructors, as \token{super()} after the \token{with}
-of lines 18 and 35. A child that is not abstract must give a body to each method
+of lines 22 and 39. A child that is not abstract must give a body to each method
 without one.
 
 \subsection{Overriding a method}
 
 A child gives its own version of a method of its parent with \token{over} in
 place of \token{fn}: \token{Circle} \textit{overrides} \token{area} and
-\token{describe}, on lines 21 and 25. \token{Rectangle} overrides only
+\token{describe}, on lines 25 and 29. \token{Rectangle} overrides only
 \token{area}, and keeps the \token{describe} of \token{Shape}, which is why the
 rectangle describes itself as ``a shape''.
 
-The call \token{s.describe()}, on line~46, is the heart of inheritance. The
+The call \token{s.describe()}, on line~50, is the heart of inheritance. The
 type of \token{s} is \token{\&Shape}, but the method that runs is that of the
 object: the circle's for the circle, and the one of \token{Shape} for the
 rectangle. The choice is made when the program runs, for each object, since the
@@ -49,10 +50,22 @@ compiler cannot know what a slice of shapes will hold. A function written for
 \token{\&Shape} therefore works for every shape, including those written
 after it.
 
+\subsection{A method that calls the children}
+
+A method of the parent can call the methods that its children override.
+\token{isLargerThan}, line~13, compares the areas of two shapes, and is written
+once, in \token{Shape}, although \token{Shape} cannot compute an area: each call
+of \token{area} runs the method of the object, the circle's or the
+rectangle's. The last line of \token{main} asks whether the rectangle is larger
+than the circle, and it is. The parent fixes the steps, and leaves some of them
+to its children. This is the design pattern called \textit{template method}: a
+new shape gets \token{isLargerThan}, and any other method written this way,
+by writing nothing more than its \token{area}.
+
 \subsection{Telling the children apart}
 
 Sometimes the program does need to know which kind of shape it has. A
-\token{match} can test the class of an object, on line~47. The pattern
+\token{match} can test the class of an object, on line~51. The pattern
 \token{r: \&Rectangle} matches a rectangle, and names it \token{r}, with the
 type \token{\&Rectangle}, so that its fields are readable. The pattern
 \token{Circle()} matches a circle without naming it. A shape that is

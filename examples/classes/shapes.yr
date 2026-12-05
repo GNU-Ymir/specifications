@@ -9,6 +9,10 @@ class Shape {
   pub fn describe(self)-> [c8] {
     "a shape"
   }
+
+  pub fn isLargerThan(self, other: &Shape)-> bool {
+    self.area() > other.area()
+  }
 }
 
 class Circle over Shape {
@@ -50,4 +54,5 @@ fn main() {
       _ => {}
     }
   }
+  println(shapes[1us].isLargerThan(shapes[0us]));
 }
