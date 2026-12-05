@@ -325,10 +325,12 @@ comprehension. Counterpart: Part II Comprehensions.
 *** TODO Exercises
 
 ** START Records
-Records, constructors, methods; privacy (private fields, methods and
-constructors, companion modules); contracts (invariants, preconditions with
-=panic=, traits, against options); first design patterns (named and smart
-constructors, wrapper types); a till receipt. Split from /Structures and custom
+Records, constructors (named, written by the compiler, =@data=), a record as a
+value laid out as a tuple; methods, =mut self= and the errors of a call of the
+wrong kind; privacy (private fields, methods and constructors, companion
+modules); contracts (invariants, preconditions with =panic=, traits, against
+options); first design patterns (smart constructors, wrapper types); a till
+receipt. Split from /Structures and custom
 types/ on 2026-12-05, with /Types that keep their promises/ of the dissolved
 /Designing with types/. Counterpart: Part II Custom types (missing).
 *** DONE List of content
