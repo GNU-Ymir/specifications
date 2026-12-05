@@ -34,10 +34,122 @@ fn main() {
   module operator :: for \errhole{} and field roll}, and the note under it says
 why: \textit{roll from module dice is private in this context}.
 
-The protection works in one direction. A module sees the private functions of
-the modules around it, its parents, but not those of the modules it contains,
-nor those of its siblings. The function \token{main} could call a private
-function of the file that holds it, but \token{dice}, a child, keeps its own.
+\subsection{Who sees what}
+
+The protection works in one direction: a function sees outward, never inward. It
+sees every function of the modules around it, private or not: its own module,
+the parent of that module, the parent of the parent, and so on up to the top of
+the program. Inside any other module, it sees only what is public.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn trace(message: [c8]) {
+  println("[trace] ", message);
+}
+
+mod dice {
+  use std::rand;
+
+  fn roll()-> i32 {
+    trace("one die");
+    uniform(1, 6)
+  }
+
+  pub fn rollTwo()-> i32 {
+    roll() + roll()
+  }
+}
+
+fn main() {
+  println(dice::rollTwo());
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+[trace] one die
+[trace] one die
+7
+@+\textit{(the sum changes at each run)}@+
+\end{lstlisting}
+
+\token{trace} is private, and \token{roll} calls it all the same: the function
+is in the file that holds \token{dice}, its parent, so \token{roll} looks
+outward to find it. The reverse is what the first listing refused: \token{main}
+looking inward, into \token{dice}, finds only \token{rollTwo}.
+
+Figure~\ref{fig:modules:privacy} draws the rule for a larger program, from the
+point of view of \token{dice::rollTwo}. The modules around it are a path from
+the function to the top of the program, and everything they contain is
+visible. Every other module that this path reaches, a sibling such as
+\token{coin} or another file such as \token{convert}, shows only its public
+functions.
+
+\input{chapters/course/modules/figures/privacy}
+
+Siblings therefore keep their private functions from each other, and so do two
+files. \textit{convert.yr} cannot call a private function of \textit{main.yr},
+since neither file is around the other. A child, on the other hand, sees the
+private functions of its parent: \textit{convert/scale.yr} can call the helpers
+of \textit{convert.yr} without \token{convert} making them public. This is one
+more reason to make a module that is part of another its child
+(Section~\ref{sec:modules:files}).
+
+\subsection{Public modules}
+
+A module is protected as its functions are. Section~\ref{sec:modules:files}
+showed that a child declared \token{mod ::scale;} is private to its parent; the
+same holds for a module written in a file, such as \token{dice}. A private
+module is visible inside its parent, and nowhere else, and so is everything it
+holds, its public functions included.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A public function in a private module]
+use std::io;
+
+mod games {
+  mod coin {
+    use std::rand;
+
+    pub fn toss()-> i32 {
+      uniform(0, 1)
+    }
+  }
+
+  pub fn heads()-> bool {
+    coin::toss() == 1
+  }
+}
+
+fn main() {
+  println(games::heads());
+  println(games::@\hb{coin}@::toss()); // error
+}
+\end{lstlisting}
+
+\token{toss} is declared \token{pub}, and \token{heads}, inside \token{games},
+calls it. \token{main} is outside \token{games}, and its call is refused with
+\errmsg{E4223}{undefined module operator :: for \errhole{} and field coin}. The
+note says why: \textit{coin from module games is private in this context}. It
+names \token{coin}, not \token{toss}: the compiler stops at the first module of
+the path that is closed, and never gets to the function. For the rest of the
+program, \token{toss} might as well be a private function of \token{games}.
+
+Figure~\ref{fig:modules:privacy} shows the same situation one level up.
+\token{coin} is private to \token{main}, so \token{coin::toss} is visible from
+\token{dice}, a module of \token{main}, but not from \textit{convert.yr}, which
+cannot reach \token{main::coin} at all.
+
+\token{pub mod coin} makes the module public, and the call of \token{main}
+then compiles. A function is reached only if every module on its path lets it
+through: its own \token{pub}, and the \token{pub} of each module that holds it.
+For a child in a file of its own, \token{pub mod ::scale;} does the same, and
+\token{convert::scale::toKelvin} is then reached from any module that sees
+\token{convert}.
+
+The \token{pub} of a module and of a function work the same way, and so do the
+other declarations a module holds. Global variables
+(Section~\ref{sec:modules:globals}) are private unless declared \token{pub},
+and so are the types that Chapter~\ref{chap:custom} declares.
 
 \subsection{Why hide a function}
 
@@ -46,10 +158,62 @@ promise. Other modules call it, and changing what it takes or what it returns
 breaks them. A private function makes no such promise: it can be renamed,
 split, or rewritten, and only its own module has to follow.
 
+A private function can also rely on what its module knows about its callers.
+The function \token{average} of Chapter~\ref{chap:collections} divides the sum
+of a slice by its length, and an empty slice makes it divide by zero. The
+module \token{stats} keeps it private, and calls it only from \token{mean},
+which checks the length first.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+mod stats {
+  fn average(values: [i32])-> i32 {
+    let mut total = 0;
+    for v in values {
+      total += v;
+    }
+    total / cast!i32(values.len)
+  }
+
+  pub fn mean(values: [i32])-> i32? {
+    if values.len == 0 {
+      return none;
+    }
+    average(values)?
+  }
+}
+
+fn main() {
+  println(stats::mean(copy [12, 15, 9]));
+  println(stats::mean([]));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(12)
+Err()
+\end{lstlisting}
+
+\token{average} does not check its slice, and does not need to: every call of
+it is in \token{stats}, after the check of \token{mean}. Were it public,
+\token{main} could call \token{stats::average([])}, and the program would
+stop on the division, with \textit{Floating point exception}. The module would
+then have to check in \token{average} too, or trust every caller in the
+program not to make that call. Keeping \token{average} private is what makes the
+shortcut safe: the module knows all its callers, since they are in its own
+file.
+
 A module therefore makes public what it is for, and keeps private how it does
 it. \token{dice} is for rolling two dice. That it does so by rolling one die
 twice is its own business: \token{roll} could be renamed, or take its numbers
 from another source of chance, without \token{main} noticing anything.
+
+The public functions of a module are its \textit{interface}: what the other
+modules need to know to use it, and all they can depend on. The private ones are
+its \textit{implementation}. A reader who wants to use a module reads its
+interface, and the documentation comments of Section~\ref{sec:modules:files}
+belong first on those functions.
 
 \tipbox{Start with every function private, and make one public when another
   module needs it. The reverse, finding which public functions nobody else

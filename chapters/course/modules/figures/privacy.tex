@@ -1,0 +1,52 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum height=5.5mm, font=\ttfamily\footnotesize},
+      seen/.style={sym, fill=ymirfighit},
+      hidden/.style={sym, fill=ymirfigalt},
+      here/.style={seen, very thick, draw=black},
+      tree/.style={black!45},
+      path/.style={line width=1.2pt, ymirstring}]
+      \coordinate (row0) at (0, 0);
+      \coordinate (row2) at (0, -3);
+      \node[seen]   (trace)   at (0, -1.5) {fn trace};
+      \node[seen, right=4mm of trace] (mainfn) {fn main};
+      \coordinate (rx) at ([xshift=6mm]mainfn.east);
+      \node[seen, anchor=west] (roll) at (rx |- row2) {fn roll};
+      \node[here, right=4mm of roll] (rollTwo) {pub fn rollTwo};
+      \node[hidden, right=8mm of rollTwo] (flip) {fn flip};
+      \node[seen, right=4mm of flip] (toss) {pub fn toss};
+      \coordinate (dmid) at ($(roll)!0.5!(rollTwo)$);
+      \node[seen] (dice) at (dmid |- trace) {mod dice};
+      \coordinate (cmid) at ($(flip)!0.5!(toss)$);
+      \node[seen] (coin) at (cmid |- trace) {mod coin};
+      \coordinate (fx) at ([xshift=10mm]toss.east);
+      \node[hidden, anchor=west] (factor) at (fx |- trace) {fn factor};
+      \node[seen, right=4mm of factor] (toF) {pub fn toFahrenheit};
+
+      \coordinate (mmid) at ($(trace)!0.5!(coin)$);
+      \node[seen] (main) at (mmid |- row0) {main};
+      \coordinate (vmid) at ($(factor)!0.5!(toF)$);
+      \node[seen] (convert) at (vmid |- main) {convert};
+
+      \foreach \p/\c in {main/trace, main/mainfn, main/coin,
+          dice/roll, coin/flip, coin/toss, convert/factor, convert/toF}
+        \draw[tree] (\p.south) -- ++(0, -0.35) -| (\c.north);
+      \draw[path] (dice.south) -- ++(0, -0.35) -| (rollTwo.north);
+      \draw[path] (main.south) -- ++(0, -0.35) -| (dice.north);
+
+      \node[seen, minimum width=5mm, minimum height=3.5mm] (ks) at ([yshift=-12mm]roll.south west) {};
+      \node[cflab, right=1mm of ks] (kst) {visible from \texttt{rollTwo}};
+      \node[hidden, minimum width=5mm, minimum height=3.5mm, right=6mm of kst] (kh) {};
+      \node[cflab, right=1mm of kh] (kht) {hidden};
+      \node[cflab, right=6mm of kht] {\textcolor{ymirstring}{\rule[0.5ex]{6mm}{1pt}}\ the modules around it};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:modules:privacy} What the function \token{dice::rollTwo}
+    can call. It sees everything in the modules around it, its own and each of
+    their parents up to the top of the program. In any
+    other module it sees, it sees only what is public: \token{coin::toss} and
+    \token{convert::toFahrenheit}, but neither \token{coin::flip} nor
+    \token{convert::factor}.}
+\end{figure}
