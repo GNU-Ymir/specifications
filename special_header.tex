@@ -924,9 +924,17 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
   [\ymirheadrule]
 \titlespacing*{name=\chapter,numberless}{0pt}{20pt}{34pt}
 
-\titleformat{\section}
-  {\normalfont\sffamily\fontsize{15}{18}\selectfont\bfseries}
-  {\color{black!55}\thesection}{0.7em}{}
+%% Section: a hairline above, the number in a column of its own so that titles
+%% line up, and an unnumbered head (Exercises, Solutions) aligned on them.
+\newlength{\ymirsecnumwidth}
+\setlength{\ymirsecnumwidth}{2.9em}
+\newcommand{\ymirsecrule}{{\color{black!25}\hrule height 0.5pt}\nobreak\vskip 9pt}
+\titleformat{\section}[hang]
+  {\ymirsecrule\normalfont\sffamily\fontsize{15}{18}\selectfont\bfseries}
+  {\makebox[\ymirsecnumwidth][l]{\color{black!55}\thesection}}{0pt}{}
+\titleformat{name=\section,numberless}[hang]
+  {\ymirsecrule\normalfont\sffamily\fontsize{15}{18}\selectfont\bfseries}
+  {}{0pt}{\hspace*{\ymirsecnumwidth}}
 \titlespacing*{\section}{0pt}{1.6\baselineskip plus 4pt minus 2pt}{0.5\baselineskip}
 
 %% A section starts on a new page only when less than \ymirsecbreakroom is

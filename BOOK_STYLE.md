@@ -158,6 +158,9 @@ grepping for `Chapter~\ref{sec:` after any move.
   captions already did this.
 - Part, chapter and section heads are set by `titlesec` in `special_header.tex`,
   in the sans face; no chapter-style package is loaded.
+- A section head has a hairline above it and its number in a column of fixed
+  width (`\ymirsecnumwidth`), so that titles line up; Exercises and Solutions
+  align on the same column.
 - A section file begins (Part I) or ends (Part II) with `\ymirsectionbreak`,
   never a hand-written `\vfill\pagebreak`. It starts a new page only when less
   than `\ymirsecbreakroom` (a third of the page) is left. The break before
