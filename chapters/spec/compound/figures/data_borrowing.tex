@@ -17,11 +17,12 @@
       \node[memtitle] at ([xshift=2mm]foo.north west) {foo};
 
       \foreach \value [count=\i from 0] in {1, 2, 3} {
-        \node[memcell] (h\i) at (6.4 + \i * 1.0, -1.4) {\value};
+        \node[memcell] (h\i) at (6.4 + \i * 1.0, -0.75) {\value};
       }
       \node[memnote, above=0.5mm of h0] {0xfa45b987};
-      \draw[mempoint] (xptr.center) .. controls +(0, -1.0) and +(-1.5, 0) .. (h0.west);
-      \draw[mempoint] (yptr.center) .. controls +(0, -1.0) and +(-1.5, 0) .. (h0.west);
+      \draw[mempoint, rounded corners=3pt] (xptr.center) |- (h0.west);
+      \draw[mempoint, rounded corners=3pt] (yptr.center) -- ++(0, -1.0)
+        -| (h0.south);
 
       \node[memregion] (stack) at ($(foo.north) + (0, 5mm)$) {stack};
       \node[memregion] at (h1 |- stack.base) {heap};

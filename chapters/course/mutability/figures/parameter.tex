@@ -23,8 +23,10 @@
           \node[memcell] (h\i) at (5.2 + \i * 1.0, -0.8) {\value};
         \fi
       }
-      \draw[mempoint] (mptr.center) to[out=0, in=180] (h0.west);
-      \draw[mempoint] (dptr.center) to[out=0, in=180] (h0.west);
+      \draw[mempoint, rounded corners=3pt] (mptr.center) -- (3.3, 0)
+        |- ($(h0.west) + (0, 0.15)$);
+      \draw[mempoint, rounded corners=3pt] (dptr.center) -- (2.9, -1.6)
+        |- ($(h0.west) + (0, -0.15)$);
 
       \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
       \node[memregion] at (h1 |- stack.base) {heap};

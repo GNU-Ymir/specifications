@@ -15,7 +15,7 @@
       \node[memnote, above=0.5mm of pad] {+12};
       \node[memnote, right=1mm of pad] (padn) {padding};
       \node[memaddr, minimum width=20mm] (b) at (0.5, -1.4) {};
-      \node[memnote, anchor=south] at ([xshift=5mm, yshift=0.5mm]b.north west) {+16};
+      \node[memnote, anchor=south west] at ([xshift=5.5mm, yshift=0.5mm]b.north west) {+16};
       \node[cflab, left=3mm of a0] (an) {\token{a}};
       \node[cflab, left=3mm of b] (bn) {\token{b}};
       \node[memframe, fit=(an)(padn)(bn)(b), inner ysep=4mm] (main) {};

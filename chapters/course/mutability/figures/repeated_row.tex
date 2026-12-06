@@ -21,14 +21,16 @@
 
       \foreach \value [count=\i from 0] in {0, 0, 7, 0} {
         \ifnum\i=2
-          \node[memhit] (e\i) at (7.2 + \i * 1.0, -1.9) {\value};
+          \node[memhit] (e\i) at (7.8 + \i * 1.0, -1.9) {\value};
         \else
-          \node[memcell] (e\i) at (7.2 + \i * 1.0, -1.9) {\value};
+          \node[memcell] (e\i) at (7.8 + \i * 1.0, -1.9) {\value};
         \fi
       }
-      \foreach \i in {0, 1, 2} {
-        \draw[mempoint] (r\i ptr.center) to[out=-90, in=90] (e0.north);
-      }
+      \draw[mempoint, rounded corners=3pt] (r0ptr.center) |- (7.3, -0.95)
+        -| ($(e0.north) + (-0.25, 0)$);
+      \draw[mempoint] (r1ptr.center) -- (e0.north);
+      \draw[mempoint, rounded corners=3pt] (r2ptr.center) |- (8.3, -0.95)
+        -| ($(e0.north) + (0.25, 0)$);
 
       \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
       \node[memregion] at ({$(r0len)!0.5!(r2ptr)$} |- stack.base) {heap};

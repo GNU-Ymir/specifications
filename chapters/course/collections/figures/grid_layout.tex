@@ -19,8 +19,8 @@
           \node[cell] (b\j) at (4.5 + \j * 1.0, -1.3) {\value};
         \fi
       }
-      \draw[cfflow] (o0.east) -- (a0.west);
-      \draw[cfflow] (o1.east) -- (b0.west);
+      \draw[cfflow, rounded corners=3pt] (o0.east) -- ++(0.6, 0) |- (a0.west);
+      \draw[cfflow, rounded corners=3pt] (o1.east) -- ++(0.6, 0) |- (b0.west);
       \node[cflab, right=3mm of b2] {\token{grid[1][2]}};
 
       \foreach \value [count=\i from 0] in {1, 2, 3, 4, 5, 6} {

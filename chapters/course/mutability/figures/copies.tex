@@ -26,12 +26,15 @@
       \node[memcell] (e0) at (8.3, -5.2) {3};
       \node[memcell, right=0mm of e0] (e1) {4};
 
-      \draw[mempoint] (gridr0ptr.center) to[out=-90, in=90] (a0.north);
-      \draw[mempoint] (gridr1ptr.center) to[out=-90, in=90] (b0.north);
-      \draw[mempoint] (shallowr0ptr.center) to[out=90, in=-90] (a0.south);
-      \draw[mempoint] (shallowr1ptr.center) to[out=90, in=-90] (b0.south);
-      \draw[mempoint] (deepr0ptr.center) to[out=-90, in=90] (c0.north);
-      \draw[mempoint] (deepr1ptr.center) to[out=-90, in=90] (e0.north);
+      \draw[mempoint] (gridr0ptr.center) -- (a0.north);
+      \draw[mempoint, rounded corners=3pt] (gridr1ptr.center) -- ++(0, -0.6)
+        -| (b0.north);
+      \draw[mempoint] (shallowr0ptr.center) -- (a0.south);
+      \draw[mempoint, rounded corners=3pt] (shallowr1ptr.center) -- ++(0, 0.6)
+        -| (b0.south);
+      \draw[mempoint] (deepr0ptr.center) -- (c0.north);
+      \draw[mempoint, rounded corners=3pt] (deepr1ptr.center) -- ++(0, -0.6)
+        -| (e0.north);
 
       \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
       \node[memregion] at ({$(gridr0len)!0.5!(b1)$} |- stack.base) {heap};
