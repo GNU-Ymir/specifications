@@ -1,11 +1,7 @@
-use std::{io, stream};
+use std::io;
 
 trait Describe {
   pub fn name(self)-> [c8];
-
-  pub fn describe(self)-> [c8] {
-    "this is " ~ self.name()
-  }
 }
 
 @data
@@ -15,12 +11,6 @@ record Coin {
   impl Describe {
     pub over name(self)-> [c8] {
       "a coin"
-    }
-  }
-
-  impl Streamable {
-    pub over toStream(self, dmut stream: &StringStream) {
-      stream:.write(self.value, " cents");
     }
   }
 }
@@ -37,21 +27,12 @@ record Date {
   }
 }
 
-impl Describe for bool {
-  pub over name(self)-> [c8] {
-    if self { "true" } else { "false" }
-  }
-}
-
 fn introduce {T impl Describe} (x: T) {
-  println(x.describe());
+  println("this is ", x.name());
 }
 
 fn main() {
-  let c = Coin(20);
-  introduce(c);
+  introduce(Coin(20));
   introduce(Date(1, 1));
   introduce(Date(14, 7));
-  introduce(true);
-  println(c, " ", copy [c, Coin(5)]);
 }

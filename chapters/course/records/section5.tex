@@ -4,33 +4,65 @@
 
 The contract of the previous section was written in prose, and kept by the
 type. Part of a contract can be written in the program, where the compiler
-checks it: the methods a type promises to have. A \textit{trait} names such a
-promise, as a list of methods, and a type \textit{implements} the trait by
-giving them a body. Code that needs a value able to do something then asks for
-the trait, and not for one type in particular: a coin, a date and a Boolean have
-nothing in common, but all three can promise to be described in words.
+checks it: the methods a type promises to have.
 
-\lstinputlisting[style=coloredverbatim, caption={A trait, implemented by a record and a native type, \textit{examples/records/describe.yr}}, label=lst:records:describe]{examples/records/describe.yr}
+Say a program wants one function, \token{introduce}, that prints a line about a
+coin, a line about a date, a line about any value that can say what it is. The
+function cannot ask for a \token{Coin}: it would then refuse a date, and the two
+types have nothing in common but that ability. A \textit{trait} names such an
+ability, as a list of methods, and a type \textit{implements} the trait by
+giving them a body. Code that needs a value able to do something then asks for
+the trait, and not for one type in particular. Other languages call the same
+idea an \textit{interface}.
+
+\lstinputlisting[style=coloredverbatim, caption={A trait, implemented by two records, \textit{examples/records/describe.yr}}, label=lst:records:describe]{examples/records/describe.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 this is a coin
 this is new year's day
 this is a date
-this is true
-20 cents [20 cents, 5 cents]
 \end{lstlisting}
 
-The trait \token{Describe}, on lines 3 to 9, has two methods. \token{name} has no
-body: each type that implements the trait must give one. \token{describe} has a
-body, written in terms of \token{name}, and the types that implement the trait
-get it for free. A record implements a trait inside its body, with
-\token{impl} followed by the name of the trait and the methods it overrides, as
-\token{Coin} does on line~15 and \token{Date} on line~33; the classes of
-Chapter~\ref{chap:classes} do the same. The body of \token{name} is the type's
-own: that of \token{Date} looks at the fields of the date.
-Figure~\ref{fig:records:trait} shows the two sides of the trait.
+The trait \token{Describe}, on lines 3 to 5, has a single method, \token{name},
+without a body: a semicolon ends its signature where a function would have its
+block. The trait says what each type must provide, and not how. A record
+implements a trait inside its own body, with \token{impl}, the name of the
+trait, and a block that gives the methods, as \token{Coin} does on line~11 and
+\token{Date} on line~23. The classes of Chapter~\ref{chap:classes} do the same.
+
+Each method of that block is declared with \token{over} in place of
+\token{fn}, lines 12 and 24. The word says that the method is not a new one,
+but the one the trait announced, and the compiler checks it: a method declared
+\token{over} that the trait does not have is refused, with
+\errmsg{E4189}{method \errhole{} overrides nothing}, and \token{fn} is not
+accepted in that block at all. The body is the type's own: that of
+\token{Coin} always returns \texttt{a coin}, and that of \token{Date} looks at
+the fields of the date. Figure~\ref{fig:records:trait} shows the two sides of
+the trait.
 
 \input{chapters/course/records/figures/trait}
+
+\subsection{Functions for any type with a trait}
+
+\token{introduce}, on line~30, accepts any value whose type implements
+\token{Describe}. The braces after its name say so: \token{T} is a name for the
+type of the argument, whatever it is, and \token{impl Describe} requires it to
+implement the trait. Each call with a new type creates a version of the function
+for that type: one for a coin on line~35, one for a date on line~36, which
+line~37 uses again. Functions written for several types this way are called
+\textit{templates}; Chapter~\ref{chap:templates} covers them, and this chapter
+needs no more than this form.
+
+The compiler compiles each version for its own type, so the body of
+\token{introduce} could read \token{x.value}, and work for a coin, until a call
+with a date. A template that asks for a trait should use nothing else: then
+every type that implements the trait is welcome, including types written after
+it.
+
+The type is chosen while compiling, for each call. A trait is therefore not a
+type of its own: \token{fn introduce(x: Describe)} is refused, and no slice
+holds coins and dates together. Section~\ref{sec:classes:traits} shows what does
+that, and when to choose it.
 
 \subsection{A contract the compiler checks}
 
@@ -42,10 +74,6 @@ use std::io;
 
 trait Describe {
   pub fn name(self)-> [c8];
-
-  pub fn describe(self)-> [c8] {
-    "this is " ~ self.name()
-  }
 }
 
 @data
@@ -61,7 +89,7 @@ record Stamp {
 }
 
 fn introduce {T impl Describe} (x: T) {
-  println(x.describe());
+  println("this is ", x.name());
 }
 
 fn main() {
@@ -70,42 +98,89 @@ fn main() {
 }
 \end{lstlisting}
 
-\token{Coin} signs, line~15, but gives no \token{name}: the compiler says
-\errmsg{E4144}{class \errhole{} is not abstract but has empty methods}, and a
-note names the method it forgot. \token{Stamp} does not sign, and
-\token{introduce(Stamp(1))}, line~29, is refused with \errmsg{E4226}{the call
-  operator is not defined for \errhole{}}, and the note \textit{class type
-  \dots Stamp does not implement trait Describe}. In return,
-\token{introduce} may call \token{name} and \token{describe} on its argument,
-and nothing else: it relies on the contract, and not on the type that signed
-it.
+\token{Coin} signs, line~11, with \token{impl Describe;}: a semicolon in place
+of the block, which takes the methods of the trait as they are. \token{name} has
+no body to take, and the compiler says \errmsg{E4144}{class \errhole{} is not
+  abstract but has empty methods}, with a note that names the empty method. The
+compiler calls \textit{class} any type that has methods, records included, and
+\textit{abstract} a type that leaves a method without a body: a trait may, a
+type that implements it may not.
+
+\token{Stamp} does not sign, and \token{introduce(Stamp(1))}, line~25, is
+refused with \errmsg{E4226}{the call operator is not defined for \errhole{}}:
+no version of \token{introduce} can be made for a stamp. The note under it
+gives the reason, \textit{class type \dots Stamp does not implement trait
+  Describe}.
+
+\subsection{Default methods}
+
+A method of a trait can also have a body. The types that implement the trait
+receive it as it is, unless they give their own.
+Listing~\ref{lst:records:describe_default} adds such a method to
+\token{Describe}.
+
+\lstinputlisting[style=coloredverbatim, caption={A method with a default body, \textit{examples/records/describe\_default.yr}}, label=lst:records:describe_default]{examples/records/describe_default.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+this is a coin
+this is new year's day
+this is a date
+\end{lstlisting}
+
+\token{describe}, on lines 6 to 8, is written in terms of \token{name}. A method
+of a trait may call the others, even those without a body, since every type
+that implements the trait gives them one. \token{Coin}, on line~15, still gives
+only \token{name}, and receives \token{describe}: \texttt{this is a coin}.
+\token{Date} gives both, on lines 28 and 32. Its \token{describe} replaces the
+default, and names new year's day. The same \token{over} declares both methods,
+whether the trait gave a body or not. \token{introduce}, on line~42, now calls
+\token{describe}, and does not know which body runs.
+
+A type that keeps every method of a trait as it is writes
+\token{impl Name;}, the form \token{Coin} used in the error demo above. It is
+correct when every method of the trait has a body.
 
 \subsection{Implementing a trait for an existing type}
 
-A trait can also be implemented for a type that is declared elsewhere, outside
-of it: \token{impl Describe for bool}, on line~40, makes every Boolean
-describable. Inside, \token{self} is the Boolean. Such an implementation must be
+A trait can also be implemented for a type declared somewhere else, such as a
+native type of the language.
+
+\lstinputlisting[style=coloredverbatim, caption={A trait implemented by a native type, \textit{examples/records/describe\_bool.yr}}, label=lst:records:describe_bool]{examples/records/describe_bool.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+this is false
+this is true
+\end{lstlisting}
+
+\token{impl Describe for bool}, on line~11, makes every Boolean describable: it
+gives \token{name}, and receives \token{describe}, as \token{Coin} did. Inside,
+\token{self} is the Boolean, and lines 19 and 20 call \token{describe} on a
+variable and on a literal, as on any value. Such an implementation must be
 written in the module of the trait or in that of the type, so that a program
 cannot get two different implementations of the same trait for the same type
 from two modules it uses.
 
-\subsection{Functions for any type with a trait}
-
-\token{introduce}, on line~46, accepts any value whose type implements
-\token{Describe}. The braces after its name say so: \token{T} is a name for the
-type of the argument, whatever it is, and \token{impl Describe} requires it to
-implement the trait. Each call with a new type creates a version of the function
-for that type, a coin on line~52, a date on line~53, a Boolean on line~55, and a
-call with a type that does not implement the trait is refused, as
-\token{Stamp} was. Functions written for several
-types this way are called \textit{templates}; Chapter~\ref{chap:templates} covers them, and
-this chapter needs no more than this form.
-
 \subsection{Choosing how a type is printed}
 
 The standard library has traits of its own, which a type implements to work
-with it. \token{std::stream::Streamable} is the one \token{println} relies on:
-\token{Coin} implements it on line~21, and its method \token{toStream} writes the
-coin to the stream it receives, a sort of string that grows as it is written.
-\token{println} calls it for a coin, and for each coin of a slice. Without it,
-the coin would be printed as \token{describe::Coin(20)}.
+with it. \token{std::stream::Streamable} is the one \token{println} relies on.
+
+\lstinputlisting[style=coloredverbatim, caption={A coin that chooses how it is printed, \textit{examples/records/coin.yr}}, label=lst:records:coin]{examples/records/coin.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+20 cents [20 cents, 5 cents]
+\end{lstlisting}
+
+\token{Coin} implements \token{Streamable} on line~7. Its method
+\token{toStream}, line~8, writes the coin to the stream it receives, a sort of
+string that grows as it is written. \token{StringStream} is a class,
+and \token{\&StringStream} the type of one of its objects, which
+Chapter~\ref{chap:classes} presents: \token{println} and \token{toStream} share
+the same stream. The parameter is \token{dmut} because the method writes into
+it, and the call \token{stream:.write}, line~9, has the colon of a method that
+changes its value (Section~\ref{sec:records:methods}). \token{write} writes its
+arguments one after the other.
+
+\token{println} calls \token{toStream} for a coin, and for each coin of a
+slice, on line~16. Without it, the coin would be printed as
+\token{coin::Coin(20)}: the module, the type and the fields.

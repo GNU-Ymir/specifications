@@ -5,31 +5,28 @@
         minimum height=5.5mm, font=\ttfamily\footnotesize},
       seen/.style={sym, fill=ymirfighit},
       hidden/.style={sym, fill=ymirfigalt}]
-      \node[hidden, minimum width=48mm] (name) at (0, 0) {fn name(self);};
-      \node[seen, minimum width=48mm, below=0mm of name] (desc) {fn describe(self) \{...\}};
-      \node[memframe, fit=(name)(desc), inner ysep=3mm] (trait) {};
+      \node[hidden, minimum width=48mm] (name) at (0, 0) {fn name(self)-> [c8];};
+      \node[memframe, fit=(name), inner ysep=3mm] (trait) {};
       \node[memtitle] at ([xshift=2mm]trait.north west) {trait Describe};
       \node[memnote, below=1mm of trait] {\texttt{name} has no body};
 
-      \node[seen, minimum width=22mm] (date) at (-5.2, 0 |- trait.center) {record Date};
-      \node[seen, minimum width=22mm, above=4mm of date] (coin) {record Coin};
-      \node[seen, minimum width=22mm, below=4mm of date] (bool) {bool};
+      \node[seen, minimum width=22mm] (coin) at (-5.2, 0.45) {record Coin};
+      \node[seen, minimum width=22mm] (date) at (-5.2, -0.45) {record Date};
       \coordinate (bus) at ($(trait.west) + (-10mm, 0)$);
-      \foreach \t in {coin, date, bool}
+      \foreach \t in {coin, date}
         \draw[thick] (\t.east) -- (bus |- \t.east);
-      \draw[thick] (bus |- coin.east) -- (bus |- bool.east);
-      \draw[cfflow] (bus |- trait.west) -- node[cflab, above] {impl} (trait.west);
-      \node[memnote, below=1mm of bool] {each gives a body to \texttt{name}};
+      \draw[thick] (bus |- coin.east) -- (bus |- date.east);
+      \draw[cfflow] (bus |- trait.west) -- node[cflab, above, pos=0.6] {impl} (trait.west);
+      \node[memnote, below=1mm of date] {each gives a body to \texttt{name}};
 
       \node[seen] (intro) at (7.4, 0 |- trait.center) {fn introduce \{T impl Describe\}};
       \draw[cfflow] (intro.west) -- node[cflab, above] {calls} (trait.east);
-      \node[memnote, below=1mm of intro] {sees only \texttt{name} and \texttt{describe}};
+      \node[memnote, below=1mm of intro] {asks only for \texttt{name}};
     \end{tikzpicture}
   \end{adjustbox}
   \caption{\label{fig:records:trait} The trait \token{Describe} of
     Listing~\ref{lst:records:describe} stands between two sides that do not
     know each other. On the left, the types that implement it, each giving a
-    body to \token{name}, and receiving \token{describe} as it is. On the right,
-    a function that asks for the trait, and calls its methods on any of
-    those types.}
+    body to \token{name}. On the right, a function that asks for the trait, and
+    calls its method on any of those types.}
 \end{figure}

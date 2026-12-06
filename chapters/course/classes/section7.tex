@@ -10,7 +10,7 @@ work with types it does not know. They differ in what they allow.
   type can implement any number of traits, which have no fields.
 \item A parent class is for classes only. A trait can be implemented by records,
   by classes, and by the types of the language, such as \token{bool} in
-  Listing~\ref{lst:records:describe}.
+  Listing~\ref{lst:records:describe_bool}.
 \item A slice of \token{\&Notifier} holds objects of different classes, chosen
   while the program runs. A function \token{\{T impl Describe\}} is compiled
   once for each type it is called with, chosen while compiling.

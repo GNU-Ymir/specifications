@@ -1,0 +1,17 @@
+use std::{io, stream};
+
+@data
+record Coin {
+  let value: i32;
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write(self.value, " cents");
+    }
+  }
+}
+
+fn main() {
+  let c = Coin(20);
+  println(c, " ", copy [c, Coin(5)]);
+}

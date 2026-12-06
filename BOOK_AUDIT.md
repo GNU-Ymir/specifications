@@ -36,10 +36,11 @@ make check GYC=/path/to/gyc   # override the reference compiler
 
 With `ymirc` built for 1.16, after chapter 9 was split into *Records*,
 *Enumerations and unions* and *Classes*, *Designing with types* dissolved into
-them, and *Resources and entities* added (2026-12-05):
+them, *Resources and entities* added (2026-12-05), and the traits of *Records*
+split into one listing per idea (2026-12-06):
 
 ```
-484/490 plain listings compile; 133/133 error demos fail as intended; 465 skipped.
+493/499 plain listings compile; 137/137 error demos fail as intended; 465 skipped.
 failures by cause:
      6  undefined-symbol
 ```

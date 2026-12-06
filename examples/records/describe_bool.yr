@@ -1,0 +1,21 @@
+use std::io;
+
+trait Describe {
+  pub fn name(self)-> [c8];
+
+  pub fn describe(self)-> [c8] {
+    "this is " ~ self.name()
+  }
+}
+
+impl Describe for bool {
+  pub over name(self)-> [c8] {
+    if self { "true" } else { "false" }
+  }
+}
+
+fn main() {
+  let late = false;
+  println(late.describe());
+  println(true.describe());
+}
