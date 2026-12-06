@@ -9,7 +9,7 @@ enum Suit
 fn color(suit: Suit)-> [c8] {
   match suit {
     Suit::Hearts | Suit::Diamonds => "red"
-    _ => "black"
+    Suit::Clubs | Suit::Spades => "black"
   }
 }
 

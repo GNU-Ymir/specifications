@@ -3,7 +3,9 @@
 
 Some types have a short list of values, known in advance: the four suits of a
 deck of cards, the seven days of a week, the three states of a traffic light.
-An \textit{enumeration} lists them, each with a name and a value.
+An \textit{enumeration} lists them. Each of its \textit{members} has a
+\textit{name}, by which the program refers to it, and a \textit{value}, which
+it holds.
 
 \lstinputlisting[style=coloredverbatim, caption={An enumeration, \textit{examples/enums/suits.yr}}, label=lst:enums:suits]{examples/enums/suits.yr}
 \vspace{-10pt}%
@@ -17,29 +19,52 @@ Stars is not a suit
 \end{lstlisting}
 
 The enumeration is declared with \token{enum}, its name, and its members, each
-after a vertical bar, with a name and a value. The list ends with a semicolon.
-A member is reached through the name of the type, \token{Suit::Hearts}. Its
-value here is a string, which is what \token{println} prints; the values can be
-of any type, the same for all the members, such as integers:
-\token{| Low = 1 | High = 10}.
-
-\token{Suit} is a type, and a function that takes a \token{Suit} cannot be given
-any other string: \token{color("hearts")} is refused, where \token{color} with a
-\token{[c8]} parameter would accept any string, misspelled or not. A
-\token{match} tests the members by name, on line~11.
-
-\subsection{Going through the members}
-
+after a vertical bar, with a name and a value; the list ends with a semicolon.
+Both are required: a member without a value is a syntax error. The member named
+\token{Hearts} holds the string \texttt{"hearts"}, and is reached through the
+name of the type, \token{Suit::Hearts}. The values can be of any type, the same
+for all the members, such as integers: \token{| Low = 1 | High = 10}.
 \token{Suit::members}, on line~21, is an array of all the members, in the order
 of the declaration, which a loop goes through.
+
+\token{Suit} is a type of its own, and the conversion between a member and its
+value goes one way only. A member can be used wherever its value could:
+\token{println} prints \texttt{hearts} for \token{Suit::Hearts}, and
+\token{let s: [c8] = Suit::Hearts;} or a comparison with a string are accepted.
+A string cannot be used as a member: \token{color("hearts")} is refused, where
+\token{color} with a \token{[c8]} parameter would accept any string,
+misspelled or not.
+
+\tipbox{It is good practice to avoid \textit{magic values}: literals in the
+  middle of the code, such as \token{3} for a number of attempts, or
+  \token{"hearts"} compared with what the user typed. The reader has to guess
+  what they stand for, and a typo makes another value that nobody notices. Give
+  such a value a name with \token{def} (Section~\ref{sec:modules:globals}), as
+  in \token{def maxAttempts = 3;}. When it is one of a fixed list of choices,
+  declare an enumeration instead: the compiler refuses a misspelled member,
+  where it accepts any misspelled string.}
+
+\subsection{A match on the members}
+
+A \token{match} tests the members by name, on lines 11 and 12. The compiler
+knows every member of \token{Suit}, and checks that the branches cover them
+all: without line~12, \token{color} is refused with \errmsg{E4318}{the pattern
+  matching over Suit has no default case, so it must cover each of its
+  members}, and a note names the members that are never matched. A branch
+\token{\_ => "black"} would cover the two black suits as well, but it gives up
+that check: a suit added later would be black without anyone deciding it.
+Section~\ref{sec:enums:states} shows what the check is worth when the
+list of members changes.
 
 \subsection{A member from its name}
 
 A program that reads a suit typed by its user has a string, and needs the
 member it names. \token{Suit::\_\_valueOf\_\_(name)}, on line~17, finds the
 member whose \textit{name}, not value, is the string: \token{"Spades"} gives
-\token{Suit::Spades}. The string may name no member, so the result is an
-option, which \token{main} takes apart with a \token{match}. When the string is
-known at compile time, the compiler checks it there: \token{Suit::\_\_valueOf\_\_("Stars")}
-written as such is refused, with \errmsg{E4371}{enum \errhole{} has no field
-  named Stars}.
+\token{Suit::Spades}. Its double underscores mark a name that the compiler
+provides, and that cannot be confused with a member. The string may name no
+member, so the result is an option, which \token{main} takes apart with a
+\token{match}. When the string is known at compile time, the compiler checks it
+there: \token{Suit::\_\_valueOf\_\_("Stars")} written as such is refused, with
+\errmsg{E4371}{enum \errhole{} has no field named Stars}, the compiler saying
+\textit{field} for a member.
