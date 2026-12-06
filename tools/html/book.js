@@ -17,7 +17,7 @@
   if (current) current.scrollIntoView({ block: "center" });
 
   function reveal() {
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     const details = target?.closest("details");
     if (details && !details.open) {
       details.open = true;
@@ -26,6 +26,36 @@
   }
   reveal();
   addEventListener("hashchange", reveal);
+
+  async function copy(text) {
+    if (navigator.clipboard && isSecureContext) return navigator.clipboard.writeText(text);
+    const area = Object.assign(document.createElement("textarea"), { value: text });
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+
+  for (const block of document.querySelectorAll(".code")) {
+    const button = Object.assign(document.createElement("button"), {
+      type: "button", className: "copy", textContent: "Copy", title: "Copy the code",
+    });
+    button.addEventListener("click", async () => {
+      const lines = [...block.querySelectorAll(".line")].map((line) => {
+        const clone = line.cloneNode(true);
+        clone.querySelector(".ln")?.remove();
+        return clone.textContent;
+      });
+      try {
+        await copy(lines.join("\n") + "\n");
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Failed";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 1500);
+    });
+    block.append(button);
+  }
 
   document.getElementById("menu-toggle").addEventListener("click", () => {
     const narrow = matchMedia("(max-width: 900px)").matches;

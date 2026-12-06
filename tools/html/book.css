@@ -274,6 +274,25 @@ pre code { background: none; padding: 0; font-size: inherit; border-radius: 0; }
   color: var(--muted);
   user-select: none;
 }
+.code .copy {
+  position: absolute;
+  top: 1.6rem;
+  right: 0.4rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.code:hover .copy, .code .copy:focus-visible { opacity: 1; }
+.code .copy:hover { color: var(--fg); border-color: var(--muted); }
+@media (hover: none) { .code .copy { opacity: 1; } }
+
 .code.error .badge { background: var(--badge-error); color: var(--warning); }
 .code.myil { background: var(--lst-myil); }
 .code.lyil { background: var(--lst-lyil); }

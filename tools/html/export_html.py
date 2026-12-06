@@ -469,6 +469,8 @@ def escape_to_html(src):
                     # The PDF's CJK font sets box drawing wide; its padding shrinks to one column a char.
                     walk(re.sub(r"~+", lambda t: " " * round(len(t.group(0)) * 0.6), args[0]),
                          wraps)
+                elif name == "ensuremath" and args:
+                    walk(re.sub(r"\s+", "", args[0]), wraps)
                 elif name in ("ref", "pageref"):
                     runs.append((f"\ue010{args[0]}\ue011", wraps))
                 elif name in MATH_SYMBOLS or name in TEXT_SYMBOLS:
