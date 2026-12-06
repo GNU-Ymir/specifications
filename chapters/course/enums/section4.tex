@@ -32,24 +32,76 @@ cannot be read by mistake.
 \token{match} on the pair of the state and the event, one arm per transition.
 The patterns take the state apart as they test it: \token{s: Stopped} names the
 stopped watch, so that the next state can be built from its \token{elapsed}.
+\token{Stopped()}, line~26, tests the member without naming it, since a reset
+needs none of its fields. Figure~\ref{fig:enums:stopwatch} shows the
+transitions as a table.
+
 Each arm \token{return}s its state rather than giving it as the value of the
 \token{match}: the arms of a \token{match} that gives a value must all have the
 same type, and \token{Running} and \token{Stopped} are two types, refused
-together with \errmsg{E4095}{incompatible types \errhole{} and \errhole{}}.
-Returned from \token{press}, each becomes a \token{Watch}. The last arm,
+together with \errmsg{E4095}{incompatible types \errhole{} and \errhole{}}. The
+result type of \token{press} is written \token{Watch}, so each \token{return}
+converts its record, as a variable of type \token{Token} did in
+Section~\ref{sec:enums:unions}. The \token{;} that ends each \token{return}
+also separates the arms, where the turnstile needed commas. The last arm,
 line~28, covers the buttons that change nothing, such as a reset of a running
 watch, at 11 seconds: the watch goes on.
+
+\input{chapters/course/enums/figures/stopwatch}
 
 \subsection{Messages, events and commands}
 
 A union of records, as the tokens of Listing~\ref{lst:enums:tokens} and the
 states of the watch, is the lightest form of all: no allocation, values
-copied, compared by content, and taken apart by \token{match}. It suits data
-that is not recursive, and that has no identity, which covers more cases than
-one might think: a state, a message, an event, a command, a result. A program
-that receives orders, from its user, from a file or from another program, can
-read each into a member of a union of orders, one record per kind of order with
-the fields that kind needs, and handle them all in one \token{match}.
+copied, and taken apart by \token{match}. It suits data that has no identity,
+which covers more cases than one might think: a state, a message, an event, a
+command, a result. A program that receives orders, from its user, from a file or
+from another program, can read each into a member of a union of orders, one
+record per kind of order with the fields that kind needs, and handle them all in
+one \token{match}.
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+@data
+record Move {
+  let dx: i32;
+  let dy: i32;
+}
+
+@data
+record Say {
+  let text: [c8];
+}
+
+@data
+record Quit {}
+
+union Order
+| Move
+| Say
+| Quit;
+
+fn handle(order: Order) {
+  match order {
+    m: Move => println("moving by ", m.dx, ", ", m.dy);
+    s: Say => println(s.text);
+    Quit() => println("bye");
+  }
+}
+\end{lstlisting}
+
+Each kind of order carries what it needs and nothing more, down to
+\token{Quit}, a record without fields. A new kind of order is a record and a
+member of the union, and the compiler then points at \token{handle} until it
+handles it.
+
+The data must not be recursive, however. An arithmetic expression is a number,
+or a sum of two expressions: a record \token{Add} with two fields of type
+\token{Expr}, in a union \token{Expr} of which \token{Add} is a member. A record
+holds its fields in place, so \token{Add} would contain itself, and is refused
+with \errmsg{E4172}{record or entity type \errhole{} has no size due to forward
+  references}. Classes hold their fields elsewhere, and
+Section~\ref{sec:classes:unions} builds that expression with them.
 
 Many programs are best written as a few such unions of immutable records, and
 functions that match on them. Chapter~\ref{chap:classes} adds classes, for the

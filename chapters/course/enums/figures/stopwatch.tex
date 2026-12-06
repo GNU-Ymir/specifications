@@ -1,0 +1,27 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[cell/.style={memcell, minimum width=50mm,
+          minimum height=6mm, font=\ttfamily\footnotesize},
+      hit/.style={cell, fill=ymirfighit}]
+      \node[cflab, anchor=east] at (1.0, 0.8) {state $\backslash$ button};
+      \node[cflab] at (3.7, 0.8) {\token{Start}};
+      \node[cflab] at (9.0, 0.8) {\token{Stop}};
+      \node[cflab] at (14.3, 0.8) {\token{Reset}};
+      \node[cflab, anchor=east] at (1.0, 0) {\token{s: Stopped}};
+      \node[cflab, anchor=east] at (1.0, -0.8) {\token{r: Running}};
+      \node[hit] at (3.7, 0) {Running(now, s.elapsed)};
+      \node[cell] at (9.0, 0) {unchanged};
+      \node[hit] at (14.3, 0) {Stopped(0)};
+      \node[cell] at (3.7, -0.8) {unchanged};
+      \node[hit] at (9.0, -0.8) {Stopped(r.before + now - r.since)};
+      \node[cell] at (14.3, -0.8) {unchanged};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:enums:stopwatch} The machine of
+    Listing~\ref{lst:enums:stopwatch} as a table, as
+    Figure~\ref{fig:enums:turnstile} drew the turnstile. Each highlighted cell
+    is an arm of \token{press}, lines 25 to 27, and builds the next state from
+    the fields of the current one. The others fall to the last arm, line~28,
+    and keep the watch as it is.}
+\end{figure}
