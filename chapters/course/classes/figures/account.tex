@@ -1,0 +1,34 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \node[memaddr] (aptr) at (0, 0) {};
+      \node[cflab, left=3mm of aptr] (an) {\token{account}};
+      \node[memaddr] (sptr) at (0, -1.0) {};
+      \node[cflab, left=3mm of sptr] (sn) {\token{same}};
+      \node[memframe, fit=(an)(aptr)(sn)(sptr)] (main) {};
+      \node[memtitle] at ([xshift=2mm]main.north west) {main};
+
+      \node[memcell, minimum width=16mm] (owner) at (6.2, -0.2) {"Alice"};
+      \node[cflab, left=2mm of owner] (ol) {\token{\_owner}};
+      \node[memhit, minimum width=16mm, below=0mm of owner] (bal) {70};
+      \node[cflab, left=2mm of bal] {\token{\_balance}};
+      \node[memframe, fit=(ol)(owner)(bal)] (obj) {};
+      \node[memtitle] at ([xshift=2mm]obj.north west) {Account};
+
+      \draw[mempoint, rounded corners=3pt] (aptr.center) -- ++(1.6, 0)
+        |- ($(obj.west) + (0, 0.15)$);
+      \draw[mempoint, rounded corners=3pt] (sptr.center) -- ++(1.2, 0)
+        |- ($(obj.west) + (0, -0.15)$);
+
+      \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
+      \node[memregion] at (obj.north |- stack.base) {heap};
+      \draw[memsep] (2.5, 0.9) -- (2.5, -1.6);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:account} The variables of
+    Listing~\ref{lst:classes:account} at its end. \token{account} and
+    \token{same} hold the address of the same object, kept in the heap: the
+    withdrawal made through \token{same} changed the balance that
+    \token{account} reads.}
+\end{figure}

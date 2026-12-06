@@ -21,7 +21,12 @@ fields, and the constructor fills it. The variable holds the address of the
 block, as a slice variable holds the address of its elements
 (Section~\ref{sec:mutability:stack_heap}), and its type is written
 \token{\&Account}, the \token{\&} saying that it refers to an account kept
-elsewhere.
+elsewhere. The field \token{\_balance}, line~5, is declared with a value, so
+the constructor does not need to set it: every account starts at 0.
+
+A block of the heap is never freed by the program. The garbage collector
+(Section~\ref{sec:mutability:stack_heap}) reuses the memory of an object once
+no variable refers to it any more.
 
 \subsection{Two names for the same object}
 
@@ -29,10 +34,16 @@ Line~35 declares \token{same}, a second name for the object of
 \token{account}, and everything said about slices in
 Chapter~\ref{chap:mutability} holds. The object can change, so the variable
 is declared \token{dmut}, and the second name is created with \token{alias}.
-\token{same:.withdraw(30)} withdraws from the one account, and
-\token{account.balance()} sees it. Had \token{account} been a record, the
+Without it, \token{let dmut same = account;} is refused with
+\errmsg{E4045}{discarding the constant property is prohibited}, and the note
+\textit{implicit alias \dots is prohibited}: a second name that can change the
+object is never made by accident. \token{same:.withdraw(30)} withdraws from the
+one account, and \token{account.balance()} sees it, as
+Figure~\ref{fig:classes:account} shows. Had \token{account} been a record, the
 assignment would have copied it, and the withdrawal would have been lost with
 the copy.
+
+\input{chapters/course/classes/figures/account}
 
 \token{withdraw} refuses an amount larger than the balance, and says so with
 its result. Since \token{\_balance} is private, no other path leads to a
