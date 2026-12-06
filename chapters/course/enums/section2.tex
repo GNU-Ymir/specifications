@@ -32,23 +32,92 @@ back to it.
 \subsection{One function, one table}
 
 Each arm of \token{step} reads as a line of a table: in this state, on this
-event, go to that state. A state machine written so can be checked line by line
-against its description, and grows by adding lines. The rest of the program
-does not decide anything: \token{main} only feeds events to \token{step}, and
-keeps the state it returns.
+event, go to that state. Figure~\ref{fig:enums:turnstile} draws the whole
+table. A state machine written so can be checked line by line against its
+description, and grows by adding lines. The rest of the program does not decide
+anything: \token{main} only feeds events to \token{step}, and keeps the state it
+returns.
+
+\input{chapters/course/enums/figures/turnstile}
 
 \subsection{When a state is added}
 
-A turnstile can also be broken, and a third member, \token{Broken}, is added to
-\token{State}. \token{step} still compiles, since its last arm takes every pair
-the others do not, broken included. A function that gives a value for each
-state without such an arm, the colour of the light on top of the turnstile for
-instance, is refused until it handles the new state:
-\errmsg{E4318}{the pattern matching over State has no default case, so it must
-  cover each of its members}, with a note naming the member it forgot. The
-compiler knows every state, because the enumeration lists them all.
+The last arm of \token{step}, line~15, is not a choice. The compiler checks that
+a \token{match} covers every member of \textit{one} enumeration, but not every
+pair of two: a \token{match} on \token{(state, event)} without a \token{\_} arm
+is refused, even when it lists the four pairs, with
+\errmsg{E4123}{the pattern matching has no default case, so each branch must
+  produce a void value not a State}.
 
-\tipbox{A \token{\_} arm in a \token{match} on an enumeration is a decision: it
-  says that every member added later is handled the same way. When each member
-  must be thought about, list them all, and let the compiler point at the
+That arm has a cost. A turnstile can also be broken, and a third member,
+\token{Broken}, is added to \token{State}. \token{step} still compiles, without
+a word: its last arm takes every pair with \token{Broken} too, and keeps a
+broken turnstile broken. That happens to be right, but nobody decided it. A
+function that matches on the state alone, such as the colour of the light on
+top of the turnstile, is held to the new member.
+
+\begin{lstlisting}[style=coloredverbatimError]
+use std::io;
+
+enum State
+| Locked = "locked"
+| Unlocked = "unlocked"
+| Broken = "broken";
+
+enum Event
+| Coin = "coin"
+| Push = "push";
+
+fn step(state: State, event: Event)-> State {
+  match (state, event) {
+    (State::Locked, Event::Coin) => State::Unlocked,
+    (State::Unlocked, Event::Push) => State::Locked,
+    _ => state
+  }
+}
+
+fn light(state: State)-> [c8] {
+  match state { // error
+    State::Locked => "red"
+    State::Unlocked => "green"
+  }
+}
+
+fn main() {
+  println(light(step(State::Broken, Event::Coin)));
+}
+\end{lstlisting}
+
+\token{light} is refused with \errmsg{E4318}{the pattern matching over State has
+  no default case, so it must cover each of its members}, and the note
+\textit{the field \dots State::Broken is never matched}. \token{step}, on line
+12, is accepted.
+
+To have \token{step} checked as well, it matches on one enumeration at a time:
+on the state first, and, in each arm, on the event. The table is the same, cut
+into one small \token{match} per state.
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim]
+fn step(state: State, event: Event)-> State {
+  match state {
+    State::Locked => match event {
+      Event::Coin => State::Unlocked
+      Event::Push => State::Locked
+    }
+    State::Unlocked => match event {
+      Event::Coin => State::Unlocked
+      Event::Push => State::Locked
+    }
+  }
+}
+\end{lstlisting}
+
+It is longer, since every cell of the table is written, and the two that keep
+the state as well. In exchange, adding \token{Broken} makes it fail like
+\token{light}, until an arm says what a broken turnstile does.
+
+\tipbox{A \token{\_} arm is a decision: it says that every case added later is
+  handled the same way. When each case must be thought about, list them all, one
+  enumeration per \token{match}, and let the compiler point at the
   \token{match} when a member is added.}

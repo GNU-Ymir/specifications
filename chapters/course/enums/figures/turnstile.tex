@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[cell/.style={memcell, minimum width=24mm,
+          minimum height=6mm, font=\ttfamily\footnotesize},
+      hit/.style={cell, fill=ymirfighit}]
+      \node[cflab, anchor=east] at (1.15, 0.8) {state $\backslash$ event};
+      \node[cflab] at (2.6, 0.8) {\token{Event::Coin}};
+      \node[cflab] at (5.2, 0.8) {\token{Event::Push}};
+      \node[cflab, anchor=east] at (1.15, 0) {\token{State::Locked}};
+      \node[cflab, anchor=east] at (1.15, -0.8) {\token{State::Unlocked}};
+      \node[hit] (lc) at (2.6, 0) {Unlocked};
+      \node[cell] (lp) at (5.2, 0) {Locked};
+      \node[cell] (uc) at (2.6, -0.8) {Unlocked};
+      \node[hit] (up) at (5.2, -0.8) {Locked};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:enums:turnstile} The machine of
+    Listing~\ref{lst:enums:turnstile} as a table: the next state for each state
+    and each event. The two highlighted cells change the state, and are the arms
+    of lines 13 and 14. The other two keep it, and fall to the last arm,
+    line~15.}
+\end{figure}
