@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="$lang$">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="pandoc">
+  <title>$if(top)$$pagetitle$ – $endif$$title$</title>
+  <link rel="stylesheet" href="book.css">
+  <script>
+    if (localStorage.getItem("ymir-theme") === "dark" ||
+        (!localStorage.getItem("ymir-theme") &&
+         matchMedia("(prefers-color-scheme: dark)").matches))
+      document.documentElement.classList.add("dark");
+  </script>
+$if(math)$
+  $math$
+$endif$
+</head>
+<body>
+<header class="topbar">
+  <button id="menu-toggle" type="button" aria-label="Table of contents">☰</button>
+  <a class="book-title" href="index.html">$title$</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the book" autocomplete="off">
+    <div id="search-results" hidden></div>
+  </div>
+  <button id="theme-toggle" type="button" aria-label="Dark mode">◐</button>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Table of contents">
+$table-of-contents$
+</nav>
+<main>
+$if(top)$
+$else$
+<header class="cover">
+  <p class="kicker">The Ymir programming language</p>
+  <h1>$title$</h1>
+  <p class="subtitle">$subtitle$</p>
+</header>
+<nav class="toc-main">
+$table-of-contents$
+</nav>
+$endif$
+$body$
+<nav class="pager">
+$if(previous.url)$
+  <a class="prev" href="$previous.url$" rel="prev"><span>Previous</span>$previous.title$</a>
+$endif$
+$if(next.url)$
+  <a class="next" href="$next.url$" rel="next"><span>Next</span>$next.title$</a>
+$endif$
+</nav>
+</main>
+</div>
+<script src="book.js"></script>
+</body>
+</html>

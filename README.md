@@ -48,6 +48,26 @@ variables, `GYC_VERSION` and `GYLLIR_VERSION`. They are typeset through the
 $ make refs GYC_VERSION=1.3 GYLLIR_VERSION=1.1
 ```
 
+## Website
+
+```
+$ make html   # -> site/, a static website, one page per chapter
+```
+
+`tools/html/export_html.py` rewrites the sources into the LaTeX subset that
+pandoc reads, numbers headings, figures, tables and listings as the PDF does,
+highlights the listings, and renders the TikZ figures to SVG with the book's own
+preamble (`lualatex` and `pdftocairo`). Pandoc (3.0 or later) then splits the
+book into pages, and `tools/html/filter.lua` puts the highlighted blocks back.
+The page template, style sheet and script (sidebar, dark mode, search) are in
+`tools/html/`. `site/` needs no server-side code: copy it to any static host
+(GitHub Pages, Netlify, a web server). Search reads `search.json`, so it works
+only when the site is served over HTTP, not opened as a local file:
+
+```
+$ python3 -m http.server -d site 8000
+```
+
 ## Examples
 
 `examples/` holds the complete programs of the course, one file per program,

@@ -21,7 +21,7 @@ build:
 		'\newcommand{\gyllirversion}{$(GYLLIR_VERSION)}' > .build/versions.tex
 
 clean:
-	rm -rf .build
+	rm -rf .build .build-html site
 
 # Consistency checks over the sources; see BOOK_AUDIT.md.
 # GYC overrides the reference compiler, e.g. `make check GYC=/path/to/gyc`.
@@ -43,9 +43,14 @@ examples:
 	rm -f examples.zip
 	python3 -m zipfile -c examples.zip examples
 
+# The book as a static website in site/, one page per chapter; see tools/html/.
+html:
+	python3 tools/html/export_html.py --gyc-version $(GYC_VERSION) \
+		--gyllir-version $(GYLLIR_VERSION)
+
 # Regenerates its sources from the compiler's docs/errors/. BOOTSTRAP overrides
 # the compiler repository, see tools/gen_error_codes.py.
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples gen-error-codes
+.PHONY: main refs build clean check check-refs check-listings error-codes examples gen-error-codes html

@@ -15,12 +15,16 @@ htmlcov
 /*.html
 *.css
 *.js
+!/tools/html/*.css
+!/tools/html/*.js
 
 /main.*
 !/main.tex
 /error_codes.*
 !/error_codes.tex
 /.build/
+/.build-html/
+/site/
 
 .doc
 /examples.zip
