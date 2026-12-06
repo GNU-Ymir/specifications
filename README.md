@@ -51,22 +51,30 @@ $ make refs GYC_VERSION=1.3 GYLLIR_VERSION=1.1
 ## Website
 
 ```
-$ make html   # -> site/, a static website, one page per chapter
+$ make html   # -> site/, a static website, one page per section
 ```
 
 `tools/html/export_html.py` rewrites the sources into the LaTeX subset that
 pandoc reads, numbers headings, figures, tables and listings as the PDF does,
 highlights the listings, and renders the TikZ figures to SVG with the book's own
 preamble (`lualatex` and `pdftocairo`). Pandoc (3.0 or later) then splits the
-book into pages, and `tools/html/filter.lua` puts the highlighted blocks back.
-The page template, style sheet and script (sidebar, dark mode, search) are in
-`tools/html/`. `site/` needs no server-side code: copy it to any static host
-(GitHub Pages, Netlify, a web server). Search reads `search.json`, so it works
-only when the site is served over HTTP, not opened as a local file:
+book into one page per section, and `tools/html/filter.lua` puts the
+highlighted blocks back. Each solution is folded under its exercise, on the
+page of the exercises, and left out of the search. The page template, style
+sheet and script (sidebar, dark mode, search) are in `tools/html/`. `site/`
+needs no server-side code: copy it to any static host (GitHub Pages, Netlify, a
+web server). Search reads `search.json`, so it works only when the site is
+served over HTTP, not opened as a local file:
 
 ```
 $ python3 -m http.server -d site 8000
 ```
+
+`make deploy-html` builds the site and publishes it on the project server, in
+place of the book at <https://ymir-lang.org/en/>: it copies `site/` into
+`/var/www/ymir-lang/en` of the ssh host `vps`, and keeps the previous version
+in `/var/www/ymir-lang/en.prev`. `VPS` and `VPS_DIR` override both. To roll
+back, swap the two directories on the server.
 
 ## Examples
 

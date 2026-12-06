@@ -16,6 +16,17 @@
   const current = sidebar.querySelector("a.current");
   if (current) current.scrollIntoView({ block: "center" });
 
+  function reveal() {
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const details = target?.closest("details");
+    if (details && !details.open) {
+      details.open = true;
+      target.scrollIntoView();
+    }
+  }
+  reveal();
+  addEventListener("hashchange", reveal);
+
   document.getElementById("menu-toggle").addEventListener("click", () => {
     const narrow = matchMedia("(max-width: 900px)").matches;
     document.body.classList.toggle(narrow ? "menu-open" : "menu-closed");

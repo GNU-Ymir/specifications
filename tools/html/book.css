@@ -176,6 +176,10 @@ main {
   padding: 1.5rem 2.2rem 4rem;
 }
 
+.crumb { margin: 0.6rem 0 0; font-family: var(--sans); font-size: 0.85rem; }
+.crumb a { color: var(--muted); }
+.crumb .num { margin-right: 0.35em; }
+
 /* Headings */
 
 h1, h2, h3, h4, h5, h6 { font-family: var(--sans); line-height: 1.25; }
@@ -226,13 +230,13 @@ pre code { background: none; padding: 0; font-size: inherit; border-radius: 0; }
 /* Listings */
 
 .listing { margin: 1.3rem 0; }
-.lst-caption, figcaption, caption {
+.lst-caption, figcaption, caption, .ymircaption {
   font-family: var(--sans);
   font-size: 0.9rem;
   color: var(--fg);
   margin-bottom: 0.35rem;
 }
-.lst-caption .num, figcaption .num, caption .num { font-weight: 700; margin-right: 0.3em; }
+.lst-caption .num, figcaption .num, caption .num, .ymircaption .num { font-weight: 700; margin-right: 0.3em; }
 
 .code {
   position: relative;
@@ -311,8 +315,47 @@ pre code { background: none; padding: 0; font-size: inherit; border-radius: 0; }
 .mem { color: var(--mem); }
 .str { color: var(--str); }
 .com { color: var(--com); font-style: italic; }
+.c-green { color: #3f8a2a; }
+.c-teal { color: #008080; }
+.c-purple { color: #800080; }
+.c-orange { color: #c06a00; }
+.c-red { color: #b41e1e; }
+html.dark .c-green { color: #8fd19e; }
+html.dark .c-teal { color: #5fc4c4; }
+html.dark .c-purple { color: #d08ad0; }
+html.dark .c-orange { color: #f0a35e; }
+html.dark .c-red { color: #f08a8a; }
 mark.hb { background: var(--hb); color: inherit; border-radius: 2px; }
 mark.hcb { background: var(--hcb); color: inherit; border-radius: 2px; }
+
+/* Exercises and solutions */
+
+.exercise { font-family: var(--sans); font-weight: 700; margin-right: 0.5em; }
+details.solution {
+  margin: 0.8rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--side-bg);
+}
+details.solution > summary {
+  padding: 0.55rem 0.9rem;
+  font-family: var(--sans);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+details.solution > summary::after {
+  content: "show";
+  margin-left: 0.6em;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+details.solution[open] > summary::after { content: "hide"; }
+details.solution[open] > summary { border-bottom: 1px solid var(--rule); }
+details.solution > :not(summary) { margin-left: 0.9rem; margin-right: 0.9rem; }
+details.solution > :last-child { margin-bottom: 0.9rem; }
+details.solution[open] { background: var(--bg); }
 
 /* Callouts */
 
@@ -336,7 +379,7 @@ mark.hcb { background: var(--hcb); color: inherit; border-radius: 2px; }
 figure { margin: 1.8rem 0; text-align: center; }
 figure img { max-width: 100%; height: auto; }
 html.dark figure img { background: #f4f2ee; border-radius: 4px; padding: 0.4rem; }
-figcaption { margin-top: 0.6rem; text-align: center; }
+figcaption, .ymircaption { margin-top: 0.6rem; text-align: center; }
 
 table {
   border-collapse: collapse;
@@ -362,9 +405,9 @@ caption { caption-side: top; text-align: center; margin-bottom: 0.5rem; }
   border-top: 1px solid var(--rule);
   font-family: var(--sans);
 }
-.pager a { display: flex; flex-direction: column; max-width: 48%; padding: 0.6rem 0.9rem; border: 1px solid var(--rule); border-radius: 6px; color: var(--fg); }
+.pager a { display: block; max-width: 48%; padding: 0.6rem 0.9rem; border: 1px solid var(--rule); border-radius: 6px; color: var(--fg); }
 .pager a:hover { border-color: var(--link); text-decoration: none; }
-.pager span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.pager .dir { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .pager .next { margin-left: auto; text-align: right; }
 .pager .num { color: var(--muted); margin-right: 0.3em; }
 

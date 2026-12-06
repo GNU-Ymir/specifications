@@ -15,6 +15,10 @@ local function Code(el)
   if key then
     return pandoc.RawInline("html", blocks.tok[key])
   end
+  local ex = el.text:match("^ex:(.*)$")
+  if ex then
+    return pandoc.Span({ pandoc.Str("Exercise " .. ex) }, { class = "exercise", ["data-n"] = ex })
+  end
   local num = el.text:match("^num:(.*)$")
   if num then
     return pandoc.Span({ pandoc.Str(num) }, { class = "num" })
@@ -54,28 +58,42 @@ local function Div(el)
   end
 end
 
--- An unlabelled heading gets its id from its title alone, without its number,
--- so that the id stays when the numbering changes.
-local seen = {}
-local function Header(el)
-  if el.identifier:match("^num") then
-    local title = pandoc.List()
-    for _, inline in ipairs(el.content) do
-      if not (inline.t == "Span" and inline.classes:includes("num")) then
-        title:insert(inline)
-      end
+-- An unlabelled heading gets its id from its chapter and its title alone,
+-- without its number, so that the id (and the page named after it) stays when
+-- the numbering changes: the Exercises of chapter records is records-exercises.
+local seen, chapter = {}, ""
+local function slug(inlines)
+  local title = pandoc.List()
+  for _, inline in ipairs(inlines) do
+    if not (inline.t == "Span" and inline.classes:includes("num")) then
+      title:insert(inline)
     end
-    local id = pandoc.utils.stringify(title):lower():gsub("[^%w%s_-]", "")
-      :gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", "-")
-    local base, n = id, 1
-    while seen[id] do
-      id = base .. "-" .. n
-      n = n + 1
-    end
-    seen[id] = true
-    el.identifier = id
-    return el
   end
+  return (pandoc.utils.stringify(title):lower():gsub("[^%w%s_-]", "")
+    :gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", "-"))
+end
+
+local function Header(el)
+  if el.level <= 2 then
+    chapter = el.identifier:match("^chap%-(.*)$") or ""
+    if not el.identifier:match("^num") then
+      return nil
+    end
+  elseif el.identifier:match("^sec%-") then
+    return nil
+  end
+  local id = slug(el.content)
+  if el.level > 2 and chapter ~= "" then
+    id = chapter .. "-" .. id
+  end
+  local base, n = id, 1
+  while seen[id] do
+    id = base .. "-" .. n
+    n = n + 1
+  end
+  seen[id] = true
+  el.identifier = id
+  return el
 end
 
 local function is_marker(b, text)
@@ -83,10 +101,109 @@ local function is_marker(b, text)
     and b.content[1].text == text
 end
 
+-- The number of the exercise a block opens, if it starts with \exercise.
+local function exercise_of(b)
+  if (b.t == "Para" or b.t == "Plain") and b.content[1] and b.content[1].t == "Span"
+      and b.content[1].classes:includes("exercise") then
+    return b.content[1].attributes["data-n"]
+  end
+end
+
+local function titled(b, title)
+  return b.t == "Header" and b.level >= 3 and pandoc.utils.stringify(b.content) == title
+end
+
+-- Splits blocks at each \exercise: the blocks before the first one, the
+-- numbers in order, and the blocks of each number.
+local function by_exercise(blocks)
+  local lead, order, groups, cur = pandoc.List(), pandoc.List(), {}, nil
+  for _, b in ipairs(blocks) do
+    local n = exercise_of(b)
+    if n then
+      cur = n
+      order:insert(n)
+      groups[n] = pandoc.List()
+    end
+    if cur then
+      groups[cur]:insert(b)
+    else
+      lead:insert(b)
+    end
+  end
+  return lead, order, groups
+end
+
+-- A solution without its \exercise lead-in, folded under "Solution N".
+local function spoiler(n, blocks)
+  local out = pandoc.List({ pandoc.RawBlock("html",
+    '<details class="solution"><summary>Solution ' .. n .. "</summary>") })
+  for k, b in ipairs(blocks) do
+    if k == 1 then
+      local rest = pandoc.List()
+      for j = 2, #b.content do
+        rest:insert(b.content[j])
+      end
+      while rest[1] and (rest[1].t == "Space" or rest[1].t == "SoftBreak") do
+        rest:remove(1)
+      end
+      if #rest > 0 then
+        b.content = rest
+        out:insert(b)
+      end
+    else
+      out:insert(b)
+    end
+  end
+  out:insert(pandoc.RawBlock("html", "</details>"))
+  return out
+end
+
+-- The Solutions section of a chapter is merged into its Exercises section:
+-- each solution follows its exercise, folded.
+local function solutions(bl)
+  local out, i = pandoc.List(), 1
+  while i <= #bl do
+    local b = bl[i]
+    out:insert(b)
+    i = i + 1
+    if titled(b, "Exercises") then
+      local exercises, solved = pandoc.List(), pandoc.List()
+      while i <= #bl and not (bl[i].t == "Header" and bl[i].level <= b.level) do
+        exercises:insert(bl[i])
+        i = i + 1
+      end
+      if i <= #bl and titled(bl[i], "Solutions") and bl[i].level == b.level then
+        i = i + 1
+        while i <= #bl and not (bl[i].t == "Header" and bl[i].level <= b.level) do
+          solved:insert(bl[i])
+          i = i + 1
+        end
+      end
+      local lead, order, groups = by_exercise(exercises)
+      local slead, sorder, sgroups = by_exercise(solved)
+      out:extend(lead)
+      for _, n in ipairs(order) do
+        out:extend(groups[n])
+        if sgroups[n] then
+          out:extend(spoiler(n, sgroups[n]))
+          sgroups[n] = nil
+        end
+      end
+      out:extend(slead)
+      for _, n in ipairs(sorder) do
+        if sgroups[n] then
+          out:extend(spoiler(n, sgroups[n]))
+        end
+      end
+    end
+  end
+  return out
+end
+
 -- A \minitoc lists the sections of its chapter, the headings of level 3 that
 -- follow it before the next chapter or part.
 local function Pandoc(doc)
-  local bl = doc.blocks
+  local bl = solutions(doc.blocks)
   for i = 1, #bl do
     if is_marker(bl[i], "YMIRMINITOC") then
       local items = pandoc.List()
@@ -108,6 +225,7 @@ local function Pandoc(doc)
       end
     end
   end
+  doc.blocks = bl
   return doc
 end
 

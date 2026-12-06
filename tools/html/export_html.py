@@ -76,6 +76,8 @@ MATH_SYMBOLS = {"pi": "π", "Omega": "Ω", "mu": "μ", "langle": "⟨",
 
 # Defined for pandoc only; it expands them itself.
 PANDOC_MACROS = r"""
+\newcommand{\top}{⊤}
+\newcommand{\bot}{⊥}
 \newcommand{\errhole}{\ensuremath{\langle\ldots\rangle}}
 \newcommand{\errmsg}[3][Error]{\texttt{#1 [#2] #3}}
 \newcommand{\mtilde}{\textasciitilde{}}
@@ -87,7 +89,6 @@ PANDOC_MACROS = r"""
 \newcommand{\hcb}[1]{#1}
 \newcommand{\korean}[1]{#1}
 \newcommand{\japan}[1]{#1}
-\newcommand{\exercise}[1]{\textbf{Exercise #1}\quad }
 \newcommand{\ymirsectionbreak}{}
 \newcommand{\ymirneed}[1]{}
 \newcommand{\forceevenpage}{}
@@ -409,6 +410,32 @@ def highlight(text, lang):
     return classes
 
 
+ESCAPE_ARITY = {"hb": 1, "hcb": 1, "textit": 1, "emph": 1, "texttt": 1, "textbf": 1,
+                "korean": 1, "japan": 1, "ensuremath": 1, "emoji": 1, "lstbox": 1,
+                "color": 1, "textcolor": 2, "raisebox": 2, "vspace": 1, "hspace": 1,
+                "ref": 1, "pageref": 1, "label": 1, "phantom": 1}
+TEXT_SYMBOLS = {"mtilde": "~", "mtildeascii": "~", "textbackslash": "\\",
+                **{f"textSF{k}": v for k, v in (("i", "┌"), ("ii", "└"), ("iii", "┐"),
+                   ("iv", "┘"), ("v", "┼"), ("vi", "┬"), ("vii", "┴"), ("viii", "├"),
+                   ("ix", "┤"), ("x", "─"), ("xi", "│"))}}
+
+
+def color_class(name):
+    """The CSS class of a LaTeX colour expression, or None for the default colour."""
+    for key in ("green", "teal", "purple", "orange", "red"):
+        if key in name:
+            return f"c-{key}"
+    return None
+
+
+def balanced(s, i):
+    try:
+        read_group(s, i)
+        return True
+    except ValueError:
+        return False
+
+
 def escape_to_html(src):
     """Converts the LaTeX of a listing escape to (text, wrappers) runs."""
     runs = []
@@ -420,15 +447,13 @@ def escape_to_html(src):
             if c == "\\":
                 m = re.match(r"\\([a-zA-Z]+)\s*", s[i:])
                 if not m:
-                    runs.append((LATEX_SPECIALS.get(s[i + 1:i + 2], s[i + 1:i + 2]), wraps))
+                    ch = s[i + 1:i + 2]
+                    runs.append(("\u2009" if ch == "," else LATEX_SPECIALS.get(ch, ch), wraps))
                     i += 2
                     continue
                 name, i = m.group(1), i + len(m.group(0))
                 args = []
-                arity = {"hb": 1, "hcb": 1, "textit": 1, "emph": 1, "texttt": 1,
-                         "korean": 1, "japan": 1, "ensuremath": 1, "emoji": 1,
-                         "color": 1, "textcolor": 2, "textbf": 1}.get(name, 0)
-                for _ in range(arity):
+                for _ in range(ESCAPE_ARITY.get(name, 0)):
                     if i < len(s) and s[i] == "{":
                         a, i = read_group(s, i)
                         args.append(a)
@@ -440,15 +465,35 @@ def escape_to_html(src):
                     walk(args[0], wraps + ("strong",))
                 elif name == "emoji":
                     runs.append((EMOJI.get(args[0], "?"), wraps))
-                elif name in MATH_SYMBOLS:
-                    runs.append((MATH_SYMBOLS[name], wraps))
+                elif name == "japan" and args:
+                    # The PDF's CJK font sets box drawing wide; its padding shrinks to one column a char.
+                    walk(re.sub(r"~+", lambda t: " " * round(len(t.group(0)) * 0.6), args[0]),
+                         wraps)
+                elif name in ("ref", "pageref"):
+                    runs.append((f"\ue010{args[0]}\ue011", wraps))
+                elif name in MATH_SYMBOLS or name in TEXT_SYMBOLS:
+                    runs.append((MATH_SYMBOLS.get(name) or TEXT_SYMBOLS[name], wraps))
                     if s[i:i + 2] == "{}":
                         i += 2
+                elif name == "color":
+                    cls = color_class(args[0]) if args else None
+                    wraps = tuple(w for w in wraps if not w.startswith("c-"))
+                    wraps += (cls,) if cls else ()
                 elif name == "textcolor":
-                    walk(args[1], wraps)
+                    cls = color_class(args[0])
+                    base = tuple(w for w in wraps if not w.startswith("c-"))
+                    walk(args[1], base + ((cls,) if cls else ()))
+                elif name in ("vspace", "hspace", "label", "phantom"):
+                    pass
                 elif args:
                     walk(args[-1], wraps)
-            elif c in "{}":
+            elif c == "{" and balanced(s, i):
+                group, i = read_group(s, i)
+                walk(group, wraps)
+            elif c == "}":
+                i += 1
+            elif c == "~":
+                runs.append((" ", wraps))
                 i += 1
             else:
                 runs.append((c, wraps))
@@ -501,7 +546,8 @@ def render_runs(chars, lang):
             if cls:
                 frag = f'<span class="{cls}">{frag}</span>'
             for w in reversed(wraps):
-                frag = WRAP_TAGS[w][0] + frag + WRAP_TAGS[w][1]
+                tags = WRAP_TAGS.get(w, (f'<span class="{w}">', "</span>"))
+                frag = tags[0] + frag + tags[1]
             s += frag
         out.append(s)
     return out
@@ -523,7 +569,7 @@ def render_listing(lst):
 
 def unescape_token(s):
     s = re.sub(r"\\textbackslash(\{\})?", "\\\\", s)
-    s = re.sub(r"\\([_&#$%{}~^ ])", r"\1", s)
+    s = re.sub(r"\\([^a-zA-Z\\])", r"\1", s)
     return s
 
 
@@ -582,6 +628,7 @@ class Book:
     PATTERN = re.compile(
         r"\\(part|chapter|section|subsection|subsubsection)(\*?)\s*(?=[\[{])"
         r"|\\caption\b\s*"
+        r"|\\captionof\{(figure|table)\}\s*"
         r"|\\label\{([^}]*)\}"
         r"|\\(ref|pageref)\{([^}]*)\}"
         r"|\\ymirsublabel\{([^}]*)\}\{([^}]*)\}"
@@ -625,6 +672,13 @@ class Book:
             prefix = f"\\verb|num:{num}| " if num else ""
             label = f"\\label{{part-{self.part}}}" if kind == "part" else ""
             return f"\\{HEADING_LEVELS[kind]}{{{prefix}{title}}}{label}", i
+        if g(3):
+            cap, i = read_group(text, skip_spaces(text, i))
+            num = self.next_float(g(3))
+            self.current = num
+            name = "Table" if g(3) == "table" else "Figure"
+            return (f"\n\n\\begin{{ymircaption}}\\verb|num:{name} {num}.| "
+                    f"{self.transform(cap)}\\end{{ymircaption}}\n\n"), i
         if s.startswith("\\caption"):
             if text[i] == "[":
                 _, i = read_group(text, i, "[", "]")
@@ -639,32 +693,32 @@ class Book:
             self.current = num
             name = "Table" if env == "table" else "Figure"
             return f"\\caption{{\\verb|num:{name} {num}.| {self.transform(cap)}}}", i
-        if g(3) is not None:
-            self.labels[g(3)] = self.current
-            return f"\\label{{{anchor(g(3))}}}", i
-        if g(4):
-            return f"\ue010{g(5)}\ue011", i
-        if g(6):
-            self.labels[g(6)] = f"{self.current}{g(7)}"
-            return f"\\label{{{anchor(g(6))}}}", i
-        if g(8):
-            arg, i = read_group(text, i)
-            if g(8) == "token":
-                return self.token(arg), i
-            return f"\\texttt{{{self.transform(arg)}}}", i
+        if g(4) is not None:
+            self.labels[g(4)] = self.current
+            return f"\\label{{{anchor(g(4))}}}", i
+        if g(5):
+            return f"\ue010{g(6)}\ue011", i
+        if g(7):
+            self.labels[g(7)] = f"{self.current}{g(8)}"
+            return f"\\label{{{anchor(g(7))}}}", i
         if g(9):
             arg, i = read_group(text, i)
-            return (f"\n\n\\begin{{ymir{CALLOUTS[g(9)]}}}\n{self.transform(arg)}\n"
-                    f"\\end{{ymir{CALLOUTS[g(9)]}}}\n\n"), i
+            if g(9) == "token":
+                return self.token(arg), i
+            return f"\\texttt{{{self.transform(arg)}}}", i
         if g(10):
-            self.envs.append(g(10))
-            return f"\\begin{{{g(10)}}}", i
-        if g(12):
+            arg, i = read_group(text, i)
+            return (f"\n\n\\begin{{ymir{CALLOUTS[g(10)]}}}\n{self.transform(arg)}\n"
+                    f"\\end{{ymir{CALLOUTS[g(10)]}}}\n\n"), i
+        if g(11):
+            self.envs.append(g(11))
+            return f"\\begin{{{g(11)}}}", i
+        if g(13):
             if self.envs:
                 self.envs.pop()
-            if g(12) == "subfigure":
+            if g(13) == "subfigure":
                 return "", i
-            return f"\\end{{{g(12)}}}", i
+            return f"\\end{{{g(13)}}}", i
         if s.startswith("\\begin{adjustbox}"):
             _, i = read_group(text, i)
             return "", i
@@ -677,23 +731,23 @@ class Book:
         if s.startswith("\\makecell"):
             body, i = read_group(text, i)
             return self.transform(body.replace("\\\\", " ")), i
-        if g(14):
-            return EMOJI.get(g(14), "?"), i
+        if g(15):
+            return EMOJI.get(g(15), "?"), i
         if s.startswith("\\Xhline"):
             return "\\midrule", i
         if s == "\\minitoc":
             return "\n\nYMIRMINITOC\n\n", i
-        if g(15):
-            return self.listing(int(g(15))), i
         if g(16):
-            return f"\\hyperref[{anchor(g(16))}]", i
+            return self.listing(int(g(16))), i
         if g(17):
+            return f"\\hyperref[{anchor(g(17))}]", i
+        if g(18):
             cls = {"ymir": "ymir", "error": "error", "shell": "shell", "myil": "myil",
-                   "lyil": "lyil", "c": "c", "grammar": "grammar", "toml": "toml"}[g(17)]
+                   "lyil": "lyil", "c": "c", "grammar": "grammar", "toml": "toml"}[g(18)]
             label = next(b for b, c, _, _ in STYLES.values() if c == cls)
             return self.raw(f'<span class="badge-inline {cls}">{label}</span>'), i
-        if g(18):
-            cls = SWATCHES.get(g(18), "ymir")
+        if g(19):
+            cls = SWATCHES.get(g(19), "ymir")
             return self.raw(f'<span class="swatch {cls}"></span>'), i
         return s, i
 
@@ -726,6 +780,16 @@ class Book:
                 missing.add(label)
             return "??"
         text = re.sub("\ue010([^\ue011]*)\ue011", repl, text)
+
+        def link(m):
+            label = m.group(1)
+            if label in self.labels:
+                return f'<a href="#{anchor(label)}">{self.labels[label]}</a>'
+            if label not in pending:
+                missing.add(label)
+            return "??"
+        for block in self.blocks["lst"].values():
+            block["html"] = re.sub("\ue010([^\ue011]*)\ue011", link, block["html"])
         for label in sorted(missing):
             warn(f"undefined reference {label}")
         return text
@@ -775,6 +839,26 @@ def render_figures(units, work, out_dir, versions):
 # ---------------------------------------------------------------------------
 # Site
 
+def fix_links(site):
+    """Points every link to an id of another page at that page; pandoc misses some."""
+    pages = {p: p.read_text() for p in site.glob("*.html")}
+    owner = {}
+    for p, doc in pages.items():
+        for i in re.findall(r'\sid="([^"]+)"', doc):
+            owner.setdefault(i, p.name)
+    for p, doc in pages.items():
+        here = set(re.findall(r'\sid="([^"]+)"', doc))
+
+        def repl(m):
+            target = m.group(1)
+            if target in here or target not in owner:
+                return m.group(0)
+            return f'href="{owner[target]}#{target}"'
+        fixed = re.sub(r'href="#([^"]+)"', repl, doc)
+        if fixed != doc:
+            p.write_text(fixed)
+
+
 def search_index(site):
     """Builds search.json: the text of every section of every page."""
     entries = []
@@ -783,7 +867,8 @@ def search_index(site):
         main = re.search(r'<main[^>]*>(.*)</main>', doc, re.S)
         if not main:
             continue
-        text = re.sub(r"<annotation.*?</annotation>", "", main.group(1), flags=re.S)
+        text = re.sub(r"<annotation.*?</annotation>|<details class=\"solution\">.*?</details>",
+                      "", main.group(1), flags=re.S)
         parts = re.split(r'(<h[1-4][^>]*id="[^"]*"[^>]*>.*?</h[1-4]>)', text,
                          flags=re.S)
         anchor, title = "", ""
@@ -822,6 +907,7 @@ def main():
     body = re.sub(r"\\tableofcontents|\\begingroup|\\endgroup|\\hypersetup\{[^}]*\}",
                   "", body)
     body, listings = extract_listings(body)
+    body = re.sub(r"\\exercise\{([^}]*)\}[ \t]*", r"\n\n\\verb|ex:\1| ", body)
     book = Book(listings)
     body = book.resolve(book.transform(body))
     (work / "book.tex").write_text(PANDOC_MACROS + versions + "\\begin{document}\n"
@@ -831,14 +917,17 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     render_figures(figures.units, work, work / "figures", versions)
+    assets = hashlib.sha256(b"".join((HERE / a).read_bytes()
+                                     for a in ("book.css", "book.js"))).hexdigest()[:10]
     pandoc = ["pandoc", str(work / "book.tex"), "-f", "latex", "-t", "chunkedhtml",
-              "--split-level=2", "--chunk-template=%i.html", "--toc", "--toc-depth=3",
+              "--split-level=3", "--chunk-template=%i.html", "--toc", "--toc-depth=3",
               "--mathml", "--template", str(HERE / "template.html"),
               "--lua-filter", str(HERE / "filter.lua"),
               "--resource-path", str(work),
               "--metadata", "title=The Ymir Book",
               "--metadata", "subtitle=A Guided Tour",
               "--metadata", "lang=en",
+              "--metadata", f"assets={assets}",
               "-o", str(out)]
     r = subprocess.run(pandoc, env=dict(os.environ, YMIR_BLOCKS=str(work / "blocks.json")),
                        capture_output=True, text=True)
@@ -849,6 +938,7 @@ def main():
     for asset in ("book.css", "book.js"):
         shutil.copy(HERE / asset, out / asset)
     shutil.copytree(work / "figures", out / "figures", dirs_exist_ok=True)
+    fix_links(out)
     search_index(out)
     print(f"export_html: site written to {out}", file=sys.stderr)
 

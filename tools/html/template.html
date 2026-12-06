@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="pandoc">
   <title>$if(top)$$pagetitle$ – $endif$$title$</title>
-  <link rel="stylesheet" href="book.css">
+  <link rel="stylesheet" href="book.css?v=$assets$">
   <script>
     if (localStorage.getItem("ymir-theme") === "dark" ||
         (!localStorage.getItem("ymir-theme") &&
@@ -42,17 +42,20 @@ $else$
 $table-of-contents$
 </nav>
 $endif$
+$if(up.url)$
+<p class="crumb"><a href="$up.url$">$up.title$</a></p>
+$endif$
 $body$
 <nav class="pager">
 $if(previous.url)$
-  <a class="prev" href="$previous.url$" rel="prev"><span>Previous</span>$previous.title$</a>
+  <a class="prev" href="$previous.url$" rel="prev"><span class="dir">Previous</span>$previous.title$</a>
 $endif$
 $if(next.url)$
-  <a class="next" href="$next.url$" rel="next"><span>Next</span>$next.title$</a>
+  <a class="next" href="$next.url$" rel="next"><span class="dir">Next</span>$next.title$</a>
 $endif$
 </nav>
 </main>
 </div>
-<script src="book.js"></script>
+<script src="book.js?v=$assets$"></script>
 </body>
 </html>

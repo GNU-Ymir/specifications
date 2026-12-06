@@ -43,14 +43,23 @@ examples:
 	rm -f examples.zip
 	python3 -m zipfile -c examples.zip examples
 
-# The book as a static website in site/, one page per chapter; see tools/html/.
+# The book as a static website in site/, one page per section; see tools/html/.
 html:
 	python3 tools/html/export_html.py --gyc-version $(GYC_VERSION) \
 		--gyllir-version $(GYLLIR_VERSION)
+
+# Publishes site/ to VPS_DIR on the server VPS (an ssh host), in place of what
+# it holds; the previous version is kept beside it as VPS_DIR.prev.
+VPS ?= vps
+VPS_DIR ?= /var/www/ymir-lang/en
+deploy-html: html
+	test -n "$(VPS_DIR)" && test "$(VPS_DIR)" != /
+	ssh $(VPS) 'if [ -d $(VPS_DIR) ]; then rm -rf $(VPS_DIR).prev && cp -a $(VPS_DIR) $(VPS_DIR).prev; fi'
+	rsync -rlt --delete --chmod=D775,F664 site/ $(VPS):$(VPS_DIR)/
 
 # Regenerates its sources from the compiler's docs/errors/. BOOTSTRAP overrides
 # the compiler repository, see tools/gen_error_codes.py.
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples gen-error-codes html
+.PHONY: main refs build clean check check-refs check-listings error-codes examples gen-error-codes html deploy-html
