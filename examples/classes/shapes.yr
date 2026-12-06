@@ -55,4 +55,5 @@ fn main() {
     }
   }
   println(shapes[1us].isLargerThan(shapes[0us]));
+  println(shapes[0us] of Circle, " ", shapes[0us] of Rectangle);
 }

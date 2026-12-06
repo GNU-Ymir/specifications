@@ -6,9 +6,68 @@ A drawing program handles circles, rectangles and triangles. Each has an area,
 computed differently, and the program wants to go through all its shapes and
 add up their areas without knowing which is which. A class can be declared
 \textit{over} another: it then \textit{inherits} its fields and methods, and can
-be used wherever the other is expected.
+be used wherever the other is expected. The program of this section,
+\textit{examples/classes/shapes.yr}, is shown in three parts: the
+\textit{parent} class \token{Shape}, its \textit{children} \token{Circle} and
+\token{Rectangle}, and the function \token{main} that uses them. The listings
+keep the line numbers of the file.
 
-\lstinputlisting[style=coloredverbatim, caption={Shapes, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes]{examples/classes/shapes.yr}
+\subsection{Methods without a body}
+
+\lstinputlisting[style=coloredverbatim, lastline=16, caption={Shapes, the parent, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes]{examples/classes/shapes.yr}
+
+\token{Shape} declares \token{area} without a body, on line~7: every shape has
+an area, but there is no way to compute the area of a shape in general. A
+class with such a method is \textit{abstract}, marked by the attribute
+\token{@abstract} of line~3. \token{Shape} without it is refused with
+\errmsg{E4144}{class Shape is not abstract but has empty methods}, the note
+naming the method.
+
+An abstract class cannot be instantiated: there is no object that is only a
+shape. Even with a public constructor, \token{copy Shape()} would be refused
+with \errmsg{E4026}{cannot construct an instance of class Shape that is
+abstract}. The constructor of line~5 is \token{prot}, for \textit{protected}:
+only the children call it, to build the part of their objects that is a
+shape.
+
+\token{describe}, on line~9, has a body: it is the version of every shape that
+does not give its own.
+
+\subsection{Declaring a child}
+
+\lstinputlisting[style=coloredverbatim, firstline=18, lastline=45, firstnumber=18, caption={Shapes, the children, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_children]{examples/classes/shapes.yr}
+
+\token{class Circle over Shape}, line~18, declares \token{Circle} as a child of
+\token{Shape}. A circle is a shape: it has every method of \token{Shape}, and
+the fields declared here, its \token{\_radius}. Its constructor calls the
+parent's as \token{super()}, first in the \token{with} of line~22, and so does
+the rectangle's, on line~39. A constructor that leaves the call out still
+makes it, when the parent has a constructor without parameters; the shapes
+write it, so that it shows.
+
+A child that is not abstract must give a body to each method without one.
+Without its \token{area}, \token{Circle} is refused with
+\errmsg{E4144}{class Circle is not abstract but has empty methods}.
+
+\subsection{Overriding a method}
+
+A child gives its own version of a method of its parent with \token{over} in
+place of \token{fn}: \token{Circle} \textit{overrides} \token{area} and
+\token{describe}, on lines 25 and 29. \token{Rectangle} overrides only
+\token{area}, on line~42, and keeps the \token{describe} of \token{Shape}.
+
+The keyword is required both ways. A child method named as a method of the
+parent but declared with \token{fn} is refused with
+\errmsg{E4090}{method Circle::area ()-> f64 implicitly overrides method
+Shape::area ()-> f64}: a method is never overridden by accident. A method
+declared with \token{over} must override one: a misspelled
+\token{over descrbe} is refused with
+\errmsg{E4189}{method Circle::descrbe overrides nothing}, the note
+proposing \token{describe}.
+
+\subsection{One call, the method of the object}
+
+\lstinputlisting[style=coloredverbatim, firstline=47, firstnumber=47, caption={Shapes, the function \token{main}, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_main]{examples/classes/shapes.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 a circle of area 3.14159
@@ -16,68 +75,56 @@ a circle of area 3.14159
 a shape of area 6
   a rectangle 2 by 3
 true
+true false
 \end{lstlisting}
 
-\token{Shape} is the \textit{parent} class, and \token{Circle} and
-\token{Rectangle} are its \textit{children}, declared with
-\token{class Circle over Shape}. A circle is a shape: the slice of line~48 is a
-slice of \token{\&Shape}, and holds a circle and a rectangle.
-
-\subsection{Methods without a body}
-
-\token{Shape} declares \token{area} without a body, on line~7: every shape has
-an area, but there is no way to compute the area of a shape in general. A
-class with such a method is \textit{abstract}, marked by the attribute
-\token{@abstract}, and cannot be instantiated: there is no object that is only a
-shape. Its constructor is \token{prot}, for \textit{protected}: only its children
-call it, from their own constructors, as \token{super()} after the \token{with}
-of lines 22 and 39. A child that is not abstract must give a body to each method
-without one. Without its \token{area}, \token{Circle} is refused with
-\errmsg{E4144}{class Circle is not abstract but has empty methods}, the note
-naming the method; \token{Shape} without \token{@abstract} is refused the
-same way.
-
-\subsection{Overriding a method}
-
-A child gives its own version of a method of its parent with \token{over} in
-place of \token{fn}: \token{Circle} \textit{overrides} \token{area} and
-\token{describe}, on lines 25 and 29. \token{Rectangle} overrides only
-\token{area}, and keeps the \token{describe} of \token{Shape}, which is why the
-rectangle describes itself as ``a shape''. A child method of the same name
-declared with \token{fn} is refused with \errmsg{E4090}{method Circle::area ()->
-f64 implicitly overrides method Shape::area ()-> f64}: a method is never
-overridden by accident.
+The slice of line~48 is a slice of \token{\&Shape}, and holds a circle and a
+rectangle: wherever a shape is expected, a child fits.
 
 The call \token{s.describe()}, on line~50, is the heart of inheritance. The
 type of \token{s} is \token{\&Shape}, but the method that runs is that of the
 object: the circle's for the circle, and the one of \token{Shape} for the
-rectangle. The choice is made when the program runs, for each object, since the
-compiler cannot know what a slice of shapes will hold. A function written for
-\token{\&Shape} therefore works for every shape, including those written
-after it.
+rectangle, which is why the rectangle describes itself as ``a shape''. The
+choice is made when the program runs, for each object, since the compiler
+cannot know what a slice of shapes will hold. A function written for
+\token{\&Shape} therefore works for every shape, including those written after
+it.
 
 \subsection{A method that calls the children}
 
 A method of the parent can call the methods that its children override.
-\token{isLargerThan}, line~13, compares the areas of two shapes, and is written
-once, in \token{Shape}, although \token{Shape} cannot compute an area: each call
-of \token{area} runs the method of the object, the circle's or the
-rectangle's. The last line of \token{main} asks whether the rectangle is larger
-than the circle, and it is. The parent fixes the steps, and leaves some of them
-to its children. This is the design pattern called \textit{template method}: a
-new shape gets \token{isLargerThan}, and any other method written this way,
-by writing nothing more than its \token{area}.
+\token{isLargerThan}, line~13 of Listing~\ref{lst:classes:shapes}, compares
+the areas of two shapes, and is written once, in \token{Shape}, although
+\token{Shape} cannot compute an area: each call of \token{area} runs the method
+of the object, the circle's or the rectangle's. Line~57 of
+Listing~\ref{lst:classes:shapes_main} asks whether the
+rectangle is larger than the circle, and it is. The parent fixes the steps,
+and leaves some of them to its children. This is the design pattern called
+\textit{template method}: a new shape gets \token{isLargerThan}, and any other
+method written this way, by writing nothing more than its \token{area}.
 
 \subsection{Telling the children apart}
 
 Sometimes the program does need to know which kind of shape it has. A
 \token{match} can test the class of an object, on line~51. The pattern
-\token{r: \&Rectangle} matches a rectangle, and names it \token{r}, with the
-type \token{\&Rectangle}, so that its fields are readable. The pattern
-\token{Circle()} matches a circle without naming it. A shape that is
-neither goes to \token{\_}.
+\token{r: \&Rectangle}, line~52, matches a rectangle, and names it \token{r},
+with the type \token{\&Rectangle}, so that its fields \token{width} and
+\token{height} are readable. The pattern \token{Circle()}, line~53, matches a
+circle without naming it. A shape that is neither goes to \token{\_}. That arm
+could be left out, since this \token{match} gives no value: unlike the members
+of a union (Section~\ref{sec:enums:unions}), the children of a class are never
+all known, and the compiler does not ask a \token{match} to list them.
 
-\tipbox{A \token{match} on the class of an object is the exception. When every
-  kind of shape must answer a question, the question is a method of the parent,
-  which each child overrides: adding a triangle then means writing a class, and
-  not finding every \token{match} that lists the shapes.}
+When the question is only yes or no, the operator \token{of} answers it:
+\token{s of Rectangle} is \token{true} when the object of \token{s} is a
+rectangle, or of a class declared over \token{Rectangle}, and \token{!of} is
+its negation. Line~58 asks it of the first shape: a circle, and not a
+rectangle. The class is written without \token{\&}, unlike in the pattern of
+line~52: \token{s of \&Rectangle} is refused with
+\errmsg{E4224}{undefined operator of for types \&(Shape) and \&(Rectangle)},
+the note saying that the \token{\&} is useless.
+
+\tipbox{A \token{match} or an \token{of} on the class of an object is the
+  exception. When every kind of shape must answer a question, the question is a
+  method of the parent, which each child overrides: adding a triangle then means
+  writing a class, and not finding every \token{match} that lists the shapes.}
