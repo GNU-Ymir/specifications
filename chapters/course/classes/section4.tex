@@ -7,28 +7,44 @@ a screen, by mail, by a message on a phone, is a separate question, whose answer
 will change: a new way of warning will come, and the alarm should not have to
 change for it. The alarm therefore does not know the ways of warning. It knows a
 parent class, \token{Notifier}, with one method, \token{send}, and works with
-any child.
+any child. The program, \textit{examples/classes/alarm.yr}, is shown in two
+parts: the notifiers, and the alarm that uses them.
 
-\lstinputlisting[style=coloredverbatim, caption={An alarm and its notifiers, \textit{examples/classes/alarm.yr}}, label=lst:classes:alarm]{examples/classes/alarm.yr}
+\subsection{The notifiers}
+
+\lstinputlisting[style=coloredverbatim, lastline=28, caption={An alarm, the notifiers, \textit{examples/classes/alarm.yr}}, label=lst:classes:alarm]{examples/classes/alarm.yr}
+
+\token{Notifier} is an abstract class (Section~\ref{sec:classes:inheritance})
+whose only method, \token{send}, has no body, line~7. Each child gives it one,
+its own way of warning. \token{Screen} prints the
+message, line~14, and \token{Mail} sends it to the address its constructor
+received, line~26. Everything a mail needs, its address included, is in
+\token{Mail}.
+
+\subsection{One call, many forms}
+
+\lstinputlisting[style=coloredverbatim, firstline=30, firstnumber=30, caption={An alarm, the alarm and \token{main}, \textit{examples/classes/alarm.yr}}, label=lst:classes:alarm_main]{examples/classes/alarm.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 [screen] too hot: 34
 [mail to ops@example.com] too hot: 34
 \end{lstlisting}
 
-\token{Alarm} holds a slice of \token{\&Notifier}, and calls \token{send} on
-each, line~40, without knowing which class each one is. That one call running
-different code for different objects is \textit{polymorphism}, ``many forms'',
-the second idea of object-oriented programming. Adding a notifier by phone means
-writing a class \token{Phone over Notifier}, and giving one to the alarm in
-\token{main}: \token{Alarm} does not change, is not compiled again, and cannot be
-broken by the new class.
+\token{Alarm} holds a slice of \token{\&Notifier}, line~31, and calls
+\token{send} on each, line~40, without knowing which class each one is. That
+one call running different code for different objects is
+\textit{polymorphism}, ``many forms'', the second idea of object-oriented
+programming. Adding a notifier by phone means writing a class
+\token{Phone over Notifier}, and giving one to the alarm in \token{main},
+line~47. Not a line of \token{Alarm} changes, and the new class cannot break
+it. In a module of its own, \token{Alarm} is not even compiled again
+(Section~\ref{sec:modules:gyllir}).
 
 An object that keeps a list of other objects, and tells each of them when
 something happens, follows the design pattern called \textit{observer}: the
-alarm is observed, and the notifiers observe it. The alarm does not know how many
-observers it has, nor what each does with the message, and an observer can be
-added without the alarm knowing it, as a reader subscribes to a newspaper.
+alarm is observed, and the notifiers observe it. The alarm does not know how
+many observers it has, nor what each does with the message: a new observer is
+one more element in the slice given to its constructor.
 
 \subsection{Depend on what does not change}
 
@@ -41,8 +57,9 @@ The parts that change often hang on a part that rarely does.
 This is also what makes the alarm easy to test (Section~\ref{sec:modules:tests}):
 a test gives it a notifier written for the test, which records the messages
 instead of sending them, and checks that a temperature of 34 sends one, and 25
-none. No mail is sent during the tests.
+none. No mail is sent during the tests. Exercise~6, at the end of the
+chapter, writes it.
 
 \tipbox{When a class calls code whose details will vary, ask whether it should
-  know those details, or only an abstract parent, or a trait, that names what it
-  needs.}
+  know those details, or only an abstract parent, or a trait
+  (Section~\ref{sec:classes:traits}), that names what it needs.}
