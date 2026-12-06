@@ -26,16 +26,25 @@ off, and adds its result. At the end, the stack holds one value, the result.
 The program uses both kinds of type of this chapter. The four operators are an
 enumeration, line~3, whose values are their symbols. A token is a union, line~19,
 of a number, which carries its value, and of an operator, which carries a member
-of \token{Op}. \token{toOp}, line~23, finds the operator of a character by
-going through \token{Op::members}: a member compares with a value of the type
-of the values, here a \token{c8}, as \token{op == c} does on line~25.
+of \token{Op}. The record \token{Operator} exists because the members of a union
+are records or classes: \token{Op} cannot be one, and is wrapped in a record of
+one field, line~15.
+
+\token{toOp}, line~23, finds the operator of a character by going through
+\token{Op::members}, and comparing each member with the character, line~25, as
+a member compares with a value of its type (Section~\ref{sec:enums:enums}).
+\token{Op::\_\_valueOf\_\_} would not do: it finds a member by its name,
+\token{"Plus"}, and not by its value, \token{'+'}.
 
 \subsection{From text to tokens}
 
 \token{read}, line~32, cuts the text into tokens. It builds each number digit by
 digit, as the till of Section~\ref{sec:records:receipt} read its prices, and adds
 it to the tokens when a character that is not a digit ends it. A space at the
-end of the text, line~36, makes sure that the last number is ended too. A
+end of the text, line~36, makes sure that the last number is ended too. Each
+token goes through a variable of type \token{Token}, lines 43 and 52, before it
+joins the array, since an array literal does not convert its elements
+(Section~\ref{sec:enums:unions}). A
 character that is neither a digit, nor a space, nor an operator makes the text
 unreadable: the result is an option, and \token{x} gives \token{none}.
 
@@ -45,9 +54,19 @@ unreadable: the result is an option, and \token{x} gives \token{none}.
 member of the union, so that a member added to \token{Token} later is pointed
 out by the compiler. A number is added to the stack, line~74. An operator takes
 the last two values, line~79, keeps the rest of the stack, line~80, and adds the
-result of \token{apply}. Three things can go wrong, and each gives
-\token{none}: an operator that finds fewer than two values (\texttt{2 +}), a
+result of \token{apply}. Their order matters for \token{-} and \token{/}:
+\token{b} is the last value and \token{a} the one before, so that
+\texttt{10 2 -} computes $10 - 2$. Figure~\ref{fig:enums:stack} follows the
+stack through the first expression.
+
+\input{chapters/course/enums/figures/stack}
+
+Three things can go wrong, and each gives \token{none}: an operator that finds fewer than two values (\texttt{2 +}), a
 division by zero (\texttt{1 0 /}), and a stack that holds more than one value at
 the end. \token{apply}, line~61, has no \token{\_} arm: each operator is listed,
 and an operator added to \token{Op} will not compile until \token{apply} knows
 how to compute it.
+
+The option says that something went wrong, but not what: \texttt{1 0 /} and
+\texttt{2 +} print the same message. Chapter~\ref{chap:exceptions} gives each
+error a value of its own, which tells the caller what happened.

@@ -1,0 +1,30 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[cell/.style={memcell, minimum width=9mm,
+          minimum height=6mm, font=\ttfamily\footnotesize},
+      hit/.style={cell, fill=ymirfighit}]
+      \node[cflab] at (0, 1.6) {\texttt{3}};
+      \node[cflab] at (2, 1.6) {\texttt{4}};
+      \node[cflab] at (4, 1.6) {\texttt{+}};
+      \node[cflab] at (6, 1.6) {\texttt{2}};
+      \node[cflab] at (8, 1.6) {\texttt{*}};
+      \node[cell] at (0, 0) {3};
+      \node[cell] at (2, 0) {3};
+      \node[cell] at (2, 0.6) {4};
+      \node[hit] at (4, 0) {7};
+      \node[cell] at (6, 0) {7};
+      \node[cell] at (6, 0.6) {2};
+      \node[hit] at (8, 0) {14};
+      \node[memnote] at (4, -0.6) {3 + 4};
+      \node[memnote] at (8, -0.6) {7 $\times$ 2};
+      \draw[black!45] (-0.7, -0.3) -- (8.7, -0.3);
+      \node[cflab, anchor=east] at (-0.8, 1.6) {token};
+      \node[cflab, anchor=east] at (-0.8, 0.3) {stack};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:enums:stack} The stack of \token{eval} after each token of
+    \texttt{3 4 + 2 *}, its end at the top. A number goes on the stack. An
+    operator takes the two values at the end, and puts back their result,
+    highlighted. One value is left, the result.}
+\end{figure}
