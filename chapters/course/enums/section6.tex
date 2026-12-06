@@ -28,6 +28,21 @@ radius, and \token{Rectangle}, built from its width and its height, and a
 function \token{area(s: Shape)-> f64}.
 
 \exercise{5}
+Add to the turnstile of Listing~\ref{lst:enums:turnstile} a state
+\token{Broken} and two events: \token{Fault}, which breaks the turnstile
+whatever its state, and \token{Repair}, which brings a broken turnstile back,
+locked. A broken turnstile ignores coins and pushes, and a repair of a working
+turnstile changes nothing. Write \token{step} as a \token{match} on the pair,
+then as nested matches. In each version, remove the arm that repairs a broken
+turnstile: which one does the compiler refuse, and what does the other do?
+
+\exercise{6}
+Add a button \token{Lap} to the stopwatch of
+Listing~\ref{lst:enums:stopwatch}. On a running watch, it adds the time measured
+so far to a list of laps. A stopped watch keeps the laps, a reset empties them,
+and \token{show} prints them after the time.
+
+\exercise{7}
 Would you write each of the following as an enumeration or as a union of
 records? Say why. The days of the week; a payment, by card with its number, in
 cash, or by cheque with its number and its bank; the result of a game of chess;
@@ -80,7 +95,8 @@ With it, \texttt{17 5 \%} gives 2.
 
 \exercise{4}
 Each shape is a record with the fields it needs, and \token{area} has one arm
-per member.
+per member. The constant \token{PI} of \token{std::math} is a \token{def}, not
+a magic value.
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/enums/solutions/shapes.yr}}]{examples/enums/solutions/shapes.yr}
 \vspace{-10pt}%
@@ -89,7 +105,48 @@ per member.
 1.89
 \end{lstlisting}
 
+Exercise~6 of Chapter~\ref{chap:records} made \token{Shape} a trait. The trait
+is open: any type joins it by implementing \token{area}, and nothing else
+changes. The union is closed: a new shape is a new member, and the compiler
+points at every \token{match} that must handle it. Section~\ref{sec:classes:unions}
+compares the two designs.
+
 \exercise{5}
+The match on the pair needs its \token{\_} arm, so it still compiles without
+the repair: the broken turnstile falls to \token{\_}, and stays broken forever.
+The nested version, below, is refused with E4318 and the note
+\textit{the field \dots Event::Repair is never matched}.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/enums/solutions/broken.yr}}]{examples/enums/solutions/broken.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+locked + coin -> unlocked
+unlocked + fault -> broken
+broken + push -> broken
+broken + repair -> locked
+locked + coin -> unlocked
+\end{lstlisting}
+
+\exercise{6}
+Both records get a field \token{laps}, since both states keep them. Every arm
+that builds a state passes the laps on, and the new arm, line~32, builds a
+running watch with one more lap. A record that gains a field makes the compiler
+point at every place that builds it.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/enums/solutions/laps.yr}}]{examples/enums/solutions/laps.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0 s, start: running for 0 s, laps []
+4 s, lap: running for 4 s, laps [4]
+9 s, lap: running for 9 s, laps [4, 9]
+12 s, stop: stopped at 12 s, laps [4, 9]
+15 s, start: running for 12 s, laps [4, 9]
+17 s, lap: running for 14 s, laps [4, 9, 14]
+20 s, stop: stopped at 17 s, laps [4, 9, 14]
+25 s, reset: stopped at 0 s, laps []
+\end{lstlisting}
+
+\exercise{7}
 The days of the week and the result of a game, a win for white, a win for black
 or a draw, are bare values: enumerations. A payment and a message carry data,
 different for each kind, a card number for one, a bank for another, a width and

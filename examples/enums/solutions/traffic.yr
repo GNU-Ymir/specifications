@@ -7,9 +7,9 @@ enum Light
 
 fn next(light: Light)-> Light {
   match light {
-    Light::Red => Light::Green,
-    Light::Green => Light::Amber,
-    Light::Amber => Light::Red,
+    Light::Red => Light::Green
+    Light::Green => Light::Amber
+    Light::Amber => Light::Red
   }
 }
 
@@ -24,7 +24,7 @@ fn seconds(light: Light)-> i32 {
 fn main() {
   let mut light = Light::Red;
   let mut clock = 0;
-  for _ in 0 .. 5 {
+  while clock <= 90 {
     println(clock, " s: ", light);
     clock += seconds(light);
     light = next(light);

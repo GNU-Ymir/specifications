@@ -347,7 +347,7 @@ as unions of records; a calculator in reverse Polish notation. Split from
 *** DONE List of content
 *** DONE Basic version
 *** DONE Exercises
-Five, four of them programs in =examples/enums/solutions/=.
+Seven, six of them programs in =examples/enums/solutions/=.
 *** TODO Editorial pass
 
 ** START Classes
