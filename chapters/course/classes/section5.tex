@@ -8,21 +8,35 @@ not enough. A child must be usable wherever its parent is expected, by code
 written for the parent, without that code noticing any difference. This rule is
 called the \textit{substitution principle}, after the computer scientist Barbara
 Liskov, who stated it. A square is a rectangle, in geometry. In a program, it
-may not be.
+may not be. The program of this section, \textit{examples/classes/square.yr},
+is shown in two parts: the two classes, and the code written for rectangles.
 
-\lstinputlisting[style=coloredverbatim, caption={A square that breaks a rectangle's promise, \textit{examples/classes/square.yr}}, label=lst:classes:square]{examples/classes/square.yr}
+\subsection{A square over a rectangle}
+
+\lstinputlisting[style=coloredverbatim, lastline=38, caption={A square that breaks a rectangle's promise, the classes, \textit{examples/classes/square.yr}}, label=lst:classes:square]{examples/classes/square.yr}
+
+A rectangle can have its width and height set separately, by the methods of
+lines 11 and 15. \token{Square} must keep its sides equal, so it overrides both
+methods, lines 29 and 34, and each sets both sides. To set them, it calls the
+methods of its parent through \token{self.super}, the object seen as its
+parent: \token{self.super:.setWidth(width)}, line~30, runs the
+\token{setWidth} of \token{Rectangle}. Written \token{self:.setWidth(width)},
+the call would run the override again, which would call itself until the
+program crashes.
+Each class is correct on its own.
+
+\subsection{Code written for the parent}
+
+\lstinputlisting[style=coloredverbatim, firstline=40, firstnumber=40, caption={A square that breaks a rectangle's promise, the code written for rectangles, \textit{examples/classes/square.yr}}, label=lst:classes:square_main]{examples/classes/square.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 expected an area of 20, got 20
 expected an area of 20, got 25
 \end{lstlisting}
 
-A rectangle can have its width and height set separately. \token{Square} must
-keep its sides equal, so it overrides both methods to set both sides, calling
-the methods of its parent through \token{self.super}. Each class is correct on
-its own. But \token{stretch}, written for rectangles, sets a width of 4, then a
-height of 5, and expects an area of 20, which every rectangle gives. The square
-gives 25: it is a rectangle that does not behave as one.
+\token{stretch}, written for rectangles, sets a width of 4, then a height of 5,
+lines 41 and 42, and expects an area of 20, which every rectangle gives. The
+square gives 25: it is a rectangle that does not behave as one.
 
 The fault is not in \token{stretch}, nor in \token{Square}: it is the
 inheritance itself. A rectangle promises that its width and height change
@@ -34,17 +48,26 @@ square can be without trouble; or two classes with a common parent,
 \subsection{Inheritance couples}
 
 A child depends on the inside of its parent, not only on its public methods: it
-calls the parent's constructor, may call its methods through \token{super}, and
-its overrides are called by the parent's own code. A change in the parent can
-break a child that it never mentions, which is why a deep hierarchy, of five or
-six levels, is hard to change. Keeping hierarchies shallow, one parent and its
-children, avoids most of the trouble.
+calls the parent's constructor, may call its methods through
+\token{self.super}, and its overrides are called by the parent's own code. A
+change in the parent can break a child that it never mentions, which is why a
+deep hierarchy, of five or six levels, is hard to change. Keeping hierarchies
+shallow, one parent and its children, avoids most of the trouble.
+
+The child also sees the fields of its parent. In a class, a field or a method
+declared without \token{pub} is \textit{protected}: hidden from the rest of the
+program, but visible to the children, so that the methods of \token{Square}
+could read \token{self.\_width}. \token{prot} says so explicitly. A member that
+the children must not touch is declared \token{prv}: read from \token{Square},
+a \token{prv} width is refused with
+\errmsg{E3016}{\_width is private in this context}. A parent that keeps its
+fields \token{prv} and offers methods to its children can change its inside
+without breaking them.
 
 A class that is not designed to be inherited from can say so, with
-\token{@final} on the line above it. A class declared over it is refused with
-\errmsg{E4101}{the base class Money is marked as final}. The fields marked
-\token{prot}, protected, are the opposite: visible to the children, and to them
-only, they are the part of the class that is offered for inheritance.
+\token{@final} on the line above it. Declared so, \token{Rectangle} would refuse
+\token{Square} with \errmsg{E4101}{the base class Rectangle is marked as
+final}.
 
 \tipbox{Inherit when the child keeps every promise of the parent, and when code
   written for the parent should accept the child. Otherwise, the next section
