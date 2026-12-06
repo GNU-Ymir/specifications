@@ -5,7 +5,10 @@
 An enumeration lists values. A \textit{union} lists types: a value of the union
 is a value of one of them, and knows which. A program that reads an arithmetic
 expression cuts it into \textit{tokens}, each a number, an operator or a name,
-which carry different fields. A union of three records holds any of them.
+which carry different fields. A single record would need a field that says
+which kind of token it is, and the fields of all three kinds, two of them
+meaningless in each token. A union of three records holds any of them, each
+with its own fields only.
 
 \lstinputlisting[style=coloredverbatim, caption={A union of records, \textit{examples/enums/tokens.yr}}, label=lst:enums:tokens]{examples/enums/tokens.yr}
 \vspace{-10pt}%
@@ -22,14 +25,22 @@ passed to a parameter of that type, such as \token{t} of \token{show}. The
 members are either all records, as here, or all classes, the types of
 Chapter~\ref{chap:classes}.
 
+That conversion happens only where the type \token{Token} is written. An array
+literal does not convert its elements:
+\token{[Name(name-> "x"), Operator(symbol-> '=')]} is refused with
+\errmsg{E4095}{incompatible types Name and Operator}, even in a variable
+declared \token{[Token]}. That is why lines 45 to 47 give each token a variable
+of type \token{Token} first. The array of line~48 is made of tokens, which have
+the same type.
+
 \subsection{Taking a union apart}
 
 A \token{match} tells the members apart: the pattern \token{n: Number} of
 line~37 matches a number, and names it, with the type \token{Number}, so that its
-field \token{value} can be read. A \token{match} that gives a value must name
-every member, or have a \token{\_} arm: one that forgets \token{Name} is refused
-with E4318, the error that a \token{match} on an enumeration gets
-(Section~\ref{sec:enums:states}). When a member is added to the union later,
+field \token{value} can be read. A \token{match} on a union must name every
+member, or have a \token{\_} arm, whether it gives a value or not: the one of
+\token{show}, without line~39, is refused with E4318, the error that a
+\token{match} on an enumeration gets (Section~\ref{sec:enums:enums}). When a member is added to the union later,
 the compiler then points at every \token{match} that must handle it.
 
 \subsection{Methods the members share}
@@ -37,8 +48,23 @@ the compiler then points at every \token{match} that must handle it.
 A method that every member declares in the same way, with the same parameters
 and result, can be called on the union itself: \token{t.text()}, on line~41,
 calls the \token{text} of the member that \token{t} holds. A method that one of
-the members lacks cannot be called on the union. Traits follow the same rule: a
+the members lacks cannot be called on the union: without the \token{text} of
+\token{Name}, line~41 is refused with \errmsg{E4312}{union \errhole{} has no
+  method named text}, and a note names the member that lacks it. Traits follow the same rule: a
 union whose members all implement a trait implements it too. When every member
 implements \token{Streamable} (Section~\ref{sec:records:traits}),
 \token{println} prints a value of the union as the member it holds would be
 printed.
+
+\subsection{A match or a method}
+
+\token{show} uses both ways of taking a token apart. The \token{match} keeps in
+one place what happens to every kind of token: to add an operation on tokens,
+a function with a \token{match} is written, and nothing else changes. To add a
+kind of token, every such \token{match} is edited, and the compiler finds them.
+A method keeps the behaviour of each member inside the member, where its fields
+are: the \token{text} of a number is with the number. A new kind of token
+then brings its own methods, but a new operation is a method added to every
+member. A program chooses by what
+it expects to change more, the operations or the kinds;
+Section~\ref{sec:classes:unions} comes back to that choice with classes.
