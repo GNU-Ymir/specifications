@@ -76,12 +76,12 @@ calls of functions that are not \token{@nogc} themselves. Such a function never
 waits for the collector, and needs no write barrier, which matters for code
 that must run in a bounded time, or that the collector itself relies on.
 
-\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A \token{@nogc} function that allocates]
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A \token{@nogc} function that allocates]
 use std::io;
 
 @nogc
 fn doubled(values: [i32])-> [i32] {
-  copy @\hb{[v * 2 for v in values]}@ // error
+  copy |\hb{[v * 2 for v in values]}| // error
 }
 
 fn main() {
