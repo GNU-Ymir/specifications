@@ -32,7 +32,10 @@ class with such a method is \textit{abstract}, marked by the attribute
 shape. Its constructor is \token{prot}, for \textit{protected}: only its children
 call it, from their own constructors, as \token{super()} after the \token{with}
 of lines 22 and 39. A child that is not abstract must give a body to each method
-without one.
+without one. Without its \token{area}, \token{Circle} is refused with
+\errmsg{E4144}{class Circle is not abstract but has empty methods}, the note
+naming the method; \token{Shape} without \token{@abstract} is refused the
+same way.
 
 \subsection{Overriding a method}
 
@@ -40,7 +43,10 @@ A child gives its own version of a method of its parent with \token{over} in
 place of \token{fn}: \token{Circle} \textit{overrides} \token{area} and
 \token{describe}, on lines 25 and 29. \token{Rectangle} overrides only
 \token{area}, and keeps the \token{describe} of \token{Shape}, which is why the
-rectangle describes itself as ``a shape''.
+rectangle describes itself as ``a shape''. A child method of the same name
+declared with \token{fn} is refused with \errmsg{E4090}{method Circle::area ()->
+f64 implicitly overrides method Shape::area ()-> f64}: a method is never
+overridden by accident.
 
 The call \token{s.describe()}, on line~50, is the heart of inheritance. The
 type of \token{s} is \token{\&Shape}, but the method that runs is that of the
