@@ -32,15 +32,20 @@ leaves \token{a} as it was: the first line of the output prints 2 and 10. Line~2
 gives the frame \token{p} a second name, and changing the frame through
 \token{q}, line~26, changes it for \token{p} too, since there is only one frame:
 the second line prints 10 twice. A record passed to a function is copied, as
-by an assignment; an object passed to a function is shared, and the function
-sees and changes the caller's object. Chapter~\ref{chap:mutability} said the
-same of tuples and slices, and for the same reason: the fields of a record are
-in its variable, those of an object are not.
+by an assignment; an object passed to a function is shared. A function that
+changes the caller's frame declares its parameter \token{dmut f: \&Frame}, and
+the call passes \token{alias p}, as for a slice
+(Section~\ref{sec:mutability:parameters}). Chapter~\ref{chap:mutability} said
+the same of tuples and slices, and for the same reason: the fields of a record
+are in its variable, those of an object are not.
 
 The mutability follows. A record is changed through a variable declared
 \token{mut}, which owns its fields. An object is changed through a variable
 declared \token{dmut}, since what changes is not the variable but what it points
-to, and a second name for it is created with \token{alias}, as for a slice.
+to: through \token{let mut p}, \token{p.width = 10} is refused with
+\errmsg{E4082}{left operand of type i32 is immutable}. A second name that can
+change the object is created with \token{alias}, as for a slice. A second name
+that only reads it needs none: \token{let r = p;} shares the frame too.
 
 \subsection{Comparing}
 
@@ -49,8 +54,10 @@ the same object, line~28. \token{p is q} is \token{true}: one frame, two names.
 \token{p is copy Frame(10, 3)} is \token{false}, although the new frame has the
 same fields: it is another frame. A record has no such question, since it has no
 place of its own to be compared: two sizes are the same size when their fields
-are equal. Neither a record nor a class compares with \token{==} unless it says
-what equality means, which Chapter~\ref{chap:operators} shows how to do.
+are equal, and \token{a is b} is refused with
+\errmsg{E4224}{undefined operator is for types Size and Size}. Neither a record
+nor a class compares with \token{==} unless it says what equality means, which
+Chapter~\ref{chap:operators} shows how to do.
 
 \subsection{Values and identities}
 
@@ -68,7 +75,7 @@ its fields hold, and it changes over time while staying the same account.
 \midrule
 Built by its constructor & Built by \token{copy} and its constructor \\
 Kept in its variable, no allocation & Kept in the heap \\
-Copied by an assignment & Shared by an assignment, with \token{alias} \\
+Copied by an assignment & Shared by an assignment, \token{alias} for a \token{dmut} name \\
 Changed through a \token{mut} variable & Changed through a \token{dmut} variable \\
 The same when its fields are equal & The same only as itself, \token{is} \\
 Best immutable & Changes over time \\
