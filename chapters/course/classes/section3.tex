@@ -119,9 +119,9 @@ Sometimes the program does need to know which kind of shape it has. A
 with the type \token{\&Rectangle}, so that its fields \token{width} and
 \token{height} are readable. The pattern \token{Circle()}, line~53, matches a
 circle without naming it. A shape that is neither goes to \token{\_}. That arm
-could be left out, since this \token{match} gives no value: unlike the members
-of a union (Section~\ref{sec:enums:unions}), the children of a class are never
-all known, and the compiler does not ask a \token{match} to list them.
+could be left out, since this \token{match} gives no value: the children of a
+class are never all known, and the compiler does not ask a \token{match} to
+list them.
 
 When the question is only yes or no, the operator \token{of} answers it:
 \token{s of Rectangle} is \token{true} when the object of \token{s} is a

@@ -1,6 +1,6 @@
 \ymirsectionbreak%
 \section{A calculator}
-\label{sec:enums:calculator}
+\label{sec:unions:calculator}
 
 An arithmetic expression such as $(3 + 4) \times 2$ needs parentheses, and rules
 of priority, before a program can compute it. Written in \textit{reverse Polish
@@ -11,7 +11,7 @@ worked this way, and computing such an expression takes a few lines, with a
 end. Each number is added to the stack. Each operator takes the last two values
 off, and adds its result. At the end, the stack holds one value, the result.
 
-\lstinputlisting[style=coloredverbatim, caption={A calculator in reverse Polish notation, \textit{examples/enums/calculator.yr}}, label=lst:enums:calculator]{examples/enums/calculator.yr}
+\lstinputlisting[style=coloredverbatim, caption={A calculator in reverse Polish notation, \textit{examples/unions/calculator.yr}}, label=lst:unions:calculator]{examples/unions/calculator.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 3 4 + 2 * = 14
@@ -23,8 +23,8 @@ off, and adds its result. At the end, the stack holds one value, the result.
 
 \subsection{Two kinds of type}
 
-The program uses both kinds of type of this chapter. The four operators are an
-enumeration, line~3, whose values are their symbols. A token is a union, line~19,
+The program uses both kinds of type that list their cases. The four operators
+are an enumeration (Chapter~\ref{chap:enums}), line~3, whose values are their symbols. A token is a union, line~19,
 of a number, which carries its value, and of an operator, which carries a member
 of \token{Op}. The record \token{Operator} exists because the members of a union
 are records or classes: \token{Op} cannot be one, and is wrapped in a record of
@@ -44,7 +44,7 @@ it to the tokens when a character that is not a digit ends it. A space at the
 end of the text, line~36, makes sure that the last number is ended too. Each
 token goes through a variable of type \token{Token}, lines 43 and 52, before it
 joins the array, since an array literal does not convert its elements
-(Section~\ref{sec:enums:unions}). A
+(Section~\ref{sec:unions:unions}). A
 character that is neither a digit, nor a space, nor an operator makes the text
 unreadable: the result is an option, and \token{x} gives \token{none}.
 
@@ -56,10 +56,10 @@ out by the compiler. A number is added to the stack, line~74. An operator takes
 the last two values, line~79, keeps the rest of the stack, line~80, and adds the
 result of \token{apply}. Their order matters for \token{-} and \token{/}:
 \token{b} is the last value and \token{a} the one before, so that
-\texttt{10 2 -} computes $10 - 2$. Figure~\ref{fig:enums:stack} follows the
+\texttt{10 2 -} computes $10 - 2$. Figure~\ref{fig:unions:stack} follows the
 stack through the first expression.
 
-\input{chapters/course/enums/figures/stack}
+\input{chapters/course/unions/figures/stack}
 
 Three things can go wrong, and each gives \token{none}: an operator that finds fewer than two values (\texttt{2 +}), a
 division by zero (\texttt{1 0 /}), and a stack that holds more than one value at

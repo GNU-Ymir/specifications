@@ -25,25 +25,26 @@ book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
 | I    |  7 | Program structure                          | =chapters/course/modules=        | =chap:modules=        | drafted                 |
 | I    |  8 | Comprehensions                             | =chapters/course/comprehensions= | =chap:comprehensions= | drafted                 |
 | I    |  9 | Records                                    | =chapters/course/records=        | =chap:records=        | drafted 2026-12-05      |
-| I    | 10 | Enumerations and unions                    | =chapters/course/enums=          | =chap:enums=          | drafted 2026-12-05      |
-| I    | 11 | Classes                                    | =chapters/course/classes=        | =chap:classes=        | drafted 2026-12-05      |
-| I    | 12 | Pattern matching                           | =chapters/course/patterns=       | =chap:patterns=       | drafted                 |
-| I    | 13 | Operator overloading                       | =chapters/course/operators=      | =chap:operators=      | drafted                 |
-| I    | 14 | Error handling                             | =chapters/course/exceptions=     | =chap:exceptions=     | drafted                 |
-| I    | 15 | Resources and entities                     | =chapters/course/entities=       | =chap:entities=       | drafted 2026-12-05      |
-| I    | 16 | Laziness and generators                    | =chapters/course/generators=     | =chap:generators=     | drafted                 |
-| I    | 17 | Memory layout and execution                | =chapters/course/layout=         | =chap:layout=         | drafted                 |
-| I    | 18 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
-| I    | 19 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
-| II   | 20 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
-| II   | 21 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
-| II   | 22 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
-| II   | 23 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
-| II   | 24 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
-| II   | 25 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
-| II   | 26 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
-| II   | 27 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
-| II   | 28 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
+| I    | 10 | Classes                                    | =chapters/course/classes=        | =chap:classes=        | drafted 2026-12-05      |
+| I    | 11 | Enumerations                               | =chapters/course/enums=          | =chap:enums=          | drafted 2026-12-05      |
+| I    | 12 | Unions                                     | =chapters/course/unions=         | =chap:unions=         | split 2026-12-08        |
+| I    | 13 | Pattern matching                           | =chapters/course/patterns=       | =chap:patterns=       | drafted                 |
+| I    | 14 | Operator overloading                       | =chapters/course/operators=      | =chap:operators=      | drafted                 |
+| I    | 15 | Error handling                             | =chapters/course/exceptions=     | =chap:exceptions=     | drafted                 |
+| I    | 16 | Resources and entities                     | =chapters/course/entities=       | =chap:entities=       | drafted 2026-12-05      |
+| I    | 17 | Laziness and generators                    | =chapters/course/generators=     | =chap:generators=     | drafted                 |
+| I    | 18 | Memory layout and execution                | =chapters/course/layout=         | =chap:layout=         | drafted                 |
+| I    | 19 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
+| I    | 20 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
+| II   | 21 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
+| II   | 22 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
+| II   | 23 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
+| II   | 24 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
+| II   | 25 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
+| II   | 26 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
+| II   | 27 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
+| II   | 28 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
+| II   | 29 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
 |------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
 
 Each specification chapter answers the course chapter on the same subject, but
@@ -340,28 +341,38 @@ types/ on 2026-12-05, with /Types that keep their promises/ of the dissolved
 Eight, six of them programs in =examples/records/solutions/=.
 *** TODO Editorial pass
 
-** START Enumerations and unions
-Enumerations, =members=, =__valueOf__=; state machines; unions of records,
-=match= over them, methods the members share; states that carry data, messages
-as unions of records; a calculator in reverse Polish notation. Split from
-/Structures and custom types/ on 2026-12-05.
-*** DONE List of content
-*** DONE Basic version
-*** DONE Exercises
-Seven, six of them programs in =examples/enums/solutions/=.
-*** TODO Editorial pass
-
 ** START Classes
 Classes and objects; records against classes point by point, =is=;
 inheritance, abstract classes, overriding; polymorphism; the substitution
-principle; composition; traits or parent classes; open hierarchies against
-sealed unions; the template method, observer, strategy and composite patterns;
-a game of cards. Split from /Structures and custom types/ and /Designing with
-types/ on 2026-12-05.
+principle; composition; traits or parent classes; the template method,
+observer and strategy patterns. Split from /Structures and custom types/ and
+/Designing with types/ on 2026-12-05; its sealed unions and its game of cards
+moved out on 2026-12-08.
 *** DONE List of content
 *** DONE Basic version
 *** DONE Exercises
-Eight, from the two chapters it was made of.
+Six, four of them programs in =examples/classes/solutions/=.
+*** TODO Editorial pass
+
+** START Enumerations
+Enumerations, =members=, =__valueOf__=; state machines; a game of cards, with
+records, classes and an enumeration. After /Classes/ since 2026-12-08, so that
+an enumeration can hold values of any type.
+*** DONE List of content
+*** DONE Basic version
+*** DONE Exercises
+Three, all programs in =examples/enums/solutions/=.
+*** TODO Editorial pass
+
+** START Unions
+Unions of records, =match= over them, methods the members share; states that
+carry data, messages as unions of records; open hierarchies against sealed
+unions (composite); a calculator in reverse Polish notation. Split from
+/Enumerations and unions/ and /Classes/ on 2026-12-08.
+*** DONE List of content
+*** DONE Basic version
+*** DONE Exercises
+Six, four of them programs in =examples/unions/solutions/=.
 *** TODO Editorial pass
 
 ** TODO Error handling

@@ -1,0 +1,56 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \node[memaddr] (eptr) at (0, 0) {};
+      \node[cflab, left=3mm of eptr] (en) {\token{e}};
+      \node[memframe, fit=(en)(eptr)] (main) {};
+      \node[memtitle] at ([xshift=2mm]main.north west) {main};
+
+      \node[memaddr] (ml) at (3.6, 0) {};
+      \node[cflab, left=2mm of ml] (mll) {\token{\_left}};
+      \node[memaddr, below=0mm of ml] (mr) {};
+      \node[cflab, left=2mm of mr] {\token{\_right}};
+      \node[memframe, fit=(mll)(ml)(mr)] (mul) {};
+      \node[memtitle] at ([xshift=2mm]mul.north west) {Mul};
+
+      \node[memcell] (n2) at (7.2, 0) {2};
+      \node[cflab, left=2mm of n2] (n2l) {\token{\_value}};
+      \node[memframe, fit=(n2l)(n2)] (num2) {};
+      \node[memtitle] at ([xshift=2mm]num2.north west) {Num};
+
+      \node[memaddr] (al) at (7.2, -2.0) {};
+      \node[cflab, left=2mm of al] (all) {\token{\_left}};
+      \node[memaddr, below=0mm of al] (ar) {};
+      \node[cflab, left=2mm of ar] {\token{\_right}};
+      \node[memframe, fit=(all)(al)(ar)] (add) {};
+      \node[memtitle] at ([xshift=2mm]add.north west) {Add};
+
+      \node[memcell] (n3) at (11.1, -2.0) {3};
+      \node[cflab, left=2mm of n3] (n3l) {\token{\_value}};
+      \node[memframe, fit=(n3l)(n3)] (num3) {};
+      \node[memtitle] at ([xshift=2mm]num3.north west) {Num};
+
+      \node[memcell] (n4) at (11.1, -3.6) {4};
+      \node[cflab, left=2mm of n4] (n4l) {\token{\_value}};
+      \node[memframe, fit=(n4l)(n4)] (num4) {};
+      \node[memtitle] at ([xshift=2mm]num4.north west) {Num};
+
+      \draw[mempoint] (eptr.center) -- (eptr.center -| mul.west);
+      \draw[mempoint] (ml.center) -- (ml.center -| num2.west);
+      \draw[mempoint, rounded corners=3pt] (mr.center) -- ++(1.0, 0)
+        |- (add.west);
+      \draw[mempoint] (al.center) -- (al.center -| num3.west);
+      \draw[mempoint, rounded corners=3pt] (ar.center) -- ++(0.9, 0)
+        |- (num4.west);
+
+      \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
+      \node[memregion] at (num2.north |- stack.base) {heap};
+      \draw[memsep] (1.4, 0.9) -- (1.4, -4.3);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:unions:expr} The expression $2 \times (3 + 4)$ of
+    Listing~\ref{lst:unions:expr_main}, as objects. Each field of a
+    \token{Mul} or an \token{Add} holds the address of another expression, so
+    that a node can hold a node of any kind, its own included.}
+\end{figure}

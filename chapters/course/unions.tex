@@ -1,0 +1,24 @@
+\chapter{Unions}
+\label{chap:unions}
+
+A token of an arithmetic expression is a number, an operator or a name, and
+each carries something different: a value for the first, a symbol for the
+second, a name for the third. An enumeration cannot list them, since its values
+are fixed in advance. A record with a field for each case could hold a number
+and an operator at once, and a class hierarchy would let anyone add a fourth
+kind of token.
+
+This chapter presents the type that lists types, the \textit{union}. A value of
+a union is a value of one of its members, and, as with an enumeration, the list
+is closed: the compiler knows every member, and checks that a \token{match}
+handles them all. The chapter shows the designs this makes possible, states
+that carry data and messages written as unions of records, compares a union
+with a hierarchy of classes, and ends with a calculator.
+
+\minitoc%
+
+\input{chapters/course/unions/section1}
+\input{chapters/course/unions/section2}
+\input{chapters/course/unions/section3}
+\input{chapters/course/unions/section4}
+\input{chapters/course/unions/section5}

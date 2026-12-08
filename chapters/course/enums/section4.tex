@@ -1,112 +1,77 @@
 \ymirsectionbreak%
-\section{States that carry data}
-\label{sec:enums:data}
 
-The states of the turnstile are bare names: knowing that it is locked is all
-there is to know. A stopwatch has two states as well, stopped and running, but
-each needs data of its own. A stopped watch shows the time it measured; a
-running watch needs the moment it was started, and the time it had measured
-before, if it was stopped and started again. An enumeration cannot hold that,
-but a union of records can: each state is a record, with exactly the fields
-that this state needs.
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+An enumeration can have values of type \token{f64}. Write an enumeration of a few
+planets, whose values are their gravity compared with that of the Earth: 0.38
+for Mercury and Mars, 0.91 for Venus, 1 for the Earth and 2.34 for Jupiter. Then
+write a function that takes the name of a planet, as a string, and a weight on
+the Earth, and returns the weight on that planet, or nothing if the planet is
+not in the list.
 
-\lstinputlisting[style=coloredverbatim, caption={A stopwatch, \textit{examples/enums/stopwatch.yr}}, label=lst:enums:stopwatch]{examples/enums/stopwatch.yr}
+\exercise{2}
+A traffic light is red for 30 seconds, then green for 25, then amber for 5,
+then red again. Write an enumeration of its three colours, a function
+\token{next} that gives the colour after a colour, and a function
+\token{seconds} that gives how long a colour lasts. Print the colour of the light
+at each change, with the time it changes at, from 0 to 90 seconds.
+
+\exercise{3}
+Add to the turnstile of Listing~\ref{lst:enums:turnstile} a state
+\token{Broken} and two events: \token{Fault}, which breaks the turnstile
+whatever its state, and \token{Repair}, which brings a broken turnstile back,
+locked. A broken turnstile ignores coins and pushes, and a repair of a working
+turnstile changes nothing. Write \token{step} as a \token{match} on the pair,
+then as nested matches. In each version, remove the arm that repairs a broken
+turnstile: which one does the compiler refuse, and what does the other do?
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\token{\_\_valueOf\_\_} gives the planet named by the string, and the value of
+the planet is its gravity, which multiplies the weight.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 1, \textit{examples/enums/solutions/planets.yr}}]{examples/enums/solutions/planets.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-0 s, start: running for 0 s
-5 s, stop: stopped at 5 s
-7 s, stop: stopped at 5 s
-9 s, start: running for 5 s
-11 s, reset: running for 7 s
-14 s, stop: stopped at 10 s
-20 s, reset: stopped at 0 s
+70 kg on Earth weigh like 26.6 kg on Mars
+70 kg on Earth weigh like 163.8 kg on Jupiter
+Pluto is not a planet of the list
 \end{lstlisting}
 
-The buttons are an enumeration, line~3, and the states the union
-\token{Watch}, line~19, of the records \token{Stopped} and \token{Running}. A
-running watch has no field \token{elapsed}, and a stopped watch no field
-\token{since}: a field that means nothing in a state does not exist in it, and
-cannot be read by mistake.
+\exercise{2}
+\token{next} is a state machine whose only event is the passing of time: one
+arm per colour, and no \token{\_}, so that a colour added later is not forgotten.
 
-\token{press}, line~23, is the machine, written as the turnstile's: a
-\token{match} on the pair of the state and the event, one arm per transition.
-The patterns take the state apart as they test it: \token{s: Stopped} names the
-stopped watch, so that the next state can be built from its \token{elapsed}.
-\token{Stopped()}, line~26, tests the member without naming it, since a reset
-needs none of its fields. Figure~\ref{fig:enums:stopwatch} shows the
-transitions as a table.
-
-Each arm \token{return}s its state rather than giving it as the value of the
-\token{match}: the arms of a \token{match} that gives a value must all have the
-same type, and \token{Running} and \token{Stopped} are two types, refused
-together with \errmsg{E4095}{incompatible types \errhole{} and \errhole{}}. The
-result type of \token{press} is written \token{Watch}, so each \token{return}
-converts its record, as a variable of type \token{Token} did in
-Section~\ref{sec:enums:unions}. The \token{;} that ends each \token{return}
-also separates the arms, where the turnstile needed commas. The last arm,
-line~28, covers the buttons that change nothing, such as a reset of a running
-watch, at 11 seconds: the watch goes on.
-
-\input{chapters/course/enums/figures/stopwatch}
-
-\subsection{Messages, events and commands}
-
-A union of records, as the tokens of Listing~\ref{lst:enums:tokens} and the
-states of the watch, is the lightest form of all: no allocation, values
-copied, and taken apart by \token{match}. It suits data that has no identity,
-which covers more cases than one might think: a state, a message, an event, a
-command, a result. A program that receives orders, from its user, from a file or
-from another program, can read each into a member of a union of orders, one
-record per kind of order with the fields that kind needs, and handle them all in
-one \token{match}.
-
-%% check: skip
-\begin{lstlisting}[style=coloredverbatim]
-@data
-record Move {
-  let dx: i32;
-  let dy: i32;
-}
-
-@data
-record Say {
-  let text: [c8];
-}
-
-@data
-record Quit {}
-
-union Order
-| Move
-| Say
-| Quit;
-
-fn handle(order: Order) {
-  match order {
-    m: Move => println("moving by ", m.dx, ", ", m.dy);
-    s: Say => println(s.text);
-    Quit() => println("bye");
-  }
-}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/enums/solutions/traffic.yr}}]{examples/enums/solutions/traffic.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0 s: red
+30 s: green
+55 s: amber
+60 s: red
+90 s: green
 \end{lstlisting}
 
-Each kind of order carries what it needs and nothing more, down to
-\token{Quit}, a record without fields. A new kind of order is a record and a
-member of the union, and the compiler then points at \token{handle} until it
-handles it.
+\exercise{3}
+The match on the pair needs its \token{\_} arm, so it still compiles without
+the repair: the broken turnstile falls to \token{\_}, and stays broken forever.
+The nested version, below, is refused with E4318 and the note
+\textit{the field \dots Event::Repair is never matched}.
 
-The data must not be recursive, however. An arithmetic expression is a number,
-or a sum of two expressions: a record \token{Add} with two fields of type
-\token{Expr}, in a union \token{Expr} of which \token{Add} is a member. A record
-holds its fields in place, so \token{Add} would contain itself, and is refused
-with \errmsg{E4172}{record or entity type \errhole{} has no size due to forward
-  references}. Classes hold their fields elsewhere, and
-Section~\ref{sec:classes:unions} builds that expression with them.
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/enums/solutions/broken.yr}}]{examples/enums/solutions/broken.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+locked + coin -> unlocked
+unlocked + fault -> broken
+broken + push -> broken
+broken + repair -> locked
+locked + coin -> unlocked
+\end{lstlisting}
 
-Many programs are best written as a few such unions of immutable records, and
-functions that match on them. Chapter~\ref{chap:classes} adds classes, for the
-few things that have an identity and change over time, and compares a union
-with a hierarchy of classes in Section~\ref{sec:classes:unions}.
-
-\tipbox{A union of immutable records, and functions that match on it: start
-  there when a value can be one of a few kinds, each with data of its own.}

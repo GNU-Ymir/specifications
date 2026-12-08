@@ -1,0 +1,117 @@
+\ymirsectionbreak%
+\section{Open hierarchies and sealed unions}
+\label{sec:unions:sealed}
+
+An arithmetic expression such as $2 \times (3 + 4)$ is a tree: a product, whose
+operands are the number 2 and a sum, whose operands are 3 and 4. A program that
+handles expressions needs a type for each kind of node, and several operations
+on them: compute the value, print the expression, and others later. Ymir offers
+two designs, and the choice between them is the most important one of this
+chapter. Each is a program of its own, shown in two parts.
+
+\subsection{A hierarchy of classes}
+
+The first design is the one of Chapter~\ref{chap:classes}: an abstract class
+\token{Expr}, with a method for each operation, and a child for each kind of
+node, which overrides them all.
+
+\lstinputlisting[style=coloredverbatim, lastline=25, caption={Expressions as a hierarchy, the parent and the numbers, \textit{examples/unions/expr\_classes.yr}}, label=lst:unions:expr_classes]{examples/unions/expr_classes.yr}
+
+\token{Expr} names the two operations, lines~7 and~8, and gives neither a body.
+\token{Num}, a number, gives both: its value is the number itself, line~18,
+and its text the number written out, line~22.
+
+\subsection{Nodes made of nodes}
+
+\lstinputlisting[style=coloredverbatim, firstline=27, firstnumber=27, caption={Expressions as a hierarchy, the sums, the products and \token{main}, \textit{examples/unions/expr\_classes.yr}}, label=lst:unions:expr_main]{examples/unions/expr_classes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 * (3 + 4) = 14
+\end{lstlisting}
+
+Each class holds everything about its kind of node: \token{Add} knows how to
+compute a sum, line~35, and how to print one, line~39. Its fields, lines~28
+and~29, are \token{\&Expr}, so that a sum may hold any expression, a sum of
+products included. The type is recursive: an \token{Add} may hold an
+\token{Add}. A record could not, since it would contain itself
+(Section~\ref{sec:unions:data}); a class can, since its fields hold addresses.
+Figure~\ref{fig:unions:expr} shows the objects that line~62 builds.
+
+\input{chapters/course/unions/figures/expr}
+
+\token{eval} on the product, line~52, asks its two operands for their values,
+and each answers with its own method, down to the numbers. An object made of
+objects of its own parent, and used as any one of them, follows the design
+pattern called \textit{composite}: a sum is an expression made of expressions,
+and computes its value by asking theirs.
+
+\subsection{A sealed union}
+
+The second design keeps the data and the operations apart. Each kind of node is
+a class with public fields and no method, the union \token{Expr} lists them, and
+each operation is a function that takes the union apart with a \token{match}.
+
+\lstinputlisting[style=coloredverbatim, lastline=32, caption={Expressions as a union, the members, \textit{examples/unions/expr\_union.yr}}, label=lst:unions:expr_union]{examples/unions/expr_union.yr}
+
+The members are classes, and not the records that Section~\ref{sec:unions:data}
+recommends, for the same reason as above: \token{Add} holds two
+\token{\&Expr}, lines~12 and~13, and the union \token{Expr} holds an
+\token{Add}. The union lists its members on lines~29 to~32.
+
+\subsection{One function per operation}
+
+\lstinputlisting[style=coloredverbatim, firstline=34, firstnumber=34, caption={Expressions as a union, the operations and \token{main}, \textit{examples/unions/expr\_union.yr}}, label=lst:unions:expr_union_main]{examples/unions/expr_union.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 * (3 + 4) = 14
+\end{lstlisting}
+
+Each function holds everything about one operation: \token{eval}, line~34,
+knows how to compute every kind of node, and \token{show}, line~42, how to
+print every kind. Each arm names the type of its member as a variable of that
+member is written, \token{\&Num}, with the \token{\&} of a class; \token{n: Num}
+is refused with \errmsg{E4314}{union \&(Expr) does not list the member Num}.
+
+The union is \textit{sealed}: its list of members is closed, and the compiler
+checks that each \token{match} handles every member
+(Section~\ref{sec:unions:unions}). No default arm is needed, and none may be
+forgotten: without line~38, \token{eval} is refused with \errmsg{E4318}{the pattern matching over
+  \&(Expr) has no default case, so it must cover each of its members}, and the
+note \textit{the member Mul is never matched}.
+
+\subsection{What each makes easy}
+
+A union and a parent class both group types, from opposite ends. A class says,
+when it is declared, which parent it has, and anyone can add a child later. A
+union lists its members, and nobody can add one without changing it; in
+exchange, the compiler knows them all, and checks that each \token{match}
+handles them all. A union also accepts records, which have no parent, and
+groups types that have nothing in common, as a number and a name do.
+
+The two programs print the same thing, and differ in what the next change costs.
+
+\begin{itemize}
+\item \textit{A new kind of node}, a subtraction. With the hierarchy, it is one
+  new class, \token{Sub over Expr}, and nothing else changes. With the union, it
+  is a new member, and a new arm in every function that matches the union; the
+  compiler finds them all, with E4318, but each must be edited.
+\item \textit{A new operation}, counting the numbers of an expression. With the
+  union, it is one new function, and nothing else changes. With the hierarchy,
+  it is a new method in \token{Expr}, and its override in every class; the
+  compiler finds them all too, each class that lacks it being refused with
+  \errmsg{E4144}{class Num is not abstract but has empty methods}, but each
+  must be edited.
+\end{itemize}
+
+Neither design is better in general. The hierarchy is \textit{open} to new kinds
+and closed to new operations; the union is closed to new kinds and open to new
+operations. The choice depends on which will change. A program whose kinds are
+fixed by nature, the nodes of an expression, the tokens of a language, the
+states of a traffic light, and whose operations keep coming, should use a sealed
+union. A program whose operations are fixed and whose kinds keep coming, the
+notifiers of the alarm, the weapons of the game, plugins written by others,
+should use a hierarchy.
+
+\tipbox{A sealed union of records, immutable, and functions that match on it:
+  start there. Move to classes when a value needs an identity or holds values
+  of its own type, and to a hierarchy when the kinds must stay open.}

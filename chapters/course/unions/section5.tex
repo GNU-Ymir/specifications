@@ -1,0 +1,122 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+Would you write each of the following as an enumeration or as a union of
+records? Say why. The days of the week; a payment, by card with its number, in
+cash, or by cheque with its number and its bank; the result of a game of chess;
+the messages of a chat program, which can be a text, an image with its width
+and height, or a notice that someone joined or left.
+
+\exercise{2}
+Write a union \token{Shape} of two records, \token{Circle}, built from its
+radius, and \token{Rectangle}, built from its width and its height, and a
+function \token{area(s: Shape)-> f64}.
+
+\exercise{3}
+Add a button \token{Lap} to the stopwatch of
+Listing~\ref{lst:unions:stopwatch}. On a running watch, it adds the time measured
+so far to a list of laps. A stopped watch keeps the laps, a reset empties them,
+and \token{show} prints them after the time.
+
+\exercise{4}
+Add a subtraction to the expressions of \textit{examples/unions/expr\_union.yr}
+(Listings~\ref{lst:unions:expr_union} and~\ref{lst:unions:expr_union_main}),
+then a function \token{count} that gives the number of numbers in an expression.
+Note what each change required, then do the same in
+\textit{examples/unions/expr\_classes.yr}, on paper. Which design made which change
+easy?
+
+\exercise{5}
+A chess program needs pieces: king, queen, rook, bishop, knight and pawn, each
+moving in its own way. Would you write them as a hierarchy of classes, or as a
+sealed union? What operations would the program need on them, and which is
+likely to change more, the list of pieces or the list of operations?
+
+\exercise{6}
+Add the operator \texttt{\%}, the remainder of a division, to the calculator of
+Listing~\ref{lst:unions:calculator}. Which functions had to change? How did you
+find them?
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+The days of the week and the result of a game, a win for white, a win for black
+or a draw, are bare values: enumerations. A payment and a message carry data,
+different for each kind, a card number for one, a bank for another, a width and
+a height for an image: unions of records, one record per kind.
+\exercise{2}
+Each shape is a record with the fields it needs, and \token{area} has one arm
+per member. The constant \token{PI} of \token{std::math} is a \token{def}, not
+a magic value.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/unions/solutions/shapes.yr}}]{examples/unions/solutions/shapes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3.14159
+1.89
+\end{lstlisting}
+
+Exercise~6 of Chapter~\ref{chap:records} made \token{Shape} a trait. The trait
+is open: any type joins it by implementing \token{area}, and nothing else
+changes. The union is closed: a new shape is a new member, and the compiler
+points at every \token{match} that must handle it. Section~\ref{sec:unions:sealed}
+compares the two designs.
+
+\exercise{3}
+Both records get a field \token{laps}, since both states keep them. Every arm
+that builds a state passes the laps on, and the new arm, line~32, builds a
+running watch with one more lap. A record that gains a field makes the compiler
+point at every place that builds it.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/unions/solutions/laps.yr}}]{examples/unions/solutions/laps.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0 s, start: running for 0 s, laps []
+4 s, lap: running for 4 s, laps [4]
+9 s, lap: running for 9 s, laps [4, 9]
+12 s, stop: stopped at 12 s, laps [4, 9]
+15 s, start: running for 12 s, laps [4, 9]
+17 s, lap: running for 14 s, laps [4, 9, 14]
+20 s, stop: stopped at 17 s, laps [4, 9, 14]
+25 s, reset: stopped at 0 s, laps []
+\end{lstlisting}
+
+\exercise{4}
+With the union, the subtraction is a new class and member, and a new arm in
+\token{eval} and in \token{show}: two functions to edit, which the compiler
+pointed at. \token{count} is a new function, and nothing else.
+
+\lstinputlisting[style=coloredverbatim, firstline=62, lastline=69, caption={Solution for exercise 4, \token{count} in \textit{examples/unions/solutions/expr\_sub.yr}}]{examples/unions/solutions/expr_sub.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 * (10 - 4) = 12, with 3 numbers
+\end{lstlisting}
+
+With the hierarchy, the subtraction is a single new class. \token{count} is a
+method to declare in \token{Expr}, and to override in each of the four classes,
+which the compiler points at with E4144.
+The union made the new operation easy, and the hierarchy the new kind.
+
+\exercise{5}
+The six pieces have been the same for centuries, and the program will keep
+adding operations: the moves of a piece, its value, how it is drawn, how it is
+written in the notation of a game. The list of pieces is closed, the list of
+operations open: a sealed union, here of records, since a piece is a value, a
+kind and a colour, and its position belongs to the board.
+\exercise{6}
+The operator is a new member of \token{Op}, \token{| Modulo = '\%'}, and
+\token{read} accepts it without any change, since \token{toOp} goes through
+the members. \token{apply} no longer compiles: E4318, with the note
+\textit{the field \dots Op::Modulo is never matched}. It needs one more arm,
+which refuses a remainder by zero as the division does.
+
+\lstinputlisting[style=coloredverbatim, firstline=62, lastline=70, caption={Solution for exercise 6, \token{apply} in \textit{examples/unions/solutions/remainder.yr}}]{examples/unions/solutions/remainder.yr}
+
+With it, \texttt{17 5 \%} gives 2.

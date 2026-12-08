@@ -1,81 +1,154 @@
 \ymirsectionbreak%
-\section{Open hierarchies and sealed unions}
-\label{sec:classes:unions}
 
-An arithmetic expression such as $2 \times (3 + 4)$ is a tree: a product, whose
-operands are the number 2 and a sum, whose operands are 3 and 4. A program that
-handles expressions needs a type for each kind of node, and several operations
-on them: compute the value, print the expression, and others later. Ymir offers
-two designs, and the choice between them is the most important one of this
-chapter.
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does the following program print? Work it out by hand, then check your
+answer by compiling and running it.
 
-\subsection{A hierarchy of classes}
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
 
-The first design is the one of the previous sections: an abstract class
-\token{Expr}, with a method for each operation, and a child for each kind of
-node, which overrides them all.
+record Tally {
+  pub let mut n: i32 = 0;
 
-\lstinputlisting[style=coloredverbatim, caption={Expressions as a hierarchy, \textit{examples/classes/expr\_classes.yr}}, label=lst:classes:expr_classes]{examples/classes/expr_classes.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-2 * (3 + 4) = 14
+  pub self() {}
+
+  pub fn add(mut self) {
+    self.n += 1;
+  }
+}
+
+class Counter {
+  pub let mut n: i32 = 0;
+
+  pub self() {}
+
+  pub fn add(mut self) {
+    self.n += 1;
+  }
+}
+
+fn main() {
+  let mut a = Tally();
+  let mut b = a;
+  a:.add();
+  b:.add();
+  b:.add();
+  let dmut c = copy Counter();
+  let dmut d = alias c;
+  c:.add();
+  d:.add();
+  d:.add();
+  println(a.n, " ", b.n, " ", c.n, " ", d.n);
+}
 \end{lstlisting}
 
-Each class holds everything about its kind of node: \token{Add} knows how to
-compute a sum and how to print one. The fields \token{\_left} and \token{\_right}
-are \token{\&Expr}, so that a sum may hold any expression, a sum of products
-included: the type is recursive, which a class allows, since its fields hold
-addresses. An object made of objects of its own parent, and used as any one of
-them, follows the design pattern called \textit{composite}: a sum is an
-expression made of expressions, and computes its value by asking theirs.
+\exercise{2}
+For each of the following, would you write a record or a class? Say why. A
+colour, a game of chess in progress, a playing card, a book of a library that
+can be borrowed, an amount of money, a timer that counts down.
 
-\subsection{A sealed union}
+\exercise{3}
+A \textit{stack} is a collection where the last value put in is the first taken
+out, as in a stack of plates. Write a class \token{Stack} of integers, with the
+methods \token{push}, which puts a value on the top, \token{pop}, which takes the
+top value out and returns it, or nothing if the stack is empty, and
+\token{size}. Write a unit test for it.
 
-The second design keeps the data and the operations apart. Each kind of node is a
-class with public fields and no method, the union \token{Expr} lists them, and
-each operation is a function that takes the union apart with a \token{match}.
+\exercise{4}
+Add a class \token{Triangle} to the shapes of
+Section~\ref{sec:classes:inheritance}, built from the
+lengths of its three sides. Its area is given by the formula of Heron:
+$\sqrt{s(s-a)(s-b)(s-c)}$, where $s$ is half the sum of the sides. Then write a
+function \token{totalArea(shapes: [\&Shape])-> f64}. Does it need to change when
+a new shape is added?
 
-\lstinputlisting[style=coloredverbatim, caption={Expressions as a union, \textit{examples/classes/expr\_union.yr}}, label=lst:classes:expr_union]{examples/classes/expr_union.yr}
-\vspace{-10pt}%
+\exercise{5}
+Write a notifier for the tests of the alarm of Listing~\ref{lst:classes:alarm},
+which records the messages it receives instead of sending them, and two unit
+tests: a temperature of 34 sends exactly one message, \texttt{too hot: 34}, and
+a temperature of 25 sends none.
+
+\exercise{6}
+Redesign the rectangle and the square of Section~\ref{sec:classes:substitution}
+so that both can be used as shapes, without breaking any promise: make them
+immutable, with methods that return a new shape instead of changing one.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+
 \begin{lstlisting}[style=bashVerb]
-2 * (3 + 4) = 14
+1 2 3 3
 \end{lstlisting}
 
-The union is \textit{sealed}: its list of members, line~29, is closed, and the
-compiler checks that each \token{match} handles every member
-(Section~\ref{sec:enums:unions}). Each function holds everything about one
-operation: \token{eval}, line~34, knows how to compute every kind of node.
+\token{Tally} is a record: \token{b} is a copy of \token{a}, and each counts its
+own calls. \token{Counter} is a class: \token{c} and \token{d} are two names for
+the same object, which counts the three calls.
 
-\subsection{What each makes easy}
+\exercise{2}
+A colour, a playing card and an amount of money are values: two equal ones are
+interchangeable, and they need not change. They are records, immutable. A game
+of chess in progress, a borrowed book and a running timer have an identity, and
+change over time: the game whose move it is, the copy of the book that Alice
+holds, the timer of the oven and not that of the microwave. They are classes.
 
-A union and a parent class both group types, from opposite ends. A class says,
-when it is declared, which parent it has, and anyone can add a child later. A
-union lists its members, and nobody can add one without changing it; in
-exchange, the compiler knows them all, and checks that each \token{match}
-handles them all. A union also accepts records, which have no parent, and
-groups types that have nothing in common, as a number and a name do.
+\exercise{3}
+The values are kept in a slice, whose last element is the top of the stack.
+\token{main} empties the stack with a \token{while let}, which stops when
+\token{pop} returns nothing.
 
-The two programs print the same thing, and differ in what the next change costs.
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/classes/solutions/stack.yr}}]{examples/classes/solutions/stack.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 values
+3
+2
+1
+Err()
+\end{lstlisting}
 
-\begin{itemize}
-\item \textit{A new kind of node}, a subtraction. With the hierarchy, it is one
-  new class, \token{Sub over Expr}, and nothing else changes. With the union, it
-  is a new member, and a new arm in every function that matches the union; the
-  compiler finds them all, with E4318, but each must be edited.
-\item \textit{A new operation}, counting the numbers of an expression. With the
-  union, it is one new function, and nothing else changes. With the hierarchy,
-  it is a new method in \token{Expr}, and its override in every class.
-\end{itemize}
+\exercise{4}
+\token{Triangle} overrides \token{area} and \token{describe}, and the loop of
+\token{main} prints it as it prints the other shapes. \token{totalArea} calls
+\token{area} on each shape, and needs no change for a new shape: each shape
+computes its own area.
 
-Neither design is better in general. The hierarchy is \textit{open} to new kinds
-and closed to new operations; the union is closed to new kinds and open to new
-operations. The choice depends on which will change. A program whose kinds are
-fixed by nature, the nodes of an expression, the tokens of a language, the
-states of a traffic light, and whose operations keep coming, should use a sealed
-union. A program whose operations are fixed and whose kinds keep coming, the
-notifiers of the alarm, the weapons of the game, plugins written by others,
-should use a hierarchy.
+\lstinputlisting[style=coloredverbatim, firstline=43, caption={Solution for exercise 4, the new class and function of \textit{examples/classes/solutions/triangle.yr}}]{examples/classes/solutions/triangle.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+a circle of area 3.14159
+  round
+a shape of area 6
+  a rectangle 2 by 3
+a triangle of area 6
+total: 15.1416
+\end{lstlisting}
 
-\tipbox{A sealed union of records, immutable, and functions that match on it:
-  start there. Move to classes when a value needs an identity, and to a
-  hierarchy when the kinds must stay open.}
+\exercise{5}
+\token{send} does not change its notifier, so the recorder keeps the messages in
+a global variable, which each test empties first.
+
+\lstinputlisting[style=coloredverbatim, firstline=30, lastline=38, caption={Solution for exercise 5, the recorder of \textit{examples/classes/solutions/alarm\_test.yr}}]{examples/classes/solutions/alarm_test.yr}
+
+\lstinputlisting[style=coloredverbatim, firstline=62, lastline=74, caption={Solution for exercise 5, the tests}]{examples/classes/solutions/alarm_test.yr}
+
+\exercise{6}
+Neither class changes once built, so neither can break a promise about how it
+changes. A square is no longer a rectangle; both are shapes, and promise only an
+area.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/classes/solutions/shapes.yr}}]{examples/classes/solutions/shapes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+20 6
+6
+9
+\end{lstlisting}
+
