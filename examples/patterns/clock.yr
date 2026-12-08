@@ -26,7 +26,7 @@ fn say(t: &Time) {
 }
 
 fn main() {
-  for t in [Time(12, 0), Time(7, 30), Time(23, 60), Time(9, 5)] {
+  for t in [copy Time(12, 0), copy Time(7, 30), copy Time(23, 60), copy Time(9, 5)] {
     say(t);
   }
 }

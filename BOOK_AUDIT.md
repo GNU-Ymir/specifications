@@ -2,14 +2,15 @@
 
 Audit date: 2026-08-08. Second pass the same day (§1.4 onward, plus the tooling
 in §3.4) continued the work left mid-flight. Re-audited with `ymirc` on
-2026-09-26 (§1.7, and §2 rewritten against it), and brought to gyc 1.16 on
-2026-12-04 (§1.11).
+2026-09-26 (§1.7, and §2 rewritten against it), brought to gyc 1.16 on
+2026-12-04 (§1.11), and to gyc 1.17 on 2026-12-08 (§1.13).
 
-Reference compiler: `ymirc` (`~/.local/bin/ymirc`), which runs the in-development
-`~/ymir/ymir-dev/target/bin/gyc` with its own standard library. The book documents
-this compiler. **Not** `/usr/bin/gyc`, which is a different, stale tree. Until
-2026-09-26 the reference was `~/ymir/gcc/gcc-install/bin/gyc`, which no longer
-exists; §1.1 to §1.6 were measured with it.
+Reference compiler: the installed `gyc` (`/usr/bin/gyc`, 1.17.0 with Midgard
+4.4.2) since 2026-12-08. From 2026-09-26 to then it was `ymirc`
+(`~/.local/bin/ymirc`), which runs the preview build of `~/ymir/ymir-dev/target`;
+§1.7 to §1.12 were measured with it. Until 2026-09-26 it was
+`~/ymir/gcc/gcc-install/bin/gyc`, which no longer exists; §1.1 to §1.6 were
+measured with it.
 
 Authoritative language reference:
 `~/ymir/ymir-dev/repos/bootstrap/src/ymirc/lexing/keys.yr` (keyword/attribute
@@ -33,6 +34,17 @@ make check GYC=/path/to/gyc   # override the reference compiler
 ```
 
 ### Current numbers
+
+With gyc 1.17, after *Methods read as fields* was added to *Records*
+(2026-12-08, §1.13):
+
+```
+504/510 plain listings compile; 138/138 error demos fail as intended; 469 skipped.
+failures by cause:
+     6  undefined-symbol
+```
+
+The 6 failures are those of §2.3. The figures below are from before it.
 
 With `ymirc` built for 1.16, after chapter 9 was split into *Records*,
 *Enumerations and unions* and *Classes*, *Designing with types* dissolved into
@@ -623,6 +635,16 @@ purpose). Two fixes:
 
 The chapter does not yet teach what 1.11 adds to its subject (`BOOK_PLAN.md`,
 order of work, step 3).
+
+### 1.13 Port to gyc 1.17 (2026-12-08)
+
+The installed `gyc` 1.17.0 (Midgard 4.4.2) is now the reference compiler, and
+`GYC_VERSION` is 1.17.0. One listing broke: the array of `Time` objects in
+`examples/patterns/clock.yr` built them without `copy`, which E4405 ("creating
+an instance of class \<\> on the stack is prohibited") now refuses wherever a
+class is constructed. Each element is now a `copy`. The error code pages were
+regenerated: E4404 (an operator undefined for a member of a union) and E4405
+are new, and the E3012 page explains a `use` of a module declared without `pub`.
 
 ## 2. Conflicts, drift and non-issues
 
