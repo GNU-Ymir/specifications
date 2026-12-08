@@ -3,23 +3,82 @@
 \label{sec:classes:traits}
 
 An abstract class and a trait both name what a type can do, and both let code
-work with types it does not know. They differ in what they allow.
+work with types it does not know. They differ in what they allow. The program,
+\textit{examples/classes/armoury.yr}, uses both, and is shown in two parts: the
+types, and the functions that use them.
 
-\begin{itemize}
-\item A class has one parent, and inherits its fields and its constructor. A
-  type can implement any number of traits, which have no fields.
-\item A parent class is for classes only. A trait can be implemented by records,
-  by classes, and by the types of the language, such as \token{bool} in
-  Listing~\ref{lst:records:describe_bool}.
-\item A slice of \token{\&Notifier} holds objects of different classes, chosen
-  while the program runs. A function \token{\{T impl Describe\}} is compiled
-  once for each type it is called with, chosen while compiling.
-\end{itemize}
+\subsection{One trait, a record and classes}
+
+\lstinputlisting[style=coloredverbatim, lastline=41, caption={An armoury, the types, \textit{examples/classes/armoury.yr}}, label=lst:classes:armoury]{examples/classes/armoury.yr}
+
+The trait \token{Describe} of Section~\ref{sec:records:traits} is implemented
+here by a record, \token{Coin}, line~11, and by a class, \token{Weapon},
+line~22. A parent class could not do the first: a record has no parent. A trait
+can even be implemented by a type of the language, such as \token{bool} in
+Listing~\ref{lst:records:describe_bool}.
+
+\token{Weapon} implements the trait for all its children. \token{Bow} says
+nothing of it, and is described as ``a weapon''. \token{Sword} gives its own
+name, line~32, in an \token{impl Describe} of its own: a method of a trait is
+overridden inside the \token{impl}. Written next to \token{damage}, it is
+refused with \errmsg{E4192}{cannot override trait method Weapon::name ()->
+  [c8] with Sword::name ()-> [c8] outside impl}.
+
+A trait gives methods, and nothing else: it has no fields, and no constructor.
+A parent class gives its children its fields and its methods, but not its
+constructor either. Each child declares its own, lines~28 and~38, which calls
+the parent's. Without line~38, \token{copy Bow()} is refused with
+\errmsg{E4168}{no constructor found for class Bow}, though the constructor of
+\token{Weapon} takes no argument.
+
+\subsection{A function for each type, or one for all}
+
+\lstinputlisting[style=coloredverbatim, firstline=43, firstnumber=43, caption={An armoury, the functions and \token{main}, \textit{examples/classes/armoury.yr}}, label=lst:classes:armoury_main]{examples/classes/armoury.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+this is a coin
+this is a sword
+this is a weapon
+strongest: 8
+\end{lstlisting}
+
+\token{introduce}, line~43, accepts any type that implements
+\token{Describe}, as in Section~\ref{sec:records:traits}. The compiler writes a
+version of it for each type it is called with, here three: \token{Coin},
+\token{Sword} and \token{Bow}. Each version knows its type, and the choice is
+made while compiling.
+
+\token{strongest}, line~47, accepts a slice of \token{\&Weapon}, which holds
+swords and bows together, line~61. There is a single version of the function,
+and the method \token{damage} that runs is chosen for each element, while the
+program runs. A trait cannot do that: a slice holds elements of one type, and
+\token{[Coin(20), copy Sword()]} is refused with \errmsg{E4095}{incompatible
+  types mut Coin and mut \&(mut Sword)}, though both implement
+\token{Describe}.
+
+\subsection{Choosing}
+
+\begin{center}
+\begin{tabular}{p{0.45\linewidth}p{0.45\linewidth}}
+\toprule
+\ymirth{A parent class} & \ymirth{A trait} \\
+\midrule
+Says what a type is & Says what a type can do \\
+For classes only & For any type, records and \token{bool} included \\
+One parent per class & Any number of traits per type \\
+Gives its fields and its methods & Gives its methods, and has no fields \\
+Its children in one slice, \token{[\&Weapon]} & No slice of mixed types \\
+One function for all its children & One version of a function per type \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 A parent class therefore says what a type \textit{is}: a notifier, a weapon, a
 shape, with the state they all share. A trait says what a type \textit{can do}:
-be printed, be compared, be described, whatever else it is. A type is one thing,
-and can do many: a \token{Fraction} is a value, and can be printed, compared and
-added. When the abstraction carries no state, and records or native types should
-fit it, a trait is the better choice. When it carries state and a constructor,
-and the program needs a collection of mixed objects, a parent class is.
+be printed, be compared, be described, whatever else it is. A type is one
+thing, and can do many: a coin is a value, and can be described and printed
+(Listings~\ref{lst:records:describe} and~\ref{lst:records:coin}). When the
+abstraction carries no state, and records or the types of the language should
+fit it, a trait is the better choice. When it carries state, or the program
+needs a collection of mixed objects, a parent class is. A weapon is both: a
+class of the armoury, and a thing that can be described.

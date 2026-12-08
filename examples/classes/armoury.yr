@@ -1,0 +1,62 @@
+use std::io;
+
+trait Describe {
+  pub fn name(self)-> [c8];
+}
+
+@data
+record Coin {
+  let value: i32;
+
+  impl Describe {
+    pub over name(self)-> [c8] { "a coin" }
+  }
+}
+
+@abstract
+class Weapon {
+  prot self() {}
+
+  pub fn damage(self)-> i32;
+
+  impl Describe {
+    pub over name(self)-> [c8] { "a weapon" }
+  }
+}
+
+class Sword over Weapon {
+  pub self() with super() {}
+
+  pub over damage(self)-> i32 { 8 }
+
+  impl Describe {
+    pub over name(self)-> [c8] { "a sword" }
+  }
+}
+
+class Bow over Weapon {
+  pub self() with super() {}
+
+  pub over damage(self)-> i32 { 5 }
+}
+
+fn introduce {T impl Describe} (x: T) {
+  println("this is ", x.name());
+}
+
+fn strongest(weapons: [&Weapon])-> i32 {
+  let mut best = 0;
+  for w in weapons {
+    if w.damage() > best {
+      best = w.damage();
+    }
+  }
+  best
+}
+
+fn main() {
+  introduce(Coin(20));
+  introduce(copy Sword());
+  introduce(copy Bow());
+  println("strongest: ", strongest(copy [copy Sword(), copy Bow()]));
+}
