@@ -355,7 +355,9 @@ Six, four of them programs in =examples/classes/solutions/=.
 *** TODO Editorial pass
 
 ** START Enumerations
-Enumerations, =members=, =__valueOf__=; state machines; a game of cards, with
+Enumerations, =members=, =__valueOf__=; members that carry data (an enumeration
+of records, no =match= without ~==~, a member built at each use); state
+machines; a game of cards, with
 records, classes and an enumeration. After /Classes/ since 2026-12-08, so that
 an enumeration can hold values of any type.
 *** DONE List of content

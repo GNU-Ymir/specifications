@@ -1,0 +1,24 @@
+use std::io;
+
+@data
+record Length {
+  let symbol: [c8];
+  let metres: f64;
+}
+
+enum Unit : Length
+| Metre = Length("m", 1.0)
+| Kilometre = Length("km", 1000.0)
+| Foot = Length("ft", 0.3048)
+| Mile = Length("mi", 1609.344);
+
+fn convert(x: f64, from: Unit, to: Unit)-> f64 {
+  x * from.metres / to.metres
+}
+
+fn main() {
+  for u in Unit::members {
+    println("1 ", u.symbol, " = ", convert(1.0, u, Unit::Metre), " m");
+  }
+  println("a marathon is ", convert(42.195, Unit::Kilometre, Unit::Mile), " mi");
+}

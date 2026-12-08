@@ -23,7 +23,8 @@ after a vertical bar, with a name and a value; the list ends with a semicolon.
 Both are required: a member without a value is a syntax error. The member named
 \token{Hearts} holds the string \texttt{"hearts"}, and is reached through the
 name of the type, \token{Suit::Hearts}. The values can be of any type, the same
-for all the members, such as integers: \token{| Low = 1 | High = 10}.
+for all the members, such as integers, \token{| Low = 1 | High = 10}, or
+records (Section~\ref{sec:enums:data}).
 \token{Suit::members}, on line~21, is an array of all the members, in the order
 of the declaration, which a loop goes through.
 

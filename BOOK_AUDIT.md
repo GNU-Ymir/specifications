@@ -35,12 +35,13 @@ make check GYC=/path/to/gyc   # override the reference compiler
 
 ### Current numbers
 
-With gyc 1.17, after *Methods read as fields* was added to *Records* and
-*Composition* and *Traits or parent classes* of *Classes* were reviewed
-(2026-12-08, §1.13):
+With gyc 1.17, after *Methods read as fields* was added to *Records*,
+*Composition* and *Traits or parent classes* of *Classes* were reviewed,
+*Unions* was split from *Enumerations*, and *Members that carry data* was added
+to *Enumerations* (2026-12-08, §1.13):
 
 ```
-508/514 plain listings compile; 138/138 error demos fail as intended; 469 skipped.
+511/517 plain listings compile; 138/138 error demos fail as intended; 469 skipped.
 failures by cause:
      6  undefined-symbol
 ```

@@ -1,0 +1,61 @@
+\ymirsectionbreak%
+\section{Members that carry data}
+\label{sec:enums:data}
+
+The value of a member can be of any type, a record or an object included. A
+member then carries everything the program needs to know about it, and the
+program reads it there instead of working it out. Units of length are a closed
+list, each with a symbol and a size in metres: an enumeration of records.
+
+\lstinputlisting[style=coloredverbatim, caption={Units of length, \textit{examples/enums/units.yr}}, label=lst:enums:units]{examples/enums/units.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1 m = 1 m
+1 km = 1000 m
+1 ft = 0.3048 m
+1 mi = 1609.34 m
+a marathon is 26.2188 mi
+\end{lstlisting}
+
+The type of the values is written after the name of the enumeration, line~9,
+\token{: Length}. It can be left out, as for \token{Suit}, since the compiler
+reads it from the values, but it tells the reader what each member holds. Each
+member is a record built by its constructor, lines 10 to 13, and the fields of
+its record are read on the member itself: \token{from.metres}, line~16,
+\token{u.symbol}, line~21.
+
+\subsection{Data instead of a match}
+
+\token{convert} has no \token{match}. With \token{Unit} an enumeration of
+strings, the size of each unit would be given by a function with one arm per
+member, and its symbol by another, each to be completed when a unit is added.
+Here, the size and the symbol of a unit are written once, beside its name, and
+a yard is one more line in the enumeration: \token{convert} and \token{main}
+handle it without a change.
+
+A member is still not any record. A \token{Length} built elsewhere is not a
+unit: \token{let yard: Unit = Length("yd", 0.9144);} is refused with
+\errmsg{E4095}{incompatible types Unit and mut Length}. The conversion goes the
+other way only, as for \token{Suit}: a member can be given where a
+\token{Length} is expected.
+
+\subsection{What it costs}
+
+A \token{match} on the members compares the value it tests with the value of
+each member, with \token{==}. A record has no \token{==} unless it says what
+equality means (Chapter~\ref{chap:operators}), so a \token{match} on a unit, such
+as \token{Unit::Metre | Unit::Kilometre => true}, is refused with
+\errmsg{E4224}{undefined operator == for types Length and mut Length}. An
+enumeration of records is therefore for data that the program reads, not for
+cases that it tells apart. An enumeration that is both gives its record an
+\token{==}, or adds the field that the \token{match} would have computed, as
+\token{metres} replaces the arms that would have given each size.
+
+The value of a member is also computed again at each use: \token{Unit::Mile}
+builds its record each time it is written. For a record, nothing shows it. For
+an object, it means that a member is not a single object: with
+\token{enum Shared : \&Counter | A = copy Counter();}, two uses of
+\token{Shared::A} are two counters, and \token{Shared::A is Shared::A} is
+\token{false}. An object
+that the whole program shares is a global variable
+(Section~\ref{sec:modules:globals}), not a member.
