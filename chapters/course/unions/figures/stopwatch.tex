@@ -1,21 +1,22 @@
 \begin{figure}[h]
   \centering
   \begin{adjustbox}{max width=\linewidth}
-    \begin{tikzpicture}[cell/.style={memcell, minimum width=50mm,
+    \begin{tikzpicture}[cell/.style={memcell, minimum width=46mm,
           minimum height=6mm, font=\ttfamily\footnotesize},
+      wide/.style={minimum width=64mm},
       hit/.style={cell, fill=ymirfighit}]
       \node[cflab, anchor=east] at (1.0, 0.8) {state $\backslash$ button};
-      \node[cflab] at (3.7, 0.8) {\token{Start}};
-      \node[cflab] at (9.0, 0.8) {\token{Stop}};
-      \node[cflab] at (14.3, 0.8) {\token{Reset}};
+      \node[cflab] at (3.6, 0.8) {\token{Start}};
+      \node[cflab] at (9.3, 0.8) {\token{Stop}};
+      \node[cflab] at (15.0, 0.8) {\token{Reset}};
       \node[cflab, anchor=east] at (1.0, 0) {\token{s: Stopped}};
       \node[cflab, anchor=east] at (1.0, -0.8) {\token{r: Running}};
-      \node[hit] at (3.7, 0) {Running(now, s.elapsed)};
-      \node[cell] at (9.0, 0) {unchanged};
-      \node[hit] at (14.3, 0) {Stopped(0)};
-      \node[cell] at (3.7, -0.8) {unchanged};
-      \node[hit] at (9.0, -0.8) {Stopped(r.before + now - r.since)};
-      \node[cell] at (14.3, -0.8) {unchanged};
+      \node[hit] at (3.6, 0) {Running(now, s.elapsed)};
+      \node[cell, wide] at (9.3, 0) {unchanged};
+      \node[hit] at (15.0, 0) {Stopped(0)};
+      \node[cell] at (3.6, -0.8) {unchanged};
+      \node[hit, wide] at (9.3, -0.8) {Stopped(r.before + now - r.since)};
+      \node[cell] at (15.0, -0.8) {unchanged};
     \end{tikzpicture}
   \end{adjustbox}
   \caption{\label{fig:unions:stopwatch} The machine of
