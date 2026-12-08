@@ -65,6 +65,14 @@ declared with \token{over} must override one: a misspelled
 \errmsg{E4189}{method Circle::descrbe overrides nothing}, the note
 proposing \token{describe}.
 
+A field method (Section~\ref{sec:records:field_methods}) is overridden by a
+field method, which keeps \token{@field}: were \token{area} declared
+\token{@field} in \token{Shape}, the \token{area} of \token{Circle} without it
+would be refused with \errmsg{E4182}{method Circle::area ()-> f64 must be a
+field method to override Shape::area ()-> f64}. The other way round, a field
+method cannot override a method that is not one (E4190): the two are not
+called with the same syntax, so one cannot stand in for the other.
+
 \subsection{One call, the method of the object}
 
 \lstinputlisting[style=coloredverbatim, firstline=47, firstnumber=47, caption={Shapes, the function \token{main}, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_main]{examples/classes/shapes.yr}

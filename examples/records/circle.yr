@@ -1,0 +1,42 @@
+use std::io;
+
+record Circle {
+  let mut _radius: f64 = 0.0;
+
+  pub self(radius: f64) {
+    self.radius = radius;
+  }
+
+  @field
+  pub fn radius(self)-> f64 {
+    self._radius
+  }
+
+  @field
+  pub fn diameter(self)-> f64 {
+    2.0 * self._radius
+  }
+
+  @field
+  pub fn radius(mut self, radius: f64) {
+    if radius < 0.0 {
+      panic;
+    }
+    self._radius = radius;
+  }
+
+  @field
+  pub fn diameter(mut self, diameter: f64) {
+    self.radius = diameter / 2.0;
+  }
+}
+
+fn main() {
+  let mut c = Circle(1.0);
+  println(c.radius, " ", c.diameter);
+  c.diameter = 6.0;
+  println(c.radius, " ", c.diameter);
+  c.diameter += 2.0;
+  println(c.radius, " ", c.diameter);
+  c.diameter = -2.0;
+}

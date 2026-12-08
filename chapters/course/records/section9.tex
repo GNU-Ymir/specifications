@@ -1,0 +1,89 @@
+\ymirsectionbreak%
+\section{Methods read as fields}
+\label{sec:records:field_methods}
+
+A method declared with the attribute \token{@field} is a \textit{field method}:
+it is used as if it were a field. If a circle \token{c} has field methods named
+\token{diameter}, writing \token{c.diameter}, without parentheses, calls the one
+that reads, and writing \token{c.diameter = 6.0} calls the one that assigns,
+with \token{6.0} as argument. The circle needs no field named
+\token{diameter}: the body of each method decides what reading returns and what
+assigning does.
+
+Field methods have two uses. The first is a value computed from the fields,
+which the user reads like a field although it is stored nowhere. The second is
+a field that must keep a contract (Section~\ref{sec:records:contracts}): the
+field is made private, and a field method that checks every new value is used
+in its place. The circle of this section shows both. Its radius is stored in a
+private field and must never be negative; its diameter is computed from the
+radius. The program is split into three listings, which keep its line numbers:
+Listing~\ref{lst:records:circle} declares the methods that read,
+Listing~\ref{lst:records:circle_set} the methods that assign, and
+Listing~\ref{lst:records:circle_main} the function \token{main} that uses them.
+
+\subsection{Reading}
+
+\lstinputlisting[style=coloredverbatim, lastline=18, caption={A circle, the methods that read, \textit{examples/records/circle.yr}}, label=lst:records:circle]{examples/records/circle.yr}
+
+A method that is read as a field is declared with \token{@field}, takes
+\token{self} alone, and returns the value: \token{c.radius} runs the method of
+line~11, and \token{c.diameter} the one of line~16. The first returns the
+private field of line~4. The second has no field behind it: it computes the
+diameter from the radius, each time it is read.
+
+The value is read, not called: \token{c.diameter} is already the diameter, so
+\token{c.diameter()} is refused with \errmsg{E4226}{the call operator is not
+  defined for f64 and \{\}}.
+
+\subsection{Assigning}
+
+\lstinputlisting[style=coloredverbatim, firstline=20, lastline=32, firstnumber=20, caption={A circle, the methods that assign, \textit{examples/records/circle.yr}}, label=lst:records:circle_set]{examples/records/circle.yr}
+
+A method that is assigned as a field is declared with \token{@field}, takes
+\token{mut self} and one parameter, the value assigned, and returns nothing:
+\token{c.radius = 2.0} runs the method of line~21 with \token{2.0}. It has the
+name of the method that reads, from which its parameters tell it apart.
+A second parameter is refused with \errmsg{E4066}{field method cannot have more
+  than one parameter}, and a result with \errmsg{E4063}{field assign method
+  must not return a value}.
+
+The method of line~21 is the one way to change the radius, and it keeps the
+invariant: it checks its precondition, and stops the program on a negative
+radius, as the methods of Section~\ref{sec:records:contracts} do. The
+constructor goes through it too, line~7, so that no circle has a negative
+radius. A method can only be called on a circle whose fields all have a value,
+so the field of line~4 starts at \token{0.0}: without it, the constructor is
+refused with \errmsg{E4253}{the field \_radius has no initial value}. The method of line~29 has no field behind it either: assigning a
+diameter assigns half of it to the radius, through the same check.
+
+A field method that only reads makes a value that cannot be assigned. Without
+the method of line~29, \token{c.diameter = 6.0} is refused with
+\errmsg{E4019}{class \errhole{} has no field named diameter}.
+
+\subsection{Using them}
+
+\lstinputlisting[style=coloredverbatim, firstline=34, firstnumber=34, caption={A circle, the function \token{main}, \textit{examples/records/circle.yr}}, label=lst:records:circle_main]{examples/records/circle.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1 2
+3 6
+4 8
+Panic in file "circle.yr", at line 23, in function "circle::Circle::radius" !!!
+\end{lstlisting}
+
+For \token{main}, the radius and the diameter are two fields. Line~37 assigns
+the diameter, and the radius follows. Line~39 adds to it with \token{+=}, which
+reads the diameter, then assigns the sum. Line~41 assigns a negative diameter,
+and the program stops in the method that assigns the radius, line~23.
+
+Assigning runs a method that changes the circle, as \token{:.} calls do
+(Section~\ref{sec:records:methods}), so the circle must be mutable. With
+\token{c} declared without \token{mut}, line~37 is refused with
+\errmsg{E4065}{field method Circle::diameter (diameter: f64)-> void is
+  mutable}.
+
+\tipbox{A pair of field methods that only returns a private field, and only
+  sets it, is a public field written longer: it checks nothing, and computes
+  nothing. Make such a field public. A field and a field method are read and
+  assigned the same way, so the field can become a pair of field methods the
+  day it needs a rule, and no user of the type has to change.}
