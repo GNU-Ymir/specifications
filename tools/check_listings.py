@@ -38,9 +38,8 @@ import tomllib
 from pathlib import Path
 
 BOOK_ROOT = Path(__file__).resolve().parent.parent
-# `ymirc` wraps the in-development gyc of ~/ymir/ymir-dev, the compiler the book
-# documents.  /usr/bin/gyc is a stale tree.
-DEFAULT_COMPILER = shutil.which("ymirc") or "ymirc"
+# The installed `gyc` (1.17) is the compiler the book documents.
+DEFAULT_COMPILER = shutil.which("gyc") or "gyc"
 
 # Styles whose bodies are Ymir source.  `lyilVerb`/`myilVerb` hold YIL, the
 # compiler's intermediate language, and `bashVerb` holds shell transcripts.

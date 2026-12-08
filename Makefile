@@ -1,6 +1,6 @@
 # Versions of the tools the book documents, typeset through \gycversion and
 # \gyllirversion. Override on the command line, e.g. `make refs GYC_VERSION=1.3`.
-GYC_VERSION ?= 1.16.0
+GYC_VERSION ?= 1.17.0
 GYLLIR_VERSION ?= 1.15.0
 
 main: build

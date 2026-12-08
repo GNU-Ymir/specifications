@@ -10,7 +10,7 @@ language specification.
 - `lualatex` (TeX Live) with the packages loaded in `special_header.tex`
   (`fontspec`, `listingsutf8`, `tcolorbox`, `awesomebox`, `minitoc`, `tikz`, …)
 - `rsync`, used to stage the sources into the build directory
-- Optional, for the consistency checks: `python3` and `ymirc`, the in-development `gyc` driver
+- Optional, for the consistency checks: `python3` and `gyc` (the version `GYC_VERSION` names in the Makefile)
 
 ## Building the book
 

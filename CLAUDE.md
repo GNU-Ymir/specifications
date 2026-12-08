@@ -38,11 +38,11 @@ Commit policy:
 
 ## Reference compiler
 
-`check_listings.py` defaults to `ymirc` (`~/.local/bin/ymirc`). It runs the
-in-development `~/ymir/ymir-dev/target/bin/gyc` with its own standard library,
-and it is the compiler the book documents. `/usr/bin/gyc` is a different,
-**stale** tree. Do not use it to judge whether a listing is correct. If `ymirc`
-is missing, ask before substituting another compiler.
+`check_listings.py` defaults to the installed `gyc` (`/usr/bin/gyc`, 1.17 with
+Midgard 4.4), the compiler the book documents. `ymirc` (`~/.local/bin/ymirc`)
+runs the preview build of `~/ymir/ymir-dev/target`, which may lag behind it:
+check its `--version` before trusting it. If `gyc` reports an older version
+than `GYC_VERSION` in the Makefile, ask before substituting another compiler.
 
 The authoritative syntax references are
 `~/ymir/ymir-dev/repos/bootstrap/src/ymirc/lexing/keys.yr` (keywords and
@@ -55,8 +55,8 @@ attributes) and `.../bootstrap/test_resources/**/*.yr` (current syntax examples)
 decisions, and known false positives. Read the relevant section before touching
 a failing listing.
 
-- **The compiler is the source of truth.** When the book and `ymirc` disagree,
-  the book is wrong. Confirm the behaviour with `ymirc` and the compiler's
+- **The compiler is the source of truth.** When the book and `gyc` disagree,
+  the book is wrong. Confirm the behaviour with `gyc` and the compiler's
   `test_resources` (their comments often state the intent), then fix the book.
   §2.1 records the conflicts fixed so far. Two rules shape every listing: an
   unused variable or `use` is a fatal error, so listings read what they declare
