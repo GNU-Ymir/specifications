@@ -35,11 +35,11 @@ make check GYC=/path/to/gyc   # override the reference compiler
 
 ### Current numbers
 
-With gyc 1.17, after *Methods read as fields* was added to *Records*
-(2026-12-08, §1.13):
+With gyc 1.17, after *Methods read as fields* was added to *Records* and
+*Composition* of *Classes* was reviewed (2026-12-08, §1.13):
 
 ```
-504/510 plain listings compile; 138/138 error demos fail as intended; 469 skipped.
+506/512 plain listings compile; 138/138 error demos fail as intended; 469 skipped.
 failures by cause:
      6  undefined-symbol
 ```

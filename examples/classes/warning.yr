@@ -1,0 +1,26 @@
+use std::{io, conv};
+
+class Alarm {
+  let _warn: dg([c8])-> void;
+
+  pub self(warn: dg([c8])-> void)
+    with _warn = warn
+  {}
+
+  pub fn check(self, temperature: i32) {
+    if temperature > 30 {
+      self._warn("too hot: " ~ temperature.to![c8]());
+    }
+  }
+}
+
+fn main() {
+  let address = "ops@example.com";
+  let toScreen = |m: [c8]| => println("[screen] ", m);
+  let toMail = copy |m: [c8]| => println("[mail to ", address, "] ", m);
+  let screen = copy Alarm(toScreen);
+  let mail = copy Alarm(toMail);
+  screen.check(34);
+  mail.check(25);
+  mail.check(34);
+}

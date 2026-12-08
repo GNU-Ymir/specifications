@@ -10,29 +10,50 @@ mount, and there are eight. Each new choice multiplies the classes.
 
 The hero \textit{has} a weapon; it \textit{is} not one. Giving the hero a field
 that holds its weapon, an object of a class of its own, is called
-\textit{composition}.
+\textit{composition}. The program, \textit{examples/classes/hero.yr}, is shown
+in two parts: the weapons, and the hero that holds one.
 
-\lstinputlisting[style=coloredverbatim, caption={A hero and its weapon, \textit{examples/classes/hero.yr}}, label=lst:classes:hero]{examples/classes/hero.yr}
+\subsection{The weapons}
+
+\lstinputlisting[style=coloredverbatim, lastline=29, caption={A hero, the weapons, \textit{examples/classes/hero.yr}}, label=lst:classes:hero]{examples/classes/hero.yr}
+
+The weapons form a small hierarchy of their own, which is right: a sword is a
+weapon, and keeps every promise of one. \token{Weapon} is abstract, and says
+what a weapon can do, give its name and the damage it does at a given range,
+lines~7 and~8. A sword does 8 points of damage, but only at range~1, line~17;
+a bow does 5 up to range~10, line~27.
+
+\subsection{A hero that has a weapon}
+
+\lstinputlisting[style=coloredverbatim, firstline=31, firstnumber=31, caption={A hero, the hero and \token{main}, \textit{examples/classes/hero.yr}}, label=lst:classes:hero_main]{examples/classes/hero.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-Ada attacks with a sword at 1 steps: 8 damage
-Ada attacks with a sword at 6 steps: 0 damage
-Ada attacks with a bow at 6 steps: 5 damage
+Ada attacks with a sword at range 1: 8 damage
+Ada attacks with a sword at range 6: 0 damage
+Ada attacks with a bow at range 6: 5 damage
 \end{lstlisting}
 
 \token{Hero} holds a \token{\&Weapon}, line~33, and asks it for its name and its
-damage, line~44: the polymorphism of Section~\ref{sec:classes:polymorphism}, on a
-field. The weapons form a small hierarchy of their own, which is right: a sword
-is a weapon, and keeps every promise of one. The hero changes weapon with
-\token{equip}, line~39, while the program runs, which no class hierarchy allows.
+damage, lines~44 and~45, without knowing which weapon it is: the polymorphism of
+Section~\ref{sec:classes:polymorphism}, on a field. The hero changes weapon with
+\token{equip}, line~39, while the program runs, which no class hierarchy
+allows: line~53 gives Ada a bow, and the same \token{attack} now uses it.
+
+\token{equip} does not change the sword. It puts another object in the field,
+and the field must be declared \token{mut} for that, line~33. Without it,
+line~40 is refused with \errmsg{E4082}{left operand of type \&(Weapon) is
+  immutable}. \token{equip} changes the hero, so it takes \token{mut self}, and
+\token{main} declares the hero \token{dmut} and calls it with \token{:.},
+line~53, as for any object that changes
+(Section~\ref{sec:classes:identity}).
+
 Armour and mounts would be two more fields, and two more small hierarchies: the
 number of classes grows by addition, not multiplication.
 
 An object that holds another to do part of its work, and can be given a
 different one, follows the design pattern called \textit{strategy}: the weapon
 is the hero's strategy for attacking. The notifiers of the alarm were
-strategies as well, for warning, and the field holding a function, below, is the
-lightest strategy of all.
+strategies as well, for warning.
 
 \subsection{Has a, or is a}
 
@@ -41,7 +62,26 @@ kind of its parent in every respect that the parent's users rely on. When in
 doubt, the question ``could it change while the program runs?'' decides: a
 weapon can, a species cannot.
 
-A field holding a function, a \token{dg}, is the lightest form of composition,
-when the part that varies is a single function: an alarm could hold a
-\token{dg([c8])-> void} instead of notifier objects, and be given a lambda or a
-closure (Section~\ref{sec:functions:lambdas}).
+When the part that varies is a single function, the strategy needs no class:
+a field holding a function is enough. The next alarm holds one, a
+\token{dg([c8])-> void}, instead of notifier objects.
+
+\lstinputlisting[style=coloredverbatim, caption={An alarm that holds a function, \textit{examples/classes/warning.yr}}, label=lst:classes:warning]{examples/classes/warning.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[screen] too hot: 34
+[mail to ops@example.com] too hot: 34
+\end{lstlisting}
+
+The field of line~4 is called like a function, line~12. The screen warns
+through a lambda, line~19, and the mail through a closure, line~20, which keeps
+a copy of the address
+(Section~\ref{sec:functions:lambdas}): what the \token{Mail} of the first alarm
+kept in a field. The field is a \token{dg}, so that it accepts both. Declared
+\token{fn([c8])-> void}, it accepts the lambda, but the call of line~22 is
+refused with \errmsg{E4226}{the call operator is not defined for \errhole{} and
+  \{toMail: dg ([c8])-> void\}}.
+
+A function is the lighter strategy, and a class the richer one: a notifier
+class can have several methods, a constructor that checks its arguments, and
+fields that change from one call to the next.

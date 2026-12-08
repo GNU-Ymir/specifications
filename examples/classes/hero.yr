@@ -41,8 +41,8 @@ class Hero {
   }
 
   pub fn attack(self, distance: i32) {
-    println(self._name, " attacks with ", self._weapon.name(), " at ", distance,
-            " steps: ", self._weapon.damage(distance), " damage");
+    println(self._name, " attacks with ", self._weapon.name(), " at range ",
+            distance, ": ", self._weapon.damage(distance), " damage");
   }
 }
 
