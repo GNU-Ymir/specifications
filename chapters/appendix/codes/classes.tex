@@ -77,6 +77,7 @@
 \hyperref[sec:codes:e4401]{E4401} & the impl of trait \errhole{} for \errhole{} gives no body to some methods of the trait & \pageref{sec:codes:e4401}\\
 \hyperref[sec:codes:e4402]{E4402} & the method \errhole{} of trait \errhole{}, implemented for \errhole{}, is callable by method syntax only where the module of the trait is in scope & \pageref{sec:codes:e4402}\\
 \hyperref[sec:codes:e4403]{E4403} & a blanket impl of trait \errhole{} belongs in the module of the trait & \pageref{sec:codes:e4403}\\
+\hyperref[sec:codes:e4405]{E4405} & creating an instance of class \errhole{} on the stack is prohibited & \pageref{sec:codes:e4405}\\
 \bottomrule
 \end{longtable}
 
@@ -3061,7 +3062,7 @@ Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbrea
 
 A type implements a trait through a single impl, so that a template instance like \tokennolst{show!\{i32\}} means the same thing in every module. Two impls of the same trait conflict when they are written for the same type, in the same module or in the module of the trait and the one of the type, or when a record implementing the trait in its body is implemented again outside of it.
 
-When several impls match a type, the most specific one is used, as the most specific overload of a function: an impl that is not generic wins over a generic one, which wins over a blanket one (\tokennolst{impl \{T impl Show\} Describe for T}), and among generic ones the one whose template specialization scores the highest wins. Two generic impls matching a same type with the same score, or two blanket impls matching it, are reported where the type is used with the trait.
+When several impls match a type, the most specific one is used, as the most specific overload of a function: an impl that is not generic wins over a generic one, which wins over a blanket one (\tokennolst{impl \{T impl Show\} Describe for T}), and among generic ones the one whose template specialization scores the highest wins. A guarded impl (\texttt{impl if (isIntegral!\{T\}) \{T\} Describe for T}) matches a type only when its guard holds, and its guard plays no part in its specificity. Two generic impls matching a same type with the same score, or two blanket impls matching it, are reported where the type is used with the trait.
 
 \subsubsection*{Example}
 
@@ -3108,7 +3109,7 @@ Error[E4399] : i32 implements trait test18::Describe more than once
 
 \subsubsection*{How to fix it}
 
-Keep a single impl. When two generic impls overlap, make their patterns disjoint, or write an impl for the types they share, which wins over both. The same holds for two blanket impls whose constraints a type both satisfies.
+Keep a single impl. When two generic impls overlap, make their patterns or their guards disjoint, or write an impl for the types they share, which wins over both. The same holds for two blanket impls whose constraints a type both satisfies.
 
 \errorcode{E4400}{\errhole{} does not implement trait \errhole{}}
 \label{sec:codes:e4400}
@@ -3343,3 +3344,57 @@ Error[E4403] : a blanket impl of trait Describe belongs in the module of the tra
 \subsubsection*{How to fix it}
 
 Move the blanket impl to the module of the trait. When the trait is not yours, write an impl for each of your types instead, or a function constrained by the other trait, \tokennolst{fn describe \{T impl Show\} (x: T)}.
+
+\errorcode{E4405}{creating an instance of class \errhole{} on the stack is prohibited}
+\label{sec:codes:e4405}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}CTOR\_\allowbreak{}CLASS\_\allowbreak{}STACK} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A class was constructed on the stack. An object of a class is allocated on the heap, so its constructor is the operand of a \tokennolst{copy}, whether the object is mutable or not, and wherever it is constructed: a variable, a return, an argument, the receiver of a method. Records and entities are constructed on the stack, without \tokennolst{copy}.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}lit\_\allowbreak{}class/\allowbreak{}ctors/\allowbreak{}test29.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+class Account {
+    let mut _balance : i32 = 0;
+
+    pub self () {}
+
+    pub fn deposit (mut self, amount : i32) {
+        self._balance += amount;
+    }
+
+    pub fn balance (self)-> i32 {
+        self._balance
+    }
+}
+
+fn main () {
+    let a = Account ();
+    a.balance ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4405] : creating an instance of class test29::Account on the stack is prohibited
+ --> test_resources/lit_class/ctors/test29.yr:(18,13)
+18  ~\lstbox{\textSFxi{}}~     let a = Account ();
+    ~\lstbox{\textSFv{}}~             ^^^^^^^^^^
+    ~\lstbox{\textSFxi{}}~
+    = help: did you mean to enclose it within a copy?
+    ~\lstbox{\textSFxi{}}~
+18  -     let a = Account ();
+18  +     let a = copy Account ();
+    ~\lstbox{\textSFxi{}}~
+    = when validating test29::main -- (test_resources/lit_class/ctors/test29.yr:(17,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Construct it with \tokennolst{copy}: \tokennolst{copy A ()}. The receiver of a method is enclosed in parentheses, \tokennolst{(copy A ()).foo ()}, as \tokennolst{copy A ().foo ()} copies the result of the method.

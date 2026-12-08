@@ -19,6 +19,7 @@
 \hyperref[sec:codes:e4314]{E4314} & union \errhole{} does not list the member \errhole{} & \pageref{sec:codes:e4314}\\
 \hyperref[sec:codes:e4315]{E4315} & \errhole{} is not a union type & \pageref{sec:codes:e4315}\\
 \hyperref[sec:codes:e4317]{E4317} & union \errhole{} does not implement trait \errhole{} & \pageref{sec:codes:e4317}\\
+\hyperref[sec:codes:e4404]{E4404} & operator \errhole{} is undefined for the member \errhole{} & \pageref{sec:codes:e4404}\\
 \bottomrule
 \end{longtable}
 
@@ -424,6 +425,8 @@ A pattern over a union names the member it tests, and the union holds one of the
 
 The member is matched by identity, not by convertibility: a type that merely converts to a declared member is not that member either.
 
+The operator \tokennolst{of} asks the same question of a union value, \tokennolst{u of X} being true when \tokennolst{u} holds \tokennolst{X}, or, in a union of classes, a member descending from the class \tokennolst{X}. A type no member can be would make it a constant \tokennolst{false}, so it is rejected the same way (\textit{test\_\allowbreak{}resources/\allowbreak{}type\_\allowbreak{}union/\allowbreak{}test119.yr}).
+
 \subsubsection*{Example}
 
 \textit{test\_\allowbreak{}resources/\allowbreak{}type\_\allowbreak{}union/\allowbreak{}test48.yr}:
@@ -471,7 +474,7 @@ Error[E4314] : union test48::U does not list the member test48::Z
 
 \subsubsection*{How to fix it}
 
-Name a member the union declares, or add the type to the union when it is meant to be one.
+Name a member the union declares (with \tokennolst{of}, a class some member descends from), or add the type to the union when it is meant to be one.
 
 \errorcode{E4315}{\errhole{} is not a union type}
 \label{sec:codes:e4315}
@@ -573,3 +576,57 @@ Error[E4226] : the call operator is not defined for test69::foo {T impl Streamab
 \subsubsection*{How to fix it}
 
 Implement the trait in every member of the union -- or, for a union declaring a base, in the base itself.
+
+\errorcode{E4404}{operator \errhole{} is undefined for the member \errhole{}}
+\label{sec:codes:e4404}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}UNION\_\allowbreak{}OPERATOR\_\allowbreak{}MEMBER} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+An operator applied to a union is the operator of the member the union holds, whether its members are classes or records. Which member that is is only known at runtime, so the operator is validated with each member in turn, as the arms of a \tokennolst{match} on the union would be, and every member must accept it with the operands given.
+
+A member that does not declare the operator, or whose operator rejects the operands, leaves the union with no operator for the member it may hold, and the use is rejected, naming that member. The error the member raised is given in note.
+
+When the union declares a base that accepts the operator, the operator of the base is the one called and the members are not looked at. A union with a slot for the method of the operator, every member declaring it with the same signature, calls it through that slot instead, which this error never concerns.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}type\_\allowbreak{}union/\allowbreak{}test78.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// An index operator one of the members does not declare is not callable on
+// the union.
+
+class A {
+    pub self () {}
+    pub fn opIndex (self, i : i32)-> i32 { i }
+}
+
+class B {
+    pub self () {}
+}
+
+union U
+| A
+| B;
+
+fn get (u : &U)-> i32 {
+    u [1]
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4404] : operator opIndex is undefined for the member &(test78::B)
+ --> test_resources/type_union/test78.yr:(18,7)
+18  ~\lstbox{\textSFxi{}}~     u [1]
+    ~\lstbox{\textSFv{}}~       ^  error: class &(test78::B) has no method named opIndex
+    ~\lstbox{\textSFxi{}}~
+    = when validating test78::get -- (test_resources/type_union/test78.yr:(17,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Declare the operator in the member named, accepting the operands given, or write the \tokennolst{match} on the union by hand to handle that member differently.

@@ -193,6 +193,8 @@ Error[E3012] : no module named nosuchmodulehere found inside module std
 
 Check the spelling and the path of the import. A module that exists on disk but is not reachable this way is usually a package-root problem: the include path has to contain the directory the package root sits in.
 
+A module declared without \tokennolst{pub} is only reachable from inside the module that declares it, whether the \tokennolst{use} path is relative or absolute (\tokennolst{use ::a::b;}): declare it \tokennolst{pub mod}, or write the \tokennolst{use} inside that module.
+
 An unnamed \tokennolst{use} only imports modules. To reach a class, a function or any other symbol through a \tokennolst{use}, bind it to a name, \tokennolst{use K = a::K;}.
 
 \errorcode{E3014}{module should be located in \errhole{}, but no such file exists or access is denied}
