@@ -25,9 +25,11 @@ short list of values, known in advance. \token{step}, line~11, is the whole
 machine. It takes the current state and an event, and gives the next state, by
 a \token{match} on the pair: one arm for each \textit{transition} that changes
 the state, lines 13 and 14, and a last arm for every pair that changes nothing.
-The arms end with a comma, since the next arm starts with a parenthesis, which
-would otherwise be read as a call; Section~\ref{sec:patterns:forms} comes
-back to it.
+The arms end with a comma, since the next arm starts with a parenthesis: without
+the comma of line~13, the pair of line~14 is read as the arguments of a call on
+\token{State::Unlocked}, and refused with \errmsg{E2016}{the value of the
+  previous arm was read as the operand of the operator ()}.
+Section~\ref{sec:patterns:forms} comes back to it.
 
 \subsection{One function, one table}
 
@@ -36,7 +38,9 @@ event, go to that state. Figure~\ref{fig:enums:turnstile} draws the whole
 table. A state machine written so can be checked line by line against its
 description, and grows by adding lines. The rest of the program does not decide
 anything: \token{main} only feeds events to \token{step}, and keeps the state it
-returns.
+returns. In a larger program, the turnstile would be an object, whose state is
+a field (Chapter~\ref{chap:classes}), and its methods would call \token{step}:
+the machine stays in one function, whatever holds its state.
 
 \input{chapters/course/enums/figures/turnstile}
 
