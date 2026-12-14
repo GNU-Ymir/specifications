@@ -1,0 +1,26 @@
+use std::{io, conv};
+
+fn half(text: [c8])-> i32
+  throws CastFailure
+{
+  println("    half of ", text);
+  text.to!i32() / 2
+}
+
+fn halves(a: [c8], b: [c8])-> i32
+  throws CastFailure
+{
+  println("  halves of ", a, " and ", b);
+  let x = half(a);
+  let y = half(b);
+  println("  both halves computed");
+  x + y
+}
+
+fn main()
+  throws CastFailure
+{
+  println(halves("12", "8"));
+  println(halves("12", "eight"));
+  println("end");
+}

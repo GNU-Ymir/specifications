@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[node distance=10mm,
+        call/.style={cfstep, minimum width=68mm, text width=64mm},
+        dropped/.style={call, dashed, draw=black!45},
+        skip/.style={cflab, text=black!55, anchor=west}]
+
+      \node[dropped] (main) {main:\quad println(halves("12", "eight"))};
+      \node[dropped, below=of main] (halves) {halves:\quad let y = half(b);};
+      \node[dropped, below=of halves] (half) {half:\quad text.to!i32() / 2};
+      \node[call, below=of half, fill=ymirfigalt] (to) {to:\quad throws a CastFailure};
+      \node[cfterm, above=10mm of main.north east, anchor=south east]
+        (stop) {no catch, no guard: panic};
+
+      \foreach \upper/\lower in {main/halves, halves/half, half/to} {
+        \draw[cfflow] ($(\lower.north west) + (8mm, 10mm)$) --
+          node[cflab, left] {calls} ($(\lower.north west) + (8mm, 0)$);
+      }
+      \draw[cfflow, dashed, ymirwarning, rounded corners=3pt] (to.east) --
+        ++(42mm, 0) |- node[cflab, right, pos=0.25, align=left]
+        {CastFailure\\jumps to the\\nearest handler} (stop.east);
+
+      \node[skip] at ($(main.east) + (3mm, 0)$) {never prints ``end''};
+      \node[skip] at ($(halves.east) + (3mm, 0)$) {never computes x + y};
+      \node[skip] at ($(half.east) + (3mm, 0)$) {never divides by 2};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:exceptions:unwinding} The second call of
+    Listing~\ref{lst:exceptions:propagation}. The calls go down to \token{to},
+    which throws. The exception does not come back through the calls that were
+    waiting: the program jumps to the nearest handler, here the panic that ends
+    it, and the three calls in between, dashed, are dropped without running
+    the rest of their body.}
+\end{figure}

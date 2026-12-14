@@ -26,9 +26,100 @@ Without \token{throws CastFailure}, the compiler refuses \token{half}, with
 \errmsg{E4206}{the function half might throw an exception of type
   std::conv::errors::CastFailure, but that is not declared in its prototype}.
 The declaration warns the callers of \token{half}: they must either let the
-exception pass in turn, and declare it as well, or catch it. An exception
-cannot go unnoticed: the compiler follows it from the function that throws it
-up to the one that catches it.
+exception pass in turn, and declare it as well, or catch it.
+
+\subsection{Leaving several calls at once}
+\label{sec:exceptions:propagation}
+
+In the next program, \token{main} calls \token{halves}, which calls
+\token{half} twice, which calls \token{to}. Each function prints a line when it
+starts, indented by its depth in the chain of calls, so that the output shows
+how far the program got.
+
+\lstinputlisting[style=coloredverbatim, caption={An exception thrown three calls deep, \textit{examples/exceptions/propagation.yr}}, label=lst:exceptions:propagation]{examples/exceptions/propagation.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true, breakindent=0pt]
+  halves of 12 and 8
+    half of 12
+    half of 8
+  both halves computed
+10
+  halves of 12 and eight
+    half of 12
+    half of eight
+Panic in file "std/conv.yr", at line 1283, in function "std::conv::fromDigits!{i32, 10, [c8], c8, i32}::fromDigits" !!!
+\end{lstlisting}
+
+The first call of \token{halves}, line~23, goes as any call does, and prints
+10. In the second, line~24, \token{half("eight")} calls \token{to}, which
+throws. At that moment three calls are waiting for a result, on the call stack
+of Section~\ref{sec:functions:infinite_recursion}: \token{half} on line~7,
+\token{halves} on line~15 and \token{main} on line~24. None of them gets one.
+
+The exception does not come back to \token{half} as a result would, and then to
+\token{halves}, and then to \token{main}. The program looks down the stack for
+the nearest \textit{handler}: a \token{catch}, which stops the exception
+(Section~\ref{sec:exceptions:catch}), or a scope guard, which runs code on the
+way out and lets the exception go on to the next handler
+(Section~\ref{sec:exceptions:guards}). It jumps there directly, and
+drops every call in between at once, without running another line of their
+body: \token{half} never divides, \token{halves} never prints ``both halves
+computed'', and \token{main} never prints ``end''. This is called
+\textit{unwinding} the stack. Here the program has no handler at all, and when
+none is found, the program panics, and stops.
+Figure~\ref{fig:exceptions:unwinding} draws this jump.
+
+\input{chapters/course/exceptions/figures/unwinding}
+
+The jump happens at run time, but the compiler checks the path beforehand:
+every function between the one that throws and the handler declares the
+exception. \token{halves} throws nothing itself, but the calls of \token{half}
+on lines 14 and 15 can let a \token{CastFailure} out of it. Without its
+\token{throws CastFailure}, \token{halves} is refused with the same E4206 as
+\token{half}, and the message points at these two calls. \token{main} declares
+it for the same reason. Reading the prototype of any function of the chain
+therefore tells which exceptions can come out of it.
+
+\subsection{The stack trace}
+
+The message printed when the program stops gives the place where the exception
+was thrown: a line of the standard library, inside \token{to}. It does not say
+which calls led there, and in a larger program the same \token{to} is called
+from many places. Compiled with \token{-g}, the debug version of the program
+records the calls that were waiting when the exception was thrown, and prints
+them after the message. This list is the \textit{stack trace}.
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true, breakindent=0pt]
+|\textcolor{teal!80}{alice@dev:\mtilde}|$ brokkr -g propagation.yr -o propagation
+|\textcolor{teal!80}{alice@dev:\mtilde}|$ ./propagation
+|\textit{(the first eight lines, as above)}|
+Panic in file "std/conv.yr", at line 1283, in function "std::conv::fromDigits!{i32, 10, [c8], c8, i32}::fromDigits" !!!
+|\lstglyph{╭}|  Stack trace :
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #1 in ??
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{./propagation}|
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #2 in function |\textcolor{termyellow}{std::conv::fromDigits}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.18/std/conv.yr}|:1282
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #3 in function |\textcolor{termyellow}{std::conv::to}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.18/std/conv.yr}|:1176
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #4 in function |\textcolor{termyellow}{std::conv::to}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.18/std/conv.yr}|:1156
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #5 in function |\textcolor{termyellow}{propagation::half (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/propagation.yr}|:7
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #6 in function |\textcolor{termyellow}{propagation::halves (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/propagation.yr}|:15
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #7 in function |\textcolor{termyellow}{propagation::main (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/propagation.yr}|:24
+|\lstglyph{╰}|
+\end{lstlisting}
+
+The trace starts with the most recent call, and each entry gives a function and
+the line where it was when the exception was thrown. The first four are inside
+the runtime and the standard library. From \#5 on, they are the lines of the
+program, the calls of Figure~\ref{fig:exceptions:unwinding} from the bottom
+up: \token{half} was on line~7, the call of \token{to}; \token{halves} on
+line~15, the call \token{half(b)}; \token{main} on line~24, the second call of
+\token{halves}. The first line of the trace that belongs to the program is
+usually the one to read first.
 
 \subsection{Exceptions already met}
 
@@ -37,31 +128,7 @@ its condition is false. That is why the programs of
 Chapter~\ref{chap:types} that used it declared \token{throws AssertError} on
 their \token{main}: the exception could leave \token{main}, and \token{main}
 said so. An exception that leaves \token{main} stops the program, as a panic
-does, and reports where it was thrown.
-
-\begin{lstlisting}[style=coloredverbatim]
-use std::{io, conv};
-
-fn main()
-  throws CastFailure
-{
-  println("start");
-  println("12".to!i32());
-  println("twelve".to!i32());
-  println("end");
-}
-\end{lstlisting}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-start
-12
-Panic in file "std/conv.yr", at line 1171, in function
-"std::conv::fromDigits!{i32, 10, [c8], c8, i32}::fromDigits" !!!
-\end{lstlisting}
-
-The place reported is where the exception was thrown, deep in the standard
-library, not the line of \token{main} that let it pass, and the program never
-prints ``end''.
+does, and the message even calls it one.
 
 A panic, such as the index out of bounds of
 Section~\ref{sec:collections:arrays}, is not an exception: no function can catch
