@@ -38,6 +38,10 @@ error-codes: build
 	cd .build ; latexmk -lualatex -interaction=nonstopmode error_codes
 	cp .build/error_codes.pdf .
 
+# The PDF copies of icons/*.svg that the book includes.
+icons:
+	for f in icons/*.svg; do inkscape "$$f" --export-type=pdf --export-filename="$${f%.svg}.pdf"; done
+
 # The programs of examples/, zipped to be downloaded alongside the book.
 examples:
 	rm -f examples.zip
@@ -62,4 +66,4 @@ deploy-html: html
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples gen-error-codes html deploy-html
+.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html deploy-html

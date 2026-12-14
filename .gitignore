@@ -10,6 +10,7 @@ htmlcov
 .venv
 
 *.pdf
+!/icons/*.pdf
 *.gv
 *.dot
 /*.html
