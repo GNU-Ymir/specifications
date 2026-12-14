@@ -1096,7 +1096,9 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
     \thispagestyle{empty}
     \sffamily
     \raggedright
-    \vspace*{0.18\textheight}
+    \vspace*{0.1\textheight}
+    \includegraphics[height=3cm]{icons/ymir.pdf}\par
+    \vspace{2.4em}
 
     {\color{black!30}\rule{\linewidth}{1.2pt}}
 
@@ -1114,6 +1116,9 @@ at (0.85, 0.4) {\fontsize{1pt}{1pt}\selectfont \{\}};
 
   \end{titlepage}}
 \makeatother
+
+% The icon of a tool of the Ymir family, icons/#1.pdf.
+\newcommand{\toolicon}[1]{\includegraphics[height=1.5cm]{icons/#1.pdf}}
 
 \newcommand{\forceevenpage}{%
   \ifodd\value{page}\hbox{}\newpage\fi

@@ -95,6 +95,7 @@ PANDOC_MACROS = r"""
 \newcommand{\forceevenpage}{}
 \newcommand{\ymirthumbtabs}{}
 \newcommand{\ymirtitlepage}{}
+\newcommand{\toolicon}[1]{\includegraphics[height=4em]{icons/#1.svg}}
 \newcommand{\dominitoc}{}
 \newcommand{\dominilof}{}
 \newcommand{\dominilot}{}
@@ -941,6 +942,8 @@ def main():
     for asset in ("book.css", "book.js"):
         shutil.copy(HERE / asset, out / asset)
     shutil.copy(FAVICON, out / "favicon.svg")
+    shutil.copytree(ROOT / "icons", out / "icons", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("*.pdf"))
     shutil.copytree(work / "figures", out / "figures", dirs_exist_ok=True)
     fix_links(out)
     search_index(out)

@@ -410,6 +410,7 @@ table {
   width: fit-content;
 }
 th, td { padding: 0.35rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody:has(img) td { border-bottom: 0; padding-block: 0.15rem; }
 thead th { border-bottom: 2px solid var(--fg); font-family: var(--sans); text-align: left; }
 caption { caption-side: top; text-align: center; margin-bottom: 0.5rem; }
 
