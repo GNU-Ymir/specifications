@@ -23,6 +23,5 @@ fn main() {
   match divide(7, 0)? {
     Ok(q) => println(q);
     Err(e: &DivisionByZero) => println(e.dividend, " cannot be divided by zero");
-    _ => {}
   }
 }
