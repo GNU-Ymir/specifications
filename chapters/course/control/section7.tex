@@ -55,8 +55,14 @@ numbers:
 
 Since \token{\_} fits anything, an arm written after it could never run. The
 compiler rejects such an arm with \errmsg{E4259}{matcher expression is never
-  evaluated}. The
-catch-all arm always comes last.
+  evaluated}. The catch-all arm always comes last.
+
+Unlike the \token{else} of an \token{if}, it cannot be left out. A
+\token{match} must have an arm for every value it can be given: without line~12,
+a day of 9 would fit none, and the compiler refuses the \token{match} with
+\errmsg{E4406}{the pattern matching over i32 is not complete}. When the other
+values need nothing, the last arm says so with an empty block,
+\token{\_ => \{\}}.
 
 \subsection{Choosing a value}
 
@@ -83,11 +89,9 @@ fn main() {
 }
 \end{lstlisting}
 
-The rule is the one of Section~\ref{sec:control:if}: every possible run must
-leave \token{name} with a value. Without the last arm, a day of 9 would match
-nothing, so a \token{match} used as a value must end with an arm that catches
-everything. Leaving it out is an error: \errmsg{E4123}{the pattern matching has no
-  default case, so each branch must produce a void value not a mut [c8]}.
+As with the \token{if} of Section~\ref{sec:control:if}, every possible run
+must leave \token{name} with a value. The rule of the last arm sees to it:
+whatever the day, one arm gives its name.
 
 \subsection{Naming the value: bindings and guards}
 

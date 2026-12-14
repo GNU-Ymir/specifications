@@ -22,6 +22,7 @@ fn say(t: &Time) {
     Time(h, 0) => println(h, " o'clock");
     Time(h, 30) => println("half past ", h);
     Time(h, m) => println(m, " minutes past ", h);
+    _ => {}
   }
 }
 

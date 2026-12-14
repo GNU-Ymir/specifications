@@ -75,8 +75,9 @@ exactly one element.
 The matched value is evaluated once. The arms are then tried in order. An arm is
 selected when its pattern fits the value and its guard, if any, holds; the guard
 is evaluated only when the pattern fits, with the variables of the pattern in
-scope. The body of the selected arm is evaluated, and no further arm is tried. If
-no arm is selected, nothing is evaluated.
+scope. The body of the selected arm is evaluated, and no further arm is tried. Since
+a \token{match} is complete (Section~\ref{sec:flow:match_value}), an arm is
+always selected.
 
 \subsection{Patterns}
 
@@ -201,27 +202,41 @@ A pattern that can never fit, such as an array pattern of a length that the
 matched array does not have, is an error in all four (E4006).
 
 \subsection{Value and type}
+\label{sec:flow:match_value}
 
-A \token{match} is \textit{complete} when an arm is selected for every value:
-either an arm fits every value -- \token{\_}, or a binding whose type, if
-written, is the type of the value -- and has no guard, or a guard known at
-compile time to hold; or the arms cover every member of an enumeration.
+A \token{match} is \textit{complete} when an arm is selected for every value.
+Every \token{match} must be complete, whatever its bodies produce (E4406). It
+is complete when one of the following holds:
+
+\begin{itemize}
+\item an arm fits every value -- \token{\_}, or a binding whose type, if
+  written, is the type of the value -- and has no guard, or a guard known at
+  compile time to hold;
+\item the value is an enumeration, and the arms cover every member;
+\item the value is a union, and the arms cover every member;
+\item the value is an option, and the arms cover the option holding a value,
+  with \token{Ok} and a pattern that fits every value, and the empty option,
+  with \token{Err()}.
+\end{itemize}
+
+An arm with a guard, or whose pattern tests the fields of the member it names,
+does not cover that member. Any other value -- a scalar, a \token{bool}
+included, a tuple, a slice, an object -- is covered only by an arm that fits
+every value: arms \token{true} and \token{false} do not make a \token{match}
+complete, nor do arms naming the subclasses of a class, whose hierarchy is open.
 An arm that follows the point at which the match is complete can never be
 selected, and is an error (E4259).
 
-A complete match has a value, whose type is determined as for a conditional
+A \token{match} has a value, whose type is determined as for a conditional
 (Section~\ref{sec:flow:cond_value_type}), with the bodies in the role of the
 branches: breaking bodies are ignored, the type is that of the first remaining
-body, and the others are implicitly cast to it. An incomplete match has no value,
-and every body must be of type \token{void} (E4123). A \token{match} on a
-\token{bool} whose arms are \token{true} and \token{false} is incomplete by this
-rule, and needs \token{\_} to have a value.
+body, and the others are implicitly cast to it.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn name(day: i32)-> [c8] {
-  match day {
-    6 | 7 => @\hb{"weekend"}@ // error, the match has no default case
-    1 ... 5 => @\hb{"weekday"}@
+  @\hb{match}@ day { // error, the match is not complete
+    6 | 7 => "weekend"
+    1 ... 5 => "weekday"
   }
 }
 \end{lstlisting}
@@ -235,7 +250,7 @@ fn name(day: i32)-> [c8] {
       \ymirth{Code} & \ymirth{Raised when} \\[0pt]
       \midrule
       E4259 & an arm follows the point at which the match is complete\\[0pt]
-      E4123 & an incomplete match has a body that produces a value\\[0pt]
+      E4406 & a match is not complete\\[0pt]
       E4095 & two bodies have incompatible types\\[0pt]
       E4199 & a binding shadows an existing variable\\[0pt]
       E4006 & an array pattern has a length the matched array never has\\[0pt]

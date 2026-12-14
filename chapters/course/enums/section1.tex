@@ -49,9 +49,9 @@ misspelled or not.
 
 A \token{match} tests the members by name, on lines 11 and 12. The compiler
 knows every member of \token{Suit}, and checks that the branches cover them
-all: without line~12, \token{color} is refused with \errmsg{E4318}{the pattern
-  matching over Suit has no default case, so it must cover each of its
-  members}, and a note names the members that are never matched. A branch
+all: without line~12, \token{color} is refused with \errmsg{E4406}{the pattern
+  matching over Suit is not complete}, and a note names each member that is
+never matched. A branch
 \token{\_ => "black"} would cover the two black suits as well, but it gives up
 that check: a suit added later would be black without anyone deciding it.
 Section~\ref{sec:enums:states} shows what the check is worth when the

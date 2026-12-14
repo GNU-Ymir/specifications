@@ -299,6 +299,7 @@ let a: (&A)? = (copy B())?; // implicit casting is allowed
 match a {
   Ok(_: &B) => println("a contains a B"); // Polymorphic test
   Ok(_: &A) => println("a contains an A"); // Direct test
+  Err() => println("a is empty");
 }
 
 // only works if a contains an instance of '&B'

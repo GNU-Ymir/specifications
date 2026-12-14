@@ -75,9 +75,9 @@ is refused with \errmsg{E4314}{union \&(Expr) does not list the member Num}.
 The union is \textit{sealed}: its list of members is closed, and the compiler
 checks that each \token{match} handles every member
 (Section~\ref{sec:unions:unions}). No default arm is needed, and none may be
-forgotten: without line~38, \token{eval} is refused with \errmsg{E4318}{the pattern matching over
-  \&(Expr) has no default case, so it must cover each of its members}, and the
-note \textit{the member Mul is never matched}.
+forgotten: without line~38, \token{eval} is refused with \errmsg{E4406}{the pattern
+  matching over \&(Expr) is not complete}, and the note \textit{the member
+  \dots Mul is never matched}.
 
 \subsection{What each makes easy}
 
@@ -94,7 +94,7 @@ The two programs print the same thing, and differ in what the next change costs.
 \item \textit{A new kind of node}, a subtraction. With the hierarchy, it is one
   new class, \token{Sub over Expr}, and nothing else changes. With the union, it
   is a new member, and a new arm in every function that matches the union; the
-  compiler finds them all, with E4318, but each must be edited.
+  compiler finds them all, with E4406, but each must be edited.
 \item \textit{A new operation}, counting the numbers of an expression. With the
   union, it is one new function, and nothing else changes. With the hierarchy,
   it is a new method in \token{Expr}, and its override in every class; the

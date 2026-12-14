@@ -56,11 +56,11 @@ the number 12, a number
 A \token{match} tells the members apart: the pattern \token{n: Number} of
 line~37 matches a number, and names it, with the type \token{Number}, so that its
 field \token{value} can be read. A \token{match} on a union must name every
-member, or have a \token{\_} arm, whether it gives a value or not: the one of
-\token{show}, without line~39, is refused with
-\errmsg{E4318}{the pattern matching over Token has no default case, so it must
-cover each of its members}, the error that a \token{match} on an enumeration
-gets (Section~\ref{sec:enums:enums}). When a member is added to the union
+member, or have a \token{\_} arm: the one of \token{show}, without line~39, is
+refused with \errmsg{E4406}{the pattern matching over Token is not complete},
+the error that a \token{match} on an enumeration gets
+(Section~\ref{sec:enums:enums}), and the note \textit{the member \dots Name is
+  never matched}. When a member is added to the union
 later, the compiler then points at every \token{match} that must handle it.
 
 \subsection{Methods the members share}

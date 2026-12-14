@@ -2,10 +2,10 @@ use std::io;
 
 fn describe(values: [i32]) {
   match values {
-    [] => println("no value");
     [0, _...] => println("starts with 0");
     [a, b] => println("two values, ", a, " and ", b);
     [first, rest...] => println(first, ", then ", rest);
+    _ => println("no value");
   }
 }
 

@@ -50,8 +50,8 @@ The last arm of \token{step}, line~15, is not a choice. The compiler checks that
 a \token{match} covers every member of \textit{one} enumeration, but not every
 pair of two: a \token{match} on \token{(state, event)} without a \token{\_} arm
 is refused, even when it lists the four pairs, with
-\errmsg{E4123}{the pattern matching has no default case, so each branch must
-  produce a void value not a State}.
+\errmsg{E4406}{the pattern matching over (mut State, mut Event) is not
+  complete}.
 
 That arm has a cost. A turnstile can also be broken, and a third member,
 \token{Broken}, is added to \token{State}. \token{step} still compiles, without
@@ -92,8 +92,8 @@ fn main() {
 }
 \end{lstlisting}
 
-\token{light} is refused with \errmsg{E4318}{the pattern matching over State has
-  no default case, so it must cover each of its members}, and the note
+\token{light} is refused with \errmsg{E4406}{the pattern matching over State is
+  not complete}, and the note
 \textit{the field \dots State::Broken is never matched}. \token{step}, on line
 12, is accepted.
 

@@ -90,25 +90,27 @@ constructor brings 23:60 back to 0:00. The extractor, line~13, presents the time
 as hours and minutes: \token{Time(12, 0)}, on line~21, reads as the time it
 matches, and nothing outside the class knows how the time is stored. The class
 can change its field later, to seconds say, without changing a single
-\token{match}.
+\token{match}. Every time has hours and minutes, so the arm of line~24 takes
+all the rest, and the \token{\_} of line~25 never runs. The compiler cannot
+know it, and asks for that arm.
 
 \subsection{What an extractor cannot do}
 
 The compiler does not know what \token{opMatch} returns. It cannot tell that
 every number is \token{Even} or \token{Odd}, and a \token{match} over
-extractors used as a value needs a last arm that fits everything.
+extractors needs a last arm that fits everything.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=|]
 fn step(n: i32)-> i32 {
-  match n {
-    Even(half) => |\hb{half}|, // error
+  |\hb{match}| n { // error
+    Even(half) => half,
     Odd(_) => 3 * n + 1,
   }
 }
 \end{lstlisting}
 
-It says \errmsg{E4123}{the pattern matching has no default case, so each branch
-  must produce a void value not a i32}. \token{Odd(\_)} becomes \token{\_}.
+It says \errmsg{E4406}{the pattern matching over i32 is not complete}.
+\token{Odd(\_)} becomes \token{\_}.
 
 The variables of an extractor are copies of what \token{opMatch} returned,
 which is a value of its own, not a part of the value matched. A variable

@@ -2,12 +2,11 @@
 \section{Handling every case}
 \label{sec:patterns:complete}
 
-A \token{match} whose arms are statements can leave values out: a value that
-fits no arm runs nothing, as an \token{if} without \token{else} does. A
-\token{match} used as a value cannot, since it must produce one whatever the
-value matched. Section~\ref{sec:control:match} solved this with a last arm
-\token{\_}. The compiler accepts other ways for a \token{match} to be
-\textit{complete}, and refuses one that looks complete but is not.
+A \token{match} must handle every value it can be given, whether its arms
+produce a value or run statements: unlike an \token{if} without \token{else},
+it cannot leave a value out. Section~\ref{sec:control:match} met the rule with
+a last arm \token{\_}. The compiler accepts other ways for a \token{match} to
+be \textit{complete}, and refuses one that looks complete but is not.
 
 \subsection{What makes a match complete}
 
@@ -26,8 +25,8 @@ A \token{match} is complete as soon as one of the following holds.
 The last two are worth more than they seem. A \token{match} that names every
 member of an enumeration needs no \token{\_}, and is better without one: when a
 member is added, the compiler points at every \token{match} that forgot it, with
-\errmsg{E4318}{the pattern matching over Light has no default case, so it must
-  cover each of its members}. A \token{\_} would have handled the new member
+\errmsg{E4406}{the pattern matching over Light is not complete}, and a note
+names the member left out. A \token{\_} would have handled the new member
 silently, perhaps wrongly.
 
 \lstinputlisting[style=coloredverbatim, caption={A match over every member, \textit{examples/patterns/lights.yr}}, label=lst:patterns:lights]{examples/patterns/lights.yr}
@@ -44,17 +43,17 @@ compiler cannot see it.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn sign(n: i32)-> [c8] {
-  match n {
+  @\hb{match}@ n { // error
     0 => "zero",
-    x if x > 0 => @\hb{"positive"}@, // error
+    x if x > 0 => "positive",
     x if x < 0 => "negative",
   }
 }
 \end{lstlisting}
 
-It is refused with \errmsg{E4123}{the pattern matching has no default case, so
-  each branch must produce a void value not a mut [c8]}. The last arm needs no
-guard: by the time it is tried, \token{x < 0} is all that is left, and
+It is refused with \errmsg{E4406}{the pattern matching over i32 is not
+  complete}. The last arm needs no guard: by the time it is tried,
+\token{x < 0} is all that is left, and
 \token{\_ => "negative"} says so. The same holds for a \token{bool}, whose two
 arms \token{true} and \token{false} are values, and do not make the
 \token{match} complete either: an \token{if} is the better choice for a

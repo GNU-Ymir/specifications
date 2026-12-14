@@ -155,9 +155,10 @@ holding its second coordinate.
 \subsection{Slice patterns}
 
 A slice pattern is written between square brackets, one pattern per element.
-It fits a slice that has exactly as many elements, each fitting its pattern. The
-last pattern may be followed by \token{...}: it then fits all the remaining
-elements, however many, collected into a slice.
+It fits a slice that has exactly as many elements, each fitting its pattern, so
+that \token{[]} fits only the empty slice. The last pattern may be followed by
+\token{...}: it then fits all the remaining elements, however many, collected
+into a slice.
 
 \lstinputlisting[style=coloredverbatim, caption={Slice patterns, \textit{examples/collections/sequence.yr}}, label=lst:collections:sequence]{examples/collections/sequence.yr}
 \vspace{-10pt}%
@@ -170,14 +171,20 @@ two values, 4 and 5
 \end{lstlisting}
 
 \begin{itemize}
-\item \token{[]}, on line~5, fits only the empty slice.
-\item \token{[0, \_...]}, on line~6, fits a slice whose first element is 0,
+\item \token{[0, \_...]}, on line~5, fits a slice whose first element is 0,
   followed by any number of elements, which the wildcard ignores.
-\item \token{[a, b]}, on line~7, fits a slice of exactly two elements, and names
+\item \token{[a, b]}, on line~6, fits a slice of exactly two elements, and names
   them.
-\item \token{[first, rest...]}, on line~8, fits a slice of at least one
+\item \token{[first, rest...]}, on line~7, fits a slice of at least one
   element. \token{first} holds the first, and \token{rest} the slice of the
   others, which may be empty, as for \token{[9]}.
+\item \token{\_}, on line~8, fits what is left, which can only be the empty
+  slice.
 \end{itemize}
+
+A \token{match} must handle every value, and the compiler does not count the
+lengths that slice patterns cover: an arm \token{[]} in place of the last one
+would be refused with \errmsg{E4406}{the pattern matching over [i32] is not
+  complete}. A \token{match} on a slice ends with an arm that fits every slice.
 
 Section~\ref{sec:flow:pattern_matching} lists every pattern of the language.
