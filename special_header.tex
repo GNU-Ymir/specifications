@@ -494,6 +494,24 @@ size=fbox
 \makeatletter
 \newcommand{\lstbox}[1]{\makebox[\lst@width][c]{#1}}
 \makeatother
+
+%% A box-drawing character of a terminal transcript, in a font that has them
+%% all, rounded corners included, scaled to fill one cell of the listing as a
+%% terminal does (measured on the full-height glyph); and the terminal colours.
+\newfontfamily\boxdrawfont{DejaVu Sans Mono}
+\newsavebox\lstglyphbox
+\newsavebox\lstglyphcell
+\makeatletter
+\newcommand{\lstglyph}[1]{%
+  \sbox\lstglyphbox{\boxdrawfont #1}\sbox\lstglyphcell{\boxdrawfont │}%
+  \edef\lstglyph@x{\fpeval{\the\lst@width / \the\wd\lstglyphcell}}%
+  \edef\lstglyph@y{\fpeval{(\the\ht\strutbox + \the\dp\strutbox)
+    / (\the\ht\lstglyphcell + \the\dp\lstglyphcell)}}%
+  \raisebox{-\dp\strutbox}[0pt][0pt]{\scalebox{\lstglyph@x}[\lstglyph@y]{%
+    \raisebox{\dp\lstglyphcell}{\usebox\lstglyphbox}}}}
+\makeatother
+\colorlet{termgreen}{black!30!applegreen}
+\colorlet{termyellow}{orange!80!black}
 \newcommand{\errorcode}[2]{%
   \clearpage
   \phantomsection
