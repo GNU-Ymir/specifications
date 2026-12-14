@@ -100,7 +100,8 @@ it apart.
 \item \token{NotFound(path)}, line~17, is an extractor, declared on lines 3 to
   10. Its \token{opMatch} receives the exception, and returns the name of the
   file only when the code is \token{NOT\_FOUND}. The arm then reads that name
-  as \token{path}, as \token{Email(user, ...)} read the parts of an address.
+  as \token{path}, as the extractor \token{Email} of
+  Section~\ref{sec:patterns:extractors} read the parts of an address.
 \item \token{e: \&FsError if ...}, line~21, matches an \token{FsError}, and
   only then tests its guard: the file exists, but the program may not read it.
   \texttt{/etc/shadow}, which holds the passwords of the system, is readable by
