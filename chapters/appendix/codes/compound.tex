@@ -9,6 +9,8 @@ The book's chapter \textit{Native compound types} specifies the rules behind the
 
 \begin{longtable}{@{}l p{0.78\linewidth} r@{}}
 \toprule Code & Message & Page\\ \midrule \endhead
+\hyperref[sec:codes:e2028]{E2028} & \errhole{} is a keyword, not an identifier & \pageref{sec:codes:e2028}\\
+\hyperref[sec:codes:e2029]{E2029} & \errhole{} builds an option from the value it holds, but none is given & \pageref{sec:codes:e2029}\\
 \hyperref[sec:codes:e4036]{E4036} & using a deep copy instead of a one level copy is prohibited when constructing a map \errhole{} & \pageref{sec:codes:e4036}\\
 \hyperref[sec:codes:e4037]{E4037} & creating an instance of map \errhole{} on the stack is prohibited & \pageref{sec:codes:e4037}\\
 \hyperref[sec:codes:e4121]{E4121} & the type \errhole{} cannot be used as a key, it is not comparable & \pageref{sec:codes:e4121}\\
@@ -26,6 +28,82 @@ The book's chapter \textit{Native compound types} specifies the rules behind the
 \hyperref[sec:codes:e4324]{E4324} & a part of \errhole{} elements cannot be affected from \errhole{} elements & \pageref{sec:codes:e4324}\\
 \bottomrule
 \end{longtable}
+
+\errorcode{E2028}{\errhole{} is a keyword, not an identifier}
+\label{sec:codes:e2028}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}KEYWORD\_\allowbreak{}IDENTIFIER} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+\tokennolst{Ok} and \tokennolst{Err} are keywords: \tokennolst{Ok (x)} builds the option holding the value \tokennolst{x}, \tokennolst{Err (e)} the option holding the error \tokennolst{e}, and the patterns of the same names take an option apart. They name nothing else -- no variable, parameter, function or type -- so that \tokennolst{Ok (x)} always reads as an option, never as a call.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test174.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// Ok and Err are keywords, building and matching options, they name nothing else
+
+fn report (Err: [c8])-> [c8] {
+    Err
+}
+
+fn main () {
+    let _ = report ("failed");
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2028] : Err is a keyword, not an identifier
+ --> test_resources/diagnostics/test174.yr:(3,12)
+ 3  ~\lstbox{\textSFxi{}}~ fn report (Err: [c8])-> [c8] {
+    ~\lstbox{\textSFv{}}~            ^^^
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Rename the declaration, \tokennolst{Error} or \tokennolst{Failure} for an exception class. A declaration of another package keeping the name is still reachable by quoting it: \tokennolst{`Err`}.
+
+\errorcode{E2029}{\errhole{} builds an option from the value it holds, but none is given}
+\label{sec:codes:e2029}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}OPTION\_\allowbreak{}CTOR\_\allowbreak{}EMPTY} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+\tokennolst{Ok (x)} builds the option holding the value \tokennolst{x}, and \tokennolst{Err (e)} the option holding the error \tokennolst{e}, of type \tokennolst{(none throws E)?}, that converts into any option whose errors cover \tokennolst{E}. Both take exactly one value: an option holding neither a value nor an error is the empty option, written \tokennolst{none}.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}diagnostics/\allowbreak{}test175.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// Err holds an error, the empty option is written none
+
+fn get ()-> i32? {
+    Err ()
+}
+
+fn main () {
+    let _ = get ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2029] : Err builds an option from the value it holds, but none is given
+ --> test_resources/diagnostics/test175.yr:(4,5)
+ 4  ~\lstbox{\textSFxi{}}~     Err ()
+    ~\lstbox{\textSFv{}}~     ^^^  -  note: the empty option is written none
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write \tokennolst{none} for the empty option, or give \tokennolst{Err} the exception it holds: \tokennolst{Err (copy Missing ())}. An option whose errors are typed never holds \tokennolst{none}, so the error is the only way to build one that holds no value.
 
 \errorcode{E4036}{using a deep copy instead of a one level copy is prohibited when constructing a map \errhole{}}
 \label{sec:codes:e4036}

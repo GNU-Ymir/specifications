@@ -21,6 +21,8 @@
 \hyperref[sec:codes:e2016]{E2016} & the value of the previous arm was read as the operand of the operator \errhole{} & \pageref{sec:codes:e2016}\\
 \hyperref[sec:codes:e2017]{E2017} & a comma only ends an arm whose value is a simple expression, neither a block nor a statement & \pageref{sec:codes:e2017}\\
 \hyperref[sec:codes:e2018]{E2018} & the filter of a for loop cannot have an else branch & \pageref{sec:codes:e2018}\\
+\hyperref[sec:codes:e2026]{E2026} & a postfix \errhole{} follows a ., not a :. & \pageref{sec:codes:e2026}\\
+\hyperref[sec:codes:e2027]{E2027} & a postfix \errhole{} is a keyword, not a member, it cannot be called & \pageref{sec:codes:e2027}\\
 \bottomrule
 \end{longtable}
 
@@ -546,3 +548,83 @@ for i in 0 .. 4 {
     }
 }
 \end{lstlisting}
+
+\errorcode{E2026}{a postfix \errhole{} follows a ., not a :.}
+\label{sec:codes:e2026}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}POSTFIX\_\allowbreak{}KEYWORD\_\allowbreak{}DOT\_\allowbreak{}AND} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The keywords \tokennolst{await}, \tokennolst{try}, \tokennolst{copy} and \tokennolst{dcopy} can be written after their operand, so that a chain reads left to right: \tokennolst{fetch (x).await} is \tokennolst{await fetch (x)}. The postfix form is not a member access, it is written after a \tokennolst{.} only: a \tokennolst{:.} calls a method that mutates its left operand, and a keyword is no method.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}postfix/\allowbreak{}test6.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A postfix keyword follows a '.', never a ':.'
+
+async fetch (x: i32)-> i32 {
+    x
+}
+
+async outer (x: i32)-> i32 {
+    fetch (x):.await
+}
+
+fn main () {
+    let _ = outer (1).run ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2026] : a postfix await follows a ., not a :.
+ --> test_resources/postfix/test6.yr:(8,14)
+ 8  ~\lstbox{\textSFxi{}}~     fetch (x):.await
+    ~\lstbox{\textSFv{}}~              ^^-----
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Write the keyword after a \tokennolst{.}: \tokennolst{fetch (x).await}.
+
+\errorcode{E2027}{a postfix \errhole{} is a keyword, not a member, it cannot be called}
+\label{sec:codes:e2027}
+
+Raised during \textbf{parsing}, from \texttt{SyntaxErrorMessage::\allowbreak{}POSTFIX\_\allowbreak{}KEYWORD\_\allowbreak{}CALL} (\textit{src/\allowbreak{}ymirc/\allowbreak{}syntax/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+The keywords \tokennolst{await}, \tokennolst{try}, \tokennolst{copy} and \tokennolst{dcopy} can be written after their operand, so that a chain reads left to right: \tokennolst{a.copy} is \tokennolst{copy a}. Written that way they still are keywords, not methods: they take no arguments and no template arguments, so a \tokennolst{(} or a \tokennolst{!} directly after them is refused rather than read as a call of the value they produce.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}postfix/\allowbreak{}test7.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+// A postfix keyword is not a member, it cannot be called
+
+fn dup (a: [i32])-> mut [i32] {
+    a.copy ()
+}
+
+fn main () {
+    let _ = dup (copy [1, 2]);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E2027] : a postfix copy is a keyword, not a member, it cannot be called
+ --> test_resources/postfix/test7.yr:(4,7)
+ 4  ~\lstbox{\textSFxi{}}~     a.copy ()
+    ~\lstbox{\textSFv{}}~       ^^^^ -
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Drop the parentheses: \tokennolst{a.copy}. To call the value the keyword produces, put the chain between parentheses first: \tokennolst{(f.await) ()}.

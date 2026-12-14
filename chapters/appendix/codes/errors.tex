@@ -24,6 +24,7 @@ The book's chapter \textit{Error handling} specifies the rules behind these code
 \hyperref[sec:codes:e4209]{E4209} & throw statement is not within a function & \pageref{sec:codes:e4209}\\
 \hyperref[sec:codes:e4210]{E4210} & cannot throw exception inside a scope guard & \pageref{sec:codes:e4210}\\
 \hyperref[sec:codes:e4211]{E4211} & rethrowing an exception of type \errhole{} inside a scope guard is forbidden & \pageref{sec:codes:e4211}\\
+\hyperref[sec:codes:e4411]{E4411} & the exception \errhole{} is already covered by the throws list & \pageref{sec:codes:e4411}\\
 \bottomrule
 \end{longtable}
 
@@ -614,3 +615,41 @@ Error[E4211] : rethrowing an exception of type core::exception::assertion::Asser
 \subsubsection*{How to fix it}
 
 Handle the exception inside the guard rather than rethrowing it.
+
+\errorcode{E4411}{the exception \errhole{} is already covered by the throws list}
+\label{sec:codes:e4411}
+
+Raised during \textbf{validation}, from \texttt{ValidateErrorMessage::\allowbreak{}THROWS\_\allowbreak{}ALREADY\_\allowbreak{}HELD} (\textit{src/\allowbreak{}ymirc/\allowbreak{}semantic/\allowbreak{}validator/\allowbreak{}errors.yr}).
+
+\subsubsection*{What it means}
+
+A \tokennolst{throws} list is written in its canonical form: each class once, and none descending from another class of the list. A class listed twice, or whose ancestor is also listed, adds nothing, and the note points to the entry that already covers it. The rule holds wherever a list is declared: functions, methods, constructors, mocks, and the errors of an option type.
+
+Siblings are not merged: \tokennolst{throws B, C} is accepted, whatever their common ancestor.
+
+\subsubsection*{Example}
+
+\textit{test\_\allowbreak{}resources/\allowbreak{}throws\_\allowbreak{}canonical/\allowbreak{}test2.yr}:
+
+%% check: skip
+\begin{lstlisting}[style=coloredverbatimError]
+fn foo ()-> void
+    throws B, A
+{
+    throw copy A ();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=bashVerb, breaklines=true, escapechar=~]
+Error[E4411] : the exception test2::B is already covered by the throws list
+ --> test_resources/throws_canonical/test2.yr:(12,12)
+12  ~\lstbox{\textSFxi{}}~     throws B, A
+    ~\lstbox{\textSFv{}}~            ^  -  note: covered by test2::A
+    ~\lstbox{\textSFxi{}}~
+    = when validating test2::foo -- (test_resources/throws_canonical/test2.yr:(11,4))
+    ~\lstbox{\textSFii{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~~\lstbox{\textSFx{}}~
+\end{lstlisting}
+
+\subsubsection*{How to fix it}
+
+Remove the redundant class from the list.

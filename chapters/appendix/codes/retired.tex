@@ -40,6 +40,7 @@ E4071 & \texttt{ValidateErrorMessage::\allowbreak{}FORWARD\_\allowbreak{}REFEREN
 E4086 & \texttt{ValidateErrorMessage::\allowbreak{}IMPLICIT\_\allowbreak{}CONST\_\allowbreak{}REFERENCE} & ref of type \errhole{} must be const, but is mutable\\
 E4098 & \texttt{ValidateErrorMessage::\allowbreak{}INCOMPLETE\_\allowbreak{}TYPE\_\allowbreak{}CLASS} & the type \errhole{} is not complete due to previous errors\\
 E4120 & \texttt{ValidateErrorMessage::\allowbreak{}MAP\_\allowbreak{}KEY\_\allowbreak{}MUTABLE} & the type \errhole{} that is used as a map key must always be immutable\\
+E4123 & \texttt{ValidateErrorMessage::\allowbreak{}MATCH\_\allowbreak{}NOT\_\allowbreak{}COMPLETE} & the pattern matching has no default case, so each branch must produce a void value not a \errhole{}\\
 E4132 & \texttt{ValidateErrorMessage::\allowbreak{}MULTIPLE\_\allowbreak{}DECORATORS} & decorator \errhole{} is specified multiple times\\
 E4139 & \texttt{ValidateErrorMessage::\allowbreak{}MUTABLE\_\allowbreak{}LAMBDA\_\allowbreak{}VAR} & a lambda variable cannot be mutable\\
 E4148 & \texttt{ValidateErrorMessage::\allowbreak{}NOT\_\allowbreak{}AN\_\allowbreak{}ARRAY} & \errhole{} is not an array type\\
@@ -76,5 +77,6 @@ E4276 & \texttt{ValidateErrorMessage::\allowbreak{}VAR\_\allowbreak{}DECL\_\allo
 E4277 & \texttt{ValidateErrorMessage::\allowbreak{}VAR\_\allowbreak{}DECL\_\allowbreak{}WITH\_\allowbreak{}NOTHING} & var declaration must at least have a type or a value\\
 E4279 & \texttt{ValidateErrorMessage::\allowbreak{}VOID\_\allowbreak{}VAR} & cannot create a variable of type void\\
 E4282 & \texttt{ValidateErrorMessage::\allowbreak{}NOT\_\allowbreak{}SUPPORTED\_\allowbreak{}IN} & not supported in version ymir \errhole{}\\
+E4318 & \texttt{ValidateErrorMessage::\allowbreak{}MATCH\_\allowbreak{}SEALED\_\allowbreak{}NOT\_\allowbreak{}COMPLETE} & the pattern matching over \errhole{} has no default case, so it must cover each of its members\\
 \bottomrule
 \end{longtable}
