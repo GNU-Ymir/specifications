@@ -1,5 +1,4 @@
 authors = ["Alice Doe <alice-doe@mail.com>"]
-compiler = "gyc"
 description = "Prints the forecast of the week"
 libraries = []
 license = "proprietary"

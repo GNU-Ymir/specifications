@@ -53,10 +53,11 @@ TOML, a format of one setting per line, a name, an equal sign, and a value.
 \token{name} and \token{version} identify the project; the executable is named
 after it. \token{type} says what the project produces: an \token{executable},
 which has a \token{main} and runs, or a \token{library}, a set of modules other
-projects use, whose root is \textit{src/\_\_lib\_\_.yr}. \token{compiler} is the
-command Gyllir runs to compile. \token{libraries} lists the libraries written in
-C that the program is linked with, empty as long as it calls only Ymir code. How
-a program calls a function written in C is presented later.
+projects use, whose root is \textit{src/\_\_lib\_\_.yr}. \token{libraries}
+lists the libraries written in C that the program is linked with, empty as long
+as it calls only Ymir code. How a program calls a function written in C is
+presented later. The manifest does not name the compiler: Gyllir runs the
+\token{brokkr} installed on the machine.
 
 \subsection{Building and running}
 
