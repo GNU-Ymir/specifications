@@ -159,6 +159,7 @@ chapters/
 examples/             complete programs of the course, read by the book and zipped for release
 tools/                consistency checkers, error-code generator
 Dockerfile            release build environment (see above); VERSION is the next release number
+icons/                Ymir, Gyllir, Midgard and Brokkr icons (64 × 64 SVG), names in runes
 frames/, test/        draft of hand-drawn listing frames, not used by the book yet
 BOOK_AUDIT.md         audit of the sources: applied fixes, open decisions, roadmap
 BOOK_PLAN.md          structure of the book: the two parts, chapter order, open decisions
