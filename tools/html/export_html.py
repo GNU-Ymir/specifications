@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
+FAVICON = ROOT / "icons" / "ymir.svg"
 
 YMIR_KEYWORDS = {
     1: """assert async atomic await break catch class const continue cte def dg
@@ -919,8 +920,8 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     render_figures(figures.units, work, work / "figures", versions)
-    assets = hashlib.sha256(b"".join((HERE / a).read_bytes()
-                                     for a in ("book.css", "book.js"))).hexdigest()[:10]
+    assets = hashlib.sha256(b"".join(p.read_bytes() for p in (HERE / "book.css", HERE / "book.js",
+                                                              FAVICON))).hexdigest()[:10]
     pandoc = ["pandoc", str(work / "book.tex"), "-f", "latex", "-t", "chunkedhtml",
               "--split-level=3", "--chunk-template=%i.html", "--toc", "--toc-depth=3",
               "--mathml", "--template", str(HERE / "template.html"),
@@ -939,6 +940,7 @@ def main():
         sys.exit(r.returncode)
     for asset in ("book.css", "book.js"):
         shutil.copy(HERE / asset, out / asset)
+    shutil.copy(FAVICON, out / "favicon.svg")
     shutil.copytree(work / "figures", out / "figures", dirs_exist_ok=True)
     fix_links(out)
     search_index(out)
