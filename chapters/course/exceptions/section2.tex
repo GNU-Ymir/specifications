@@ -15,11 +15,14 @@ half of -8 is -4
 \end{lstlisting}
 
 The block of line~11 calls \token{half}. When the call returns, the block has
-its value, and the \token{catch} does nothing. When \token{half} throws, the
-rest of the block is abandoned, and the pattern \token{\_: \&CastFailure} of
-line~14 matches the exception. This arm prints a message, and goes on with the
-next string. \token{main} throws nothing: the exception stops at its
-\token{catch}, and \token{main} needs no \token{throws}.
+its value, and the \token{catch} does nothing. When \token{half} throws, this
+\token{catch} is the nearest handler of
+Section~\ref{sec:exceptions:propagation}: the program jumps from \token{to}
+straight to it, drops the call of \token{half}, and abandons the rest of the
+block. The pattern \token{\_: \&CastFailure} of line~14 matches the exception,
+and its arm prints a message, and goes on with the next string. \token{main}
+throws nothing: the exception stops at its \token{catch}, and \token{main} needs
+no \token{throws}.
 
 \subsection{The value of a guarded block}
 
@@ -47,6 +50,68 @@ fn main() {
 0
 \end{lstlisting}
 
+The \token{catch} can also follow the body of a function, which is a block too.
+It then catches every exception of the body, and the value of its arms is the
+result of the function.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, conv};
+
+fn half(text: [c8])-> i32 {
+  text.to!i32() / 2
+} catch {
+  _ => 0
+}
+
+fn main() {
+  println(half("42"), " ", half("seven"));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+21 0
+\end{lstlisting}
+
+\subsection{The arms are patterns}
+
+A \token{catch} is a \token{match} on the exception. Its arms accept every
+pattern of Chapter~\ref{chap:patterns}, the guards of
+Section~\ref{sec:control:match} and the extractors of
+Section~\ref{sec:patterns:extractors} included, so that each failure can get
+the arm it deserves. The next program reads four files, and tells why it cannot
+read three of them.
+
+\lstinputlisting[style=coloredverbatim, caption={The arms of a \token{catch} are patterns, \textit{examples/exceptions/files.yr}}, label=lst:exceptions:files]{examples/exceptions/files.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+scores.txt: 49 characters
+nothing.txt: no such file
+/etc/shadow: not allowed
+/etc: cannot be read
+\end{lstlisting}
+
+\token{readFile}, of the module \token{std::fs}, returns the text of the file
+whose name it is given as a \token{Path}. When it cannot, it throws an
+\token{FsError}, whose field \token{code} says what went wrong, and whose field
+\token{msg} holds the name of the file. The three arms of the \token{catch} take
+it apart.
+
+\begin{itemize}
+\item \token{NotFound(path)}, line~17, is an extractor, declared on lines 3 to
+  10. Its \token{opMatch} receives the exception, and returns the name of the
+  file only when the code is \token{NOT\_FOUND}. The arm then reads that name
+  as \token{path}, as \token{Email(user, ...)} read the parts of an address.
+\item \token{e: \&FsError if ...}, line~21, matches an \token{FsError}, and
+  only then tests its guard: the file exists, but the program may not read it.
+  \texttt{/etc/shadow}, which holds the passwords of the system, is readable by
+  its administrator only.
+\item \token{\_}, line~25, takes everything else, here \texttt{/etc}, which is a
+  directory, not a file.
+\end{itemize}
+
+The arms are tried in order, as in a \token{match}: the guarded arm comes
+before \token{\_}, which would otherwise take its exceptions.
+
 \subsection{Every exception must be caught}
 
 The patterns of a \token{catch} must cover every exception that the block can
@@ -54,10 +119,12 @@ throw. A block that calls a function declared
 \token{throws CastFailure, Negative}, and catches only \token{CastFailure}, is
 refused with \errmsg{E4054}{scope guard does not catch exceptions of type
   Negative}: Ymir does not let an exception slip through a \token{catch} by
-accident. A pattern \token{\_}, or a name alone such as \token{e}, catches
-everything; an arm can also throw again the exception it caught, with
-\token{throw e;}, and the function then declares it.
+accident. An extractor or a guard may not match, so neither covers its class:
+without the \token{\_} of line~25, the \token{catch} of
+Listing~\ref{lst:exceptions:files} is refused with the same E4054, for
+\token{FsError}. A pattern \token{\_}, or a name alone such as \token{e},
+catches everything.
 
-The pattern \token{e: \&CastFailure} names the exception \token{e}, with the type
-of its class, so that the arm can read it: print it, or read its fields, as the
-next section does.
+An arm can also throw again the exception it caught, with \token{throw e;}, for
+instance after printing it. The exception then goes on to the next handler, and
+the function declares it, as if the \token{catch} were not there.

@@ -399,7 +399,7 @@ Six, four of them programs in =examples/unions/solutions/=.
 | File     | Section                       | Content                                                                  |
 |----------+-------------------------------+--------------------------------------------------------------------------|
 | section1 | Exceptions                    | =throws=, unwinding to the nearest handler, stack trace (=-g=), panics     |
-| section2 | Catching an exception         | =catch=, the value of a guarded block, every exception caught            |
+| section2 | Catching an exception         | =catch= on a block or a body, arms as patterns, every exception caught   |
 | section3 | Exceptions of your own        | classes =over Exception=, =throw=, options against exceptions            |
 | section4 | From exceptions to options    | =?=, =??=, =Ok= and =Err=, =let ... else=                                |
 | section5 | Scope guards                  | =exit=, =success=, =failure=, what a guard cannot do                     |
@@ -417,7 +417,11 @@ CLOSED: [2026-12-14 Mon]
 An exception that goes up three calls (=propagation.yr=), the unwinding figure:
 a jump to the nearest handler, a panic when there is none; the stack trace of
 =brokkr -g=.
-**** TODO Catching an exception
+**** DONE Catching an exception
+CLOSED: [2026-12-14 Mon]
+The =catch= as the nearest handler, a =catch= after a function body, arms as
+patterns: an extractor on =FsError=, a guard, =_= (=files.yr=); guarded arms
+do not cover their class (E4054).
 **** TODO Exceptions of your own
 **** TODO From exceptions to options
 **** TODO Scope guards

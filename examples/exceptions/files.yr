@@ -1,0 +1,32 @@
+use std::{io, fs};
+
+mod NotFound {
+  pub fn opMatch(e: &FsError)-> [c8]? {
+    if e.code == FsErrorCode::NOT_FOUND {
+      return e.msg?;
+    }
+    none
+  }
+}
+
+fn main() {
+  for name in ["scores.txt", "nothing.txt", "/etc/shadow", "/etc"] {
+    let text = {
+      readFile(Path(name))
+    } catch {
+      NotFound(path) => {
+        println(path, ": no such file");
+        continue;
+      }
+      e: &FsError if e.code == FsErrorCode::PERMISSION_DENIED => {
+        println(name, ": not allowed");
+        continue;
+      }
+      _ => {
+        println(name, ": cannot be read");
+        continue;
+      }
+    };
+    println(name, ": ", text.len, " characters");
+  }
+}
