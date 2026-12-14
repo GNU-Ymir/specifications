@@ -220,7 +220,7 @@ them. The loop of Section~\ref{sec:collections:grids} makes a new row at each
 turn, with a \token{copy} of its own, and gives distinct rows. \token{dcopy} of
 the grid above also gives distinct rows, since it copies each of them in turn:
 \token{let dmut fixed = dcopy grid;} is a grid of three rows of its own, which
-start with the 7 of the shared row. In version \gycversion{} of the compiler,
+start with the 7 of the shared row. In version \ymirversion{} of the compiler,
 \token{dcopy} written directly around the repeated literal,
 \token{dcopy [copy [0 ; 4] ; 3]}, still gives a single shared row, and the loop
 is the way to write it.

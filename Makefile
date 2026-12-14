@@ -1,7 +1,7 @@
-# Versions of the tools the book documents, typeset through \gycversion and
-# \gyllirversion. Override on the command line, e.g. `make refs GYC_VERSION=1.3`.
-GYC_VERSION ?= 1.17.0
-GYLLIR_VERSION ?= 1.15.0
+# Versions of the tools the book documents, typeset through \ymirversion and
+# \gyllirversion. Override on the command line, e.g. `make refs YMIR_VERSION=1.3`.
+YMIR_VERSION ?= 1.18.3
+GYLLIR_VERSION ?= 1.19.0
 
 main: build
 	cd .build ; lualatex main
@@ -17,21 +17,21 @@ build:
 	mkdir -p ./.build
 	rsync -a --delete --exclude='.build' --filter='P main.*' \
 		--filter='P error_codes.*' --filter='P luatex.*' ./* .build/
-	printf '%s\n' '\newcommand{\gycversion}{$(GYC_VERSION)}' \
+	printf '%s\n' '\newcommand{\ymirversion}{$(YMIR_VERSION)}' \
 		'\newcommand{\gyllirversion}{$(GYLLIR_VERSION)}' > .build/versions.tex
 
 clean:
 	rm -rf .build .build-html site
 
 # Consistency checks over the sources; see BOOK_AUDIT.md.
-# GYC overrides the reference compiler, e.g. `make check GYC=/path/to/gyc`.
+# BROKKR overrides the reference compiler, e.g. `make check BROKKR=/path/to/brokkr`.
 check: check-refs check-listings
 
 check-refs:
 	python3 tools/check_refs.py
 
 check-listings:
-	python3 tools/check_listings.py $(if $(GYC),--compiler $(GYC),)
+	python3 tools/check_listings.py $(if $(BROKKR),--compiler $(BROKKR),)
 
 # The compiler error codes, a separate PDF: one page per code.
 error-codes: build
@@ -45,7 +45,7 @@ examples:
 
 # The book as a static website in site/, one page per section; see tools/html/.
 html:
-	python3 tools/html/export_html.py --gyc-version $(GYC_VERSION) \
+	python3 tools/html/export_html.py --ymir-version $(YMIR_VERSION) \
 		--gyllir-version $(GYLLIR_VERSION)
 
 # Publishes site/ to VPS_DIR on the server VPS (an ssh host), in place of what

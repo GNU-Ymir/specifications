@@ -3,7 +3,7 @@
 #   docker build --target export --output type=local,dest=out .   # -> out/main.pdf, out/error_codes.pdf, out/examples.zip
 #
 # Same distribution as the authors' machines (TeX Live 2025), so a build that passes locally
-# passes here. `check-listings` is not run: it needs the reference gyc, see CLAUDE.md.
+# passes here. `check-listings` is not run: it needs the reference brokkr, see CLAUDE.md.
 
 FROM ubuntu:26.04 AS base
 

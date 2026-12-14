@@ -892,14 +892,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--out", default=str(ROOT / "site"), help="output directory")
     p.add_argument("--work", default=str(ROOT / ".build-html"), help="work directory")
-    p.add_argument("--gyc-version", default="??")
+    p.add_argument("--ymir-version", default="??")
     p.add_argument("--gyllir-version", default="??")
     args = p.parse_args()
 
     out, work = Path(args.out).resolve(), Path(args.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     EMOJI.update(emoji_table())
-    versions = (f"\\newcommand{{\\gycversion}}{{{args.gyc_version}}}\n"
+    versions = (f"\\newcommand{{\\ymirversion}}{{{args.ymir_version}}}\n"
                 f"\\newcommand{{\\gyllirversion}}{{{args.gyllir_version}}}\n")
 
     figures = Figures()

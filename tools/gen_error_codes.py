@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Generate the compiler error codes appendix from the compiler's own pages.
 
-The compiler documents every diagnostic code in `docs/errors/E*.md` of the
-bootstrap repository. This script turns each live code into one page of the
-appendix, grouped by the themes of `tools/error_themes.txt`, and lists the
-retired codes in a closing table. It writes, under `chapters/appendix/codes/`,
-one file per theme, `retired.tex`, and `index.tex` that inputs them in order.
+The compiler documents every diagnostic code in `docs/errors/E*.md` of its
+frontend, `ymirc/` in the brokkr repository. This script turns each live code
+into one page of the appendix, grouped by the themes of
+`tools/error_themes.txt`, and lists the retired codes in a closing table. It
+writes, under `chapters/appendix/codes/`, one file per theme, `retired.tex`,
+and `index.tex` that inputs them in order.
 `error_codes.tex` builds them as a document apart from the book.
 
 It fails, writing nothing, when a live code has no theme, when a theme names a
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 
 BOOK_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BOOTSTRAP = Path.home() / "ymir/ymir-dev/repos/bootstrap"
+DEFAULT_BOOTSTRAP = Path.home() / "ymir/ymir-dev/repos/brokkr/ymirc"
 THEMES = BOOK_ROOT / "tools/error_themes.txt"
 OUT_DIR = BOOK_ROOT / "chapters/appendix/codes"
 TEX_DIR = "chapters/appendix/codes"

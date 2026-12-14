@@ -2,7 +2,7 @@
 """Compile-check every Ymir listing in the book against a reference compiler.
 
 Extracts each `lstlisting` written in a Ymir style, reconstructs a compilable
-translation unit around it, and compiles it with `gyc -c`; a file of `examples/`
+translation unit around it, and compiles it with `brokkr -c`; a file of `examples/`
 is a whole program, and is linked too.  Listings are a mix of
 top-level declarations and loose "inside main" statements, so the extractor
 splits them and synthesises a `main` when needed.
@@ -38,8 +38,8 @@ import tomllib
 from pathlib import Path
 
 BOOK_ROOT = Path(__file__).resolve().parent.parent
-# The installed `gyc` (1.17) is the compiler the book documents.
-DEFAULT_COMPILER = shutil.which("gyc") or "gyc"
+# The installed `brokkr` (1.18) is the compiler the book documents.
+DEFAULT_COMPILER = shutil.which("brokkr") or "brokkr"
 
 # Styles whose bodies are Ymir source.  `lyilVerb`/`myilVerb` hold YIL, the
 # compiler's intermediate language, and `bashVerb` holds shell transcripts.
@@ -151,15 +151,16 @@ def project_of(file):
     return None
 
 
-COMPILER_LINE_RE = re.compile(r'^compiler\s*=.*$', re.M)
+COMPILER_TABLE_RE = re.compile(r'^\[compiler\]\n(?:[^\[\n].*\n?|\n)*', re.M)
 
 
 def copy_project(compiler, project, dest):
-    """Copy a Gyllir project to `dest`, its manifest naming `compiler`."""
+    """Copy a Gyllir project to `dest`, its manifest building it with `compiler`."""
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(project, dest, ignore=shutil.ignore_patterns(".target", ".deps", "*.test", "gyllir.lock"))
     toml = dest / "gyllir.toml"
-    toml.write_text(COMPILER_LINE_RE.sub(f'compiler = "{compiler}"', toml.read_text()))
+    text = COMPILER_TABLE_RE.sub("", toml.read_text()).rstrip("\n")
+    toml.write_text(f'{text}\n\n[compiler]\nbin = "{compiler}"\n')
     return toml
 
 
@@ -327,14 +328,14 @@ def run(compiler, source, workdir, modname, link=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--compiler", default=os.environ.get("GYC", DEFAULT_COMPILER))
+    ap.add_argument("--compiler", default=os.environ.get("BROKKR", DEFAULT_COMPILER))
     ap.add_argument("--verbose", "-v", action="store_true", help="show compiler output for each unexpected result")
     ap.add_argument("--only", help="only check listings whose file path contains this substring")
     ap.add_argument("--dump", metavar="FILE:LINE", help="print the reconstructed unit for one listing and exit")
     args = ap.parse_args()
 
     if not Path(args.compiler).exists() and not shutil.which(args.compiler):
-        sys.exit(f"compiler not found: {args.compiler}\nset --compiler or $GYC")
+        sys.exit(f"compiler not found: {args.compiler}\nset --compiler or $BROKKR")
 
     paths = sorted((BOOK_ROOT / "chapters").rglob("*.tex"))
     if args.only:

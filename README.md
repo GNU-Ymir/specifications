@@ -10,7 +10,7 @@ language specification.
 - `lualatex` (TeX Live) with the packages loaded in `special_header.tex`
   (`fontspec`, `listingsutf8`, `tcolorbox`, `awesomebox`, `minitoc`, `tikz`, …)
 - `rsync`, used to stage the sources into the build directory
-- Optional, for the consistency checks: `python3` and `gyc` (the version `GYC_VERSION` names in the Makefile)
+- Optional, for the consistency checks: `python3` and `brokkr` (the version `YMIR_VERSION` names in the Makefile)
 
 ## Building the book
 
@@ -34,18 +34,18 @@ $ make gen-error-codes  # regenerate its sources from the compiler
 ```
 
 `tools/gen_error_codes.py` converts the compiler's own pages,
-`docs/errors/E*.md` of the bootstrap repository
-(`~/ymir/ymir-dev/repos/bootstrap`, `BOOTSTRAP=path` overrides it), into
+`ymirc/docs/errors/E*.md` of the brokkr repository
+(`~/ymir/ymir-dev/repos/brokkr/ymirc`, `BOOTSTRAP=path` overrides it), into
 `chapters/appendix/codes/`. Do not edit those files by hand. The codes are
 grouped by the themes of `tools/error_themes.txt`. The generator refuses to run
 while a live code has no theme there, or a theme lists a code that is not live.
 
-The versions of `gyc` and Gyllir that the book documents are Makefile
-variables, `GYC_VERSION` and `GYLLIR_VERSION`. They are typeset through the
-`\gycversion` and `\gyllirversion` macros. Override them on the command line:
+The versions of Ymir (the compiler `brokkr`) and Gyllir that the book documents are Makefile
+variables, `YMIR_VERSION` and `GYLLIR_VERSION`. They are typeset through the
+`\ymirversion` and `\gyllirversion` macros. Override them on the command line:
 
 ```
-$ make refs GYC_VERSION=1.3 GYLLIR_VERSION=1.1
+$ make refs YMIR_VERSION=1.3 GYLLIR_VERSION=1.1
 ```
 
 ## Website
@@ -92,15 +92,15 @@ $ make examples   # -> examples.zip
 ```
 $ make check                  # run both checkers
 $ make check-refs             # \ref with no \label, duplicate labels
-$ make check-listings         # compile every Ymir listing with gyc
-$ make check GYC=/path/to/gyc # use a specific compiler
+$ make check-listings               # compile every Ymir listing with brokkr
+$ make check BROKKR=/path/to/brokkr # use a specific compiler
 ```
 
 - `tools/check_refs.py` reports broken cross-references. References to chapters
   and sections that are planned but not written yet are listed in
   `tools/pending_labels.txt` and reported separately.
 - `tools/check_listings.py` extracts every Ymir code listing, wraps it in a
-  compilable unit and compiles it with `gyc -c`. A `\lstinputlisting` is
+  compilable unit and compiles it with `brokkr -c`. A `\lstinputlisting` is
   checked with the file it reads, and an example file that no listing shows is
   compiled as is; the programs of `examples/` are linked too. Listings that
   deliberately show an error or are not standalone can be annotated on the line
@@ -123,7 +123,7 @@ book inside the Docker image described by `Dockerfile`. That image is Ubuntu
 26.04 with TeX Live and the fonts that `special_header.tex` declares. The build
 runs `make check-refs`, `make refs`, `make error-codes` and `make examples`, and fails on a
 broken reference, a LaTeX error or a missing glyph. `check-listings` is not run, because it needs
-the reference `gyc`. To reproduce the release build locally:
+the reference `brokkr`. To reproduce the release build locally:
 
 ```
 $ docker build --target export --output type=local,dest=out .   # -> out/main.pdf, out/error_codes.pdf, out/examples.zip
@@ -195,7 +195,7 @@ counterparts; see `BOOK_PLAN.md` and `progress.org`.
 
 ## Contributing
 
-- Check each code listing against a current `gyc` before committing, and run
+- Check each code listing against a current `brokkr` before committing, and run
   `make check`.
 - `BOOK_AUDIT.md` lists the known discrepancies between the book and the
   compiler, and the chapters still to be written. Read it before changing a

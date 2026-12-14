@@ -5,10 +5,10 @@ They are distributed with each release of the book, as
 `ymir-book-examples_<version>.zip`, on the
 [release page](https://github.com/GNU-Ymir/specifications/releases).
 
-Each file is a whole program. Compile it with `gyc` and run it:
+Each file is a whole program. Compile it with `brokkr` and run it:
 
 ```
-$ gyc calendar.yr -o calendar
+$ brokkr calendar.yr -o calendar
 $ ./calendar
 ```
 

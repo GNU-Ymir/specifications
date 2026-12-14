@@ -10,7 +10,7 @@ language. See `README.md` for layout and build commands.
 - `make refs`: full three-pass build. Needed to verify references or glyphs.
 - `make check`: static checks, much faster than a build. Run after any edit.
   - `make check-refs`: `tools/check_refs.py` (add `--unused` for orphan labels)
-  - `make check-listings [GYC=path]`: `tools/check_listings.py`; add
+  - `make check-listings [BROKKR=path]`: `tools/check_listings.py`; add
     `--only SUBSTR`, `--verbose`, or `--dump chapters/spec/flow/section2.tex:LINE`
     to see the reconstructed translation unit for one listing.
 - `make error-codes`: builds the separate `error_codes.pdf` (one page per
@@ -38,16 +38,18 @@ Commit policy:
 
 ## Reference compiler
 
-`check_listings.py` defaults to the installed `gyc` (`/usr/bin/gyc`, 1.17 with
-Midgard 4.4), the compiler the book documents. `ymirc` (`~/.local/bin/ymirc`)
-runs the preview build of `~/ymir/ymir-dev/target`, which may lag behind it:
-check its `--version` before trusting it. If `gyc` reports an older version
-than `GYC_VERSION` in the Makefile, ask before substituting another compiler.
+`check_listings.py` defaults to the installed `brokkr` (`/usr/bin/brokkr`,
+1.18.3, LLVM backend), the compiler the book documents; its standard library
+ships with it (`/usr/include/ymir/1.18`). `gyc` is the former, GCC-based
+compiler: do not use it. `ymirc` (`~/.local/bin/ymirc`) runs the preview build
+of `~/ymir/ymir-dev/target`: check its `--version` before trusting it. If
+`brokkr` reports an older version than `YMIR_VERSION` in the Makefile, ask
+before substituting another compiler.
 
 The authoritative syntax references are
-`~/ymir/ymir-dev/repos/bootstrap/src/ymirc/lexing/keys.yr` (keywords and
-attributes) and `.../bootstrap/test_resources/**/*.yr` (current syntax examples).
-`~/ymir/bootstrap` is an older checkout.
+`~/ymir/ymir-dev/repos/brokkr/ymirc/src/ymirc/lexing/keys.yr` (keywords and
+attributes) and `.../brokkr/ymirc/test_resources/**/*.yr` (current syntax
+examples). `~/ymir/bootstrap` is an older checkout.
 
 ## BOOK_AUDIT.md
 
@@ -55,8 +57,8 @@ attributes) and `.../bootstrap/test_resources/**/*.yr` (current syntax examples)
 decisions, and known false positives. Read the relevant section before touching
 a failing listing.
 
-- **The compiler is the source of truth.** When the book and `gyc` disagree,
-  the book is wrong. Confirm the behaviour with `gyc` and the compiler's
+- **The compiler is the source of truth.** When the book and `brokkr` disagree,
+  the book is wrong. Confirm the behaviour with `brokkr` and the compiler's
   `test_resources` (their comments often state the intent), then fix the book.
   §2.1 records the conflicts fixed so far. Two rules shape every listing: an
   unused variable or `use` is a fatal error, so listings read what they declare
@@ -103,8 +105,8 @@ a failing listing.
   inline. Prose that cites line numbers of an example must follow the file.
 - A listing showing a parameter declared `@name` cannot use `escapechar=@`:
   use `escapechar=|`.
-- Tool versions: write `\gycversion` and `\gyllirversion`, never a literal
-  number. The Makefile sets them (`GYC_VERSION`, `GYLLIR_VERSION`).
+- Tool versions: write `\ymirversion` and `\gyllirversion`, never a literal
+  number. The Makefile sets them (`YMIR_VERSION`, `GYLLIR_VERSION`).
 - Inline code: `\token{...}` (lstinline) or `\tokennolst{...}`. Callouts:
   `\mynotebox`, `\mytipbox`, `\mycautionbox`.
 - **Non-ASCII characters in listings do not render.** The `literate` option
