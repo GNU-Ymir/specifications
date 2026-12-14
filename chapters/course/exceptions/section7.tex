@@ -1,195 +1,78 @@
 \ymirsectionbreak%
+\section{Reading a file of scores}
+\label{sec:exceptions:scores}
 
-\section*{Exercises}
-\markright{\MakeUppercase{Exercises}}%
-\exercise{1}
-What does the following program print? Work it out by hand, then check your
-answer by compiling and running it.
+A teacher keeps the scores of a class in a text file, one student per line: a
+name, a space, and a score out of 20. The file is typed by hand, and contains
+mistakes. The next program reads it, prints each score, and the average, and
+reports each line it cannot read, without stopping.
 
-\begin{lstlisting}[style=coloredverbatim]
-use std::{io, conv};
-
-fn check(text: [c8])-> i32
-  throws CastFailure
-{
-  {
-    let n = text.to!i32();
-    println("read ", n);
-    n * 10
-  } exit {
-    println("exit ", text);
-  } failure {
-    println("failure ", text);
-  }
-}
-
-fn main() {
-  let a = {
-    check("4") + check("x") + check("5")
-  } catch {
-    _ => -1
-  };
-  println(a);
-  println(check("7") ?? 0, " ", check("y") ?? 0);
-}
+\begin{lstlisting}[style=bashVerb, caption={The file, \textit{examples/exceptions/scores.txt}}]
+Alice 15
+Bob 12
+Carol twelve
+Dave 25
+Eve
+Frank 9
 \end{lstlisting}
 
-\exercise{2}
-The following program contains three errors. Find them, correct them, and
-compile the program to test your corrections. The value 100 stands for a number
-that is too large.
-
-\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
-use std::{io, conv};
-
-class TooLarge over Exception {
-  pub self() {}
-}
-
-fn parse(text: [c8])-> i32 {
-  text.to!i32()
-}
-
-fn small(text: [c8])-> i32
-  throws CastFailure, TooLarge
-{
-  let n = parse(text);
-  if n > 100 {
-    throw copy TooLarge();
-  }
-  n
-}
-
-fn main()
-  throws TooLarge
-{
-  let n = {
-    small("42")
-  } catch {
-    _: &CastFailure => 0
-  };
-  println(n);
-}
-\end{lstlisting}
-
-\exercise{3}
-The average of a slice with no element does not exist. Write a function
-\token{average(values: [i32])-> i32} that throws an exception of a class
-\token{EmptyList} of your own in that case, and a \token{main} that prints the
-average of a few slices, the empty one among them, with a message for it.
-
-\exercise{4}
-Write a function \token{divide(a: i32, b: i32)-> i32} that throws a
-\token{DivisionByZero}, which keeps the number that was to be divided, when
-\token{b} is 0. Then call it in three ways: turned into an option and printed,
-with a default value of 0, and turned into an option taken apart by a
-\token{match} that prints the number that could not be divided.
-
-\exercise{5}
-A student who appears twice in the file of Section~\ref{sec:exceptions:scores}
-is a mistake too. Change the program so that the second line of a student is
-reported as \texttt{line 3 ignored: Alice appears twice}, and not counted.
-
-\vfill%
-\pagebreak
-
-\forceevenpage{}
-
-\section*{Solutions}
-\markright{\MakeUppercase{Solutions}}%
-\exercise{1}
-
-\begin{lstlisting}[style=bashVerb]
-read 4
-exit 4
-failure x
-exit x
--1
-read 7
-exit 7
-failure y
-exit y
-70 0
-\end{lstlisting}
-
-The first block calls \token{check("4")}, which succeeds, then \token{check("x")},
-which throws: \token{check("5")} is never called, and the \token{catch} gives
--1. The guards of each call run as it ends, \token{failure} before \token{exit}.
-On the last line, \token{??} catches the exception of the second call, and
-gives the default value 0 instead.
-
-\exercise{2}
-\token{parse} lets the exception of \token{to} pass, and must declare it. The
-\token{catch} of \token{main} must handle every exception of the block, so it
-also handles \token{TooLarge}. Once it does, nothing leaves \token{main}, whose
-\token{throws TooLarge} is refused (E4208).
-
-\begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
-use std::{io, conv};
-
-class TooLarge over Exception {
-  pub self() {}
-}
-
-fn parse(text: [c8])-> i32
-  @\hcb{throws CastFailure}@
-{
-  text.to!i32()
-}
-
-fn small(text: [c8])-> i32
-  throws CastFailure, TooLarge
-{
-  let n = parse(text);
-  if n > 100 {
-    throw copy TooLarge();
-  }
-  n
-}
-
-fn main() {
-  let n = {
-    small("42")
-  } catch {
-    _: &CastFailure => 0
-    @\hcb{\_: \&TooLarge => 100}@
-  };
-  println(n);
-}
-\end{lstlisting}
-
-\exercise{3}
-The exception needs no field: its class says it all.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/exceptions/solutions/average.yr}}]{examples/exceptions/solutions/average.yr}
+\lstinputlisting[style=coloredverbatim, caption={Reading the scores, \textit{examples/exceptions/scores.yr}}, label=lst:exceptions:scores]{examples/exceptions/scores.yr}
 \vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-average: 12
-no value, no average
-\end{lstlisting}
-
-\exercise{4}
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/exceptions/solutions/divide.yr}}]{examples/exceptions/solutions/divide.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-Ok(3) Err(divide::DivisionByZero ())
-0
-7 cannot be divided by zero
-\end{lstlisting}
-
-\exercise{5}
-\token{main} keeps the names already read in a set. The check is in the guarded
-block, so that a \token{BadLine} thrown there is reported as the others, by the
-same \token{catch}.
-
-\lstinputlisting[style=coloredverbatim, firstline=64, lastline=80, caption={Solution for exercise 5, the loop of \textit{examples/exceptions/solutions/scores\_twice.yr}}]{examples/exceptions/solutions/scores_twice.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-(twice.txt closed)
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./scores
+(scores.txt closed)
 Alice: 15
 Bob: 12
-line 3 ignored: Alice appears twice
+line 3 ignored: the score is not a number
+line 4 ignored: the score is not between 0 and 20
+line 5 ignored: no space between the name and the score
 Frank: 9
 average of 3 scores: 12
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./scores nothing.txt
+cannot read nothing.txt: std::fs::fs_error::FsError (NOT_FOUND) : nothing.txt
 \end{lstlisting}
+
+\subsection{Three kinds of failure}
+
+The program meets three kinds of problem, and handles each where it can best be
+handled.
+
+\begin{itemize}
+\item \textit{The file cannot be read.} \token{File::open} and \token{readAll},
+  of the module \token{std::fs}, throw an \token{FsError}. \token{readFile} lets
+  it pass, and declares it, line~43: it does not know what the program wants
+  to do without its file. \token{main} does, and catches it on line~59: it
+  prints why, and stops with a \token{return}.
+\item \textit{A score is not a number.} The conversion of line~30 throws a
+  \token{CastFailure}. \token{parseLine} catches it at once, and throws a
+  \token{BadLine} instead, line~32, which knows the number of the line and
+  says what is wrong in the words of the program.
+\item \textit{A line breaks a rule of the file.} A score out of bounds, or a line
+  without a space, is not an error of the library: \token{parseLine} detects it,
+  and throws a \token{BadLine} of its own, lines 35 and 39.
+\end{itemize}
+
+\token{main} catches the \token{BadLine} of each line inside the loop, on
+line~72: a bad line is reported, and the loop goes on with the next. Had the
+\token{catch} been around the whole loop, the first bad line would have ended
+the reading.
+
+\subsection{The file is always closed}
+
+A file that a program opens must be closed, to give it back to the system.
+\token{readFile} closes it in an \token{exit} guard, line~48: whether
+\token{readAll} returns the text or throws, the file is closed, and the guard
+says so. The message comes first in the output, since the file is read and
+closed before any line is parsed. A \token{File} also closes itself when its
+variable disappears, as Section~\ref{sec:entities:files} shows: the guard closes
+it at a moment the program chooses, and says so.
+
+\subsection{Taking a line apart}
+
+\token{lines}, line~12, splits the text where it finds a newline,
+\tokennolst{'\textbackslash{}n'}, and \token{parseLine} splits a line at its first
+space, with the parts of a slice of Section~\ref{sec:collections:slices}. Its
+result is a pair, which \token{main} takes apart with \token{let (student, score)},
+on line~68. \token{main} takes the name of the file from its arguments, the
+words typed after the name of the program, when there are any: \token{args[0]}
+is the name of the program itself.

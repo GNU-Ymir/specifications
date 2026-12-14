@@ -1,54 +1,97 @@
 \ymirsectionbreak%
-\section{Scope guards}
-\label{sec:exceptions:guards}
+\section{Options that keep their errors}
+\label{sec:exceptions:typed_options}
 
-An exception interrupts a function wherever it is thrown. If the function had
-opened a file, or reserved anything else that must be given back, the lines
-that would have given it back never run. A \textit{scope guard} is a block
-attached to another, which runs when the other ends, however it ends.
+The option that \token{?} builds from a call is not a plain \token{i32?}. Its
+type is \token{(i32 throws CastFailure)?}: the type of the value, then the
+classes of the exceptions it may hold, as in a prototype, between parentheses
+and before the question mark. A function can return such an option instead of
+throwing. Its callers then receive the error as a value, and its type tells them
+exactly which errors to expect.
 
-\lstinputlisting[style=coloredverbatim, caption={Scope guards, \textit{examples/exceptions/guards.yr}}, label=lst:exceptions:guards]{examples/exceptions/guards.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-parsing 42
-  it was a number
-  done with 42
-Ok(42)
-parsing forty
-  it was not a number
-  done with forty
-Err(std::conv::errors::CastFailure(i32 => [c8]))
-\end{lstlisting}
+\lstinputlisting[style=coloredverbatim, lastline=27, caption={Options that keep their errors, the types and \token{parse}, \textit{examples/exceptions/parse.yr}}, label=lst:exceptions:parse]{examples/exceptions/parse.yr}
 
-The block of line~7 has three guards.
+\subsection{Building an option}
+
+\token{parse} returns a \token{(i32 throws Empty, Negative, CastFailure)?}, on
+line~15. It builds its options in three ways.
 
 \begin{itemize}
-\item \token{exit}, line~9, runs whenever the block ends: with a value, with an
-  exception, or because of a \token{return} or a \token{break} inside it.
-\item \token{success}, line~11, runs only when the block ends normally.
-\item \token{failure}, line~13, runs only when an exception leaves the block.
+\item \token{Ok(v)}, line~26, is the option that holds the value \token{v}. It
+  is the same option as \token{v?} of Section~\ref{sec:collections:options},
+  written as the pattern that matches it.
+\item \token{Err(copy Empty())}, line~17, is the option that holds the error
+  given between the parentheses: an object of an exception class, built with
+  \token{copy}, and never thrown. Line~24 does the same with a
+  \token{Negative}, which keeps the number.
+\item \token{text.to!i32()?}, line~19, is the option of
+  Section~\ref{sec:exceptions:options}, a \token{(i32 throws CastFailure)?}.
+  Line~21 returns it as it is when it holds an error: an option converts to
+  one that holds more errors.
 \end{itemize}
 
-\token{success} and \token{failure} run before \token{exit}, whatever their order
-in the source. None of them stops the exception: \token{forty} still makes
-\token{parse} throw, and the \token{?} of line~20 turns the exception into an
-option. A guard only acts on the way out; catching is the job of
-\token{catch}.
+There is no \token{none} among them. An option that keeps its errors never
+holds nothing: when it has no value, it says why. \token{let o: (i32 throws
+  Empty)? = none;} is refused with \errmsg{E4095}{incompatible types (i32 throws
+  Empty)? and (none)?}, and the note says that \textit{an option with typed
+  errors never holds none}. The list between the parentheses also follows the
+rules of a \token{throws} list: each class once, and none under another class
+of the list (E4411).
 
-\subsection{What a guard cannot do}
+\subsection{One arm per error}
 
-A guard runs while the block is already leaving, perhaps with an exception on
-its way. It therefore cannot throw an exception of its own, nor
-\token{return}, nor \token{break}: the program would have two ways out at once,
-and no way to choose. A guard has no value either, since the value of the block
-is already decided, and it cannot read the variables declared inside the block
-it guards, which an exception may have prevented from ever being created. A
-guard that calls a function that may throw catches its exceptions itself.
+\lstinputlisting[style=coloredverbatim, firstline=29, firstnumber=29, caption={Options that keep their errors, \token{total} and \token{main}, \textit{examples/exceptions/parse.yr}}, label=lst:exceptions:parse_main]{examples/exceptions/parse.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(12)
+  the number 12
+Err(parse::Empty ())
+  nothing to read
+Err(parse::Negative ())
+  -4 is below zero
+Err(std::conv::errors::CastFailure(i32 => [c8]))
+  not a number
+1 + 2 = 3
+4 + -5: -5 is below zero
+\end{lstlisting}
 
-\subsection{Cleaning up}
+The \token{match} of lines 39 to 44 has an arm for the value, and one for each
+class of the type, as a \token{catch} has. The compiler checks the list against
+the type in both directions. An arm left out makes the \token{match}
+incomplete, and it is refused with E4406. An arm for a class the option never
+holds, such as \token{Err(\_: \&AssertError)}, is refused with
+\errmsg{E4410}{an option of type (i32 throws Empty, Negative, CastFailure)?
+  never holds an error of type AssertError}. \token{Err(\_)} takes every error
+at once.
 
-The main use of \token{exit} is to give back what a block took, as the next
-section does with a file. The guard is written right after the block that uses
-the resource, so the reader sees in one place that the file is opened, used,
-and closed, and the compiler guarantees that it is closed, whichever line of
-the block throws.
+\subsection{Converting an option}
+
+An option converts to one that holds more errors, as on line~21, or the
+ancestor of some of them, in any order: if \token{Empty} and \token{Negative}
+had a parent \token{ParseError}, the result of \token{parse} would fit in a
+\token{(i32 throws ParseError, CastFailure)?}. It never converts to one that
+holds fewer, since the error it holds would have nowhere to go.
+
+It also converts to a plain \token{i32?}, which keeps the error but forgets its
+class. A plain option may hold a value, an error of any class, or nothing, and
+a \token{match} on it needs the three arms \token{Ok(v)}, \token{Err(e)} and
+\token{Err()}.
+
+\subsection{Back to an exception}
+
+\token{try}, written after an option and a dot, gives the value the option
+holds, or throws its error. \token{total}, line~32, reads two numbers this way,
+and lets the errors of \token{parse} pass as exceptions: it declares them, on
+line~30, as for a call that throws. The loop of line~47 catches them, and the
+second pair stops at its \token{Negative}.
+
+\token{try} can also be written before the option, \token{try parse(a)}, with
+the same meaning; after it, it reads in the order of a chain of calls. It needs
+an option that keeps its errors: on a plain \token{i32?}, whose errors have no
+known class, it is refused with \errmsg{E4409}{cannot rethrow the error of
+  (i32)?, its errors are not typed}.
+
+Exceptions and options are thus two forms of the same failure. \token{?} turns
+an exception into an option, and \token{try} turns it back, with the same list
+of classes on both sides. A function picks the form that suits it, and each
+caller converts it if it prefers the other.

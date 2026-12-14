@@ -282,19 +282,19 @@ files of =examples/collections/=.
 *** DONE List of content
 CLOSED: [2026-09-28 Mon]
 
-|----------+------------------------------------+---------------------------------------------------------------------------------------------|
-| File     | Section                            | Content                                                                                     |
-|----------+------------------------------------+---------------------------------------------------------------------------------------------|
-| section1 | Tuples                             | literals, fields, arity, deconstruction, =expand=, =for= over fields, comparison, =(x,)=    |
-| section2 | Arrays                             | =[T ; N]=, indices, out of bounds, memory safety, =[v ; n]=, =dmut=, =expand=, grids        |
-| section3 | Slices                             | =[T]=, concatenation, =copy=, parameters, =cast!i32=, strings, parts, =expand=, grids       |
-| section4 | Ranges are values                  | =..i32=, =.fst=, =.scd=, =in= and =!in= on ranges, arrays and slices                        |
-| section5 | Options                            | =T?=, =v?=, =none=, =for ... if=, =Ok= and =Err= in =match=, =if let=, =.hasValue=          |
-| section6 | Maps                               | =[K => V]=, lookup as an option, =in=, =dmut= insertion, loops, order, =:.remove=, sets     |
-| section7 | =match= on tuples, options, slices | field patterns, braces on arms, =Ok(p)= patterns, nesting, slice patterns                   |
-| section8 | A gradebook                        | choosing the collections, documented functions, everything above in one program             |
-| section9 | Exercises                          | ten exercises with solutions                                                                |
-|----------+------------------------------------+---------------------------------------------------------------------------------------------|
+|----------+------------------------------------+------------------------------------------------------------------------------------------|
+| File     | Section                            | Content                                                                                  |
+|----------+------------------------------------+------------------------------------------------------------------------------------------|
+| section1 | Tuples                             | literals, fields, arity, deconstruction, =expand=, =for= over fields, comparison, =(x,)= |
+| section2 | Arrays                             | =[T ; N]=, indices, out of bounds, memory safety, =[v ; n]=, =dmut=, =expand=, grids     |
+| section3 | Slices                             | =[T]=, concatenation, =copy=, parameters, =cast!i32=, strings, parts, =expand=, grids    |
+| section4 | Ranges are values                  | =..i32=, =.fst=, =.scd=, =in= and =!in= on ranges, arrays and slices                     |
+| section5 | Options                            | =T?=, =v?=, =none=, =for ... if=, =Ok= and =Err= in =match=, =if let=, =.hasValue=       |
+| section6 | Maps                               | =[K => V]=, lookup as an option, =in=, =dmut= insertion, loops, order, =:.remove=, sets  |
+| section7 | =match= on tuples, options, slices | field patterns, braces on arms, =Ok(p)= patterns, nesting, slice patterns                |
+| section8 | A gradebook                        | choosing the collections, documented functions, everything above in one program          |
+| section9 | Exercises                          | ten exercises with solutions                                                             |
+|----------+------------------------------------+------------------------------------------------------------------------------------------|
 
 *** DONE Basic version
 CLOSED: [2026-09-28 Mon]
@@ -395,17 +395,18 @@ Six, four of them programs in =examples/unions/solutions/=.
 =catch=, scope guards, options revisited. Counterpart: Part II Error handling.
 *** DONE List of content
 
-|----------+-------------------------------+--------------------------------------------------------------------------|
-| File     | Section                       | Content                                                                  |
-|----------+-------------------------------+--------------------------------------------------------------------------|
-| section1 | Exceptions                    | =throws=, unwinding to the nearest handler, stack trace (=-g=), panics     |
-| section2 | Catching an exception         | =catch= on a block or a body, arms as patterns, every exception caught   |
-| section3 | Exceptions of your own        | =throw=, message and trace, families, canonical =throws=, options        |
-| section4 | From exceptions to options    | =?=, =??=, =Ok= and =Err=, =let ... else=                                |
-| section5 | Scope guards                  | =exit=, =success=, =failure=, what a guard cannot do                     |
-| section6 | Reading a file of scores      | everything above, in one program                                         |
-| section7 | Exercises                     | five exercises with solutions                                            |
-|----------+-------------------------------+--------------------------------------------------------------------------|
+|----------+--------------------------------+------------------------------------------------------------------------|
+| File     | Section                        | Content                                                                |
+|----------+--------------------------------+------------------------------------------------------------------------|
+| section1 | Exceptions                     | =throws=, unwinding to the nearest handler, stack trace (=-g=), panics |
+| section2 | Catching an exception          | =catch= on a block or a body, arms as patterns, every exception caught |
+| section3 | Exceptions of your own         | =throw=, message and trace, families, canonical =throws=, options      |
+| section4 | From exceptions to options     | =?=, =??=, =Ok= and =Err=, =let ... else=                              |
+| section5 | Options that keep their errors | =(T throws A, B)?=, =Ok(x)=, =Err(e)=, one arm per error, =.try=       |
+| section6 | Scope guards                   | =exit=, =success=, =failure=, what a guard cannot do                   |
+| section7 | Reading a file of scores       | everything above, in one program                                       |
+| section8 | Exercises                      | five exercises with solutions                                          |
+|----------+--------------------------------+------------------------------------------------------------------------|
 
 *** DONE Basic version
 *** DONE Exercises
@@ -428,7 +429,14 @@ A message written by =toStream=, the trace recorded by the constructor and read
 with =getStackTrace= (=here.yr=, an exception never thrown); a family under an
 abstract =BankError= (=bank.yr=): E4054 for the parent, E4259, E4411. The trace
 of =money.yr= hits YMI-406.
-**** TODO From exceptions to options
+**** DONE From exceptions to options
+CLOSED: [2026-12-14 Mon]
+The type of the option left to the next section; no version history.
+**** DONE Options that keep their errors
+CLOSED: [2026-12-14 Mon]
+New section (=parse.yr=): =(T throws A, B)?=, built by =Ok(x)= and =Err(e)=
+(Ymir 1.19, YMI-398), no =none= (E4095), one arm per error (E4406, E4410),
+conversions, =.try= and =try o= (E4409 on a plain option).
 **** TODO Scope guards
 **** TODO Reading a file of scores
 **** TODO Exercises

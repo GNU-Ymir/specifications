@@ -1,0 +1,63 @@
+use std::{io, conv};
+
+class Empty over Exception {
+  pub self() {}
+}
+
+class Negative over Exception {
+  pub let value: i32;
+
+  pub self(value: i32)
+    with value = value
+  {}
+}
+
+fn parse(text: [c8])-> (i32 throws Empty, Negative, CastFailure)? {
+  if text.len == 0us {
+    return Err(copy Empty());
+  }
+  let n = text.to!i32()?;
+  let Ok(v) = n else {
+    return n;
+  };
+  if v < 0 {
+    return Err(copy Negative(v));
+  }
+  Ok(v)
+}
+
+fn total(a: [c8], b: [c8])-> i32
+  throws Empty, Negative, CastFailure
+{
+  parse(a).try + parse(b).try
+}
+
+fn main() {
+  for text in ["12", "", "-4", "x"] {
+    let n = parse(text);
+    println(n);
+    match n {
+      Ok(v) => println("  the number ", v);
+      Err(_: &Empty) => println("  nothing to read");
+      Err(e: &Negative) => println("  ", e.value, " is below zero");
+      Err(_: &CastFailure) => println("  not a number");
+    }
+  }
+
+  for pair in [("1", "2"), ("4", "-5")] {
+    let (a, b) = pair;
+    let sum = {
+      total(a, b)
+    } catch {
+      e: &Negative => {
+        println(a, " + ", b, ": ", e.value, " is below zero");
+        continue;
+      }
+      _ => {
+        println(a, " + ", b, ": refused");
+        continue;
+      }
+    };
+    println(a, " + ", b, " = ", sum);
+  }
+}

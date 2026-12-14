@@ -803,6 +803,12 @@ For future audits, these all *look* like failures but are not:
   `cond`). Annotate these with `%% check: skip` as you touch them; that is the
   only way the harness can tell them from real breakage. They are the only
   failures left.
+- **2 listings need Ymir 1.19** (2026-12-14): the two parts of
+  `examples/exceptions/parse.yr` (Error handling § Options that keep their
+  errors) build options with `Ok(v)` and `Err(e)`, which `brokkr` 1.18.3 does
+  not know (`undefined symbol`, YMI-398). They compile once 1.19 is the
+  reference compiler; a twin written with `v?` and a throwing call in place of
+  the constructors gives the transcript of the book.
 - **An error demo can fail for the wrong reason.** The harness only checks
   that it fails. Each error demo was checked by hand on 2026-09-26: all but
   the following fail on the error they show.
@@ -915,11 +921,15 @@ outside the type, …) are placed chapter by chapter in `BOOK_PLAN.md`,
 - **1.18 additions** (2026-12-14) — none taught yet:
   - options that keep their errors, `(T throws A, B)?`, rethrown by `try o`;
     a `match` covers their errors one by one, and such an option accepts no
-    `none` (YMI-347). Error handling § From exceptions to options names the
-    type once; Part II *Native compound types* § Options still types the error
+    `none` (YMI-347). Taught by Error handling § Options that keep their
+    errors (2026-12-14), with `Ok(x)` and `Err(e)` as expressions (1.19,
+    YMI-398); Part II *Native compound types* § Options still types the error
     as `&Exception`.
-  - `Ok` and `Err` are keywords (E2028, E2029).
-  - postfix `.await`, `.try`, `.copy`, `.dcopy` (E2026, E2027).
+  - `Ok` and `Err` are keywords (E2028, E2029). The keyword list of
+    Fundamental types misses them, and `try`, `mock`, `under`; it still has
+    `__version`, which the compiler dropped.
+  - postfix `.await`, `.try`, `.copy`, `.dcopy` (E2026, E2027). `.try` is
+    taught by Error handling § Options that keep their errors.
   - ~~a `throws` list in canonical form, each class once and none under
     another of the list (E4411)~~: taught by Error handling § Exceptions of
     your own, with the families of exceptions (2026-12-14).

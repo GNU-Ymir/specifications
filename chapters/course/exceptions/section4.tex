@@ -18,20 +18,19 @@ no number: std::conv::errors::CastFailure(i32 => [c8])
 skipping 1O
 \end{lstlisting}
 
-\token{n}, built on line~5, is an option whose type names the exceptions it
-may hold, those the call throws: \token{(i32 throws CastFailure)?}. It converts
-to a plain \token{i32?}, which forgets them. The \token{??} of line~6 gives it a
-default value. \token{??} also applies directly to a call that may throw,
-without the \token{?}: \token{text.to!i32() ?? 0} is the number, or 0 if the
-conversion throws. The \token{match} of line~7 takes it apart: \token{Ok(v)}
-for a value, as in Chapter~\ref{chap:collections}, and \token{Err(e: \&CastFailure)}
-for an error, which names the exception. Since \token{n} can hold no other
-error, the two arms cover every case. The second string has the letter O where
-a zero should be, which is not a number.
+\token{n}, built on line~5, holds the number, or the \token{CastFailure} that
+\token{to} threw. The \token{??} of line~6 gives it a default value. \token{??}
+also applies directly to a call that may throw, without the \token{?}:
+\token{text.to!i32() ?? 0} is the number, or 0 if the conversion throws. The
+\token{match} of line~7 takes it apart: \token{Ok(v)} for a value, as in
+Chapter~\ref{chap:collections}, and \token{Err(e: \&CastFailure)} for an error,
+which names the exception. The conversion throws nothing else, and the type of
+\token{n} says so, as the next section shows: the two arms cover every case. The
+second string has the letter O where a zero should be, which is not a number.
 
 \subsection{Keep the value, or leave}
 
-Line~11 shows a form that Ymir added in version 1.16. \token{let Ok(v) = n else
+Line~11 shows another way to take an option apart. \token{let Ok(v) = n else
   \{ ... \};} declares \token{v} if \token{n} has a value, and runs the block
 after \token{else} otherwise. That block must leave: with \token{continue}, as
 here, \token{break}, \token{return}, or an exception, since the lines after the
