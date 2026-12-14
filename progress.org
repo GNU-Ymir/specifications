@@ -1,8 +1,8 @@
 #+title: Book current state
 #+todo: TODO START | DONE
 
-What is written and what is not, updated 2026-12-05 against the sources. The
-book documents gyc 1.16 (=BOOK_PLAN.md=, "Ymir 1.16").
+What is written and what is not, updated 2026-12-14 against the sources. The
+book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 
 - TODO: not started. START: drafted, with known gaps or no editorial pass
   yet. DONE: drafted and reviewed.
@@ -89,6 +89,19 @@ CLOSED: [2026-12-04 Fri]
 The 15 listings broken by 1.11 to 1.16 fixed (270/276 with =ymirc=),
 =GYC_VERSION= 1.16.0 and =GYLLIR_VERSION= 1.15.0, and the error code pages
 regenerated with the 100 new codes (=BOOK_AUDIT.md= § 1.11).
+** DONE Port the book to brokkr 1.18.3
+CLOSED: [2026-12-14 Mon]
+=brokkr= (LLVM backend) replaces =gyc= as the reference compiler, with Gyllir
+1.19.0. Every =match= complete (E4406), options that keep their errors, no
+=compiler= key in the manifests, the error codes regenerated (=BOOK_AUDIT.md=
+§ 1.14).
+** TODO YIL without =-fdump-ymir=
+=brokkr= writes no textual YIL. Fundamentals § YIL language, Memory layout and
+Part II § Modules still show =gyc -fdump-ymir=.
+** TODO Teach the 1.18 additions
+Options that keep their errors and =try o=, =Ok= and =Err= as keywords, postfix
+=.await=, =.try=, =.copy=, =.dcopy=, the canonical =throws= list
+(=BOOK_AUDIT.md= § 3.2).
 ** TODO Indentation sweep of listings
 Approved, not applied (=BOOK_REVIEW.md=, "What is left" item 1).
 ** TODO Decide whether Part II chapters get exercises

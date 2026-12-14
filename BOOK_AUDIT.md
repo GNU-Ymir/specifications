@@ -3,24 +3,26 @@
 Audit date: 2026-08-08. Second pass the same day (§1.4 onward, plus the tooling
 in §3.4) continued the work left mid-flight. Re-audited with `ymirc` on
 2026-09-26 (§1.7, and §2 rewritten against it), brought to gyc 1.16 on
-2026-12-04 (§1.11), and to gyc 1.17 on 2026-12-08 (§1.13).
+2026-12-04 (§1.11), to gyc 1.17 on 2026-12-08 (§1.13), and ported to brokkr
+1.18.3 on 2026-12-14 (§1.14).
 
-Reference compiler: the installed `gyc` (`/usr/bin/gyc`, 1.17.0 with Midgard
-4.4.2) since 2026-12-08. From 2026-09-26 to then it was `ymirc`
+Reference compiler: the installed `brokkr` (`/usr/bin/brokkr`, 1.18.3) since
+2026-12-14. From 2026-12-08 to then it was the installed `gyc` 1.17.0, with
+Midgard 4.4.2. From 2026-09-26 to 2026-12-08 it was `ymirc`
 (`~/.local/bin/ymirc`), which runs the preview build of `~/ymir/ymir-dev/target`;
 §1.7 to §1.12 were measured with it. Until 2026-09-26 it was
 `~/ymir/gcc/gcc-install/bin/gyc`, which no longer exists; §1.1 to §1.6 were
 measured with it.
 
 Authoritative language reference:
-`~/ymir/ymir-dev/repos/bootstrap/src/ymirc/lexing/keys.yr` (keyword/attribute
-enums) and `~/ymir/ymir-dev/repos/bootstrap/test_resources/**/*.yr` (worked
+`~/ymir/ymir-dev/repos/brokkr/ymirc/src/ymirc/lexing/keys.yr` (keyword/attribute
+enums) and `~/ymir/ymir-dev/repos/brokkr/ymirc/test_resources/**/*.yr` (worked
 examples of current syntax).
 
 ## Method
 
 Every Ymir listing in `chapters/**/*.tex` is extracted and compiled with
-`gyc -c`, and the programs of `examples/` are linked too. Listings mix top-level declarations with loose "inside
+`brokkr -c`, and the programs of `examples/` are linked too. Listings mix top-level declarations with loose "inside
 main" statements, so the harness splits them and synthesises a `main`.
 
 The first pass used throwaway scripts. They have since been rebuilt as
@@ -30,10 +32,21 @@ checked-in tools — see §3.4 — so the numbers below are now reproducible:
 make check          # both checkers
 make check-refs     # cross-references only
 make check-listings # compile every listing
-make check GYC=/path/to/gyc   # override the reference compiler
+make check BROKKR=/path/to/brokkr   # override the reference compiler
 ```
 
 ### Current numbers
+
+With brokkr 1.18.3, after the port of 2026-12-14 (§1.14):
+
+```
+511/517 plain listings compile; 138/138 error demos fail as intended; 473 skipped.
+failures by cause:
+     6  undefined-symbol
+```
+
+The 6 failures are those of §2.3. The 4 more skipped listings are those of the
+new error code pages. The figures below are from before it.
 
 With gyc 1.17, after *Methods read as fields* was added to *Records*,
 *Composition* and *Traits or parent classes* of *Classes* were reviewed,
@@ -648,6 +661,48 @@ class is constructed. Each element is now a `copy`. The error code pages were
 regenerated: E4404 (an operator undefined for a member of a union) and E4405
 are new, and the E3012 page explains a `use` of a module declared without `pub`.
 
+### 1.14 Port to brokkr 1.18.3 (2026-12-14)
+
+`brokkr` 1.18.3, the compiler with an LLVM backend that replaces the GCC-based
+`gyc`, is now the reference compiler. `YMIR_VERSION` (formerly `GYC_VERSION`)
+is 1.18.3, typeset by `\ymirversion`, and `GYLLIR_VERSION` is 1.19.0. The
+standard library ships with the compiler, under its version
+(`/usr/include/ymir/1.18`). The `brokkr` package removed the Midgard 4.4
+runtime that `gyc` 1.17 links with: `gyc` no longer builds a program, and 216
+listings failed to link before the switch.
+
+- **Every `match` complete** (YMI-348). E4406 replaces E4123 and E4318,
+  whatever the arms produce. The rule is taught with the first `match`
+  (Control flow), and in Pattern matching § Handling every case and Part II
+  *Control flows* § Value and type, which now lists unions and options. Three
+  listings broke: the slice patterns of `examples/collections/sequence.yr` end
+  with `_` (the compiler does not count lengths), the extractor of
+  `examples/patterns/clock.yr` gets a `_` arm, and the option match of Part II
+  *Native compound types* an `Err()` arm. Every quoted E4123 and E4318 message
+  is now the E4406 one; the demos highlight `match`, where E4406 points.
+- **Options keep their errors** (YMI-347). `"12".to!i32()?` is a
+  `(i32 throws CastFailure)?`, so `Ok(v)` and `Err(e: &CastFailure)` cover it,
+  and the `_` arms after them in `examples/exceptions/options.yr` and
+  `solutions/divide.yr` were refused with E4259. Error handling § From
+  exceptions to options names the type. The rest is §3.2.
+- **Gyllir 1.19** refuses the manifest key `compiler`: removed from the seven
+  manifests of `examples/modules/`, and from the prose of Program structure.
+  The harness pins the compiler with a `[compiler]` table holding `bin`.
+- **Commands**: `brokkr` wherever the book ran `gyc`, `--funittest` and
+  `--nostdinc` as `brokkr --help` spells them. Part II § Unit tests showed a
+  test runner older than the one of Part I; its transcript is the current one.
+- **Error codes** regenerated: 451 live and 68 retired. New: E2026 and E2027
+  (postfix keywords), E2028 and E2029 (`Ok` and `Err` keywords), E4406, E4411
+  (canonical `throws` list).
+- **Open: no textual YIL.** `brokkr --fyil DIR` writes binary YIL, and the
+  frontend's text dumps (`.ydump-sem`, `.ydump-yil`, `.ydump-decls.*`) are not
+  reachable from its command line. Fundamentals § YIL language and its
+  exercise, Memory layout § 1 and its exercises, and Part II *Global
+  constructions* § Modules still show `gyc -fdump-ymir`.
+- **Compiler issue noticed**: `brokkr x.yr lib.c -o x` passes `x.yr` to the
+  linker as a script. Compiling `lib.c` with `-c` first, as Part II does,
+  works.
+
 ## 2. Conflicts, drift and non-issues
 
 ### 2.1 Book vs. compiler — all resolved (2026-09-26, 2026-12-04)
@@ -851,6 +906,17 @@ outside the type, …) are placed chapter by chapter in `BOOK_PLAN.md`,
   and the `NativeTypeAttribute` set (`epsilon`, `mant_dig`, `max_10_exp`, …).
   Partially used in property tables, never explained.
 
+- **1.18 additions** (2026-12-14) — none taught yet:
+  - options that keep their errors, `(T throws A, B)?`, rethrown by `try o`;
+    a `match` covers their errors one by one, and such an option accepts no
+    `none` (YMI-347). Error handling § From exceptions to options names the
+    type once; Part II *Native compound types* § Options still types the error
+    as `&Exception`.
+  - `Ok` and `Err` are keywords (E2028, E2029).
+  - postfix `.await`, `.try`, `.copy`, `.dcopy` (E2026, E2027).
+  - a `throws` list in canonical form, each class once and none under another
+    of the list (E4411).
+
 ### 3.3 Chapter status
 
 Chapter status is tracked in `progress.org`, rewritten on 2026-09-26 to follow
@@ -901,7 +967,7 @@ types, and both define a table captioned "Escape characters"
 
 1. **Run `make check` in CI.** Both tools exit non-zero on failure and are
    already wired up. The listing checker needs the reference compiler on the
-   box; `make check GYC=...` overrides its path.
+   box; `make check BROKKR=...` overrides its path.
 2. ~~**Standardise one error-demo marker.**~~ **Done** (2026-08-09), by
    `style=coloredverbatimError` rather than by a comment: it marks the listing
    for the harness *and* badges it as invalid in the PDF, so the two cannot drift
