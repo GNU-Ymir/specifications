@@ -383,8 +383,8 @@ pub fn main() {
 \end{minipage}
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc -c bar.yr -o libbar.o
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc foo.yr -I bar.yr libbar.o -o foo.exe
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr -c bar.yr -o libbar.o
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr foo.yr -I bar.yr libbar.o -o foo.exe
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./foo.exe
 Hello from foo
 Hello from bar
@@ -407,7 +407,7 @@ pub fn funcInBar(a: i32)-> i32; // defined elsewhere, linked in
 \end{lstlisting}
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc foo.yr -I include/bar.yr libbar.o -o foo.exe
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr foo.yr -I include/bar.yr libbar.o -o foo.exe
 \end{lstlisting}
 
 \subsection{Return value}

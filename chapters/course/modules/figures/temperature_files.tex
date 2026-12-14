@@ -19,8 +19,8 @@
       \node[memframe, fit=(c1)(c2)(c3)] (convert) {};
       \node[memtitle] at ([xshift=2mm]convert.north west) {src/convert.yr};
 
-      \node[cfterm] (gyc) at ($(main.north) + (0, 1.5)$) {gyc main.yr};
-      \draw[cfflow] (gyc) -- node[cflab, right] {1. reads the root} (main.north);
+      \node[cfterm] (brokkr) at ($(main.north) + (0, 1.5)$) {brokkr main.yr};
+      \draw[cfflow] (brokkr) -- node[cflab, right] {1. reads the root} (main.north);
 
       \coordinate (gap) at ($(main.east)!0.5!(convert.west)$);
       \draw[cfflow] (m2.east) -- (convert.west |- m2);

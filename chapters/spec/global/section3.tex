@@ -24,30 +24,25 @@ __test {
 }
 \end{lstlisting}
 
-Unit tests are compiled with the option \token{-funittest}. This option produces
+Unit tests are compiled with the option \token{--funittest}. This option produces
 an executable file that runs the unit tests instead of running the function
 \token{main}, in the order in which they are declared. Because a unit test has
 no identifier, it is reported under the name of the module that declares it,
-followed by \token{\_\_test} and the index of the test within that module. The
-program exits with a non zero status if any test failed.
+followed by the index of the test within that module, from 0. The program
+exits with a non zero status if any test failed.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc -funittest main.yr -o main.exe
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr --funittest main.yr -o main.exe
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./main.exe
-[RUN] : main::__test::0
-====================================
-====================================
-[FAILURE] : main::__test::0
- --> core::exception::assertion::AssertError (A test that fails.)
-[RUN] : main::__test::1
-====================================
-====================================
-[SUCCESS] : main::__test::1
+[50%] 1/2, 1 failed
+[100%] 2/2, 1 failed
+[ERROR] | test-rt::runner: failed main::0
+        | core::exception::assertion::AssertError (A test that fails.)
+2 tests: 1 passed, 1 failed in 376@+\ensuremath{\mu}@+s
 \end{lstlisting}
 
-The two lines of \token{=} characters delimit the standard output of the test,
-so that anything the tested code prints is kept apart from the test report
-itself.
+The runner keeps what a test prints, and reports only the tests that fail. The
+option \token{-s} of the executable prints the output of each test as it runs.
 
 \subsection{Assertions}
 \label{sec:global:assertions}

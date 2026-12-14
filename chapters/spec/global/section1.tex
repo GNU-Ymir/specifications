@@ -226,7 +226,7 @@ thus with the same privacy protection as described above. Therefore, the module
 \token{foo} and its children.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc foo.yr -I ../external/qux.yr
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr foo.yr -I ../external/qux.yr
 \end{lstlisting}
 
 Because the \token{qux} package is not validated, the above command will result
@@ -239,10 +239,10 @@ afterwards during the linking in the compilation of the package \textit{foo.yr}.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ cd /home/alice/external
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+/external$ gyc -c qux.yr -o qux.o
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/external$ brokkr -c qux.yr -o qux.o
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+/mypackage$ cd ../mypackage
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+/mypackage$ gyc foo.yr -I ../external/qux.yr   \
-                                    ../external/qux.o
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/mypackage$ brokkr foo.yr -I ../external/qux.yr   \
+                                       ../external/qux.o
 \end{lstlisting}
 
 \notebox{
@@ -251,7 +251,7 @@ afterwards during the linking in the compilation of the package \textit{foo.yr}.
   package by default. This import follows the same rules as any other package
   import, and this package could be imported manually using the \token{-I}
   option, followed by the path to the standard library installation, and
-  \token{-nostdinc} to disable automatic import. This can be useful for testing
+  \token{--nostdinc} to disable automatic import. This can be useful for testing
   new or custom versions of the standard library. For more information on the
   standard library and runtime, see Chapter~\ref{chap:std_and_core_runtime}.
 }
@@ -294,7 +294,7 @@ The declaration dump file \token{foo.yr.ydump-decls.1} contains the list of
 modules used within a given symbol, for every symbol and not only for modules
 (the core list is elided with \token{...} below, on the two symbols that add
 nothing to it). The core modules are the modules that are
-automatically imported and used in every module when the \token{-nostdinc}
+automatically imported and used in every module when the \token{--nostdinc}
 option is not used. They contain symbols used by the runtime and referenced by
 the compiler to perform high-level operations (such as deep copies of slices,
 exception throwing, etc.). More information about the runtime and the standard
