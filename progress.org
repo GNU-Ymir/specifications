@@ -400,7 +400,7 @@ Six, four of them programs in =examples/unions/solutions/=.
 |----------+-------------------------------+--------------------------------------------------------------------------|
 | section1 | Exceptions                    | =throws=, unwinding to the nearest handler, stack trace (=-g=), panics     |
 | section2 | Catching an exception         | =catch= on a block or a body, arms as patterns, every exception caught   |
-| section3 | Exceptions of your own        | classes =over Exception=, =throw=, options against exceptions            |
+| section3 | Exceptions of your own        | =throw=, message and trace, families, canonical =throws=, options        |
 | section4 | From exceptions to options    | =?=, =??=, =Ok= and =Err=, =let ... else=                                |
 | section5 | Scope guards                  | =exit=, =success=, =failure=, what a guard cannot do                     |
 | section6 | Reading a file of scores      | everything above, in one program                                         |
@@ -422,7 +422,12 @@ CLOSED: [2026-12-14 Mon]
 The =catch= as the nearest handler, a =catch= after a function body, arms as
 patterns: an extractor on =FsError=, a guard, =_= (=files.yr=); guarded arms
 do not cover their class (E4054).
-**** TODO Exceptions of your own
+**** DONE Exceptions of your own
+CLOSED: [2026-12-14 Mon]
+A message written by =toStream=, the trace recorded by the constructor and read
+with =getStackTrace= (=here.yr=, an exception never thrown); a family under an
+abstract =BankError= (=bank.yr=): E4054 for the parent, E4259, E4411. The trace
+of =money.yr= hits YMI-406.
 **** TODO From exceptions to options
 **** TODO Scope guards
 **** TODO Reading a file of scores

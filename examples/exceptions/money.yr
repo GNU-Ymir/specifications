@@ -1,4 +1,4 @@
-use std::io;
+use std::{io, stream};
 
 class NotEnoughMoney over Exception {
   pub let missing: i32;
@@ -6,6 +6,12 @@ class NotEnoughMoney over Exception {
   pub self(missing: i32)
     with missing = missing
   {}
+
+  impl Streamable {
+    pub over toStream(self, dmut stream: &StringStream) {
+      stream:.write("not enough money, ", self.missing, " missing");
+    }
+  }
 }
 
 fn withdraw(balance: i32, amount: i32)-> i32
@@ -24,7 +30,7 @@ fn main() {
       withdraw(balance, amount)
     } catch {
       e: &NotEnoughMoney => {
-        println("Refused: ", e.missing, " missing for ", amount);
+        println("Refused ", amount, ": ", e);
         balance
       }
     };

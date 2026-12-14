@@ -37,16 +37,18 @@ make check BROKKR=/path/to/brokkr   # override the reference compiler
 
 ### Current numbers
 
-With brokkr 1.18.3, after the port of 2026-12-14 (§1.14):
+With brokkr 1.18.3, after sections 1 to 3 of Part I *Error handling* were
+revised (2026-12-14):
 
 ```
-511/517 plain listings compile; 138/138 error demos fail as intended; 473 skipped.
+515/521 plain listings compile; 138/138 error demos fail as intended; 473 skipped.
 failures by cause:
      6  undefined-symbol
 ```
 
-The 6 failures are those of §2.3. The 4 more skipped listings are those of the
-new error code pages. The figures below are from before it.
+The 6 failures are those of §2.3. After the port of 2026-12-14 (§1.14), the
+count was 511/517; the 4 more skipped listings than with gyc 1.17 are those of
+the new error code pages. The figures below are from before the port.
 
 With gyc 1.17, after *Methods read as fields* was added to *Records*,
 *Composition* and *Traits or parent classes* of *Classes* were reviewed,
@@ -702,6 +704,10 @@ listings failed to link before the switch.
 - **Compiler issue noticed**: `brokkr x.yr lib.c -o x` passes `x.yr` to the
   linker as a script. Compiling `lib.c` with `-c` first, as Part II does,
   works.
+- **Compiler issue noticed** (YMI-406): with `-g`, a stack trace gives line 0
+  to the caller when the call takes a variable and is the value of a block
+  guarded by `catch`. `examples/exceptions/money.yr` shows it; the book prints
+  the trace of `here.yr` instead, whose lines are right.
 
 ## 2. Conflicts, drift and non-issues
 
@@ -914,8 +920,9 @@ outside the type, …) are placed chapter by chapter in `BOOK_PLAN.md`,
     as `&Exception`.
   - `Ok` and `Err` are keywords (E2028, E2029).
   - postfix `.await`, `.try`, `.copy`, `.dcopy` (E2026, E2027).
-  - a `throws` list in canonical form, each class once and none under another
-    of the list (E4411).
+  - ~~a `throws` list in canonical form, each class once and none under
+    another of the list (E4411)~~: taught by Error handling § Exceptions of
+    your own, with the families of exceptions (2026-12-14).
 
 ### 3.3 Chapter status
 

@@ -1,0 +1,19 @@
+use std::io;
+
+class Here over Exception {
+  pub self() {}
+}
+
+fn inner() {
+  let here = copy Here();
+  println("inner was called by:");
+  println(here.getStackTrace());
+}
+
+fn outer() {
+  inner();
+}
+
+fn main() {
+  outer();
+}

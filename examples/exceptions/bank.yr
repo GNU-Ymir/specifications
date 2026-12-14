@@ -1,0 +1,49 @@
+use std::io;
+
+@abstract
+class BankError over Exception {
+  prot self() {}
+}
+
+class NotEnoughMoney over BankError {
+  pub let missing: i32;
+
+  pub self(missing: i32)
+    with missing = missing
+  {}
+}
+
+class AccountClosed over BankError {
+  pub self() {}
+}
+
+fn withdraw(open: bool, balance: i32, amount: i32)-> i32
+  throws BankError
+{
+  if !open {
+    throw copy AccountClosed();
+  }
+  if amount > balance {
+    throw copy NotEnoughMoney(amount - balance);
+  }
+  balance - amount
+}
+
+fn main() {
+  for request in [(true, 30), (true, 200), (false, 10)] {
+    let (open, amount) = request;
+    let left = {
+      withdraw(open, 100, amount)
+    } catch {
+      e: &NotEnoughMoney => {
+        println("Refused, ", e.missing, " missing");
+        continue;
+      }
+      _: &BankError => {
+        println("Refused by the bank");
+        continue;
+      }
+    };
+    println("Withdrawn ", amount, ", ", left, " left");
+  }
+}

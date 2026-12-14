@@ -11,20 +11,111 @@ with fields that describe the problem, and throws them with \token{throw}.
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 Balance: 70
-Refused: 20 missing for 90
+Refused 90: not enough money, 20 missing
 Balance: 70
 Balance: 20
 \end{lstlisting}
 
 \token{NotEnoughMoney}, on line~3, is declared \token{over Exception}, and keeps
-the amount that was missing. \token{withdraw} throws one, on line~15, with
+the amount that was missing. \token{withdraw} throws one, on line~21, with
 \token{throw} followed by a new object: \token{copy NotEnoughMoney(...)}, since
 an object of a class is created with \token{copy}. The function stops there, as
 it would on a \token{return}, but without a value.
 
-The arm of line~26 names the exception \token{e}, and reads its field
-\token{missing}. Its value is the balance, unchanged, which becomes the value of
-the whole block, and is assigned to \token{balance}.
+The arm of line~32 names the exception \token{e}, and prints it. Its value is
+the balance, unchanged, which becomes the value of the whole block, and is
+assigned to \token{balance}.
+
+\subsection{A message and a stack trace}
+
+Printing an exception, as line~33 does, calls its method \token{toStream}, as
+for any type that implements \token{Streamable}
+(Section~\ref{sec:records:traits}). The one that \token{Exception} provides
+prints the name of the class followed by \texttt{()}: without lines 10 to 14,
+the program would print \texttt{Refused 90: money::NotEnoughMoney ()}.
+\token{NotEnoughMoney} provides its own, which turns its field into a sentence.
+
+\token{Exception} has no field for a message. A class that wants one declares
+it, and prints it in its \token{toStream}: this is what \token{AssertError}
+does with the text given to \token{assert}.
+
+Every exception also carries a stack trace: the calls that were waiting when
+the exception was built. The program records it only when it is compiled with
+\token{-g}, and the method \token{getStackTrace} returns it as text, in the form
+of Section~\ref{sec:exceptions:propagation}. Otherwise the text is empty. The
+trace is taken when the object is built, not when it is thrown, so building an
+exception without throwing it shows which calls led to a line of the program.
+
+\lstinputlisting[style=coloredverbatim, caption={The stack trace of a place, \textit{examples/exceptions/here.yr}}, label=lst:exceptions:here]{examples/exceptions/here.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=|]
+|\textcolor{teal!80}{alice@dev:\mtilde}|$ brokkr -g here.yr -o here
+|\textcolor{teal!80}{alice@dev:\mtilde}|$ ./here
+inner was called by:
+|\lstglyph{╭}|  Stack trace :
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #1 in function |\textcolor{termyellow}{here::Here::self (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/here.yr}|:4
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #2 in function |\textcolor{termyellow}{here::inner (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/here.yr}|:8
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #3 in function |\textcolor{termyellow}{here::outer (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/here.yr}|:14
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #4 in function |\textcolor{termyellow}{here::main (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/here.yr}|:18
+|\lstglyph{╰}|
+\end{lstlisting}
+
+\token{inner} builds a \token{Here} on line~8, and prints its trace without ever
+throwing it. The first entry is the constructor of \token{Here}, on line~4,
+where the trace was recorded; the next ones are \token{inner}, \token{outer} and
+\token{main}, each on the line of the call it was waiting for.
+
+\subsection{Families of exceptions}
+
+Exceptions are classes, and they inherit as classes do. A bank has several
+reasons to refuse a withdrawal, and gathers them under a parent class, so that
+a caller can handle them one by one or all together.
+
+\lstinputlisting[style=coloredverbatim, caption={A family of exceptions, \textit{examples/exceptions/bank.yr}}, label=lst:exceptions:bank]{examples/exceptions/bank.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Withdrawn 30, 70 left
+Refused, 100 missing
+Refused by the bank
+\end{lstlisting}
+
+\token{BankError}, line~4, is the parent of the family. No error is only a bank
+error, so the program never builds one: the class is abstract
+(Section~\ref{sec:classes:inheritance}), and its constructor is \token{prot},
+for its children only. \token{NotEnoughMoney} and \token{AccountClosed} are
+these children.
+
+\token{withdraw} throws either of them, but its prototype, on line~21, declares
+only \token{BankError}. A class in a \token{throws} list stands for itself and
+all its descendants, as a parameter of type \token{\&BankError} accepts an
+object of any of its children.
+
+A pattern \token{\_: \&BankError} matches any of them too, and the arms of
+\token{main} handle the shortage on line~38, the only one whose field they
+read, and everything else on line~42. Three rules follow from the family.
+
+\begin{itemize}
+\item \textit{The callers handle what the prototype says.} \token{withdraw}
+  declares \token{BankError}, so a \token{catch} around it covers
+  \token{BankError}. An arm for \token{NotEnoughMoney} and another for
+  \token{AccountClosed} are not enough, and are refused with E4054 for
+  \token{BankError}: the bank may add a third child one day, and the arm of
+  line~42 will take it.
+\item \textit{The arms go from the child to the parent.} The arms are tried in
+  order, and an arm for \token{\&BankError} takes every child. An arm for
+  \token{\&NotEnoughMoney} after it is never reached, and refused with
+  \errmsg{E4259}{matcher expression is never evaluated}.
+\item \textit{A \token{throws} names each class once.} A list such as
+  \token{throws NotEnoughMoney, BankError} says the same thing twice, and is
+  refused with \errmsg{E4411}{the exception NotEnoughMoney is already covered by
+    the throws list}, the note naming \token{BankError}. Two sisters,
+  \token{throws NotEnoughMoney, AccountClosed}, are accepted: the list is then
+  more precise than their parent.
+\end{itemize}
 
 \subsection{Choosing between an option and an exception}
 
