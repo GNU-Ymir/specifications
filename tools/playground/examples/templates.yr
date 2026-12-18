@@ -1,0 +1,38 @@
+use std::io;
+
+fn largest {T} (values: [T])-> T {
+  let mut best = values[0];
+  for v in values {
+    if best < v {
+      best = v;
+    }
+  }
+  best
+}
+
+fn length {T, N : usize} (_: [T ; N])-> usize {
+  N
+}
+
+record Pair {T} {
+  pub let left: T;
+  pub let right: T;
+
+  pub self (left: T, right: T) with left = left, right = right {}
+
+  pub fn swap(self)-> Pair!{T} {
+    Pair!{T}(self.right, self.left)
+  }
+}
+
+fn main() {
+  println(largest(copy [3, 41, 7]));
+  println(largest(copy [2.5, -1.0]));
+  println(largest(copy ["pear", "apple", "plum"]));
+
+  println(length([1, 2, 3]), " ", length(['a', 'b']));
+
+  let p = Pair!{[c8]}("salt", "pepper");
+  let q = p.swap();
+  println(q.left, " and ", q.right);
+}

@@ -19,6 +19,7 @@ EXAMPLES = [
     ("Hello, world", None),
     ("Generators", "examples/generators/countdown.yr"),
     ("Async", "tools/playground/examples/brew.yr"),
+    ("Templates", "tools/playground/examples/templates.yr"),
     ("Classes", "examples/classes/shapes.yr"),
     ("Exceptions", "examples/exceptions/halves.yr"),
     ("Pattern matching", "examples/patterns/email.yr"),
