@@ -58,6 +58,11 @@ html:
 		--gyllir-version $(GYLLIR_VERSION) \
 		$(if $(PLAY_BROKKR),--play-brokkr $(PLAY_BROKKR) --play-url "$(PLAY_URL)",)
 
+# The playground of play.ymir-lang.org in PLAY_PAGE; see tools/playground/README.md.
+PLAY_PAGE ?= .build-html/play-page
+play-page:
+	python3 tools/playground/build_page.py $(PLAY_PAGE)
+
 # Publishes site/ to VPS_DIR on the server VPS (an ssh host), in place of what
 # it holds; the previous version is kept beside it as VPS_DIR.prev.
 VPS ?= vps
@@ -102,4 +107,4 @@ deploy-html:
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html deploy-html
+.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html

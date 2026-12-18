@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ymir Playground</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=$assets$">
+  <link rel="stylesheet" href="playground.css?v=$assets$">
+  <script>
+    if (localStorage.getItem("ymir-theme") === "dark" ||
+        (!localStorage.getItem("ymir-theme") && matchMedia("(prefers-color-scheme: dark)").matches))
+      document.documentElement.classList.add("dark");
+  </script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="https://ymir-lang.org/en/"><img src="favicon.svg?v=$assets$" alt="">Ymir Playground</a>
+  <button type="button" id="run" class="primary" title="Ctrl+Enter">▶ Run</button>
+  <button type="button" id="stop" hidden>■ Stop</button>
+  <select id="examples" aria-label="Examples"><option value="">Examples…</option></select>
+  <button type="button" id="share" title="Copy a link to this program">Share</button>
+  <span class="spacer"></span>
+  <span id="version" class="version"></span>
+  <a class="book" href="https://ymir-lang.org/en/">The Book</a>
+  <button type="button" id="theme" aria-label="Dark mode">◐</button>
+</header>
+<main class="panes">
+  <section class="pane source" aria-label="Program"><div id="editor"></div></section>
+  <section class="pane result" aria-label="Output">
+    <div class="head"><span>Output</span><span id="status" class="play-status"></span></div>
+    <pre id="out" class="play-out"><span class="hint">Run the program with ▶ Run, or Ctrl+Enter.</span></pre>
+    <details class="stdin">
+      <summary>Standard input</summary>
+      <textarea id="stdin" spellcheck="false" placeholder="What the program reads"></textarea>
+    </details>
+  </section>
+</main>
+<script type="module" src="playground.js?v=$assets$"></script>
+</body>
+</html>
