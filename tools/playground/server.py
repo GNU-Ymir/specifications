@@ -13,13 +13,16 @@ page does, in the browser of the reader. What it bounds, so that no client can t
 
 A program already compiled is answered from the cache (--cache, at most --cache-mb), costing nothing. Behind
 a reverse proxy, the address of a client is the last of X-Forwarded-For in the requests of a --trust-proxy
-address, and the address of the peer otherwise. A page of another origin reads the answers when it is one of
-the --origin.
+address, and the address of the peer otherwise. On a Unix socket (--unix), whose front lets only the proxy in,
+it is the last of X-Forwarded-For of every request. A page of another origin reads the answers when it is one
+of the --origin.
 """
 
 import argparse
 import http.server
 import os
+import socket
+import socketserver
 import sys
 import threading
 import time
@@ -109,6 +112,16 @@ class Cache:
                 total -= st.st_size
 
 
+class UnixHTTPServer(http.server.ThreadingHTTPServer):
+    """A threading HTTP server listening on a Unix socket."""
+
+    address_family = socket.AF_UNIX
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "localhost", 0
+
+
 def handler(args, compiler, buckets, gate, cache):
     version = (ANSI_RE.sub("", compiler.version).strip().split("\n")[0] + "\n").encode()
 
@@ -118,6 +131,9 @@ def handler(args, compiler, buckets, gate, cache):
         timeout = 15
 
         def client(self):
+            if args.unix:
+                forwarded = self.headers.get("X-Forwarded-For", "") if hasattr(self, "headers") else ""
+                return forwarded.split(",")[-1].strip() or "unix"
             if self.client_address[0] in args.trust_proxy:
                 forwarded = self.headers.get("X-Forwarded-For", "")
                 if forwarded:
@@ -211,6 +227,7 @@ def main():
     p.add_argument("--wasi-sdk", help="the wasi-sdk brokkr uses (default: $WASI_SDK_PATH)")
     p.add_argument("--bind", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8790)
+    p.add_argument("--unix", metavar="PATH", help="a Unix socket to listen on, in place of --bind and --port")
     p.add_argument("--jobs", type=int, default=2, help="compilations at once")
     p.add_argument("--queue", type=int, default=8, help="compilations waiting for one")
     p.add_argument("--rate", type=float, default=6, help="compilations a minute per client")
@@ -231,9 +248,13 @@ def main():
     gate = Gate(args.jobs, args.queue, wait=args.timeout * 2)
     Handler = handler(args, compiler, Buckets(args.rate, args.burst), gate,
                       Cache(args.cache, args.cache_mb << 20))
-    server = http.server.ThreadingHTTPServer((args.bind, args.port), Handler)
+    if args.unix:
+        Path(args.unix).unlink(missing_ok=True)
+        server = UnixHTTPServer(args.unix, Handler)
+    else:
+        server = http.server.ThreadingHTTPServer((args.bind, args.port), Handler)
     server.daemon_threads = True
-    print(f"ymir-play: listening on {args.bind}:{args.port}", file=sys.stderr)
+    print(f"ymir-play: listening on {args.unix or f'{args.bind}:{args.port}'}", file=sys.stderr)
     server.serve_forever()
 
 
