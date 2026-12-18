@@ -90,6 +90,8 @@ export async function compile(url, source) {
   return result;
 }
 
+const INDENT = "  ";
+
 // A textarea over its highlighted copy, in root. With grow, it is as high as its lines; else it scrolls. With
 // numbered, the numbers of its lines are on its left
 export class Editor {
@@ -110,12 +112,37 @@ export class Editor {
     this.text.addEventListener("scroll", () => this.sync());
     this.text.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
-      if (e.key === "Tab" && !e.shiftKey) {
-        e.preventDefault();
-        this.text.setRangeText("    ", this.text.selectionStart, this.text.selectionEnd, "end");
-        this.refresh();
-      }
+      else if (e.key === "Enter") { e.preventDefault(); this.newline(); }
+      else if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); this.insert(INDENT); }
+      else if ("})]".includes(e.key) && this.dedent()) { e.preventDefault(); this.insert(e.key); }
     });
+  }
+
+  // Types text at the cursor, keeping the undo history of the browser where it can
+  insert(text) {
+    if (!document.execCommand("insertText", false, text)) {
+      this.text.setRangeText(text, this.text.selectionStart, this.text.selectionEnd, "end");
+      this.text.dispatchEvent(new Event("input"));
+    }
+  }
+
+  // A new line indented as the one of the cursor, one level more after an opening bracket
+  newline() {
+    const { value: v, selectionStart: start, selectionEnd: end } = this.text;
+    const line = v.slice(v.lastIndexOf("\n", start - 1) + 1, start);
+    const indent = /^[ \t]*/.exec(line)[0];
+    if (!/[{([]\s*$/.test(line)) return this.insert("\n" + indent);
+    this.insert("\n" + indent + INDENT + (/^[ \t]*[})\]]/.test(v.slice(end)) ? "\n" + indent : ""));
+    this.text.selectionStart = this.text.selectionEnd = start + 1 + indent.length + INDENT.length;
+  }
+
+  // Selects one level of the indentation of the cursor when nothing else precedes it on its line
+  dedent() {
+    const { value: v, selectionStart: start, selectionEnd: end } = this.text;
+    const line = v.slice(v.lastIndexOf("\n", start - 1) + 1, start);
+    if (start !== end || !line.endsWith(INDENT) || line.trim() !== "") return false;
+    this.text.selectionStart = start - INDENT.length;
+    return true;
   }
 
   get value() { return this.text.value; }
