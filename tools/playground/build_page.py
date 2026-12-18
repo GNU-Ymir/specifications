@@ -22,6 +22,7 @@ EXAMPLES = [
     ("Templates", "tools/playground/examples/templates.yr"),
     ("Classes", "examples/classes/shapes.yr"),
     ("Exceptions", "examples/exceptions/halves.yr"),
+    ("Options", "tools/playground/examples/options.yr"),
     ("Pattern matching", "examples/patterns/email.yr"),
     ("Comprehensions", "examples/comprehensions/words.yr"),
     ("Enumerations", "examples/enums/cards.yr"),

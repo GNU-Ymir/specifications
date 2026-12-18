@@ -1,0 +1,53 @@
+use std::{io, conv};
+
+class Negative over Exception {
+  pub let value: i32;
+
+  pub self(value: i32) with value = value {}
+}
+
+fn find(values: [i32], wanted: i32)-> usize? {
+  for i, v in values if v == wanted {
+    return i?;
+  }
+  none
+}
+
+fn parse(text: [c8])-> (i32 throws Negative, CastFailure)? {
+  let n = text.to!i32()?;
+  let Ok(v) = n else {
+    return n;
+  };
+  if v < 0 {
+    return Err(copy Negative(v));
+  }
+  Ok(v)
+}
+
+fn total(a: [c8], b: [c8])-> i32
+  throws Negative, CastFailure
+{
+  parse(a).try + parse(b).try
+}
+
+fn main() {
+  let primes = copy [2, 3, 5, 7, 11];
+  println(find(primes, 7), " ", find(primes, 8));
+  if let Ok(i) = find(primes, 11) {
+    println("11 is prime number ", i + 1);
+  }
+
+  for text in ["12", "-4", "x"] {
+    match parse(text) {
+      Ok(v) => println(text, ": the number ", v);
+      Err(e: &Negative) => println(text, ": ", e.value, " is below zero");
+      Err(_: &CastFailure) => println(text, ": not a number");
+    }
+  }
+
+  for pair in [("1", "2"), ("4", "-5")] {
+    let (a, b) = pair;
+    let sum = total(a, b)?;
+    println(a, " + ", b, " = ", sum, ", or ", sum ?? 0);
+  }
+}
