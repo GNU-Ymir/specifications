@@ -16,6 +16,7 @@ test -f /etc/systemd/system/ymir-play.service \
     || { echo "install-service: the unit ymir-play is not set up: run make play-setup once" >&2; exit 1; }
 
 BROKKR=$("$HERE/fetch-brokkr.sh" "$HERE/toolchain" "$SDK_VERSION" "$TAG")
+chmod -R a+rX "$(dirname "$BROKKR")" "$HERE/toolchain/wasi-sdk-$SDK_VERSION"
 
 link() {
     ln -sfn "$1" "$2.new"
