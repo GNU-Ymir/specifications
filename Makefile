@@ -74,7 +74,8 @@ VPS_DIR ?= /var/www/ymir-lang/en
 # installed first on PLAY_HOST (an ssh host), in PLAY_DIR (from its home), with the same release, on
 # PLAY_BIND:PLAY_PORT, behind the reverse proxy of play.ymir-lang.org at PLAY_PROXY, for the pages of
 # PLAY_ORIGINS (tools/playground/install-service.sh), then reached from the VPS: the site is not updated if
-# either fails. The VPS reaches the NUC over WireGuard, as for GitLab and Plane.
+# either fails. The VPS reaches the NUC over WireGuard, as for GitLab and Plane. The playground is then
+# published to PLAY_SITE_DIR on the VPS.
 PLAY_TOOLCHAIN ?= .build-html/toolchain
 WASI_SDK_VERSION ?= 35
 PLAY_HOST ?= nuc
@@ -83,8 +84,10 @@ PLAY_BIND ?= 10.8.0.2
 PLAY_PORT ?= 8790
 PLAY_PROXY ?= 10.8.0.1
 PLAY_ORIGINS ?= https://ymir-lang.org https://www.ymir-lang.org
+PLAY_SITE_DIR ?= /var/www/ymir-lang/play
 deploy-html:
 	test -n "$(VPS_DIR)" && test "$(VPS_DIR)" != /
+	test -n "$(PLAY_SITE_DIR)" && test "$(PLAY_SITE_DIR)" != /
 	brokkr=$$(tools/playground/fetch-brokkr.sh $(PLAY_TOOLCHAIN) $(WASI_SDK_VERSION)) || { \
 		echo "deploy-html: WARNING: the site is published without its Try buttons" >&2; brokkr=; }; \
 	WASI_SDK_PATH=$(abspath $(PLAY_TOOLCHAIN))/wasi-sdk-$(WASI_SDK_VERSION) $(MAKE) html PLAY_BROKKR=$$brokkr \
@@ -98,6 +101,8 @@ deploy-html:
 		|| { echo "deploy-html: the compile service is not installed on $(PLAY_HOST), or the VPS does not" \
 			"reach it on $(PLAY_BIND):$(PLAY_PORT): the site is not updated" >&2; \
 			exit 1; }; \
+		$(MAKE) play-page \
+		&& rsync -rlt --delete --chmod=D775,F664 $(PLAY_PAGE)/ $(VPS):$(PLAY_SITE_DIR)/ || exit 1; \
 	fi
 	ssh $(VPS) 'if [ -d $(VPS_DIR) ]; then rm -rf $(VPS_DIR).prev && cp -a $(VPS_DIR) $(VPS_DIR).prev; fi'
 	rsync -rlt --delete --chmod=D775,F664 site/ $(VPS):$(VPS_DIR)/
