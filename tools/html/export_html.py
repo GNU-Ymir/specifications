@@ -9,6 +9,7 @@ filter.lua puts the highlighted blocks back in place.
 """
 
 import argparse
+import base64
 import hashlib
 import html
 import json
@@ -17,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -585,7 +587,7 @@ def render_listing(lst):
         rows.append(f'<span class="line">{num}{line}</span>')
     play = lst.get("play")
     data = (f' data-play="{play["key"]}" data-kind="{play["kind"]}"'
-            f' data-source="{html.escape(play["source"])}"') if play else ""
+            f' data-open="{html.escape(play["open"])}"') if play else ""
     return (f'<div class="code {cls}"{data}><span class="badge">{badge}</span>'
             f'<pre><code>{chr(10).join(rows)}</code></pre></div>')
 
@@ -603,12 +605,20 @@ def render_token(src):
 
 
 # ---------------------------------------------------------------------------
-# Try buttons
+# Run buttons
+
+def playground_code(source):
+    """The fragment of a link of the playground holding source: its raw deflate, in base64url."""
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
+    raw = deflate.compress(source.encode()) + deflate.flush()
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
 
 def precompile(listings, args, cache):
     """Compiles the program of every Ymir listing to WebAssembly, the way tools/check_listings.py rebuilds it:
-    a listing whose program compiles as the book expects (it runs, or an error demo fails) gets its Try
-    button, lst["play"], and leaves its program or diagnostics in cache. Returns the files of the buttons."""
+    a listing whose program compiles as the book expects (it runs, or an error demo fails) gets its Run
+    button and the link opening it in the playground, lst["play"], and leaves its program or diagnostics in
+    cache. Returns the files of the buttons."""
     sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "playground")]
     import check_listings as cl
     from compiler import Compiler
@@ -639,7 +649,8 @@ def precompile(listings, args, cache):
         code, _, unit = cl.settle(compile, body)
         if (code != 0) != (style == cl.ERROR_STYLE or lst["check"] == "error"):
             return None
-        return {"key": compiler.key(unit), "kind": "error" if code else "run", "source": unit}
+        return {"key": compiler.key(unit), "kind": "error" if code else "run",
+                "open": f"{args.playground}#code={playground_code(unit)}"}
 
     with ThreadPoolExecutor(args.play_jobs) as pool:
         plays = list(pool.map(one, listings))
@@ -649,7 +660,7 @@ def precompile(listings, args, cache):
             lst["play"] = play
             files.append(cache / (play["key"] + (".txt" if play["kind"] == "error" else ".wasm")))
     shown = sum(1 for lst in listings if lst["opts"].get("style", "coloredverbatim") in cl.YMIR_STYLES)
-    print(f"export_html: {len(files)} of {shown} Ymir listings have a Try button", file=sys.stderr)
+    print(f"export_html: {len(files)} of {shown} Ymir listings have a Run button", file=sys.stderr)
     return files
 
 
@@ -966,9 +977,10 @@ def main():
     p.add_argument("--work", default=str(ROOT / ".build-html"), help="work directory")
     p.add_argument("--ymir-version", default="??")
     p.add_argument("--gyllir-version", default="??")
-    p.add_argument("--play-brokkr", help="a brokkr able to target wasm32-wasip1: the listings get a Try button")
+    p.add_argument("--play-brokkr", help="a brokkr able to target wasm32-wasip1: the listings get a Run button")
     p.add_argument("--play-wasi-sdk", help="the wasi-sdk of --play-brokkr (default: $WASI_SDK_PATH)")
-    p.add_argument("--play-url", default="", help="the compile service running the edited programs")
+    p.add_argument("--playground", default="https://play.ymir-lang.org/",
+                   help="the playground the Open button of a listing opens its program in")
     p.add_argument("--play-jobs", type=int, default=os.cpu_count(), help="compilations at once")
     args = p.parse_args()
 
@@ -1008,7 +1020,7 @@ def main():
               "--metadata", "subtitle=A Guided Tour",
               "--metadata", "lang=en",
               "--metadata", f"assets={assets}",
-              *(["--variable", "play", "--variable", f"play-url={args.play_url}"] if plays else []),
+              *(["--variable", "play"] if plays else []),
               "-o", str(out)]
     r = subprocess.run(pandoc, env=dict(os.environ, YMIR_BLOCKS=str(work / "blocks.json")),
                        capture_output=True, text=True)
@@ -1022,7 +1034,6 @@ def main():
         (out / "play").mkdir()
         for f in plays:
             shutil.copy(f, out / "play" / f.name)
-        (out / "play" / "syntax.json").write_text(json.dumps(keyword_table("ymir")))
     shutil.copy(FAVICON, out / "favicon.svg")
     shutil.copytree(ROOT / "icons", out / "icons", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("*.pdf"))
