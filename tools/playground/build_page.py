@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the playground of play.ymir-lang.org into a directory: the page, the editor and the runner it shares with
 the Run buttons of the book, the keywords the editor highlights, and the programs of its menu of examples, taken
-from examples/."""
+from examples/, or from tools/playground/examples/ for a program written for the playground."""
 
 import argparse
 import hashlib
@@ -17,14 +17,14 @@ HTML = ROOT / "tools" / "html"
 HELLO = 'use std::io;\n\nfn main() {\n  println("Hello, world!");\n}\n'
 EXAMPLES = [
     ("Hello, world", None),
-    ("Generators", "generators/countdown.yr"),
-    ("Async", "async/brew.yr"),
-    ("Classes", "classes/shapes.yr"),
-    ("Exceptions", "exceptions/halves.yr"),
-    ("Pattern matching", "patterns/email.yr"),
-    ("Comprehensions", "comprehensions/words.yr"),
-    ("Enumerations", "enums/cards.yr"),
-    ("Records", "records/receipt.yr"),
+    ("Generators", "examples/generators/countdown.yr"),
+    ("Async", "tools/playground/examples/brew.yr"),
+    ("Classes", "examples/classes/shapes.yr"),
+    ("Exceptions", "examples/exceptions/halves.yr"),
+    ("Pattern matching", "examples/patterns/email.yr"),
+    ("Comprehensions", "examples/comprehensions/words.yr"),
+    ("Enumerations", "examples/enums/cards.yr"),
+    ("Records", "examples/records/receipt.yr"),
 ]
 
 
@@ -45,7 +45,7 @@ def main():
         shutil.copy(HTML / f, out / f)
     shutil.copy(ROOT / "icons" / "ymir.svg", out / "favicon.svg")
     (out / "syntax.json").write_text(json.dumps(keyword_table("ymir")))
-    examples = [{"title": title, "source": (ROOT / "examples" / path).read_text() if path else HELLO}
+    examples = [{"title": title, "source": (ROOT / path).read_text() if path else HELLO}
                 for title, path in EXAMPLES]
     (out / "examples.json").write_text(json.dumps(examples, ensure_ascii=False))
 
