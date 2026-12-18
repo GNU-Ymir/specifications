@@ -1,6 +1,6 @@
 # Versions of the tools the book documents, typeset through \ymirversion and
 # \gyllirversion. Override on the command line, e.g. `make refs YMIR_VERSION=1.3`.
-YMIR_VERSION ?= 1.18.3
+YMIR_VERSION ?= 1.19.0
 GYLLIR_VERSION ?= 1.19.0
 
 main: build
