@@ -133,6 +133,9 @@ PLAY_TAG ?=
 play-service:
 	brokkr=$$(tools/playground/fetch-brokkr.sh $(PLAY_TOOLCHAIN) $(WASI_SDK_VERSION) $(PLAY_TAG)) || exit 1; \
 	tag=$${brokkr%/brokkr}; tag=$${tag##*/brokkr-}; \
+	ssh $(PLAY_HOST) test -f /etc/systemd/system/ymir-play.service \
+	|| { echo "play-service: the unit ymir-play is not set up on $(PLAY_HOST): run make play-setup once" >&2; \
+		exit 1; }; \
 	rsync -rlt --exclude=__pycache__ --exclude=/toolchain tools/playground/ $(PLAY_HOST):$(PLAY_DIR)/ \
 	&& ssh $(PLAY_HOST) "$(PLAY_DIR)/install-service.sh $$tag $(WASI_SDK_VERSION)" \
 	&& ssh $(VPS) sh -s $(PLAY_BIND) $(PLAY_PORT) < tools/playground/check-service.sh
