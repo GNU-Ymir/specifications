@@ -1,7 +1,7 @@
-# The Try buttons of the HTML book
+# The Run and Open buttons of the HTML book, and its playground
 
-A Ymir listing of the HTML book gets a Try button when `make html` is given a brokkr able to target
-wasm32-wasip1:
+A Ymir listing of the HTML book gets a Run and an Open button, next to Copy, when `make html` is given a brokkr
+able to target wasm32-wasip1:
 
 ```sh
 WASI_SDK_PATH=/path/to/wasi-sdk make html PLAY_BROKKR=/path/to/brokkr
@@ -10,13 +10,15 @@ WASI_SDK_PATH=/path/to/wasi-sdk make html PLAY_BROKKR=/path/to/brokkr
 The exporter rebuilds the program of each listing as `tools/check_listings.py` does, compiles it to
 WebAssembly, and writes it to `site/play/<key>.wasm` (the diagnostics of an error demo to
 `site/play/<key>.txt`). A listing whose program does not compile as the book expects (several files, a
-thread on wasm32) gets no button. Try opens an editor of the program, and Run executes it in a worker of the
-page (`tools/html/play.js`, `play-worker.js`, `wasi.js`), stopped after 10 seconds. The program as the book
-shows it never reaches a server: the site serves it as a static file.
+thread on wasm32) gets no button. Run executes the program in a worker of the page, under the listing
+(`tools/html/play.js`, `play-core.js`, `play-worker.js`, `wasi.js`), with what its Input box holds as standard
+input, and stops it after 10 seconds; for an error demo, it shows the diagnostics. The book never reaches a
+server: the site serves the programs as static files.
 
-An edited program is compiled by `server.py`, at `PLAY_URL` (`https://play.ymir-lang.org/compile` by
-default). It only compiles: the program runs in the browser of the reader. Without the service, an edited
-program says it cannot run, and the rest works.
+Open is a link to the program in the playground, at `PLAYGROUND` (`https://play.ymir-lang.org/` by default):
+the program, compressed, is in its fragment, `#code=`, as the Share button of the playground writes it. That is
+where a program is edited, and its edits compiled by `server.py`, the compile service of the playground. It
+only compiles: the program runs in the browser of the reader.
 
 ## Publishing
 
@@ -25,14 +27,15 @@ serves `play.ymir-lang.org` and proxies it there.
 
 `make deploy-html` downloads the latest brokkr release and the wasi-sdk into `.build-html/toolchain`
 (`fetch-brokkr.sh`), and checks that the release compiles for wasm32-wasip1. If it does not, the site is
-published without its Try buttons, and a warning says so. If it does, the site is exported with them, then
+published without its Run and Open buttons, and a warning says so. If it does, the site is exported with them, then
 the service is installed before the site is updated:
 
 1. `tools/playground/` is copied to `PLAY_DIR` (`~/ymir-play`) on `PLAY_HOST` (`nuc`);
 2. `install-service.sh` fetches the same release there, writes the systemd unit `ymir-play` of the user,
    restarts it on `PLAY_BIND`:`PLAY_PORT` (10.8.0.2:8790), trusting the `X-Forwarded-For` of `PLAY_PROXY`
-   (10.8.0.1, the VPS) for the pages of `PLAY_ORIGINS`, and checks that it compiles a program;
-3. the VPS checks that it reaches the service.
+   (10.8.0.1, the VPS), and checks that it compiles a program;
+3. the VPS checks that it reaches the service;
+4. the playground is published to `PLAY_SITE_DIR` (`/var/www/ymir-lang/play`) on the VPS.
 
 If one of them fails, the site is not updated. The service and the listings are compiled by the same release
 this way. The key of a program includes `brokkr --version`, so a new release never answers from the cache of
@@ -49,12 +52,14 @@ the Apache site below are set up once, by hand, on the VPS.
 
 ```sh
 python3 server.py --brokkr toolchain/brokkr-<release>/brokkr --wasi-sdk toolchain/wasi-sdk-35 \
-    --cache cache --bind 10.8.0.2 --port 8790 --trust-proxy 10.8.0.1 \
-    --origin https://ymir-lang.org --origin https://www.ymir-lang.org
+    --cache cache --bind 10.8.0.2 --port 8790 --trust-proxy 10.8.0.1
 ```
 
-It needs nothing but Python 3 and the compiler, answers the pages of the `--origin`s only, and bounds what a
-client can take (`--help` for the values):
+It needs nothing but Python 3 and the compiler, and bounds what a client can take (`--help` for the values).
+The playground calls it from its own origin: the pages of another (`--origin`, none here) cannot read its
+answers.
+
+
 
 | bound | default | past it |
 |---|---|---|
@@ -74,9 +79,10 @@ The service has a domain of its own, so that its limits, its logs and its traffi
 and it can move to another machine, or behind a proxy, without the site changing. It serves the playground, a
 page like play.rust-lang.org: an editor of a program, run with the service of the site, a menu of examples
 taken from `examples/`, and Share, which puts the program, compressed, in the fragment of a link, so that no
-server keeps it. `make play-page` builds it from `page/` and the editor and runner of the Try buttons
-(`tools/html/play-core.js`); `make deploy-html` publishes it to `/var/www/ymir-lang/play` on the VPS once the
-service is installed.
+server keeps it. A program opened from such a link is kept in the browser, and the fragment taken out of the
+address, so that a reload keeps its edits. `make play-page` builds it from `page/` and the editor and runner
+it shares with the Run buttons (`tools/html/play-core.js`); `make deploy-html` publishes it once the service is
+installed.
 
 Apache serves it on the VPS, and proxies `/compile` and `/version` to the NUC, the tunnel address of the NUC
 (10.8.0.2) staying the same when its public address changes. Its site, `play.ymir-lang.org.conf`, drops the
@@ -107,9 +113,14 @@ proxy such as Cloudflare in front of `play.ymir-lang.org`.
 
 ```sh
 export WASI_SDK_PATH=/path/to/wasi-sdk
-make html PLAY_BROKKR=/path/to/brokkr PLAY_URL=http://localhost:8790/compile
-python3 tools/playground/server.py --brokkr /path/to/brokkr --cache /tmp/ymir-play --origin http://localhost:8000
-cd site && python3 -m http.server 8000
+make html PLAY_BROKKR=/path/to/brokkr PLAYGROUND=http://localhost:8001/
+make play-page
+python3 tools/playground/server.py --brokkr /path/to/brokkr --cache /tmp/ymir-play --port 8790 \
+    --origin http://localhost:8001
+(cd site && python3 -m http.server 8000) & (cd .build-html/play-page && python3 -m http.server 8001)
 ```
 
+The book is then at http://localhost:8000, and its Open buttons lead to the playground at
+http://localhost:8001. There, the playground calls `compile` on its own origin, which a plain `http.server`
+does not answer: serve it behind a proxy sending `/compile` and `/version` to port 8790, as Apache does.
 `make html` replaces `site/`: restart the server of the pages after it.
