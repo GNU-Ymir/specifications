@@ -18,6 +18,7 @@ HELLO = 'use std::io;\n\nfn main() {\n  println("Hello, world!");\n}\n'
 EXAMPLES = [
     ("Hello, world", None),
     ("Generators", "generators/countdown.yr"),
+    ("Async", "async/brew.yr"),
     ("Classes", "classes/shapes.yr"),
     ("Exceptions", "exceptions/halves.yr"),
     ("Pattern matching", "patterns/email.yr"),
