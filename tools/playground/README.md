@@ -66,7 +66,8 @@ answers.
 | a source | 64 KiB | 413 |
 | the compilations of an address | 6 a minute, 3 at once | 429 and `Retry-After` |
 | the compilations at once | 2, and 8 waiting | 503 and `Retry-After` |
-| a compilation | 20 s, 40 s of CPU | 422, the compilation timed out |
+| a compilation | 20 s, 40 s of CPU, 1.5 GiB of address space | 422, the compilation timed out or failed |
+| its diagnostics | 256 KiB | cut |
 
 A source already compiled is answered from the cache (512 MiB), whoever sends it, without counting. The
 address of a client is the last of `X-Forwarded-For` only in the requests of a `--trust-proxy`: another peer

@@ -6,7 +6,8 @@ POST /compile takes a Ymir file (text/plain, UTF-8) and answers the WebAssembly 
 of the compiler. It never runs a program: the
 page does, in the browser of the reader. What it bounds, so that no client can take the machine:
 
-- the size of a source (--max-source), and the time and CPU of a compilation (--timeout);
+- the size of a source (--max-source), the time and CPU of a compilation (--timeout), and its address space
+  (--memory);
 - the compilations of a client, a token bucket per address (--rate a minute, --burst at once): 429 past it;
 - the compilations at once (--jobs) and those waiting for one (--queue): 503 past them.
 
@@ -215,6 +216,7 @@ def main():
     p.add_argument("--rate", type=float, default=6, help="compilations a minute per client")
     p.add_argument("--burst", type=int, default=3, help="compilations at once per client")
     p.add_argument("--timeout", type=int, default=20, help="seconds a compilation may take")
+    p.add_argument("--memory", type=int, default=1536, help="MiB of address space of a compilation")
     p.add_argument("--max-source", type=int, default=64 << 10, help="bytes of a source")
     p.add_argument("--cache", default="/var/cache/ymir-play")
     p.add_argument("--cache-mb", type=int, default=512)
@@ -224,7 +226,8 @@ def main():
                    help="a reverse proxy, whose X-Forwarded-For names the client (repeatable)")
     args = p.parse_args()
 
-    compiler = Compiler(args.brokkr, args.wasi_sdk, timeout=args.timeout, cpu=args.timeout * 2)
+    compiler = Compiler(args.brokkr, args.wasi_sdk, timeout=args.timeout, cpu=args.timeout * 2,
+                        memory=args.memory << 20)
     gate = Gate(args.jobs, args.queue, wait=args.timeout * 2)
     Handler = handler(args, compiler, Buckets(args.rate, args.burst), gate,
                       Cache(args.cache, args.cache_mb << 20))
