@@ -119,15 +119,12 @@ proxy such as Cloudflare in front of `play.ymir-lang.org`.
 ## Trying it locally
 
 ```sh
-export WASI_SDK_PATH=/path/to/wasi-sdk
-make html PLAY_BROKKR=/path/to/brokkr PLAYGROUND=http://localhost:8001/
-make play-page
-python3 tools/playground/server.py --brokkr /path/to/brokkr --cache /tmp/ymir-play --port 8790 \
-    --origin http://localhost:8001
-(cd site && python3 -m http.server 8000) & (cd .build-html/play-page && python3 -m http.server 8001)
+make serve
 ```
 
-The book is then at http://localhost:8000, and its Open buttons lead to the playground at
-http://localhost:8001. There, the playground calls `compile` on its own origin, which a plain `http.server`
-does not answer: serve it behind a proxy sending `/compile` and `/version` to port 8790, as Apache does.
-`make html` replaces `site/`: restart the server of the pages after it.
+It builds the site and the playground as `make deploy-html` does, with the same release in
+`.build-html/toolchain` (`PLAY_TAG` for another), and serves them with `serve.py`: the book at
+http://localhost:8000, whose Open buttons lead to the playground at http://localhost:8001. `serve.py` runs
+`server.py` on port 8790 and forwards it the `/compile`, `/version` and `/health` of the playground, as Apache
+does (`SERVE_PORT`, `SERVE_PLAY_PORT`, `SERVE_SERVICE_PORT` to change them). Ctrl+C stops them all. A page
+edited afterwards only needs `make play-page` or `make html`, and a reload.

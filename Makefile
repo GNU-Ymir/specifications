@@ -98,6 +98,26 @@ deploy-html:
 	ssh $(VPS) 'if [ -d $(VPS_DIR) ]; then rm -rf $(VPS_DIR).prev && cp -a $(VPS_DIR) $(VPS_DIR).prev; fi'
 	rsync -rlt --delete --chmod=D775,F664 site/ $(VPS):$(VPS_DIR)/
 
+# Serves the book at http://localhost:SERVE_PORT/ and the playground at SERVE_PLAY_PORT, built as deploy-html
+# builds them, from the brokkr release PLAY_TAG (the latest by default); the compile service runs on
+# SERVE_SERVICE_PORT, its cache in .build-html/play-cache (tools/playground/serve.py). Ctrl+C stops them.
+SERVE_PORT ?= 8000
+SERVE_PLAY_PORT ?= 8001
+SERVE_SERVICE_PORT ?= 8790
+serve:
+	brokkr=$$(tools/playground/fetch-brokkr.sh $(PLAY_TOOLCHAIN) $(WASI_SDK_VERSION) $(PLAY_TAG)) || { \
+		echo "serve: WARNING: the site is served without its Run and Open buttons" >&2; brokkr=; }; \
+	sdk=$(abspath $(PLAY_TOOLCHAIN))/wasi-sdk-$(WASI_SDK_VERSION); \
+	WASI_SDK_PATH=$$sdk $(MAKE) html PLAY_BROKKR=$$brokkr PLAYGROUND=http://localhost:$(SERVE_PLAY_PORT)/ \
+		|| exit 1; \
+	if [ -n "$$brokkr" ]; then \
+		$(MAKE) play-page || exit 1; \
+		exec python3 tools/playground/serve.py --site site --site-port $(SERVE_PORT) --page $(PLAY_PAGE) \
+			--page-port $(SERVE_PLAY_PORT) --service-port $(SERVE_SERVICE_PORT) \
+			-- --brokkr $$brokkr --wasi-sdk $$sdk --cache .build-html/play-cache; \
+	fi; \
+	exec python3 tools/playground/serve.py --site site --site-port $(SERVE_PORT)
+
 # Sets up, once, the compile service of the playground on PLAY_HOST (an ssh host) as the system unit ymir-play,
 # reading PLAY_DIR, on PLAY_BIND:PLAY_PORT behind the reverse proxy of play.ymir-lang.org at PLAY_PROXY: it asks
 # the sudo password of PLAY_HOST (tools/playground/setup-service.sh). Then deploys the service.
@@ -122,4 +142,4 @@ play-service:
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html play-setup play-service
+.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html serve play-setup play-service
