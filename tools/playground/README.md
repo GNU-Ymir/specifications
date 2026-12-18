@@ -1,0 +1,115 @@
+# The Try buttons of the HTML book
+
+A Ymir listing of the HTML book gets a Try button when `make html` is given a brokkr able to target
+wasm32-wasip1:
+
+```sh
+WASI_SDK_PATH=/path/to/wasi-sdk make html PLAY_BROKKR=/path/to/brokkr
+```
+
+The exporter rebuilds the program of each listing as `tools/check_listings.py` does, compiles it to
+WebAssembly, and writes it to `site/play/<key>.wasm` (the diagnostics of an error demo to
+`site/play/<key>.txt`). A listing whose program does not compile as the book expects (several files, a
+thread on wasm32) gets no button. Try opens an editor of the program, and Run executes it in a worker of the
+page (`tools/html/play.js`, `play-worker.js`, `wasi.js`), stopped after 10 seconds. The program as the book
+shows it never reaches a server: the site serves it as a static file.
+
+An edited program is compiled by `server.py`, at `PLAY_URL` (`https://play.ymir-lang.org/compile` by
+default). It only compiles: the program runs in the browser of the reader. Without the service, an edited
+program says it cannot run, and the rest works.
+
+## Publishing
+
+The service runs on the NUC, which the VPS reaches over WireGuard (10.8.0.2), as for GitLab and Plane: the VPS
+serves `play.ymir-lang.org` and proxies it there.
+
+`make deploy-html` downloads the latest brokkr release and the wasi-sdk into `.build-html/toolchain`
+(`fetch-brokkr.sh`), and checks that the release compiles for wasm32-wasip1. If it does not, the site is
+published without its Try buttons, and a warning says so. If it does, the site is exported with them, then
+the service is installed before the site is updated:
+
+1. `tools/playground/` is copied to `PLAY_DIR` (`~/ymir-play`) on `PLAY_HOST` (`nuc`);
+2. `install-service.sh` fetches the same release there, writes the systemd unit `ymir-play` of the user,
+   restarts it on `PLAY_BIND`:`PLAY_PORT` (10.8.0.2:8790), trusting the `X-Forwarded-For` of `PLAY_PROXY`
+   (10.8.0.1, the VPS) for the pages of `PLAY_ORIGINS`, and checks that it compiles a program;
+3. the VPS checks that it reaches the service.
+
+If one of them fails, the site is not updated. The service and the listings are compiled by the same release
+this way. The key of a program includes `brokkr --version`, so a new release never answers from the cache of
+the old one.
+
+The NUC needs Python 3, curl, `dpkg-deb`, what the brokkr package depends on (LLVM, gmp, mpfr), and the
+lingering of its user (`sudo loginctl enable-linger <user>`), so that the unit runs at boot and after logout:
+`install-service.sh` warns while it is missing. The DNS record of `play.ymir-lang.org`, its certificate and
+the Apache site below are set up once, by hand, on the VPS.
+
+## The service
+
+`install-service.sh` runs it as:
+
+```sh
+python3 server.py --brokkr toolchain/brokkr-<release>/brokkr --wasi-sdk toolchain/wasi-sdk-35 \
+    --cache cache --bind 10.8.0.2 --port 8790 --trust-proxy 10.8.0.1 \
+    --origin https://ymir-lang.org --origin https://www.ymir-lang.org
+```
+
+It needs nothing but Python 3 and the compiler, answers the pages of the `--origin`s only, and bounds what a
+client can take (`--help` for the values):
+
+| bound | default | past it |
+|---|---|---|
+| a source | 64 KiB | 413 |
+| the compilations of an address | 6 a minute, 3 at once | 429 and `Retry-After` |
+| the compilations at once | 2, and 8 waiting | 503 and `Retry-After` |
+| a compilation | 20 s, 40 s of CPU | 422, the compilation timed out |
+
+A source already compiled is answered from the cache (512 MiB), whoever sends it, without counting. The
+address of a client is the last of `X-Forwarded-For` only in the requests of a `--trust-proxy`: another peer
+of the VPN cannot pose as several clients. The unit gives the service and its compilations 2 processors and
+3 GiB at most, so GitLab and Plane keep the rest of the NUC.
+
+## play.ymir-lang.org
+
+The service has a domain of its own, so that its limits, its logs and its traffic stay apart from the book's,
+and it can move to another machine, or behind a proxy, without the site changing. It serves the playground, a
+page like play.rust-lang.org: an editor of a program, run with the service of the site, a menu of examples
+taken from `examples/`, and Share, which puts the program, compressed, in the fragment of a link, so that no
+server keeps it. `make play-page` builds it from `page/` and the editor and runner of the Try buttons
+(`tools/html/play-core.js`); `make deploy-html` publishes it to `/var/www/ymir-lang/play` on the VPS once the
+service is installed.
+
+Apache serves it on the VPS, and proxies `/compile` and `/version` to the NUC, the tunnel address of the NUC
+(10.8.0.2) staying the same when its public address changes. Its site, `play.ymir-lang.org.conf`, drops the
+forwarding headers the client sends, so that mod_proxy sets `X-Forwarded-For` to the client alone. It was set
+up with:
+
+```sh
+# the port 80 half of the site alone, for the challenge of the certificate
+sed '/^<VirtualHost \*:443>/,$d' tools/playground/play.ymir-lang.org.conf | ssh vps 'cat > /tmp/play.conf &&
+    sudo install -m 644 /tmp/play.conf /etc/apache2/sites-available/play.ymir-lang.org.conf &&
+    sudo a2ensite play.ymir-lang.org && sudo apache2ctl configtest && sudo systemctl reload apache2'
+ssh vps sudo certbot certonly --webroot -w /var/www/html -d play.ymir-lang.org
+# then the whole site
+ssh vps 'cat > /tmp/play.conf && sudo install -m 644 /tmp/play.conf /etc/apache2/sites-available/play.ymir-lang.org.conf &&
+    sudo apache2ctl configtest && sudo systemctl reload apache2' < tools/playground/play.ymir-lang.org.conf
+```
+
+mod_reqtimeout, enabled by default on Ubuntu, drops a client sending its request too slowly. Apache has no
+limit of the requests of an address without mod_qos or mod_evasive: the service counts them itself. Apache
+serves the `.wasm` files of the book as `application/wasm` (`/etc/mime.types`); precompressing them
+(`gzip -k site/play/*.wasm`, with mod_deflate or a `RewriteRule` to the `.gz`) divides what a click downloads
+by about 3.
+
+What none of this stops is a flood of the network itself: that is the job of the host of the VPS, or of a
+proxy such as Cloudflare in front of `play.ymir-lang.org`.
+
+## Trying it locally
+
+```sh
+export WASI_SDK_PATH=/path/to/wasi-sdk
+make html PLAY_BROKKR=/path/to/brokkr PLAY_URL=http://localhost:8790/compile
+python3 tools/playground/server.py --brokkr /path/to/brokkr --cache /tmp/ymir-play --origin http://localhost:8000
+cd site && python3 -m http.server 8000
+```
+
+`make html` replaces `site/`: restart the server of the pages after it.
