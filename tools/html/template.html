@@ -7,6 +7,9 @@
   <title>$if(top)$$pagetitle$ – $endif$$title$</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=$assets$">
   <link rel="stylesheet" href="book.css?v=$assets$">
+$if(play)$
+  <meta name="ymir-play" content="$play-url$">
+$endif$
   <script>
     if (localStorage.getItem("ymir-theme") === "dark" ||
         (!localStorage.getItem("ymir-theme") &&
@@ -58,5 +61,8 @@ $endif$
 </main>
 </div>
 <script src="book.js?v=$assets$"></script>
+$if(play)$
+<script type="module" src="play.js?v=$assets$"></script>
+$endif$
 </body>
 </html>

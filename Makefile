@@ -48,9 +48,16 @@ examples:
 	python3 -m zipfile -c examples.zip examples
 
 # The book as a static website in site/, one page per section; see tools/html/.
+# PLAY_BROKKR, a brokkr able to target wasm32-wasip1 (with WASI_SDK_PATH set), gives the listings a Try
+# button running their program in the page; an edited one is compiled by the service at PLAY_URL, see
+# tools/playground/README.md.
+PLAY_BROKKR ?=
+PLAY_URL ?= https://play.ymir-lang.org/compile
 html:
 	python3 tools/html/export_html.py --ymir-version $(YMIR_VERSION) \
-		--gyllir-version $(GYLLIR_VERSION)
+		--gyllir-version $(GYLLIR_VERSION) \
+		$(if $(PLAY_BROKKR),--play-brokkr $(PLAY_BROKKR) --play-url "$(PLAY_URL)",)
+
 
 # Publishes site/ to VPS_DIR on the server VPS (an ssh host), in place of what
 # it holds; the previous version is kept beside it as VPS_DIR.prev.

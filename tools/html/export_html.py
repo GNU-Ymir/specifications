@@ -17,11 +17,13 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 FAVICON = ROOT / "icons" / "ymir.svg"
+PLAY_ASSETS = ("play.js", "play-core.js", "play-worker.js", "wasi.js")
 
 YMIR_KEYWORDS = {
     1: """assert async atomic await break catch class const continue cte def dg
@@ -192,14 +194,22 @@ EMOJI = {}
 # ---------------------------------------------------------------------------
 # Flattening
 
-def strip_comments(text):
-    """Drops TeX comments outside verbatim environments; a comment line goes whole."""
+CHECK_RE = re.compile(r"^\s*%%\s*check:\s*(\w+)")
+
+
+def strip_comments(text, checks=False):
+    """Drops TeX comments outside verbatim environments; a comment line goes whole. With checks, the
+    `%% check: X` line before a listing becomes a YMIRCHECKX marker, which extract_listings takes."""
     out, verb = [], None
     for line in text.split("\n"):
         if verb:
             out.append(line)
             if f"\\end{{{verb}}}" in line:
                 verb = None
+            continue
+        d = CHECK_RE.match(line) if checks else None
+        if d:
+            out.append(f"YMIRCHECK{d.group(1)}")
             continue
         c = re.search(r"(?<!\\)%", line)
         b = re.search(r"\\begin\{(lstlisting|verbatim)\}", line)
@@ -284,7 +294,7 @@ def take_caption(text):
 
 
 def flatten(path, figures):
-    text = strip_comments((ROOT / path).read_text())
+    text = strip_comments((ROOT / path).read_text(), checks=True)
 
     def inputs(chunk):
         def repl(m):
@@ -307,11 +317,14 @@ def flatten(path, figures):
 # Listings
 
 def extract_listings(text):
-    """Replaces every listing by a YMIRLST placeholder paragraph."""
+    """Replaces every listing by a YMIRLST placeholder paragraph; a listing keeps the check marker right
+    before it, and the file it is read from."""
     listings = []
+    check = None
 
-    def placeholder(opts, body, first=1):
-        listings.append({"opts": parse_options(opts), "body": body, "first": first})
+    def placeholder(opts, body, first=1, path=None):
+        listings.append({"opts": parse_options(opts), "body": body, "first": first, "check": check,
+                         "path": path})
         return f"\n\nYMIRLST{len(listings) - 1:05d}\n\n"
 
     out, pos = [], 0
@@ -321,7 +334,10 @@ def extract_listings(text):
         if not m:
             out.append(text[pos:])
             break
-        out.append(text[pos:m.start()])
+        before = text[pos:m.start()]
+        d = re.search(r"YMIRCHECK(\w+)\s*$", before)
+        check = d.group(1) if d else None
+        out.append(before[:d.start()] if d else before)
         i = m.end()
         if m.group(0) == "\\begin{verbatim}":
             end = text.index("\\end{verbatim}", i) + len("\\end{verbatim}")
@@ -341,7 +357,7 @@ def extract_listings(text):
                 lines.pop()
             first = int(o.get("firstline", 1))
             last = int(o.get("lastline", len(lines)))
-            out.append(placeholder(opts, "\n".join(lines[first - 1:last]), first))
+            out.append(placeholder(opts, "\n".join(lines[first - 1:last]), first, name))
             pos = i
             continue
         end = text.index("\\end{lstlisting}", i)
@@ -351,7 +367,7 @@ def extract_listings(text):
             body = body[:-1]
         out.append(placeholder(opts, body))
         pos = end + len("\\end{lstlisting}")
-    return "".join(out), listings
+    return re.sub(r"YMIRCHECK\w+\n?", "", "".join(out)), listings
 
 
 def keyword_table(lang):
@@ -567,7 +583,10 @@ def render_listing(lst):
     for k, line in enumerate(lines):
         num = f'<span class="ln">{lst["first"] + k}</span>' if numbers else ""
         rows.append(f'<span class="line">{num}{line}</span>')
-    return (f'<div class="code {cls}"><span class="badge">{badge}</span>'
+    play = lst.get("play")
+    data = (f' data-play="{play["key"]}" data-kind="{play["kind"]}"'
+            f' data-source="{html.escape(play["source"])}"') if play else ""
+    return (f'<div class="code {cls}"{data}><span class="badge">{badge}</span>'
             f'<pre><code>{chr(10).join(rows)}</code></pre></div>')
 
 
@@ -581,6 +600,57 @@ def render_token(src):
     text = unescape_token(src)
     line = render_runs([(c, ()) for c in text], "ymir")
     return f'<code class="tok">{" ".join(line)}</code>'
+
+
+# ---------------------------------------------------------------------------
+# Try buttons
+
+def precompile(listings, args, cache):
+    """Compiles the program of every Ymir listing to WebAssembly, the way tools/check_listings.py rebuilds it:
+    a listing whose program compiles as the book expects (it runs, or an error demo fails) gets its Try
+    button, lst["play"], and leaves its program or diagnostics in cache. Returns the files of the buttons."""
+    sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "playground")]
+    import check_listings as cl
+    from compiler import Compiler
+
+    compiler = Compiler(args.play_brokkr, args.play_wasi_sdk)
+    cache.mkdir(parents=True, exist_ok=True)
+
+    def compile(unit):
+        key = compiler.key(unit)
+        wasm, txt = cache / f"{key}.wasm", cache / f"{key}.txt"
+        if not wasm.exists() and not txt.exists():
+            ok, data = compiler.compile(unit)
+            (wasm if ok else txt).write_bytes(data if ok else data.encode())
+        return (0, "") if wasm.exists() else (1, cl.ANSI_RE.sub("", txt.read_text()))
+
+    def one(lst):
+        style = lst["opts"].get("style", "coloredverbatim")
+        if style not in cl.YMIR_STYLES or lst["check"] == "skip":
+            return None
+        if lst["path"]:
+            file = ROOT / lst["path"]
+            if cl.project_of(file):
+                return None
+            body = file.read_text()
+        else:
+            esc = lst["opts"].get("escapechar")
+            body = cl.strip_escapes(lst["body"], f"escapechar={esc}" if esc else "")
+        code, _, unit = cl.settle(compile, body)
+        if (code != 0) != (style == cl.ERROR_STYLE or lst["check"] == "error"):
+            return None
+        return {"key": compiler.key(unit), "kind": "error" if code else "run", "source": unit}
+
+    with ThreadPoolExecutor(args.play_jobs) as pool:
+        plays = list(pool.map(one, listings))
+    files = []
+    for lst, play in zip(listings, plays):
+        if play:
+            lst["play"] = play
+            files.append(cache / (play["key"] + (".txt" if play["kind"] == "error" else ".wasm")))
+    shown = sum(1 for lst in listings if lst["opts"].get("style", "coloredverbatim") in cl.YMIR_STYLES)
+    print(f"export_html: {len(files)} of {shown} Ymir listings have a Try button", file=sys.stderr)
+    return files
 
 
 # ---------------------------------------------------------------------------
@@ -896,6 +966,10 @@ def main():
     p.add_argument("--work", default=str(ROOT / ".build-html"), help="work directory")
     p.add_argument("--ymir-version", default="??")
     p.add_argument("--gyllir-version", default="??")
+    p.add_argument("--play-brokkr", help="a brokkr able to target wasm32-wasip1: the listings get a Try button")
+    p.add_argument("--play-wasi-sdk", help="the wasi-sdk of --play-brokkr (default: $WASI_SDK_PATH)")
+    p.add_argument("--play-url", default="", help="the compile service running the edited programs")
+    p.add_argument("--play-jobs", type=int, default=os.cpu_count(), help="compilations at once")
     args = p.parse_args()
 
     out, work = Path(args.out).resolve(), Path(args.work).resolve()
@@ -911,6 +985,7 @@ def main():
     body = re.sub(r"\\tableofcontents|\\begingroup|\\endgroup|\\hypersetup\{[^}]*\}",
                   "", body)
     body, listings = extract_listings(body)
+    plays = precompile(listings, args, work / "play") if args.play_brokkr else []
     body = re.sub(r"\\exercise\{([^}]*)\}[ \t]*", r"\n\n\\verb|ex:\1| ", body)
     book = Book(listings)
     body = book.resolve(book.transform(body))
@@ -921,8 +996,9 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     render_figures(figures.units, work, work / "figures", versions)
-    assets = hashlib.sha256(b"".join(p.read_bytes() for p in (HERE / "book.css", HERE / "book.js",
-                                                              FAVICON))).hexdigest()[:10]
+    scripts = ("book.css", "book.js") + (PLAY_ASSETS if plays else ())
+    assets = hashlib.sha256(b"".join(p.read_bytes() for p in [HERE / s for s in scripts] + [FAVICON])
+                            ).hexdigest()[:10]
     pandoc = ["pandoc", str(work / "book.tex"), "-f", "latex", "-t", "chunkedhtml",
               "--split-level=3", "--chunk-template=%i.html", "--toc", "--toc-depth=3",
               "--mathml", "--template", str(HERE / "template.html"),
@@ -932,6 +1008,7 @@ def main():
               "--metadata", "subtitle=A Guided Tour",
               "--metadata", "lang=en",
               "--metadata", f"assets={assets}",
+              *(["--variable", "play", "--variable", f"play-url={args.play_url}"] if plays else []),
               "-o", str(out)]
     r = subprocess.run(pandoc, env=dict(os.environ, YMIR_BLOCKS=str(work / "blocks.json")),
                        capture_output=True, text=True)
@@ -939,8 +1016,13 @@ def main():
         warn(line)
     if r.returncode != 0:
         sys.exit(r.returncode)
-    for asset in ("book.css", "book.js"):
+    for asset in scripts:
         shutil.copy(HERE / asset, out / asset)
+    if plays:
+        (out / "play").mkdir()
+        for f in plays:
+            shutil.copy(f, out / "play" / f.name)
+        (out / "play" / "syntax.json").write_text(json.dumps(keyword_table("ymir")))
     shutil.copy(FAVICON, out / "favicon.svg")
     shutil.copytree(ROOT / "icons", out / "icons", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("*.pdf"))
