@@ -42,7 +42,7 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    for f in ("playground.js", "playground.css"):
+    for f in ("playground.js", "playground.css", "theme.js"):
         shutil.copy(HERE / "page" / f, out / f)
     for f in ("play-core.js", "play-worker.js", "wasi.js"):
         shutil.copy(HTML / f, out / f)

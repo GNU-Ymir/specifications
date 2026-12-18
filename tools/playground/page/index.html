@@ -6,11 +6,7 @@
   <title>Ymir Playground</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=$assets$">
   <link rel="stylesheet" href="playground.css?v=$assets$">
-  <script>
-    if (localStorage.getItem("ymir-theme") === "dark" ||
-        (!localStorage.getItem("ymir-theme") && matchMedia("(prefers-color-scheme: dark)").matches))
-      document.documentElement.classList.add("dark");
-  </script>
+  <script src="theme.js?v=$assets$"></script>
 </head>
 <body>
 <header class="bar">
