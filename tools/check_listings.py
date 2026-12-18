@@ -244,6 +244,7 @@ def module_name(body):
 # importing it.  The compiler rejects a `use` that resolves nothing (E3038), so
 # when it reports that very line, the unit is rebuilt without it.
 IO_HEADER = "use ::std::io;\n"
+IO_IMPORTED_RE = re.compile(r"^\s*use\s+(?:::)?std::(?:io\s*;|\{[^}]*\bio\b)", re.M)
 UNUSED_HEADER_RE = re.compile(
     r"no symbol is resolved through the use of (?:::)?std::io\s*\n\s*--> \S+:\(1,"
 )
@@ -257,7 +258,7 @@ def build_unit(body, throws=(), io=True):
     else:
         decls, stmts = split_decls(body)
     # `in`/`mod` must precede everything, so no `use` may be prepended there.
-    header = IO_HEADER if io and not MODULE_RE.search(body) else ""
+    header = IO_HEADER if io and not MODULE_RE.search(body) and not IO_IMPORTED_RE.search(body) else ""
     unit = header + decls
     if stmts.strip():
         sig = "fn main ()"
