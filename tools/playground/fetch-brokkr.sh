@@ -28,6 +28,7 @@ BROKKR="$DIR/brokkr-$TAG"
 if [ ! -x "$BROKKR/brokkr" ]; then
     curl -fsSL -o "$WORK/brokkr.deb" "$REPO/releases/download/$TAG/brokkr_${TAG}_amd64.deb"
     dpkg-deb -x "$WORK/brokkr.deb" "$WORK/brokkr"
+    chmod 755 "$WORK/brokkr"
     cat > "$WORK/brokkr/brokkr" <<'EOF'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
