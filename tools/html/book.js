@@ -36,10 +36,18 @@
     area.remove();
   }
 
+  const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  const COPY = icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>');
+  const DONE = icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+  const FAILED = icon('<path d="M6 6l12 12M18 6L6 18"/>');
+
+  // The buttons of a listing, at its top right: Copy, and those play.js adds after it
   for (const block of document.querySelectorAll(".code")) {
+    const tools = Object.assign(document.createElement("div"), { className: "tools" });
     const button = Object.assign(document.createElement("button"), {
-      type: "button", className: "copy", textContent: "Copy", title: "Copy the code",
+      type: "button", className: "copy", innerHTML: COPY, title: "Copy the code",
     });
+    button.setAttribute("aria-label", "Copy the code");
     button.addEventListener("click", async () => {
       const lines = [...block.querySelectorAll(".line")].map((line) => {
         const clone = line.cloneNode(true);
@@ -48,13 +56,16 @@
       });
       try {
         await copy(lines.join("\n") + "\n");
-        button.textContent = "Copied";
+        button.innerHTML = DONE;
+        button.title = "Copied";
       } catch {
-        button.textContent = "Failed";
+        button.innerHTML = FAILED;
+        button.title = "Could not copy";
       }
-      setTimeout(() => (button.textContent = "Copy"), 1500);
+      setTimeout(() => { button.innerHTML = COPY; button.title = "Copy the code"; }, 1500);
     });
-    block.append(button);
+    tools.append(button);
+    block.append(tools);
   }
 
   document.getElementById("menu-toggle").addEventListener("click", () => {
