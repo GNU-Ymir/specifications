@@ -31,7 +31,7 @@ YMIR_KEYWORDS = {
     1: """assert async atomic await break catch class const continue cte def dg
           else entity enum exit extern failure fn for future if impl in inline is
           lazy let loop macro match mod of over panic prot prv pub real record ref
-          return self spawn static success super template throw throws trait
+          return self spawn static success super template throw throws trait try
           typeid typeinfo typeof union unsafe use while with yield __version
           __pragma __test""",
     2: """bool c8 c16 c32 f32 f64 f80 fsize i8 i16 i32 i64 isize u8 u16 u32 u64
