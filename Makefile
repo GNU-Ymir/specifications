@@ -1,7 +1,7 @@
 # Versions of the tools the book documents, typeset through \ymirversion and
 # \gyllirversion. Override on the command line, e.g. `make refs YMIR_VERSION=1.3`.
-YMIR_VERSION ?= 1.19.0
-GYLLIR_VERSION ?= 1.19.0
+YMIR_VERSION ?= 1.19.1
+GYLLIR_VERSION ?= 1.20.0
 
 main: build
 	cd .build ; lualatex main
