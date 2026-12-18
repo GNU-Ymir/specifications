@@ -28,10 +28,18 @@ async function decode(code) {
   return new TextDecoder().decode(await pipe(unbase64url(code), new DecompressionStream("deflate-raw")));
 }
 
+// The program of the link, kept and taken out of the address so that a reload keeps its edits, or the one kept
 async function initial() {
   const code = new URLSearchParams(location.hash.slice(1)).get("code");
   if (code) {
-    try { return await decode(code); } catch { status.textContent = "the link holds no program"; }
+    history.replaceState(null, "", location.pathname);
+    try {
+      const source = await decode(code);
+      localStorage.setItem(KEPT, source);
+      return source;
+    } catch {
+      status.textContent = "the link holds no program";
+    }
   }
   return localStorage.getItem(KEPT) ?? examples[0].source;
 }

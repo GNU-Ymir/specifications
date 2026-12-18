@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the playground of play.ymir-lang.org into a directory: the page, the editor and the runner it shares with
-the Try buttons of the book, the keywords the editor highlights, and the programs of its menu of examples, taken
+the Run buttons of the book, the keywords the editor highlights, and the programs of its menu of examples, taken
 from examples/."""
 
 import argparse
