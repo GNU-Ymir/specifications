@@ -1,37 +1,26 @@
 #!/bin/sh
 #
-# Deploys the brokkr release TAG to the compile service of the playground, which setup-service.sh set up in the
-# directory of this script: fetches the release and the wasi-sdk next to it, points the unit ymir-play at them
-# and restarts it.
+# Deploys the brokkr release TAG to the compile service of the playground, from the directory of this script:
+# builds the image ymir-play:TAG (Dockerfile) and starts its containers (compose.yml) on BIND:PORT, taking
+# connections from the reverse proxy at PROXY alone. The images of other releases are then removed.
 #
-#   usage: install-service.sh TAG WASI_SDK_VERSION
+#   usage: install-service.sh TAG WASI_SDK_VERSION BIND PORT PROXY
 set -eu
 
-USAGE="usage: install-service.sh TAG WASI_SDK_VERSION"
+USAGE="usage: install-service.sh TAG WASI_SDK_VERSION BIND PORT PROXY"
 TAG=${1:?$USAGE}
 SDK_VERSION=${2:?$USAGE}
+BIND=${3:?$USAGE}
+PORT=${4:?$USAGE}
+PROXY=${5:?$USAGE}
 HERE=$(cd "$(dirname "$0")" && pwd)
 
-test -f /etc/systemd/system/ymir-play.service \
-    || { echo "install-service: the unit ymir-play is not set up: run make play-setup once" >&2; exit 1; }
+docker build -q --build-arg TAG="$TAG" --build-arg WASI_SDK_VERSION="$SDK_VERSION" -t "ymir-play:$TAG" "$HERE" \
+    > /dev/null
+TAG=$TAG BIND=$BIND PORT=$PORT PROXY=$PROXY \
+    docker compose -f "$HERE/compose.yml" up -d --remove-orphans --wait --wait-timeout 60
 
-BROKKR=$("$HERE/fetch-brokkr.sh" "$HERE/toolchain" "$SDK_VERSION" "$TAG")
-chmod -R a+rX "$(dirname "$BROKKR")" "$HERE/toolchain/wasi-sdk-$SDK_VERSION"
-
-link() {
-    ln -sfn "$1" "$2.new"
-    mv -T "$2.new" "$2"
-}
-link "$(basename "$(dirname "$BROKKR")")" "$HERE/toolchain/brokkr"
-link "wasi-sdk-$SDK_VERSION" "$HERE/toolchain/wasi-sdk"
-
-sudo -n /usr/bin/systemctl restart ymir-play.service
-
-fail() {
-    echo "install-service: $1" >&2
-    journalctl -u ymir-play.service -n 20 --no-pager >&2 || true
-    exit 1
-}
-sleep 2
-systemctl is-active --quiet ymir-play.service || fail "the unit ymir-play does not start"
-echo "install-service: the unit ymir-play runs brokkr $TAG"
+docker image ls ymir-play --format '{{.Tag}}' | grep -vxF "$TAG" | while read -r old; do
+    docker image rm "ymir-play:$old" > /dev/null || true
+done
+echo "install-service: the containers of ymir-play run brokkr $TAG on $BIND:$PORT"

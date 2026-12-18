@@ -1,0 +1,40 @@
+# The compile service of the playground (install-service.sh): compile, with no network, serves the playground on
+# a Unix socket; front, on the network of the host, takes BIND:PORT from PROXY alone and hands it to that socket.
+name: ymir-play
+
+x-confined: &confined
+  image: ymir-play:${TAG:?}
+  read_only: true
+  user: nobody
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+
+services:
+  compile:
+    <<: *confined
+    command: >-
+      python3 /opt/ymir-play/server.py --brokkr /opt/ymir-play/toolchain/brokkr/brokkr
+      --wasi-sdk /opt/ymir-play/toolchain/wasi-sdk --cache /cache --unix /run/ymir-play/compile.sock
+    network_mode: none
+    tmpfs:
+      - "/tmp:size=512m,mode=1777"
+    volumes: [cache:/cache, socket:/run/ymir-play]
+    cpus: 2
+    mem_limit: 3g
+    pids_limit: 256
+
+  front:
+    <<: *confined
+    command: >-
+      socat TCP-LISTEN:${PORT:?},bind=${BIND:?},reuseaddr,fork,range=${PROXY:?}/32
+      UNIX-CONNECT:/run/ymir-play/compile.sock
+    network_mode: host
+    volumes: [socket:/run/ymir-play]
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 64
+
+volumes:
+  cache:
+  socket:

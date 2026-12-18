@@ -76,7 +76,7 @@ VPS_DIR ?= /var/www/ymir-lang/en
 PLAY_TOOLCHAIN ?= .build-html/toolchain
 WASI_SDK_VERSION ?= 35
 PLAY_HOST ?= nuc
-PLAY_DIR ?= /opt/ymir-play
+PLAY_DIR ?= ymir-play
 PLAY_BIND ?= 10.8.0.2
 PLAY_PORT ?= 8790
 PLAY_PROXY ?= 10.8.0.1
@@ -118,26 +118,17 @@ serve:
 	fi; \
 	exec python3 tools/playground/serve.py --site site --site-port $(SERVE_PORT)
 
-# Sets up, once, the compile service of the playground on PLAY_HOST (an ssh host) as the system unit ymir-play,
-# reading PLAY_DIR, on PLAY_BIND:PLAY_PORT behind the reverse proxy of play.ymir-lang.org at PLAY_PROXY: it asks
-# the sudo password of PLAY_HOST (tools/playground/setup-service.sh). Then deploys the service.
-play-setup:
-	rsync -t tools/playground/setup-service.sh $(PLAY_HOST):.ymir-play-setup.sh
-	ssh -t $(PLAY_HOST) sh .ymir-play-setup.sh $(PLAY_DIR) $(PLAY_BIND) $(PLAY_PORT) $(PLAY_PROXY)
-	$(MAKE) play-service
-
-# Deploys the brokkr release PLAY_TAG (the latest by default) to the compile service on PLAY_HOST
-# (tools/playground/install-service.sh), and checks that the VPS reaches it and that it compiles a program. The
-# VPS reaches the NUC over WireGuard, as for GitLab and Plane.
+# Deploys the brokkr release PLAY_TAG (the latest by default) to the compile service on PLAY_HOST (an ssh host
+# running Docker), from PLAY_DIR there (tools/playground/install-service.sh): its containers take PLAY_BIND:PLAY_PORT
+# from the reverse proxy of play.ymir-lang.org at PLAY_PROXY alone. Then checks that the VPS reaches it and that it
+# compiles a program. The VPS reaches the NUC over WireGuard, as for GitLab and Plane.
 PLAY_TAG ?=
 play-service:
 	brokkr=$$(tools/playground/fetch-brokkr.sh $(PLAY_TOOLCHAIN) $(WASI_SDK_VERSION) $(PLAY_TAG)) || exit 1; \
 	tag=$${brokkr%/brokkr}; tag=$${tag##*/brokkr-}; \
-	ssh $(PLAY_HOST) test -f /etc/systemd/system/ymir-play.service \
-	|| { echo "play-service: the unit ymir-play is not set up on $(PLAY_HOST): run make play-setup once" >&2; \
-		exit 1; }; \
-	rsync -rlt --exclude=__pycache__ --exclude=/toolchain tools/playground/ $(PLAY_HOST):$(PLAY_DIR)/ \
-	&& ssh $(PLAY_HOST) "$(PLAY_DIR)/install-service.sh $$tag $(WASI_SDK_VERSION)" \
+	rsync -rlt --exclude=__pycache__ tools/playground/ $(PLAY_HOST):$(PLAY_DIR)/ \
+	&& ssh $(PLAY_HOST) "$(PLAY_DIR)/install-service.sh $$tag $(WASI_SDK_VERSION) $(PLAY_BIND) $(PLAY_PORT) \
+		$(PLAY_PROXY)" \
 	&& ssh $(VPS) sh -s $(PLAY_BIND) $(PLAY_PORT) < tools/playground/check-service.sh
 
 # Regenerates its sources from the compiler's docs/errors/. BOOTSTRAP overrides
@@ -145,4 +136,4 @@ play-service:
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html serve play-setup play-service
+.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html serve play-service

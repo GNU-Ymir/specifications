@@ -30,8 +30,9 @@ serves `play.ymir-lang.org` and proxies it there.
 published without its Run and Open buttons, and a warning says so. If it does, the site is exported with them, then
 the same release is deployed to the service (`make play-service`) before the site is updated:
 
-1. `tools/playground/` is copied to `PLAY_DIR` (`/opt/ymir-play`) on `PLAY_HOST` (`nuc`);
-2. `install-service.sh` fetches the same release there, points the unit `ymir-play` at it and restarts it;
+1. `tools/playground/` is copied to `PLAY_DIR` (`~/ymir-play`) on `PLAY_HOST` (`nuc`);
+2. `install-service.sh` builds there the image `ymir-play:<release>` of the same release (`Dockerfile`) and
+   starts its containers (`compose.yml`);
 3. the VPS checks that it reaches the service and that it compiles a program (`check-service.sh`);
 4. the playground is published to `PLAY_SITE_DIR` (`/var/www/ymir-lang/play`) on the VPS.
 
@@ -39,27 +40,23 @@ If one of them fails, the site is not updated. The service and the listings are 
 this way. The key of a program includes `brokkr --version`, so a new release never answers from the cache of
 the old one.
 
-The NUC needs Python 3, curl, `dpkg-deb` and what the brokkr package depends on (LLVM, gmp, mpfr). The unit is
-set up once with `make play-setup`, which asks the sudo password of the NUC (`setup-service.sh`): it creates
-`PLAY_DIR`, owned by the deploying user, the system unit `ymir-play` on `PLAY_BIND`:`PLAY_PORT`
-(10.8.0.2:8790), trusting the `X-Forwarded-For` of `PLAY_PROXY` (10.8.0.1, the VPS), and the sudoers rule
-letting that user restart it, and nothing else, without a password. The DNS record of `play.ymir-lang.org`,
-its certificate and the Apache site below are set up once, by hand, on the VPS.
+The NUC needs Docker with Compose, and the deploying user in the `docker` group: nothing is installed on it
+but the image, and nothing asks for sudo. Docker restarts the containers at boot and when they stop. The DNS
+record of `play.ymir-lang.org`, its certificate and the Apache site below are set up once, by hand, on the VPS.
 
 ## The service
 
-The unit runs it as:
+It runs in two containers of the image, which holds the release, the wasi-sdk, Python and socat, and nothing of
+the NUC:
 
-```sh
-python3 server.py --brokkr toolchain/brokkr/brokkr --wasi-sdk toolchain/wasi-sdk \
-    --cache /var/cache/ymir-play --bind 10.8.0.2 --port 8790 --trust-proxy 10.8.0.1
-```
+- `compile` runs `server.py --unix /run/ymir-play/compile.sock --cache /cache`, with no network at all;
+- `front` runs socat on the network of the NUC: it takes `PLAY_BIND`:`PLAY_PORT` (10.8.0.2:8790) from
+  `PLAY_PROXY` (10.8.0.1, the VPS) alone, and hands each connection to that socket, in a volume they share.
 
-`toolchain/brokkr` and `toolchain/wasi-sdk` link to the release `install-service.sh` deployed. The compiler
-reads what anyone sends, so the unit confines it: a user of its own (`DynamicUser`), no home, a read-only
-system but its cache, a private `/tmp`, no capability, the system calls of a service, and no address but the
-VPS's. A flaw in brokkr, LLVM or the linker then reaches nothing of the NUC: neither its users, nor Docker,
-nor GitLab or Plane.
+The compiler reads what anyone sends, so both are confined: the user `nobody`, a read-only system but the
+cache and the socket, a private `/tmp`, no capability, no new privilege, Docker's filter of system calls. A
+flaw in brokkr, LLVM or the linker then reaches nothing of the NUC, neither its files, nor its users, nor its
+network: the compiler has none.
 
 It needs nothing but Python 3 and the compiler, and bounds what a client can take (`--help` for the values).
 The playground calls it from its own origin: the pages of another (`--origin`, none here) cannot read its
@@ -76,9 +73,9 @@ answers.
 | its diagnostics | 256 KiB | cut |
 
 A source already compiled is answered from the cache (512 MiB), whoever sends it, without counting. The
-address of a client is the last of `X-Forwarded-For` only in the requests of a `--trust-proxy`: another peer
-of the VPN cannot pose as several clients. The unit gives the service and its compilations 2 processors and
-3 GiB at most, so GitLab and Plane keep the rest of the NUC.
+address of a client is the last of `X-Forwarded-For`, which only the VPS can send since `front` lets nothing
+else in: another peer of the VPN cannot pose as several clients. `compile` has 2 processors and 3 GiB at most,
+so GitLab and Plane keep the rest of the NUC.
 
 ## play.ymir-lang.org
 
