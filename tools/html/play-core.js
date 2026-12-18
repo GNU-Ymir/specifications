@@ -1,4 +1,4 @@
-// What edits and runs a Ymir program in a page, for the Try buttons of the book and the playground: an editor
+// What edits and runs a Ymir program in a page, for the Run buttons of the book and the playground: an editor
 // highlighting its source, the compilation by the compile service, and the run of the program in a worker.
 
 const version = new URL(import.meta.url).search;
@@ -72,7 +72,7 @@ const compiled = new Map();
 // Compiles source with the service at url: { wasm }, { error } (the diagnostics), or { notice } when it did not
 export async function compile(url, source) {
   if (compiled.has(source)) return compiled.get(source);
-  if (!url) return { notice: "Running an edited program needs the compile service, which this copy of the book has none of." };
+  if (!url) return { notice: "There is no compile service." };
   let r;
   try {
     r = await fetch(url, { method: "POST", body: source, headers: { "Content-Type": "text/plain; charset=utf-8" } });
