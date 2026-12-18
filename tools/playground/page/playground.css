@@ -105,6 +105,21 @@ body {
   tab-size: 4;
   white-space: pre;
 }
+.play-code.numbered { grid-template-columns: auto 1fr; }
+.play-code.numbered > .play-hl, .play-code.numbered > .play-editor { grid-area: 1 / 2; padding-left: 0.8rem; }
+.play-lines {
+  min-width: 3.4rem;
+  margin: 0;
+  padding: 1rem 0.6rem 1rem 0.8rem;
+  overflow: hidden;
+  border-right: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: right;
+  user-select: none;
+}
 .play-hl { overflow: hidden; color: var(--fg); pointer-events: none; }
 .play-editor {
   width: 100%;

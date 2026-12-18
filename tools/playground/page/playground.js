@@ -6,7 +6,7 @@ const { Editor, Run, ansi, compile } = await import("./play-core.js" + version);
 const KEPT = "ymir-play-source";
 const $ = (id) => document.getElementById(id);
 const run = $("run"), stop = $("stop"), status = $("status"), out = $("out"), stdin = $("stdin");
-const editor = new Editor($("editor"), { keywords: "syntax.json" + version, run: start, grow: false });
+const editor = new Editor($("editor"), { keywords: "syntax.json" + version, run: start, grow: false, numbered: true });
 const examples = await fetch("examples.json" + version).then((r) => r.json());
 let running = null;
 

@@ -90,13 +90,17 @@ export async function compile(url, source) {
   return result;
 }
 
-// A textarea over its highlighted copy, in root. With grow, it is as high as its lines; else it scrolls
+// A textarea over its highlighted copy, in root. With grow, it is as high as its lines; else it scrolls. With
+// numbered, the numbers of its lines are on its left
 export class Editor {
-  constructor(root, { keywords: url, run = () => {}, grow = true } = {}) {
+  constructor(root, { keywords: url, run = () => {}, grow = true, numbered = false } = {}) {
     root.classList.add("play-code");
-    root.innerHTML = `<pre class="play-hl" aria-hidden="true"></pre>
+    root.classList.toggle("numbered", numbered);
+    root.innerHTML = `${numbered ? '<pre class="play-lines" aria-hidden="true"></pre>' : ""}
+      <pre class="play-hl" aria-hidden="true"></pre>
       <textarea class="play-editor" spellcheck="false" autocapitalize="off" autocomplete="off"
                 aria-label="Program"></textarea>`;
+    this.gutter = root.querySelector(".play-lines");
     this.hl = root.querySelector(".play-hl");
     this.text = root.querySelector("textarea");
     this.grow = grow;
@@ -121,12 +125,16 @@ export class Editor {
   refresh() {
     if (this.grow) this.text.rows = Math.max(4, this.text.value.split("\n").length + 1);
     this.hl.innerHTML = highlight(this.text.value, this.table) + "\n";
+    const count = this.text.value.split("\n").length;
+    if (this.gutter && this.gutter.childElementCount !== count)
+      this.gutter.innerHTML = Array.from({ length: count }, (_, i) => `<span>${i + 1}</span>`).join("\n") + "\n";
     this.sync();
   }
 
   sync() {
     this.hl.scrollLeft = this.text.scrollLeft;
     this.hl.scrollTop = this.text.scrollTop;
+    if (this.gutter) this.gutter.scrollTop = this.text.scrollTop;
   }
 }
 
