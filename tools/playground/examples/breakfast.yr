@@ -1,0 +1,34 @@
+use std::{io, time, concurrency};
+
+async cook(dish: [c8], ms: u64) {
+  println("  ", dish, " on the stove");
+  flush();
+  await delay(millis(ms));
+  println("  ", dish, " ready");
+  flush();
+}
+
+async oneByOne() {
+  await cook("eggs", 600u64);
+  await cook("toast", 400u64);
+  await cook("coffee", 800u64);
+}
+
+fn served(start: Instant) {
+  let tenths = ((Instant::now() - start).allMillis + 50u64) / 100u64;
+  println("breakfast in ", tenths / 10u64, ".", tenths % 10u64, " s");
+}
+
+fn main() {
+  println("one after the other:");
+  let start = Instant::now();
+  oneByOne().run();
+  served(start);
+
+  println("together:");
+  let start2 = Instant::now();
+  gather(cook("eggs", 600u64),
+         cook("toast", 400u64),
+         cook("coffee", 800u64)).run();
+  served(start2);
+}
