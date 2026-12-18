@@ -26,8 +26,8 @@ EXAMPLES = [
     ("Options", "tools/playground/examples/options.yr"),
     ("Pattern matching", "examples/patterns/email.yr"),
     ("Comprehensions", "examples/comprehensions/words.yr"),
-    ("Enumerations", "examples/enums/cards.yr"),
-    ("Records", "examples/records/receipt.yr"),
+    ("Enumerations", "examples/enums/suits.yr"),
+    ("Records", "examples/records/walk.yr"),
 ]
 
 
