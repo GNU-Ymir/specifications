@@ -68,14 +68,14 @@ play-page:
 VPS ?= vps
 VPS_DIR ?= /var/www/ymir-lang/en
 #
-# The listings get their Try button from the latest brokkr release, downloaded with the wasi-sdk into
-# PLAY_TOOLCHAIN by tools/playground/fetch-brokkr.sh; the site goes without the buttons, with a warning, when
-# that release does not compile for wasm32-wasip1. With them, the compile service of the edited programs is
+# The listings get their Run and Open buttons from the latest brokkr release, downloaded with the wasi-sdk
+# into PLAY_TOOLCHAIN by tools/playground/fetch-brokkr.sh; the site goes without the buttons, with a warning,
+# when that release does not compile for wasm32-wasip1. With them, the compile service of the playground is
 # installed first on PLAY_HOST (an ssh host), in PLAY_DIR (from its home), with the same release, on
-# PLAY_BIND:PLAY_PORT, behind the reverse proxy of play.ymir-lang.org at PLAY_PROXY, for the pages of
-# PLAY_ORIGINS (tools/playground/install-service.sh), then reached from the VPS: the site is not updated if
-# either fails. The VPS reaches the NUC over WireGuard, as for GitLab and Plane. The playground is then
-# published to PLAY_SITE_DIR on the VPS.
+# PLAY_BIND:PLAY_PORT, behind the reverse proxy of play.ymir-lang.org at PLAY_PROXY
+# (tools/playground/install-service.sh), then reached from the VPS: the site is not updated if either fails.
+# The VPS reaches the NUC over WireGuard, as for GitLab and Plane. The playground is then published to
+# PLAY_SITE_DIR on the VPS.
 PLAY_TOOLCHAIN ?= .build-html/toolchain
 WASI_SDK_VERSION ?= 35
 PLAY_HOST ?= nuc
@@ -83,20 +83,19 @@ PLAY_DIR ?= ymir-play
 PLAY_BIND ?= 10.8.0.2
 PLAY_PORT ?= 8790
 PLAY_PROXY ?= 10.8.0.1
-PLAY_ORIGINS ?= https://ymir-lang.org https://www.ymir-lang.org
 PLAY_SITE_DIR ?= /var/www/ymir-lang/play
 deploy-html:
 	test -n "$(VPS_DIR)" && test "$(VPS_DIR)" != /
 	test -n "$(PLAY_SITE_DIR)" && test "$(PLAY_SITE_DIR)" != /
 	brokkr=$$(tools/playground/fetch-brokkr.sh $(PLAY_TOOLCHAIN) $(WASI_SDK_VERSION)) || { \
-		echo "deploy-html: WARNING: the site is published without its Try buttons" >&2; brokkr=; }; \
+		echo "deploy-html: WARNING: the site is published without its Run and Open buttons" >&2; brokkr=; }; \
 	WASI_SDK_PATH=$(abspath $(PLAY_TOOLCHAIN))/wasi-sdk-$(WASI_SDK_VERSION) $(MAKE) html PLAY_BROKKR=$$brokkr \
 		|| exit 1; \
 	if [ -n "$$brokkr" ]; then \
 		tag=$${brokkr%/brokkr}; tag=$${tag##*/brokkr-}; \
 		rsync -rlt --exclude=__pycache__ tools/playground/ $(PLAY_HOST):$(PLAY_DIR)/ \
 		&& ssh $(PLAY_HOST) "$(PLAY_DIR)/install-service.sh $$tag $(WASI_SDK_VERSION) $(PLAY_BIND) $(PLAY_PORT) \
-			$(PLAY_PROXY) $(PLAY_ORIGINS)" \
+			$(PLAY_PROXY)" \
 		&& ssh $(VPS) "curl -fs -o /dev/null http://$(PLAY_BIND):$(PLAY_PORT)/health" \
 		|| { echo "deploy-html: the compile service is not installed on $(PLAY_HOST), or the VPS does not" \
 			"reach it on $(PLAY_BIND):$(PLAY_PORT): the site is not updated" >&2; \

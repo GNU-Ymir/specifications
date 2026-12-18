@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The compile service of the Try buttons of the HTML book.
+"""The compile service of the playground of the HTML book.
 
 POST /compile takes a Ymir file (text/plain, UTF-8) and answers the WebAssembly program it compiles to
 (application/wasm), or with 422 and the diagnostics of brokkr (text/plain); GET /version answers the version
@@ -219,7 +219,7 @@ def main():
     p.add_argument("--cache", default="/var/cache/ymir-play")
     p.add_argument("--cache-mb", type=int, default=512)
     p.add_argument("--origin", action="append", default=[],
-                   help="an origin of the book, when it is not served with the service (repeatable)")
+                   help="an origin whose pages may read the answers, when they are not served with the service (repeatable)")
     p.add_argument("--trust-proxy", action="append", default=[], metavar="ADDRESS",
                    help="a reverse proxy, whose X-Forwarded-For names the client (repeatable)")
     args = p.parse_args()

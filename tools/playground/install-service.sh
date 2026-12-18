@@ -1,13 +1,13 @@
 #!/bin/sh
 #
-# Installs the compile service of the Try buttons on the machine that runs it, as the systemd unit ymir-play of
+# Installs the compile service of the playground on the machine that runs it, as the systemd unit ymir-play of
 # the user: fetches the brokkr release TAG and the wasi-sdk next to this script, (re)starts the service on
-# BIND:PORT behind the reverse proxy at PROXY, for the pages of the ORIGINs, and checks that it compiles a program.
+# BIND:PORT behind the reverse proxy at PROXY, and checks that it compiles a program.
 #
-#   usage: install-service.sh TAG WASI_SDK_VERSION BIND PORT PROXY ORIGIN...
+#   usage: install-service.sh TAG WASI_SDK_VERSION BIND PORT PROXY
 set -eu
 
-USAGE="usage: install-service.sh TAG WASI_SDK_VERSION BIND PORT PROXY ORIGIN..."
+USAGE="usage: install-service.sh TAG WASI_SDK_VERSION BIND PORT PROXY"
 TAG=${1:?$USAGE}
 SDK_VERSION=${2:?$USAGE}
 BIND=${3:?$USAGE}
@@ -17,17 +17,15 @@ shift 5
 HERE=$(cd "$(dirname "$0")" && pwd)
 
 BROKKR=$("$HERE/fetch-brokkr.sh" "$HERE/toolchain" "$SDK_VERSION" "$TAG")
-ORIGINS=""
-for o in "$@"; do ORIGINS="$ORIGINS --origin $o"; done
 
 UNIT="$HOME/.config/systemd/user/ymir-play.service"
 mkdir -p "$(dirname "$UNIT")" "$HERE/cache"
 cat > "$UNIT" <<EOF
 [Unit]
-Description=Compile service of the Try buttons of the Ymir book (brokkr $TAG)
+Description=Compile service of the Ymir playground (brokkr $TAG)
 
 [Service]
-ExecStart=/usr/bin/python3 $HERE/server.py --brokkr $BROKKR --wasi-sdk $HERE/toolchain/wasi-sdk-$SDK_VERSION --cache $HERE/cache --bind $BIND --port $PORT --trust-proxy $PROXY$ORIGINS
+ExecStart=/usr/bin/python3 $HERE/server.py --brokkr $BROKKR --wasi-sdk $HERE/toolchain/wasi-sdk-$SDK_VERSION --cache $HERE/cache --bind $BIND --port $PORT --trust-proxy $PROXY
 NoNewPrivileges=yes
 CPUQuota=200%
 MemoryMax=3G

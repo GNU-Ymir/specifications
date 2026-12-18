@@ -1,4 +1,4 @@
-"""Compiles a single Ymir file to a WebAssembly program, for the Try buttons of the HTML book."""
+"""Compiles a single Ymir file to a WebAssembly program, for the Run buttons of the HTML book and its playground."""
 
 import hashlib
 import os
