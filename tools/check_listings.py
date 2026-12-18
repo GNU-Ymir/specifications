@@ -300,6 +300,39 @@ CLASSES = [
 ERROR_STYLE = "coloredverbatimError"
 
 
+def settle(compile, body):
+    """Compiles the translation unit of a listing body with `compile` (a unit to (status, output)), rebuilt
+    without the harness's `use std::io` or with the exceptions main has to declare when the output asks for it.
+    Returns the status, the output and the unit of the last compilation."""
+    unit = build_unit(body)
+    code, out = compile(unit)
+
+    # Retry without the harness's own `use std::io`, if it is unused.
+    io = not UNUSED_HEADER_RE.search(out)
+    if code != 0 and not io:
+        unit = build_unit(body, io=io)
+        code, out = compile(unit)
+
+    # Retry with the exceptions the first pass reported as undeclared.
+    throws = set(UNDECLARED_THROW_RE.findall(out))
+    if code != 0 and throws:
+        unit = build_unit(body, throws, io)
+        code, out = compile(unit)
+
+    # A type reported through a private module (std::fs::fs_error::FsError)
+    # is declared by the name its parent module re-exports.
+    if code != 0 and throws and "is private in this context" in out:
+        throws = {t.rsplit("::", 1)[-1] for t in throws}
+        unit = build_unit(body, throws, io)
+        code, out = compile(unit)
+
+    # The unused `use std::io` may only be reported once main declares its throws.
+    if code != 0 and io and UNUSED_HEADER_RE.search(out):
+        unit = build_unit(body, throws, False)
+        code, out = compile(unit)
+    return code, out, unit
+
+
 def expects_error(body, opts, directive):
     return directive == "error" or parse_opts(opts) == ERROR_STYLE
 
@@ -381,27 +414,7 @@ def main():
                 continue
             modname = module_name(body) or f"lst{n:04d}"
             link = source is not None
-            code, out = run(args.compiler, build_unit(body), workdir, modname, link)
-
-            # Retry without the harness's own `use std::io`, if it is unused.
-            io = not UNUSED_HEADER_RE.search(out)
-            if code != 0 and not io:
-                code, out = run(args.compiler, build_unit(body, io=io), workdir, modname, link)
-
-            # Retry with the exceptions the first pass reported as undeclared.
-            throws = set(UNDECLARED_THROW_RE.findall(out))
-            if code != 0 and throws:
-                code, out = run(args.compiler, build_unit(body, throws, io), workdir, modname, link)
-
-            # A type reported through a private module (std::fs::fs_error::FsError)
-            # is declared by the name its parent module re-exports.
-            if code != 0 and throws and "is private in this context" in out:
-                throws = {t.rsplit("::", 1)[-1] for t in throws}
-                code, out = run(args.compiler, build_unit(body, throws, io), workdir, modname, link)
-
-            # The unused `use std::io` may only be reported once main declares its throws.
-            if code != 0 and io and UNUSED_HEADER_RE.search(out):
-                code, out = run(args.compiler, build_unit(body, throws, False), workdir, modname, link)
+            code, out, _ = settle(lambda unit: run(args.compiler, unit, workdir, modname, link), body)
 
             if expect_error:
                 if code != 0:
