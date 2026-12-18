@@ -28,32 +28,38 @@ serves `play.ymir-lang.org` and proxies it there.
 `make deploy-html` downloads the latest brokkr release and the wasi-sdk into `.build-html/toolchain`
 (`fetch-brokkr.sh`), and checks that the release compiles for wasm32-wasip1. If it does not, the site is
 published without its Run and Open buttons, and a warning says so. If it does, the site is exported with them, then
-the service is installed before the site is updated:
+the same release is deployed to the service (`make play-service`) before the site is updated:
 
-1. `tools/playground/` is copied to `PLAY_DIR` (`~/ymir-play`) on `PLAY_HOST` (`nuc`);
-2. `install-service.sh` fetches the same release there, writes the systemd unit `ymir-play` of the user,
-   restarts it on `PLAY_BIND`:`PLAY_PORT` (10.8.0.2:8790), trusting the `X-Forwarded-For` of `PLAY_PROXY`
-   (10.8.0.1, the VPS), and checks that it compiles a program;
-3. the VPS checks that it reaches the service;
+1. `tools/playground/` is copied to `PLAY_DIR` (`/opt/ymir-play`) on `PLAY_HOST` (`nuc`);
+2. `install-service.sh` fetches the same release there, points the unit `ymir-play` at it and restarts it;
+3. the VPS checks that it reaches the service and that it compiles a program (`check-service.sh`);
 4. the playground is published to `PLAY_SITE_DIR` (`/var/www/ymir-lang/play`) on the VPS.
 
 If one of them fails, the site is not updated. The service and the listings are compiled by the same release
 this way. The key of a program includes `brokkr --version`, so a new release never answers from the cache of
 the old one.
 
-The NUC needs Python 3, curl, `dpkg-deb`, what the brokkr package depends on (LLVM, gmp, mpfr), and the
-lingering of its user (`sudo loginctl enable-linger <user>`), so that the unit runs at boot and after logout:
-`install-service.sh` warns while it is missing. The DNS record of `play.ymir-lang.org`, its certificate and
-the Apache site below are set up once, by hand, on the VPS.
+The NUC needs Python 3, curl, `dpkg-deb` and what the brokkr package depends on (LLVM, gmp, mpfr). The unit is
+set up once with `make play-setup`, which asks the sudo password of the NUC (`setup-service.sh`): it creates
+`PLAY_DIR`, owned by the deploying user, the system unit `ymir-play` on `PLAY_BIND`:`PLAY_PORT`
+(10.8.0.2:8790), trusting the `X-Forwarded-For` of `PLAY_PROXY` (10.8.0.1, the VPS), and the sudoers rule
+letting that user restart it, and nothing else, without a password. The DNS record of `play.ymir-lang.org`,
+its certificate and the Apache site below are set up once, by hand, on the VPS.
 
 ## The service
 
-`install-service.sh` runs it as:
+The unit runs it as:
 
 ```sh
-python3 server.py --brokkr toolchain/brokkr-<release>/brokkr --wasi-sdk toolchain/wasi-sdk-35 \
-    --cache cache --bind 10.8.0.2 --port 8790 --trust-proxy 10.8.0.1
+python3 server.py --brokkr toolchain/brokkr/brokkr --wasi-sdk toolchain/wasi-sdk \
+    --cache /var/cache/ymir-play --bind 10.8.0.2 --port 8790 --trust-proxy 10.8.0.1
 ```
+
+`toolchain/brokkr` and `toolchain/wasi-sdk` link to the release `install-service.sh` deployed. The compiler
+reads what anyone sends, so the unit confines it: a user of its own (`DynamicUser`), no home, a read-only
+system but its cache, a private `/tmp`, no capability, the system calls of a service, and no address but the
+VPS's. A flaw in brokkr, LLVM or the linker then reaches nothing of the NUC: neither its users, nor Docker,
+nor GitLab or Plane.
 
 It needs nothing but Python 3 and the compiler, and bounds what a client can take (`--help` for the values).
 The playground calls it from its own origin: the pages of another (`--origin`, none here) cannot read its

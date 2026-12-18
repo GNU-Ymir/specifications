@@ -70,16 +70,13 @@ VPS_DIR ?= /var/www/ymir-lang/en
 #
 # The listings get their Run and Open buttons from the latest brokkr release, downloaded with the wasi-sdk
 # into PLAY_TOOLCHAIN by tools/playground/fetch-brokkr.sh; the site goes without the buttons, with a warning,
-# when that release does not compile for wasm32-wasip1. With them, the compile service of the playground is
-# installed first on PLAY_HOST (an ssh host), in PLAY_DIR (from its home), with the same release, on
-# PLAY_BIND:PLAY_PORT, behind the reverse proxy of play.ymir-lang.org at PLAY_PROXY
-# (tools/playground/install-service.sh), then reached from the VPS: the site is not updated if either fails.
-# The VPS reaches the NUC over WireGuard, as for GitLab and Plane. The playground is then published to
-# PLAY_SITE_DIR on the VPS.
+# when that release does not compile for wasm32-wasip1. With them, the same release is first deployed to the
+# compile service of the playground (play-service), and the site is not updated if that fails. The
+# playground is then published to PLAY_SITE_DIR on the VPS.
 PLAY_TOOLCHAIN ?= .build-html/toolchain
 WASI_SDK_VERSION ?= 35
 PLAY_HOST ?= nuc
-PLAY_DIR ?= ymir-play
+PLAY_DIR ?= /opt/ymir-play
 PLAY_BIND ?= 10.8.0.2
 PLAY_PORT ?= 8790
 PLAY_PROXY ?= 10.8.0.1
@@ -93,22 +90,36 @@ deploy-html:
 		|| exit 1; \
 	if [ -n "$$brokkr" ]; then \
 		tag=$${brokkr%/brokkr}; tag=$${tag##*/brokkr-}; \
-		rsync -rlt --exclude=__pycache__ tools/playground/ $(PLAY_HOST):$(PLAY_DIR)/ \
-		&& ssh $(PLAY_HOST) "$(PLAY_DIR)/install-service.sh $$tag $(WASI_SDK_VERSION) $(PLAY_BIND) $(PLAY_PORT) \
-			$(PLAY_PROXY)" \
-		&& ssh $(VPS) "curl -fs -o /dev/null http://$(PLAY_BIND):$(PLAY_PORT)/health" \
-		|| { echo "deploy-html: the compile service is not installed on $(PLAY_HOST), or the VPS does not" \
-			"reach it on $(PLAY_BIND):$(PLAY_PORT): the site is not updated" >&2; \
-			exit 1; }; \
+		$(MAKE) play-service PLAY_TAG=$$tag \
+		|| { echo "deploy-html: the compile service is not deployed: the site is not updated" >&2; exit 1; }; \
 		$(MAKE) play-page \
 		&& rsync -rlt --delete --chmod=D775,F664 $(PLAY_PAGE)/ $(VPS):$(PLAY_SITE_DIR)/ || exit 1; \
 	fi
 	ssh $(VPS) 'if [ -d $(VPS_DIR) ]; then rm -rf $(VPS_DIR).prev && cp -a $(VPS_DIR) $(VPS_DIR).prev; fi'
 	rsync -rlt --delete --chmod=D775,F664 site/ $(VPS):$(VPS_DIR)/
 
+# Sets up, once, the compile service of the playground on PLAY_HOST (an ssh host) as the system unit ymir-play,
+# reading PLAY_DIR, on PLAY_BIND:PLAY_PORT behind the reverse proxy of play.ymir-lang.org at PLAY_PROXY: it asks
+# the sudo password of PLAY_HOST (tools/playground/setup-service.sh). Then deploys the service.
+play-setup:
+	rsync -t tools/playground/setup-service.sh $(PLAY_HOST):.ymir-play-setup.sh
+	ssh -t $(PLAY_HOST) sh .ymir-play-setup.sh $(PLAY_DIR) $(PLAY_BIND) $(PLAY_PORT) $(PLAY_PROXY)
+	$(MAKE) play-service
+
+# Deploys the brokkr release PLAY_TAG (the latest by default) to the compile service on PLAY_HOST
+# (tools/playground/install-service.sh), and checks that the VPS reaches it and that it compiles a program. The
+# VPS reaches the NUC over WireGuard, as for GitLab and Plane.
+PLAY_TAG ?=
+play-service:
+	brokkr=$$(tools/playground/fetch-brokkr.sh $(PLAY_TOOLCHAIN) $(WASI_SDK_VERSION) $(PLAY_TAG)) || exit 1; \
+	tag=$${brokkr%/brokkr}; tag=$${tag##*/brokkr-}; \
+	rsync -rlt --exclude=__pycache__ --exclude=/toolchain tools/playground/ $(PLAY_HOST):$(PLAY_DIR)/ \
+	&& ssh $(PLAY_HOST) "$(PLAY_DIR)/install-service.sh $$tag $(WASI_SDK_VERSION)" \
+	&& ssh $(VPS) sh -s $(PLAY_BIND) $(PLAY_PORT) < tools/playground/check-service.sh
+
 # Regenerates its sources from the compiler's docs/errors/. BOOTSTRAP overrides
 # the compiler repository, see tools/gen_error_codes.py.
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html
+.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html play-setup play-service
