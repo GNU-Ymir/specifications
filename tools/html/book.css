@@ -293,6 +293,118 @@ pre code { background: none; padding: 0; font-size: inherit; border-radius: 0; }
 .code .copy:hover { color: var(--fg); border-color: var(--muted); }
 @media (hover: none) { .code .copy { opacity: 1; } }
 
+.code .try {
+  position: absolute;
+  top: 1.6rem;
+  right: 3.6rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.code .try:hover { background: var(--accent); color: var(--bg); }
+
+.play {
+  margin: 0.4rem 0 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--lst-ymir);
+}
+.play-code {
+  display: grid;
+  border-bottom: 1px solid var(--rule);
+}
+.play-code > * { grid-area: 1 / 1; }
+.play-hl {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  overflow: hidden;
+  color: var(--code-fg);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+  pointer-events: none;
+}
+.play-code .play-editor {
+  border-bottom: 0;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--code-fg);
+  resize: none;
+  overflow-y: hidden;
+}
+.play-editor::selection { background: var(--hcb); }
+.play-editor, .play-stdin textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--code-fg);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  resize: vertical;
+  tab-size: 4;
+  white-space: pre;
+  overflow-x: auto;
+}
+.play-editor:focus, .play-stdin textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.play-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+}
+.play-bar button {
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.play-bar .play-run { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+.play-bar button:disabled { opacity: 0.5; cursor: wait; }
+.play-status { color: var(--muted); }
+.play-status.failed { color: var(--warning); }
+.play-stdin { border-top: 1px solid var(--rule); }
+.play-stdin summary { padding: 0.3rem 0.6rem; font-family: var(--sans); font-size: 0.75rem; color: var(--muted); cursor: pointer; }
+.play-stdin textarea { min-height: 3.5rem; border-top: 1px solid var(--rule); }
+.play-out {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  max-height: 24rem;
+  overflow: auto;
+  border-top: 1px solid var(--rule);
+  background: var(--lst-shell);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.play-out .stderr { color: var(--warning); }
+.play-out .a-b { font-weight: 700; }
+.play-out .a-u { text-decoration: underline; }
+.play-out .a-31 { color: var(--warning); }
+.play-out .a-32 { color: var(--str); }
+.play-out .a-33 { color: var(--mem); }
+.play-out .a-34 { color: var(--ty); }
+.play-out .a-35 { color: var(--kw); }
+.play-out .a-36 { color: var(--note); }
+
 .code.error .badge { background: var(--badge-error); color: var(--warning); }
 .code.myil { background: var(--lst-myil); }
 .code.lyil { background: var(--lst-lyil); }
