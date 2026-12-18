@@ -93,8 +93,10 @@ installed.
 
 Apache serves it on the VPS, and proxies `/compile` and `/version` to the NUC, the tunnel address of the NUC
 (10.8.0.2) staying the same when its public address changes. Its site, `play.ymir-lang.org.conf`, drops the
-forwarding headers the client sends, so that mod_proxy sets `X-Forwarded-For` to the client alone. It was set
-up with:
+forwarding headers the client sends, so that mod_proxy sets `X-Forwarded-For` to the client alone. It
+redirects any other URL than a file of the page to `/`, and sends HSTS and a Content-Security-Policy letting the
+page load nothing but its own files, run WebAssembly and call its own origin: the page has no inline script for
+that reason (`theme.js`). It was set up with:
 
 ```sh
 # the port 80 half of the site alone, for the challenge of the certificate
