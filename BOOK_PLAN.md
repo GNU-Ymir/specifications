@@ -93,7 +93,7 @@ concrete examples, exercises with solutions at the end of every chapter.
 
 | # | Chapter | Status | Covers | Payoff |
 |---|---|---|---|---|
-| 1 | Fundamentals | **drafted, reviewed** | toolchain, source layout, YIL, Gyllir, first program | a program that runs |
+| 1 | Fundamentals | **drafted, reviewed** | toolchain, source layout, Gyllir, first program | a program that runs |
 | 2 | Fundamental types, constants and variables | **drafted, reviewed** | identifiers, variables, operators, int/bool/float/char | computing with values |
 | 3 | Control flow | **drafted, reviewed** | `if`/`else`, `loop`, `break`, `continue`, `while`, `for` over ranges, blocks as values, a first look at `match` on scalars | programs that decide and repeat |
 | 4 | Functions | **drafted**, not reviewed; lambdas and function pointers still to add | declaration, parameters, return, named, optional and `@` parameters, UCS, recursion (infinite recursion, stack overflow, Ackermann), overloading, a calendar; lambdas and function pointers | code that can be reused |
@@ -110,7 +110,7 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 15 | Error handling | **drafted** | exceptions, `throws`, `catch`, scope guards, options revisited | failure handled, cleanup guaranteed |
 | 16 | Resources and entities | **drafted** 2026-12-05 | why a class cannot give back what it took at a known time; entities and their destructor (`__dtor`), run at the end of the block, on an exception too; nested entities; `move`, the reset constructor, `move (args)` and `move::name`, `@no_move` and `@only_move`; what an entity cannot be embedded in (E4029); a cursor that gives back what it took (the logbook, moved from *Operator overloading*) | a resource given back exactly when its owner disappears |
 | 17 | Laziness and generators | **drafted** | `lazy` values, parameters and globals, how they are built as closures, `yield` functions | values computed only when needed |
-| 18 | Memory layout and execution | **drafted** | stack and heap, call frames, what a function call does, where each type lives, the garbage collector, size and alignment (`size`, `@packed`), what a closure, a lazy value and a generator keep in memory, read through YIL | knowing what the machine does with your program |
+| 18 | Memory layout and execution | **drafted** | YIL, stack and heap, call frames, what a function call does, where each type lives, the garbage collector, size and alignment (`size`, `@packed`), what a closure, a lazy value and a generator keep in memory, read through YIL | knowing what the machine does with your program |
 | 19 | Asynchronous programming | **drafted** | `async` functions, lambdas and methods, `async-> T`, `await` and `await;`, `run`, `poll` and wakers, awaiting a class with a `poll` method; std 4.2's async files, TCP and the IO reactor | waiting without blocking: an echo server |
 | 20 | Concurrency | **drafted** | threads: `spawn`, `future`, `.value`, `.finished`, `await` on a future; shared data: `atomic` blocks, `@thread` globals, synchronization; threads against coroutines | work done in parallel |
 
@@ -340,10 +340,8 @@ chapter where it merely parses.
    treatment is Part II *Control flows* § Pattern matching
    (`sec:flow:pattern_matching`). Part I teaches it in steps: integers in 3
    (`sec:control:match`), tuples and options in 5, classes in 9.
-6. **Ch. 12 and the earlier YIL listings.** Chapters 1 to 11 already show YIL
-   without explaining the stack. Ch. 12 is where the reader can finally read
-   those listings in full, so it should point back to a few of them rather than
-   start from new examples.
+6. ~~**The earlier YIL listings.**~~ **Settled**: YIL is presented by the first
+   section of *Memory layout and execution*, and no earlier chapter shows it.
 7. ~~**Ch. 13 depends on the compiler.**~~ **Settled** by 1.11 (2026-10-23):
    `await` validates, on an async value, on a future and on a class with a
    `poll` method (`test_resources/async/`, 91 tests). Ch. 13 and 14 keep their

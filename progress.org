@@ -96,7 +96,7 @@ CLOSED: [2026-12-14 Mon]
 =compiler= key in the manifests, the error codes regenerated (=BOOK_AUDIT.md=
 § 1.14).
 ** TODO YIL without =-fdump-ymir=
-=brokkr= writes no textual YIL. Fundamentals § YIL language, Memory layout and
+=brokkr= writes no textual YIL. Memory layout (§ YIL language included) and
 Part II § Modules still show =gyc -fdump-ymir=.
 ** TODO Teach the 1.18 additions
 Options that keep their errors and =try o=, =Ok= and =Err= as keywords, postfix
@@ -123,7 +123,6 @@ CLOSED: [2026-04-04 Sat 09:25]
 | Book structure              | The two parts, and the listing badges                                                                                                                                        |
 | Basic compilation toolchain | A word, on gyc/gyllir                                                                                                                                                        |
 | Source code definition      | source file, encoding, layout                                                                                                                                                |
-| YIL presentation            | The idea is not to explain how YIL is formed, or what it defines, only that it exists, and is used in the book to explain how Ymir elements are transformed in machine code. |
 | Gyllir                      | Simple gyllir project creation and building                                                                                                                                  |
 | Exercise                    | Exercise to learn how to build a program, run it - and use the `println` function                                                                                            |
 |-----------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -141,9 +140,6 @@ CLOSED: [2026-04-04 Sat 09:25]
 **** DONE Source code def
 CLOSED: [2026-04-04 Sat 09:25]
 =section2.tex= Structure of a simple Ymir program.
-**** DONE YIL
-CLOSED: [2026-04-04 Sat 09:25]
-=section3.tex=
 **** DONE Gyllir
 CLOSED: [2026-04-04 Sat 09:26]
 =section4.tex=

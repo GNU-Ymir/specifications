@@ -698,8 +698,8 @@ listings failed to link before the switch.
   (canonical `throws` list).
 - **Open: no textual YIL.** `brokkr --fyil DIR` writes binary YIL, and the
   frontend's text dumps (`.ydump-sem`, `.ydump-yil`, `.ydump-decls.*`) are not
-  reachable from its command line. Fundamentals § YIL language and its
-  exercise, Memory layout § 1 and its exercises, and Part II *Global
+  reachable from its command line. Memory layout § YIL language, § The stack
+  and the exercises, and Part II *Global
   constructions* § Modules still show `gyc -fdump-ymir`.
 - **Compiler issue noticed**: `brokkr x.yr lib.c -o x` passes `x.yr` to the
   linker as a script. Compiling `lib.c` with `-c` first, as Part II does,

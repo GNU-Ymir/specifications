@@ -56,19 +56,6 @@ println ("1 + 2 = ",x);
 \end{lstlisting}
 
 \exercise{5}
-The compiler was invoked on a source file named \textit{calc.yr}, and produced
-the following representation. In which file was this representation written, and
-which command line produced it? What does the program print when it is executed?
-
-\begin{lstlisting}[style=myilVerb]
-frame : calc::twice (a(#2) : i32)-> i32 return (a(#2) * 2)
-frame : calc::main ()-> void {
-    std::io::println!{[c8], i32}::println ("= "s8, calc::twice (21));
-    <unit-value>
-}
-\end{lstlisting}
-
-\exercise{6}
 Using Gyllir, create a project named \textit{greeter} that prints
 \textit{Hello reader!} when it is run. Which commands must be typed, and which
 file of the project must be modified?
@@ -132,21 +119,6 @@ fn main() {
 \end{lstlisting}
 
 \exercise{5}
-This is a M-YIL representation, so it was written in the file
-\textit{calc.yr.ydump-sem}, by the command line below. The L-YIL
-representation of the same source file was written in \textit{calc.yr.ydump-yil}
-at the same time.
-
-\begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc -fdump-ymir calc.yr -o calc
-\end{lstlisting}
-
-The \token{main} function calls \token{println} with two values, the string
-\token{"= "} and the result of the call to \token{twice} with the value
-\token{21}. The frame of \token{twice} returns its parameter multiplied by two,
-so the program prints \textit{= 42}.
-
-\exercise{6}
 The \textit{init} subcommand creates the project, whose name is asked by the
 first question. The file to modify is \textit{src/main.yr}, the source file
 created by Gyllir, which prints \textit{Hello World!} until it is changed.

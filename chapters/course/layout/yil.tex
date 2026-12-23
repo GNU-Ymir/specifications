@@ -1,25 +1,30 @@
 \section{YIL language}
-\label{sec:basics:yil_language}
+\label{sec:layout:yil_language}
 
 Ymir is a high level language: one statement of it can stand for a good many
 machine instructions. That is convenient to write and awkward to reason about,
 because the cost of a line -- how much memory it touches, how many times it
 copies a value -- is exactly what the high level form hides. C sits closer to the
-machine and is often used to make that cost visible; this book uses a language
-closer still.
+machine and is often used to make that cost visible; this chapter, and the second
+part of the book, use a language closer still.
 
 That language is YIL, the Ymir Intermediate Language, and it is what the compiler
 itself works on. It comes in two levels. L-YIL, \textit{low} YIL, is the flat
 form: no loops, no scopes, nothing the machine does not have. M-YIL,
 \textit{middle} YIL, keeps the structure a programmer recognises -- loops, and
 some of the memory management -- while already being explicit about what the
-source code left implicit. The two are rarely needed at once, so most of the book
+source code left implicit. The two are rarely needed at once, so the book often
 simply says YIL; where the distinction matters, the names L-YIL and M-YIL are
-used.
+used. Their listings have badges and backgrounds of their own:
+
+\begin{description}
+\item[\ymirbadgemyil] \fcolorbox{black!35}{teal!10}{\phantom{MM}}~M-YIL code.
+\item[\ymirbadgelyil] \fcolorbox{black!35}{olive!10}{\phantom{MM}}~L-YIL code.
+\end{description}
 
 The \textit{hello.yr} file of Listing~\ref{lst:basics:hello_world} becomes the
-two representations below. Nothing in them needs to be understood yet -- they are
-here to show what the rest of the book will be pointing at. The YIL listings are
+two representations below. They need not be understood in full yet: the next
+section reads one line by line. The YIL listings are
 simplified for readability: they keep the structure of what the compiler prints
 and drop some of the internal annotations it emits.
 

@@ -12,7 +12,7 @@ Here is what happens, step by step, when \token{main} calls a function.
 \end{lstlisting}
 
 The L-YIL of the program, which \token{gyc -fdump-ymir} writes in
-\textit{square.yr.ydump-yil} (Section~\ref{sec:basics:yil_language}), shows the
+\textit{square.yr.ydump-yil} (Section~\ref{sec:layout:yil_language}), shows the
 two frames.
 
 \begin{lstlisting}[style=lyilVerb, caption=L-YIL of \textit{square.yr}]
@@ -71,9 +71,8 @@ function returns: this is the \textit{buffer overflow} that
 Section~\ref{sec:collections:arrays} mentioned. Ymir checks every index, and
 the panic of an index out of bounds stops the program before the write.
 
-\notebox{The YIL listings of the earlier chapters, the \token{hello.yr} of
-  Section~\ref{sec:basics:yil_language} among them, can now be read line by
-  line: a frame per function, a numbered variable per value, and a call per
+\notebox{The YIL of \token{hello.yr}, in
+  Section~\ref{sec:layout:yil_language}, can now be read line by line: a frame per function, a numbered variable per value, and a call per
   line. The \token{main} frame of L-YIL, which calls \token{\_yrt\_run\_main},
   is the real entry point of the program, written by the compiler: it starts the
   runtime of Ymir, then calls the \token{main} of the program.}
