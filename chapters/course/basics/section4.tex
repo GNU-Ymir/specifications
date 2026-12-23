@@ -25,11 +25,16 @@ Type (executable/library) [executable]:
 Registry [local:/home/alice/.local/gyllir/my-project]:
 \end{lstlisting}
 
-That leaves three files in the current directory.
-\textit{gyllir.toml} is the configuration Gyllir reads on every invocation; with
-the defaults above it describes an executable. \textit{src} holds the source
-files -- for now a single \textit{main.yr} with placeholder content -- and
-\textit{test} holds the unit tests, the subject of a later chapter.
+The project now holds a file and two directories:
+
+\begin{itemize}
+\item \textit{gyllir.toml} describes the project. It records the answers given
+  above, and Gyllir reads it each time it is run.
+\item \textit{src} holds the source files. There is only one for now,
+  \textit{main.yr}, a program that prints \textit{Hello World!}.
+\item \textit{test} holds the unit tests, presented in
+  Section~\ref{sec:modules:tests}.
+\end{itemize}
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+@+\textcolor{green!60!black}{/my-project}@+$ tree

@@ -3,9 +3,8 @@
 
 A Ymir program is made of symbols. A symbol is a named entity declared in a
 source file -- a function, a variable, a type -- and the name is what the rest of
-the program uses to refer to it. Of the kinds of symbol, the one to know first is
-the function, because every Ymir program contains at least one: the function
-named \token{main}, which the system calls when the program starts.
+the program uses to refer to it. Every Ymir program contains at least one
+function, named \token{main}, which the system calls when the program starts.
 
 The following listing is a complete program. It writes \textit{Hello World!} to
 the console, and then stops.
@@ -28,16 +27,6 @@ body, between the braces, is a single statement: a call to \token{println}. The
 parentheses after a function name hold the arguments passed to it, in this case
 one string literal. Every statement ends with a semicolon. Once the body runs out
 of statements, \token{main} returns, and the program ends with it.
-
-\token{println} finishes the text it writes with a line break, so that whatever
-is written next starts on a new line. The standard library also provides
-\token{print}, which writes exactly what it is given and nothing more. A line
-break can equally be written inside the literal itself, as the escape sequence
-\tokennolst{\textbackslash{}n}: escape sequences start with a backslash and stand
-for characters that cannot be typed directly in a literal.
-Chapter~\ref{chap:scalars} lists them. Note that a string literal is enclosed in
-double quotes; single quotes are reserved for character literals, described in
-that same chapter.
 
 \subsection{Compilation and execution}
 \label{sec:basics:compilation_execution}
