@@ -100,15 +100,15 @@ it can still change the answer. A \token{false} on the left of \token{&&}, or a
 \token{true} on the left of \token{||}, settles the result on its own, and the
 right-hand side is skipped.
 
-This buys two things. The skipped operand may be expensive -- a function call
-rather than a variable -- so not evaluating it saves the work. More importantly,
-it makes the left operand a guard for the right: later chapters lean on that
-heavily.
+Skipping the right operand has two uses. The first is speed: when it is a call to
+a slow function, the call is saved. The second is safety: the left operand can
+check that the right one makes sense. Dividing by zero stops the program, but
+\token{n != 0 && 100 / n > 5} is safe for every \token{n}. When \token{n} is $0$,
+the left operand is \token{false}, and the division is never made. The left
+operand is then called a \textit{guard}, and later chapters use guards often.
 
-In the listing below \token{foo} is never called. \token{x} is \token{true}, and
-$\top \lor y$ is $\top$ whatever $y$ turns out to be. Swap the \token{||} on
-line~11 for \token{&&} and \token{foo} does run -- unless \token{x} is also
-changed to \token{false}, since $\bot \land y$ is $\bot$ regardless.
+The next listing makes the skipping visible: \token{foo} prints a message each
+time it is called.
 
 \begin{lstlisting}[style=coloredverbatim, caption=Example of boolean operation optimised out]
 fn foo()-> bool {
@@ -130,6 +130,24 @@ fn main()
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./main
 Exit
 \end{lstlisting}
+
+The message is missing from the output, so \token{foo} was not called.
+\token{x} is \token{true}, which is enough to know that \token{x || foo()} is
+\token{true}. Table~\ref{tab:types:short_circuit} gives the other cases: each
+operator needs its right operand for one value of \token{x} only.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{\token{x}} & \ymirth{\token{x || foo()}} & \ymirth{\token{x && foo()}} \\
+    \midrule
+    \token{true} & \token{true}, \token{foo} is skipped & \token{foo} is called \\
+    \token{false} & \token{foo} is called & \token{false}, \token{foo} is skipped \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:types:short_circuit} When the right operand is evaluated}
+\end{table}
 
 \token{assert} stops the program when its condition is \token{false}. A
 function that calls it has to say so, with \token{throws AssertError} between
