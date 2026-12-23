@@ -83,7 +83,7 @@ MATH_SYMBOLS = {"pi": "π", "Omega": "Ω", "mu": "μ", "langle": "⟨",
 PANDOC_MACROS = r"""
 \newcommand{\top}{⊤}
 \newcommand{\bot}{⊥}
-\newcommand{\errhole}{\ensuremath{\langle\ldots\rangle}}
+\newcommand{\errhole}{<...>}
 \newcommand{\errmsg}[3][Error]{\texttt{#1 [#2] #3}}
 \newcommand{\mtilde}{\textasciitilde{}}
 \newcommand{\mtildeascii}{\textasciitilde{}}
