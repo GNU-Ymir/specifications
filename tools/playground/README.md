@@ -9,7 +9,8 @@ WASI_SDK_PATH=/path/to/wasi-sdk make html PLAY_BROKKR=/path/to/brokkr
 
 The exporter rebuilds the program of each listing as `tools/check_listings.py` does, compiles it to
 WebAssembly, and writes it to `site/play/<key>.wasm` (the diagnostics of an error demo to
-`site/play/<key>.txt`). A listing whose program does not compile as the book expects (several files, a
+`site/play/<key>.txt`). A listing in the questions of an exercise only gets
+the Open button, so that its answer is not one click away. A listing whose program does not compile as the book expects (several files, a
 thread on wasm32) gets no button. Run executes the program in a worker of the page, under the listing
 (`tools/html/play.js`, `play-core.js`, `play-worker.js`, `wasi.js`), with what its Input box holds as standard
 input, and stops it after 10 seconds; for an error demo, it shows the diagnostics. The book never reaches a

@@ -1,5 +1,6 @@
 // The Run and Open buttons of a listing. Run executes its program, compiled with the site (play/<key>.wasm, or
 // play/<key>.txt for the diagnostics of an error demo), in a panel under it; Open opens it in the playground.
+// The questions of the exercises only have Open.
 const { Run, ansi } = await import("./play-core.js" + new URL(import.meta.url).search);
 
 const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
@@ -29,7 +30,7 @@ function panel() {
   return root;
 }
 
-for (const block of document.querySelectorAll(".code[data-play]")) {
+for (const block of document.querySelectorAll(".code[data-open]")) {
   const { play: key, kind, open: link } = block.dataset;
   const run = Object.assign(document.createElement("button"), { type: "button", className: "run", innerHTML: PLAY });
   const open = Object.assign(document.createElement("a"), {
@@ -39,7 +40,7 @@ for (const block of document.querySelectorAll(".code[data-play]")) {
   open.setAttribute("aria-label", "Open in the playground");
   const label = (text) => { run.title = text; run.setAttribute("aria-label", text); };
   label("Run the program");
-  block.querySelector(".tools").append(run, open);
+  block.querySelector(".tools").append(...(key ? [run, open] : [open]));
 
   let view = null, running = null;
   const finish = (text, failed) => {

@@ -320,13 +320,13 @@ def flatten(path, figures):
 
 def extract_listings(text):
     """Replaces every listing by a YMIRLST placeholder paragraph; a listing keeps the check marker right
-    before it, and the file it is read from."""
+    before it, the file it is read from, and whether it is in the questions of an Exercises section."""
     listings = []
-    check = None
+    check, exercise = None, False
 
     def placeholder(opts, body, first=1, path=None):
         listings.append({"opts": parse_options(opts), "body": body, "first": first, "check": check,
-                         "path": path})
+                         "path": path, "exercise": exercise})
         return f"\n\nYMIRLST{len(listings) - 1:05d}\n\n"
 
     out, pos = [], 0
@@ -337,6 +337,9 @@ def extract_listings(text):
             out.append(text[pos:])
             break
         before = text[pos:m.start()]
+        headings = re.findall(r"\\(?:chapter|section)\*?\s*(?:\[[^\]]*\])?\{(\w*)", before)
+        if headings:
+            exercise = headings[-1] == "Exercises"
         d = re.search(r"YMIRCHECK(\w+)\s*$", before)
         check = d.group(1) if d else None
         out.append(before[:d.start()] if d else before)
@@ -586,8 +589,9 @@ def render_listing(lst):
         num = f'<span class="ln">{lst["first"] + k}</span>' if numbers else ""
         rows.append(f'<span class="line">{num}{line}</span>')
     play = lst.get("play")
-    data = (f' data-play="{play["key"]}" data-kind="{play["kind"]}"'
-            f' data-open="{html.escape(play["open"])}"') if play else ""
+    data = f' data-open="{html.escape(play["open"])}"' if play else ""
+    if play and play["key"]:
+        data += f' data-play="{play["key"]}" data-kind="{play["kind"]}"'
     return (f'<div class="code {cls}"{data}><span class="badge">{badge}</span>'
             f'<pre><code>{chr(10).join(rows)}</code></pre></div>')
 
@@ -618,7 +622,7 @@ def precompile(listings, args, cache):
     """Compiles the program of every Ymir listing to WebAssembly, the way tools/check_listings.py rebuilds it:
     a listing whose program compiles as the book expects (it runs, or an error demo fails) gets its Run
     button and the link opening it in the playground, lst["play"], and leaves its program or diagnostics in
-    cache. Returns the files of the buttons."""
+    cache. One in the questions of an exercise only gets the link. Returns the files of the buttons."""
     sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools" / "playground")]
     import check_listings as cl
     from compiler import Compiler
@@ -658,6 +662,9 @@ def precompile(listings, args, cache):
     for lst, play in zip(listings, plays):
         if play:
             lst["play"] = play
+            if lst["exercise"]:
+                play["key"] = None
+                continue
             files.append(cache / (play["key"] + (".txt" if play["kind"] == "error" else ".wasm")))
     shown = sum(1 for lst in listings if lst["opts"].get("style", "coloredverbatim") in cl.YMIR_STYLES)
     print(f"export_html: {len(files)} of {shown} Ymir listings have a Run button", file=sys.stderr)
