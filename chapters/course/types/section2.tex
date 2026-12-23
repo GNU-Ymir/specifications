@@ -20,13 +20,12 @@ types whose values fit in a single box, the scalar types:
 \item the boolean type.
 \end{itemize}\vspace{-10pt}%
 
-Each of the first three comes in several variants, covering different ranges of
-values. The sections that follow take them one at a time; for now, one of each is
-enough -- \token{i32} for integers, \token{f32} for floating-point numbers,
-\token{c8} for characters -- alongside \token{bool}.
+There are several integer, floating-point and character types, which the next
+sections present. This section uses only one of each: \token{i32} for integers,
+\token{f32} for floating-point numbers and \token{c8} for characters. The
+boolean type is \token{bool}.
 
-The program below declares one variable of each: \token{x}, \token{y}, \token{z}
-and \token{w}.
+The program below declares a variable of each of these four types.
 
 \begin{lstlisting}[style=coloredverbatim, caption=simple variable declaration, label=lst:types:basic_variables]
 use std::io;
@@ -62,13 +61,10 @@ optional: the compiler infers the shape of the box from the first value put in
 it. What is not optional is that the shape, once fixed, stays fixed; only values
 of that shape go in afterwards.
 
-The four boxes above are also sealed. Their contents cannot be replaced, which
-makes them constants. \token{mut}, written after \token{let}, produces a box that
-can be opened again -- a \textit{mutable} variable. The book calls both kinds
-variables, as everyone does, though strictly it is only the mutable ones that
-vary.
-
-
+By default, the value in a box cannot be replaced: the four variables above keep
+the value they were declared with. To declare a variable whose value can change,
+write \token{mut} after \token{let}. Such a variable is called \textit{mutable},
+and the others \textit{immutable}.
 
 Replacing the contents of a mutable variable is the job of \token{=}. The
 assignment holds only if both sides have the same type.
