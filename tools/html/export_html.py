@@ -952,7 +952,8 @@ def search_index(site):
         main = re.search(r'<main[^>]*>(.*)</main>', doc, re.S)
         if not main:
             continue
-        text = re.sub(r"<annotation.*?</annotation>|<details class=\"solution\">.*?</details>",
+        text = re.sub(r"<annotation.*?</annotation>|<details class=\"solution\">.*?</details>"
+                      r"|<div class=\"part-toc\">.*?</div>",
                       "", main.group(1), flags=re.S)
         parts = re.split(r'(<h[1-4][^>]*id="[^"]*"[^>]*>.*?</h[1-4]>)', text,
                          flags=re.S)

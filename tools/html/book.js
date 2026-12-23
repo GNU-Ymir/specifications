@@ -14,7 +14,9 @@
     }
   }
   const current = sidebar.querySelector("a.current");
-  if (current) current.scrollIntoView({ block: "center" });
+  if (current)
+    sidebar.scrollTop += current.getBoundingClientRect().top - sidebar.getBoundingClientRect().top
+      - sidebar.clientHeight / 2;
 
   function reveal() {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;

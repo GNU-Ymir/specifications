@@ -1,5 +1,5 @@
 -- Puts the blocks highlighted by export_html.py back in place of their markers,
--- and turns callouts and \minitoc into HTML.
+-- turns callouts and \minitoc into HTML, and lists the chapters of each part.
 
 local f = assert(io.open(os.getenv("YMIR_BLOCKS"), "r"))
 local blocks = pandoc.json.decode(f:read("a"), false)
@@ -200,6 +200,39 @@ local function solutions(bl)
   return out
 end
 
+-- Follows the heading of each part with the list of its chapters and their
+-- sections: a part has no text of its own.
+local function part_tocs(bl)
+  local out = pandoc.List()
+  for i, b in ipairs(bl) do
+    out:insert(b)
+    if b.t == "Header" and b.level == 1 then
+      local chapters = pandoc.List()
+      for j = i + 1, #bl do
+        local h = bl[j]
+        if h.t == "Header" then
+          if h.level == 1 then
+            break
+          end
+          local link = pandoc.Plain({ pandoc.Link(h.content, "#" .. h.identifier) })
+          if h.level == 2 then
+            chapters:insert({ link, sections = pandoc.List() })
+          elseif h.level == 3 and #chapters > 0 then
+            chapters[#chapters].sections:insert({ link })
+          end
+        end
+      end
+      local items = chapters:map(function(c)
+        return #c.sections > 0 and { c[1], pandoc.BulletList(c.sections) } or { c[1] }
+      end)
+      if #items > 0 then
+        out:insert(pandoc.Div({ pandoc.BulletList(items) }, { class = "part-toc" }))
+      end
+    end
+  end
+  return out
+end
+
 -- A \minitoc lists the sections of its chapter, the headings of level 3 that
 -- follow it before the next chapter or part.
 local function Pandoc(doc)
@@ -225,7 +258,7 @@ local function Pandoc(doc)
       end
     end
   end
-  doc.blocks = bl
+  doc.blocks = part_tocs(bl)
   return doc
 end
 
