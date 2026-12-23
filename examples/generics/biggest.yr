@@ -1,0 +1,12 @@
+use std::io;
+
+fn biggest {T} (a: T, b: T)-> T {
+    if a > b { a } else { b }
+}
+
+fn main() {
+    println(biggest(3, 7));
+    println(biggest(2.5, 1.5));
+    println(biggest('a', 'z'));
+    println(biggest(10, 4));
+}

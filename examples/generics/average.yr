@@ -1,0 +1,13 @@
+use std::io;
+
+def isNumber {T} = cte (template!{T} {U of i32} || template!{T} {U of i64}
+                        || template!{T} {U of f64});
+
+fn if isNumber!{T} average {T} (a: T, b: T)-> T {
+    (a + b) / cast!{T} (2)
+}
+
+fn main() {
+    println(average(4, 10));
+    println(average(1.0, 2.0));
+}

@@ -1,0 +1,107 @@
+\section{Functions for any type}
+\label{sec:generics:functions}
+
+The function \token{biggest} below is written once, and called with integers,
+floating point numbers and characters.
+
+\lstinputlisting[style=coloredverbatim, caption={One function for several types, \textit{examples/generics/biggest.yr}}, label=lst:generics:biggest]{examples/generics/biggest.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+7
+2.5
+z
+10
+\end{lstlisting}
+
+The braces after the name, on line~3, declare a \textit{template parameter},
+\token{T}. It stands for a type, as \token{a} stands for a value, and the rest of
+the function uses it where a type is expected: both parameters are of type
+\token{T}, whatever that is, and so is the result. By convention, the name of a
+type starts with a capital letter, and is often a single one, \token{T} for
+\textit{type}.
+
+The calls look like any other. In \token{biggest(3, 7)}, the arguments are of type
+\token{i32}, so \token{T} is \token{i32}. On line~9, it is \token{f64}, and on
+line~10, \token{c8}.
+
+\subsection{One version per type}
+
+A template is not a function yet. It is the model from which the compiler makes
+functions, one for each type it is used with, as
+Figure~\ref{fig:generics:versions} shows. The program above holds three
+functions \token{biggest}, as if they had been written by hand, and the call of
+line~11 uses the first of them again. The version is chosen while compiling:
+the program that runs knows nothing of \token{T}, and calls a function on
+\token{i32} as fast as if it had been the only one.
+
+\input{chapters/course/generics/figures/versions}
+
+The versions explain two things that may surprise. A template that no call uses
+has no version, and the compiler does not look at what its body does with a
+\token{T}: a mistake there stays unnoticed until the first call. And a template
+used with many types makes a larger program, since each version has its own
+code.
+
+\tipbox{A template is only checked for the types it is used with. Call a new one
+  with two or three different types before trusting it.}
+
+\subsection{The arguments must agree}
+
+\token{biggest} has a single \token{T}, so its two arguments must have the same
+type.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Two arguments that give two types to \token{T}]
+use std::io;
+
+fn biggest {T} (a: T, b: T)-> T {
+    if a > b { a } else { b }
+}
+
+fn main() {
+    println(biggest(3, @\hb{2.5}@)); // error
+}
+\end{lstlisting}
+
+The call is refused with \errmsg{E4226}{the call operator is not defined for
+  \errhole{} and \errhole{}}. The notes under it tell the story: \textit{with
+  \{T=> i32\}}, the first argument chose \token{i32}, and then \textit{for
+  parameter b}, \textit{incompatible types i32 and f64}. The compiler does not go
+back on its choice, and converts nothing, as for any call
+(Section~\ref{sec:functions:declaring}).
+
+\subsection{Choosing the type of a call}
+\label{sec:generics:explicit}
+
+Some templates have no argument to tell the type. The next one gives the initial
+value of a type, its \token{init}: 0 for an integer, \token{false} for a Boolean.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A type the arguments do not give]
+use std::io;
+
+fn initial {T} ()-> T {
+    T::init
+}
+
+fn main() {
+    println(initial!{bool} ()); // ok
+    let x: i32 = initial@\hb{()}@; // error
+    println(x);
+}
+\end{lstlisting}
+
+The call of line~8 gives the type itself, between \token{!\{} and \token{\}},
+after the name of the function. That of line~9 does not, and is refused:
+\errmsg{E4226}{the call operator is not defined for \errhole{} and \errhole{}},
+with the note \textit{unresolved template parameter T}. The type of \token{x}
+does not help, since the compiler looks at the arguments of a call and not at
+what is done with its result.
+
+The braces can be left out around a single simple type: \token{initial!bool()} is the
+same call. This is the form of \token{read!i32()}, whose explanation
+Section~\ref{sec:functions:read} left for this chapter. \token{read} is a
+template that receives no value from which its type could be found, so every call
+must give it.
+
+A type can also be given when the arguments suffice.
+\token{biggest!\{i64\}(3i64, 4i64)} says nothing new, but a reader no longer has to
+work it out.

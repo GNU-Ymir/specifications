@@ -1,0 +1,37 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum height=6mm, font=\ttfamily\footnotesize, fill=ymirfigvalue},
+      made/.style={sym, fill=ymirfighit, minimum width=62mm},
+      call/.style={sym, minimum width=34mm}]
+      \node[sym, fill=ymirfigaddr] (tpl) at (11.6, -1.35) {biggest \{T\}};
+      \node[memnote, above=1mm of tpl] {the template};
+
+      \node[made] (vi) at (6.2, 0) {biggest(a: i32, b: i32)-> i32};
+      \node[made] (vf) at (6.2, -1.35) {biggest(a: f64, b: f64)-> f64};
+      \node[made] (vc) at (6.2, -2.7) {biggest(a: c8, b: c8)-> c8};
+      \node[memnote, above=1mm of vi] {the functions of the program};
+
+      \node[call] (c1) at (0, 0.45) {biggest(3, 7)};
+      \node[call] (c4) at (0, -0.45) {biggest(10, 4)};
+      \node[call] (c2) at (0, -1.35) {biggest(2.5, 1.5)};
+      \node[call] (c3) at (0, -2.7) {biggest('a', 'z')};
+      \node[memnote, above=1mm of c1] {the calls};
+
+      \coordinate (in) at ($(vi.west) + (-6mm, 0)$);
+      \draw[thick] (c1.east) -- (in |- c1.east) -- (in |- c4.east) -- (c4.east);
+      \draw[cfflow] (in) -- (vi.west);
+      \draw[cfflow] (c2.east) -- (vf.west);
+      \draw[cfflow] (c3.east) -- (vc.west);
+
+      \coordinate (bus) at ($(tpl.west) + (-7mm, 0)$);
+      \draw[cfflow] (tpl.west) -- (vf.east);
+      \draw[cfflow] (bus) |- (vi.east);
+      \draw[cfflow] (bus) |- (vc.east);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:generics:versions} The four calls of
+    Listing~\ref{lst:generics:biggest}, and the three functions the compiler
+    makes from the template. The two calls with integers share a version.}
+\end{figure}

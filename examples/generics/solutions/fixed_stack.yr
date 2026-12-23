@@ -1,0 +1,25 @@
+use std::io;
+
+class FixedStack {T, N: usize} {
+    let mut _values: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, value: T)-> bool {
+        if self._values.len == N {
+            return false;
+        }
+        self._values ~= [value];
+        true
+    }
+
+    pub fn len(self)-> usize {
+        self._values.len
+    }
+}
+
+fn main() {
+    let dmut s = copy FixedStack!{c8, 2us} ();
+    println(s:.push('a'), " ", s:.push('b'), " ", s:.push('c'));
+    println(s.len());
+}

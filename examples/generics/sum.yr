@@ -1,0 +1,19 @@
+use std::io;
+
+fn sum {T} (only: T)-> T {
+    only
+}
+
+fn sum {T, R...} (first: T, rest: R)-> T {
+    first + sum(expand rest)
+}
+
+fn count {T...} (_: T)-> usize {
+    T::arity
+}
+
+fn main() {
+    println(sum(1, 2, 3, 4));
+    println(sum(0.5, 0.25));
+    println(count(1, 'a', "text"));
+}

@@ -1,0 +1,32 @@
+use std::io;
+
+record Vector {T, N: usize} {
+    pub let values: [T; N];
+
+    pub self (values: [T; N])
+        with values = values
+    {}
+
+    pub fn dot(self, other: Vector!{T, N})-> T {
+        let mut sum = self.values[0] * other.values[0];
+        for i in 1us .. N {
+            sum += self.values[i] * other.values[i];
+        }
+        sum
+    }
+}
+
+fn line {N: usize} (c: c8) {
+    for _ in 0us .. N {
+        print(c);
+    }
+    println();
+}
+
+fn main() {
+    let a = Vector([1, 2, 3]);
+    let b = Vector([4, 5, 6]);
+    line!{10us} ('-');
+    println(a.dot(b));
+    line!{10us} ('-');
+}

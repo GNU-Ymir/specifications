@@ -1,0 +1,33 @@
+use std::io;
+
+trait Describe {
+    pub fn name(self)-> [c8];
+}
+
+impl Describe for i32 {
+    pub over name(self)-> [c8] {
+        "integer"
+    }
+}
+
+impl Describe for bool {
+    pub over name(self)-> [c8] {
+        "boolean"
+    }
+}
+
+impl {T impl Describe} Describe for [T] {
+    pub over name(self)-> [c8] {
+        if self.len == 0us { "empty list" } else { "list of " ~ self[0].name() }
+    }
+}
+
+fn introduce {T impl Describe} (x: T) {
+    println("this is: ", x.name());
+}
+
+fn main() {
+    introduce(3);
+    introduce(copy [true, false]);
+    introduce(copy [copy [1, 2], copy [3]]);
+}

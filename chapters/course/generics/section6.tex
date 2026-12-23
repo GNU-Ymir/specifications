@@ -1,0 +1,69 @@
+\ymirsectionbreak%
+\section{Values as parameters}
+\label{sec:generics:values}
+
+The type of an array holds a number: \token{[i32; 3]} is not \token{[i32; 4]}
+(Section~\ref{sec:collections:arrays}). A template that works on arrays of any
+length therefore needs a parameter that is a number, not a type. Such a parameter
+is declared like a variable, with a colon and its type.
+
+\lstinputlisting[style=coloredverbatim, caption={A length as a parameter, \textit{examples/generics/vector.yr}}, label=lst:generics:vector]{examples/generics/vector.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+----------
+32
+----------
+\end{lstlisting}
+
+\token{\{T, N: usize\}}, on line~3, takes a type and a length. \token{N} is then a
+constant of the record, in the type of the field on line~4, and in the loop of
+line~12. On line~27, the array \token{[1, 2, 3]} gives both parameters, \token{i32}
+and 3. A length is a \token{usize}, which is why \token{N} is one.
+
+The function \token{line}, on line~19, has no argument that gives \token{N}, and
+the call writes it, \token{line!\{10us\}}. The value must be known while compiling,
+since a version of the function is made for it: a literal, or a \token{def}, but
+not a number read from the keyboard. For a function such as this one, an ordinary
+parameter would serve better, and accept any number. A value belongs between the
+braces when a type depends on it.
+
+\subsection{Mistakes that no longer run}
+
+The method \token{dot} multiplies two vectors element by element, and adds the
+results. It makes sense for two vectors of the same length only. Its parameter,
+line~10, says so: \token{other} is a \token{Vector!\{T, N\}}, with the \token{T}
+and the \token{N} of the vector itself.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Two vectors of different lengths]
+use std::io;
+
+record Vector {T, N: usize} {
+    pub let values: [T; N];
+
+    pub self (values: [T; N])
+        with values = values
+    {}
+
+    pub fn dot(self, other: Vector!{T, N})-> T {
+        let mut sum = self.values[0] * other.values[0];
+        for i in 1us .. N {
+            sum += self.values[i] * other.values[i];
+        }
+        sum
+    }
+}
+
+fn main() {
+    let a = Vector([1, 2, 3]);
+    let c = Vector([1, 2]);
+    println(a.dot(@\hb{c}@)); // error
+}
+\end{lstlisting}
+
+The note is \textit{incompatible types \dots Vector!\{i32, 3us\} \dots and \dots
+  Vector!\{i32, 2us\}}. With slices in place of arrays, the lengths would be
+compared by an \token{assert} while the program runs, on the day someone mixes
+them up. Here, the program with the mistake does not exist.
+
+The price is that the length can no longer change, nor come from a file. A class
+such as \token{Stack}, which grows, holds a slice.

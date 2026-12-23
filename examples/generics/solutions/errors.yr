@@ -1,0 +1,25 @@
+use std::io;
+
+record Box {T} {
+    pub let value: T;
+
+    pub self (value: T)
+        with value = value
+    {}
+}
+
+fn same {T} (a: Box!{T}, b: Box!{T})-> bool {
+    a.value == b.value
+}
+
+fn make {T} ()-> T {
+    T::init
+}
+
+fn main() {
+    let a = Box(3);
+    let b = Box(4);
+    println(same(a, b));
+    let zero = make!{i32} ();
+    println(zero);
+}

@@ -1,0 +1,55 @@
+use std::io;
+
+trait Source {T} {
+    pub fn next(mut self)-> T?;
+}
+
+class Countdown {
+    let mut _n: i32;
+
+    pub self (from: i32)
+        with _n = from
+    {}
+
+    impl Source!{i32} {
+        pub over next(mut self)-> i32? {
+            if self._n == 0 {
+                return none;
+            }
+            self._n -= 1;
+            (self._n + 1)?
+        }
+    }
+}
+
+class Letters {
+    let mut _text: [c8];
+
+    pub self (text: [c8])
+        with _text = text
+    {}
+
+    impl Source!{c8} {
+        pub over next(mut self)-> c8? {
+            if self._text.len == 0us {
+                return none;
+            }
+            let first = self._text[0];
+            self._text = self._text[1us .. $];
+            first?
+        }
+    }
+}
+
+fn collect {S impl Source!{T}, T} (dmut source: S)-> [T] {
+    let mut all: [T] = [];
+    while let Ok(x) = source:.next() {
+        all ~= [x];
+    }
+    all
+}
+
+fn main() {
+    println(collect(copy Countdown(3)));
+    println(collect(copy Letters("abc")));
+}

@@ -1,0 +1,60 @@
+\ymirsectionbreak%
+\section{Any number of arguments}
+\label{sec:generics:variadic}
+
+\token{println} takes one argument, or five, of any types. A template parameter
+followed by \token{...} stands for a list of types, of any length, and a
+parameter of that type takes as many arguments.
+
+\lstinputlisting[style=coloredverbatim, caption={Functions with any number of arguments, \textit{examples/generics/sum.yr}}, label=lst:generics:sum]{examples/generics/sum.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+10
+0.75
+3
+\end{lstlisting}
+
+A template with such a parameter is called \textit{variadic}. In the body, the
+arguments arrive together, as a tuple (Section~\ref{sec:collections:tuples}).
+\token{count}, line~11, looks at the type of the tuple only: its \token{arity} is
+the number of its fields.
+
+\subsection{The first and the rest}
+
+A plain \token{for} does not go through a tuple, whose fields may have different
+types. Recursion does, and \token{sum} shows how. It is written twice:
+
+\begin{itemize}
+\item with a single argument, line~3, the sum is that argument. This is the base
+  case (Section~\ref{sec:functions:recursion});
+\item with more, line~7, \token{first} takes the first one, and \token{rest} all
+  the others. The sum is \token{first}, plus the sum of the rest.
+\end{itemize}
+
+\token{expand rest}, line~8, turns the tuple back into separate arguments
+(Section~\ref{sec:collections:expand}). Without it, \token{sum} would receive the
+tuple as one argument. Each call has one argument less than the one before, and
+the last one goes to the function of line~3, as Figure~\ref{fig:generics:sum} shows.
+
+\input{chapters/course/generics/figures/sum}
+
+These are not the calls of one function that calls itself, but of four functions,
+since each number of arguments is another version. The recursion happens while
+compiling, when the compiler makes them all.
+
+If the function of line~3 is forgotten, the last call has nowhere to go: the
+compiler says \textit{2 parameters are expected, but 1 is provided}, inside a
+version of \token{sum} that no line of the program calls directly. A variadic
+function that fails this way most often lacks its base case.
+
+\subsection{How println is made}
+
+\token{println} is a variadic template of \token{std::io}. It prints its first
+argument, then each of the others, then ends the line. Each is printed with
+\token{print}, a name shared by many functions: one for \token{\{T of [U], U\}}, one
+for arrays, one for options, one for tuples, and one with a condition, for the
+classes and the records. That is how a slice of pairs is printed without anyone
+having written a function for it. The one for slices prints the brackets, and
+calls \token{print} on each element, and the one for tuples does the rest. To go
+through its arguments, \token{println} uses a \token{cte for}, a loop that the
+compiler unrolls, and that Chapter~\ref{chap:comptime} presents.

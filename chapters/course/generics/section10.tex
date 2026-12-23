@@ -1,0 +1,222 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does the following program print? Say which function each call runs, then
+check your answers by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn kind {T} (_: T)-> [c8] {
+    "anything"
+}
+
+fn kind {T of [U], U} (_: T)-> [c8] {
+    "a slice"
+}
+
+fn kind {T of (A, B), A, B} (_: T)-> [c8] {
+    "a pair"
+}
+
+fn kind(_: f64)-> [c8] {
+    "a float"
+}
+
+fn main() {
+    println(kind(1.5));
+    println(kind(1));
+    println(kind("text"));
+    println(kind((1, 2)));
+    println(kind((1, 2, 3)));
+    println(kind(copy [(1, 2)]));
+}
+\end{lstlisting}
+
+\exercise{2}
+Write a function \token{contains} that says whether a slice of any type holds a
+given value. What does it need from the type of the elements? Call it on
+integers, on a string, and with the dot of
+Section~\ref{sec:functions:ucs}.
+
+\exercise{3}
+The following program should say whether two boxes hold the same value, then print
+0. It contains three errors. Find them, correct them, and compile the program to
+test your corrections.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+record Box {T} {
+    pub let value: T;
+
+    pub self (value: T)
+        with value = value
+    {}
+}
+
+fn same {T} (a: Box, b: Box)-> bool {
+    a.value == b.value
+}
+
+fn make {T} ()-> T {
+    T::init
+}
+
+fn main() {
+    let a = Box(3);
+    let b = Box(4.0);
+    println(same(a, b));
+    let zero: i32 = make();
+    println(zero);
+}
+\end{lstlisting}
+
+\exercise{4}
+Write a class \token{FixedStack \{T, N: usize\}}, a stack that holds at most
+\token{N} values. Its method \token{push} returns \token{false}, and changes
+nothing, when the stack is full.
+
+\exercise{5}
+Add to the record \token{Pair} of Listing~\ref{lst:generics:pair} a method
+\token{mapFirst} that receives a function, and returns a new pair, where the
+function has been applied to the first value. The function may return another type
+than the one it receives.
+
+\exercise{6}
+Write a variadic function \token{biggest}, which returns the biggest of its
+arguments, however many there are.
+
+\exercise{7}
+Implement the trait \token{Describe} of Listing~\ref{lst:generics:describe_list}
+for the options whose value is describable. An option without a value is called
+\texttt{nothing}, and one that holds an integer \texttt{maybe integer}.
+
+\exercise{8}
+In the waiting room of Listing~\ref{lst:generics:waiting_room}, when two patients
+are as urgent as each other, the older one must now go first. Write this rule
+without changing \token{Queue}.
+
+\exercise{9}
+Write a function \token{depth} that takes no argument, only a type, and returns
+how many slices are nested in it: 0 for \token{i32}, 1 for \token{[i32]}, 2 for
+\token{[[i32]]}. (\textit{Hint: the model of a \token{cte if} gives a name to the
+type of the elements.}) What does it return for a string?
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\begin{lstlisting}[style=bashVerb]
+a float
+anything
+a slice
+a pair
+anything
+a slice
+\end{lstlisting}
+
+The first call goes to the ordinary function, which comes before any template. No
+function is written for an integer, nor for a tuple of three values, and both go
+to the template that accepts anything. A string is a slice of characters, and a
+slice of pairs is a slice first: the model is compared with the whole type.
+
+\exercise{2}
+The elements must be comparable with \token{==}. The function can be written with
+the type of the elements as its only template parameter.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/generics/solutions/contains.yr}}]{examples/generics/solutions/contains.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true
+false
+true
+\end{lstlisting}
+
+\exercise{3}
+\token{Box} is not a type without its parameter: line~11 must say
+\token{Box!\{T\}}, twice. The two boxes then have the same \token{T}, and line~21
+makes a box of a floating point number, where \token{a} holds an integer. Last,
+nothing on line~23 tells \token{make} which type to use, not even the type of
+\token{zero}: the call must give it.
+
+\lstinputlisting[style=coloredverbatim, firstline=11, caption={Solution for exercise 3, \textit{examples/generics/solutions/errors.yr}}]{examples/generics/solutions/errors.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+false
+0
+\end{lstlisting}
+
+\exercise{4}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/generics/solutions/fixed\_stack.yr}}]{examples/generics/solutions/fixed_stack.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true true false
+2
+\end{lstlisting}
+
+\token{N} is not in the type of any field here, and a field \token{\_max}, given
+to the constructor, would work as well, and accept a number read from the
+keyboard. The template has one advantage: a stack of 2 and a stack of 3 are two
+types, and one cannot be taken for the other.
+
+\exercise{5}
+The type that the function returns is a parameter of the method, \token{C}. The
+new pair is a \token{Pair!\{C, B\}}.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/generics/solutions/map\_pair.yr}}]{examples/generics/solutions/map_pair.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1.5 three
+\end{lstlisting}
+
+\exercise{6}
+The biggest of one argument is that argument. The biggest of several is the first,
+or the biggest of the others.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/generics/solutions/biggest\_of.yr}}]{examples/generics/solutions/biggest_of.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+9
+b
+\end{lstlisting}
+
+\exercise{7}
+\lstinputlisting[style=coloredverbatim, firstline=13, caption={Solution for exercise 7, \textit{examples/generics/solutions/describe\_option.yr}}]{examples/generics/solutions/describe_option.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+maybe integer, nothing
+\end{lstlisting}
+
+\exercise{8}
+The rule belongs to the type of the values. A visitor has an age as well, and its
+rank counts the urgency first: multiplied by 1000, one more degree of urgency
+weighs more than any age.
+
+\lstinputlisting[style=coloredverbatim, firstline=30, caption={Solution for exercise 8, \textit{examples/generics/solutions/elders.yr}}]{examples/generics/solutions/elders.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Bob
+Cid
+Ann
+\end{lstlisting}
+
+\exercise{9}
+The depth of a slice is one more than that of its elements, whose type is
+\token{V}. The depth of any other type is 0.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/generics/solutions/depth.yr}}]{examples/generics/solutions/depth.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0 1 2
+1
+\end{lstlisting}
+
+A string is a slice of characters, and its depth is 1. The function has no value
+to look at: everything it returns comes from the type.

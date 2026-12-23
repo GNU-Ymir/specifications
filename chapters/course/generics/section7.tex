@@ -1,0 +1,81 @@
+\ymirsectionbreak%
+\section{Traits and templates}
+\label{sec:generics:traits}
+
+A trait says what a type can do, and a template works on every type that can do
+it. The two were made for each other, and each can also be written with the
+means of the other: a trait can be implemented by a template, and a trait can
+have parameters.
+
+\subsection{One implementation for many types}
+
+Section~\ref{sec:records:traits} implemented the trait \token{Describe} for one type
+at a time. A list of describable things can be described as well, whatever the
+things are.
+
+\lstinputlisting[style=coloredverbatim, caption={A trait implemented for every list, \textit{examples/generics/describe\_list.yr}}, label=lst:generics:describe_list]{examples/generics/describe_list.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+this is: integer
+this is: list of boolean
+this is: list of list of integer
+\end{lstlisting}
+
+Line~19 reads: for every type \token{T} that implements \token{Describe}, the type
+\token{[T]} implements it too. The body may then call \token{name} on an element,
+line~21.
+
+The last call goes further than the program seems to say. A list of integers is
+describable, because an integer is; so a list of lists of integers is, because a
+list of integers is. One implementation covers lists of any depth. A list of
+characters is refused, since nothing implements \token{Describe} for \token{c8}.
+
+\subsection{A trait with a parameter}
+
+Some abilities involve another type. A \textit{source} gives values one after the
+other, until it has none left: but values of which type? It depends on the source,
+and the trait takes it as a parameter.
+
+\lstinputlisting[style=coloredverbatim, caption={A trait with a parameter, \textit{examples/generics/source.yr}}, label=lst:generics:source]{examples/generics/source.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[3, 2, 1]
+abc
+\end{lstlisting}
+
+\token{Countdown} is a source of integers, \token{impl Source!\{i32\}}, line~14, and
+\token{Letters} a source of characters, line~32. The function \token{collect},
+line~44, asks for a type \token{S} that is a source of some \token{T}, and puts all
+that it gives in a slice. The call gives \token{S} only, and the compiler finds
+\token{T} by looking at what \token{S} implements: \token{i32} on line~53,
+\token{c8} on line~54. The parameter is \token{dmut}, since taking a value changes
+the source.
+
+\subsection{Template, trait or parent class}
+
+Three tools now write code for several types. Table~\ref{tab:generics:tools}
+compares them.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{p{0.26\linewidth}p{0.64\linewidth}}
+    \toprule
+    \ymirth{Write} & \ymirth{When} \\
+    \midrule
+    A template alone & the code does the same thing with any value, without
+    looking inside: a stack, a pair \\
+    \ymirtablerule
+    A template that asks for a trait & the code needs something from the values,
+    which unrelated types can give, each in its own way \\
+    \ymirtablerule
+    A parent class & values of different types must live together, in one slice
+    for instance, and the choice is made while the program runs \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:generics:tools} Three ways to write code for several types.}
+\end{table}
+
+The last line is the one that decides. A template makes one version per type, so
+a \token{Stack!\{T\}} holds values of a single type. A drawing made of circles and
+squares needs a parent class, or a union, and
+Section~\ref{sec:classes:traits} compares the first with a trait in detail.

@@ -1,16 +1,33 @@
 \chapter{Templates}
 \label{chap:generics}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+A program that needs the bigger of two integers has a function for it. Later it
+needs the bigger of two prices, which are floating point numbers, and then of
+two characters. The three functions have the same body, \token{if a > b \{ a \}
+else \{ b \}}, and differ by the types they announce. Chapter~\ref{chap:functions}
+let them share a name, but each still has to be written, and corrected, on its
+own.
 
-Functions such as \token{println} accept values of many types, and
-Section~\ref{sec:records:traits} wrote one that accepts any type implementing a
-trait. This chapter will show how such functions are written in full:
+A \textit{template} is such a function written once, with a name in place of the
+type. The compiler fills in the type, and makes the version each call needs. The
+course has used templates from its first chapters: \token{println} accepts any
+value, \token{read!i32()} says which type to read, and
+Section~\ref{sec:records:traits} wrote a function for every type that implements
+a trait. This chapter shows how they are written: functions first, then records,
+classes and traits, whose parameters can be types, numbers, or lists of any
+length. It also shows how a template says which types it accepts, and how it
+changes its own code from one type to another. It ends with a waiting room,
+where the most urgent patient goes first.
 
-\begin{itemize}
-\item functions with type parameters, \token{fn biggest \{T\}(a: T, b: T)-> T}, and how a call chooses them;
-\item what a template can require of a type, with \token{of}, \token{over} and \token{impl};
-\item records, classes and traits with parameters;
-\item parameters that are values, and lists of parameters of any length.
-\end{itemize}
+\minitoc%
+
+\input{chapters/course/generics/section1}
+\input{chapters/course/generics/section2}
+\input{chapters/course/generics/section3}
+\input{chapters/course/generics/section4}
+\input{chapters/course/generics/section5}
+\input{chapters/course/generics/section6}
+\input{chapters/course/generics/section7}
+\input{chapters/course/generics/section8}
+\input{chapters/course/generics/section9}
+\input{chapters/course/generics/section10}

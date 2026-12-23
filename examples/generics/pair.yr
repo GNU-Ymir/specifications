@@ -1,0 +1,22 @@
+use std::io;
+
+record Pair {A, B} {
+    pub let first: A;
+    pub let second: B;
+
+    pub self (first: A, second: B)
+        with first = first
+        , second = second
+    {}
+
+    pub fn swap(self)-> Pair!{B, A} {
+        Pair!{B, A} (self.second, self.first)
+    }
+}
+
+fn main() {
+    let page = Pair!{i32, [c8]} (12, "pastry");
+    let line = Pair(3, 'x');
+    println(page.first, " ", page.second);
+    println(page.swap().first, " ", line.second);
+}

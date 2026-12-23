@@ -1,0 +1,193 @@
+\ymirsectionbreak%
+\section{Asking a question about a type}
+\label{sec:generics:question}
+
+Is \token{T} an integer? A slice? Does it implement a trait? A template can ask,
+and act on the answer. The question is written \token{template!}, followed by two
+pairs of braces: the type, then a model for it.
+
+\begin{lstlisting}[style=coloredverbatim, caption=Questions about types, label=lst:generics:questions]
+use std::io;
+
+fn main() {
+    println(template!{i32} {U of i32});
+    println(template!{i32} {U of [V], V});
+    println(template!{[i32]} {U of [V], V});
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true
+false
+true
+\end{lstlisting}
+
+The second pair of braces is written as the template parameters of a function
+are, and the answer is \token{true} when the type of the first pair would be
+accepted by them. Line~5 asks whether a function declared with
+\token{\{U of [V], V\}} would take an \token{i32}: it would not. The answer is a
+\token{bool}, known while compiling. Table~\ref{tab:generics:questions} lists the
+questions a program asks most.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Second braces} & \ymirth{Is the type\dots} \\
+    \midrule
+    \token{\{U of i32\}} & \token{i32}? \\
+    \token{\{U of [V], V\}} & a slice, of any \token{V}? \\
+    \token{\{U of (A, B), A, B\}} & a pair? \\
+    \token{\{U impl Ranked\}} & a type that implements \token{Ranked}? \\
+    \token{\{U over \&Animal\}} & \token{\&Animal}, or one of its children? \\
+    \token{\{record R\}} & a record? \\
+    \token{\{class C\}} & a class? \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:generics:questions} Questions for the second pair of braces of \token{template!}}
+\end{table}
+
+\cautionbox{The model comes after a name and \token{of}. The question
+  \token{template!\{[i32]\}\{[V], V\}}, without \token{U of}, compiles, and its
+  answer is \token{false}.}
+
+\subsection{Choosing who can call}
+
+A question can be the condition of a whole function, written with \token{if}
+between \token{fn} and its name. The next program gives the average of two
+numbers, and only of numbers.
+
+\lstinputlisting[style=coloredverbatim, caption={A function with a condition, \textit{examples/generics/average.yr}}, label=lst:generics:average]{examples/generics/average.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+7
+1.5
+\end{lstlisting}
+
+Lines 3 and~4 name the question. \token{def} gives a name to an expression
+(Section~\ref{sec:modules:globals}), and that expression can have template
+parameters of its own: \token{isNumber!\{i32\}} is \token{true}, and
+\token{isNumber!\{c8\}} is \token{false}. The \token{cte} in front makes sure that
+the compiler computes the answer itself. The three questions are joined with
+\token{||}, as any Booleans would be, which \token{of} alone could not say.
+
+On line~6, \token{if isNumber!\{T\}} is the condition of \token{average}. The
+function does not exist for the types that fail it: \token{average('a', 'b')} is
+refused with \errmsg{E4226}{the call operator is not defined for \errhole{} and
+  \errhole{}}, and the note \textit{the test of the template specialization
+  failed}. In the body, line~7 writes \token{cast!\{T\} (2)}, since the \token{2}
+must have the type of the sum it divides.
+
+The module \token{std::traits} has the questions that come up in most programs,
+\token{isIntegral}, \token{isFloating} or \token{isChar} among them, written the
+same way.
+
+\subsection{Rewriting a block: \texttt{cte if}}
+\label{sec:generics:cte_if}
+
+Most of a function can be the same for every type, except for one block. The
+question then goes inside the body, in a \token{cte if}: an \token{if} decided by
+the compiler, which Section~\ref{sec:operators:arith} used to choose the code
+of an operator.
+
+\lstinputlisting[style=coloredverbatim, caption={A body that depends on the type, \textit{examples/generics/total.yr}}, label=lst:generics:total]{examples/generics/total.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5
+6
+10
+\end{lstlisting}
+
+\token{total} adds up a number, a list of numbers, or a list of lists. When
+\token{T} is a slice, the block of lines 5 to~9 goes through its elements, and
+calls \token{total} on each, whatever its type. Otherwise, line~11 gives the value
+itself.
+
+Only the chosen block is compiled. The other is not skipped when the program
+runs, it is left out of the version, as if the function had been written for that
+type by hand. Figure~\ref{fig:generics:total} shows what remains of the body in
+each of the three versions of the program. That is what makes the function
+possible: in the version for \token{i32}, \token{for v in x} would go through the
+elements of an integer, which has none, and the compiler never sees it.
+
+\input{chapters/course/generics/figures/total}
+
+A plain \token{if} would not do. It keeps its two blocks, and both would have to
+make sense for every type. The compiler refuses it before that, since its answer
+is no longer a question:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A question asked with a plain \token{if}]
+use std::io;
+
+fn kind {T} (_: T)-> [c8] {
+    @\hb{if}@ template!{T} {U of [V], V} { "a list" } else { "one value" } // error
+}
+
+fn main() {
+    println(kind(3));
+}
+\end{lstlisting}
+
+The message is E4202, with the note \textit{conditional test is always evaluated
+  to false, branch is never entered}. With \token{cte if}, the same function
+compiles.
+
+Three more things can be done with the blocks:
+
+\begin{itemize}
+\item \textit{Use the names of the model.} In the block of line~4, \token{V} is the
+  type of the elements, and \token{let first: V = x[0];} is correct there.
+\item \textit{Chain them}, with \token{else cte if}, one question after the other.
+\item \textit{Produce a value.} A \token{cte if} has the value of the block it
+  keeps, which is the result of \token{total}.
+\end{itemize}
+
+\subsection{Refusing a type with a message}
+
+The last block of a chain can also say that no type is left. \token{cte assert}
+checks a condition while compiling, and a condition that is always false stops
+the compilation, with a message of the author's choice.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A message for the types that are not accepted]
+use std::io;
+
+fn start {T} (x: T) {
+    cte if template!{T} {U of [V], V} {
+        println("starts with ", x[0]);
+    } else {
+        @\hb{cte assert(false, "start wants a list")}@;
+    }
+}
+
+fn main() {
+    start(copy [1, 2]); // ok
+    start(3); // error
+}
+\end{lstlisting}
+
+The version for \token{[i32]} does not contain the assertion, and compiles. The
+one for \token{i32} contains nothing else, and the error of line~13 ends with
+\textit{cte assertion failed "start wants a list"}.
+
+\cautionbox{A mistake in a block is found only when a type chooses that block. A
+  \token{cte if} with three blocks needs three calls to be tested, one for each.}
+
+\subsection{Which one to write}
+
+The three tools of this section and the last overlap.
+Table~\ref{tab:generics:choice} says which fits best.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{The types\dots} & \ymirth{Write} \\
+    \midrule
+    need bodies with little in common & several functions with the same name \\
+    share a body, except for a block & one function, with a \token{cte if} \\
+    are not all acceptable & a requirement, \token{impl}, \token{of} or \token{over} \\
+    are acceptable for a reason harder to say & a condition, \token{fn if} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:generics:choice} How to treat types differently.}
+\end{table}

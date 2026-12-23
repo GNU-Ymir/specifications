@@ -1,0 +1,28 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[call/.style={rectangle, draw=black!60, inner sep=4pt,
+        minimum height=7mm, font=\ttfamily\footnotesize, fill=ymirfigvalue},
+      base/.style={call, fill=ymirfighit}]
+      \node[call] (a) at (0, 0) {1 + sum(2, 3, 4)};
+      \node[call] (b) at (4.8, 0) {2 + sum(3, 4)};
+      \node[call] (c) at (9.2, 0) {3 + sum(4)};
+      \node[base] (d) at (12.8, 0) {4};
+      \node[memnote, above=1mm of a] {\texttt{sum(1, 2, 3, 4)}};
+      \node[memnote, above=1mm of b] {\texttt{sum(2, 3, 4)}};
+      \node[memnote, above=1mm of c] {\texttt{sum(3, 4)}};
+      \node[memnote, above=1mm of d] {\texttt{sum(4)}};
+      \draw[cfflow] (a) -- (b);
+      \draw[cfflow] (b) -- (c);
+      \draw[cfflow] (c) -- (d);
+      \coordinate (low) at (0, -0.95);
+      \draw[cfflow] (d.south) -- (d.south |- low) -- node[cflab, below] {4} ([xshift=2mm]c.south |- low) -- ([xshift=2mm]c.south);
+      \draw[cfflow] ([xshift=-2mm]c.south) -- ([xshift=-2mm]c.south |- low) -- node[cflab, below] {7} ([xshift=2mm]b.south |- low) -- ([xshift=2mm]b.south);
+      \draw[cfflow] ([xshift=-2mm]b.south) -- ([xshift=-2mm]b.south |- low) -- node[cflab, below] {9} (a.south |- low) -- (a.south);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:generics:sum} The four versions of \token{sum} behind
+    \token{sum(1, 2, 3, 4)}. Each adds its first argument to what the next one
+    returns, below the boxes, and the last, in green, is the function with a
+    single argument.}
+\end{figure}

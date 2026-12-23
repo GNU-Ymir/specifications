@@ -1,0 +1,51 @@
+use std::io;
+
+trait Ranked {
+    pub fn rank(self)-> i32;
+}
+
+class Queue {T impl Ranked} {
+    let mut _items: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, item: T) {
+        let mut at = 0us;
+        while at < self._items.len && self._items[at].rank() >= item.rank() {
+            at += 1us;
+        }
+        self._items = self._items[0us .. at] ~ [item] ~ self._items[at .. $];
+    }
+
+    pub fn pop(mut self)-> T? {
+        if self._items.len == 0us {
+            return none;
+        }
+        let first = self._items[0];
+        self._items = self._items[1us .. $];
+        first?
+    }
+}
+
+@data
+record Visitor {
+    let name: [c8];
+    let urgency: i32;
+    let age: i32;
+
+    impl Ranked {
+        pub over rank(self)-> i32 {
+            self.urgency * 1000 + self.age
+        }
+    }
+}
+
+fn main() {
+    let dmut room = copy Queue!{Visitor} ();
+    room:.push(Visitor("Ann", 2, 30));
+    room:.push(Visitor("Bob", 5, 41));
+    room:.push(Visitor("Cid", 2, 78));
+    while let Ok(v) = room:.pop() {
+        println(v.name);
+    }
+}

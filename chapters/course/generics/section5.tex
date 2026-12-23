@@ -1,0 +1,120 @@
+\ymirsectionbreak%
+\section{Records and classes with parameters}
+\label{sec:generics:types}
+
+A type can be a template too. A slice already is one, in a way: \token{[i32]}
+and \token{[c8]} are two types, built on the same idea. A record or a class with
+template parameters gives a program types of this kind of its own.
+
+\subsection{A record with two parameters}
+
+\lstinputlisting[style=coloredverbatim, caption={A pair of any two types, \textit{examples/generics/pair.yr}}, label=lst:generics:pair]{examples/generics/pair.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+12 pastry
+pastry x
+\end{lstlisting}
+
+The parameters follow the name of the record, on line~3, and serve in its fields,
+its constructor and its methods. \token{Pair} alone is not a type: a page number
+with a title, on line~18, is a \token{Pair!\{i32, [c8]\}}, and a line number with a
+character a \token{Pair!\{i32, c8\}}, another type. On line~19, the types are
+left out, and the arguments of the constructor give them, as those of a function
+would.
+
+Where a type is written, its parameters must be there. The method \token{swap},
+line~12, returns a pair whose types are exchanged, \token{Pair!\{B, A\}}, and
+builds it on line~13.
+
+\subsection{A class with a parameter}
+
+A \textit{stack} is a pile of values: \token{push} puts one on the top, and
+\token{pop} takes the top one back. Nothing in it depends on what the values
+are.
+
+\lstinputlisting[style=coloredverbatim, caption={A stack of any type, \textit{examples/generics/stack.yr}}, label=lst:generics:stack]{examples/generics/stack.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(2), 1 left
+Ok(hello) Err()
+\end{lstlisting}
+
+\token{Stack!\{i32\}}, line~27, is a class whose field \token{\_values} is an
+\token{[i32]}, whose \token{push} takes an \token{i32}, and whose \token{pop}
+returns an \token{i32?}, an option, since the stack may be empty.
+
+The constructor of line~32 gives neither the type nor an argument that would say
+it. The compiler waits for the first method that settles the question: the
+\token{push} of line~33 is given a string, and \token{words} is a stack of
+strings from the start. A method that says nothing of the type cannot come first.
+Without line~33, \token{words:.pop()} would be refused with
+\errmsg{E4328}{the call of pop leaves the template parameters of \errhole{}
+  unresolved}.
+
+Once chosen, the type does not change, and two stacks of different types have
+nothing in common:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A string pushed on a stack of integers]
+use std::io;
+
+class Stack {T} {
+    let mut _values: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, value: T) {
+        self._values ~= [value];
+    }
+}
+
+fn main() {
+    let dmut numbers = copy Stack!{i32} ();
+    numbers:.push(@\hb{"one"}@); // error
+}
+\end{lstlisting}
+
+The note of the error is \textit{incompatible types i32 and mut [c8]}. This is
+what the template is for. A stack that accepted values of any type, all at once,
+could not say what \token{pop} returns, and the mistake would come out later,
+while the program runs.
+
+\subsection{Templates that use templates}
+
+The parameter of a template can be a type with parameters itself, such as a stack
+of stacks. The short form without braces, \token{Stack!i32}, works for one level
+only:
+
+%% format: skip -- the syntax error is the point
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Two levels of parameters without braces]
+use std::io;
+
+class Stack {T} {
+    let mut _values: [T] = [];
+
+    pub self () {}
+
+    pub fn len(self)-> usize {
+        self._values.len
+    }
+}
+
+fn main() {
+    let numbers = copy Stack!i32 (); // ok
+    let piles = copy Stack!Stack@\hb{!}@i32 (); // error
+    println(numbers.len(), piles.len());
+}
+\end{lstlisting}
+
+The second \token{!} is refused with \errmsg{E2009}{read !, but expected ;}. In
+\token{A!B!C}, nothing would say whether \token{C} belongs to \token{B} or to
+\token{A!B}, and Ymir does not guess. The braces say it:
+\token{Stack!\{\&Stack!\{i32\}\}} is a stack whose values are stacks of integers,
+with the \token{\&} that the type of a class always takes. The inner braces can
+still be left out, \token{Stack!\{\&Stack!i32\}}, since each level then has a
+single \token{!}.
+
+A function takes a stack of any type with a parameter of its own:
+\token{fn show \{T\} (s: \&Stack!\{T\})} accepts every stack, and finds
+\token{T} in the type of its argument. A method can add parameters to those of
+its type as well. Exercise~5 writes one, which changes the first value of a
+\token{Pair}, and its type with it.

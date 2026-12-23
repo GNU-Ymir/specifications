@@ -1,0 +1,47 @@
+\ymirsectionbreak%
+\section{Several versions of a function}
+\label{sec:generics:overloading}
+
+A template describes one body for every type it accepts. When some types need
+another body, a second function with the same name gives it. Templates are
+overloaded like any function (Section~\ref{sec:functions:overloading}).
+
+\lstinputlisting[style=coloredverbatim, caption={Four functions named \token{describe}, \textit{examples/generics/describe.yr}}, label=lst:generics:describe]{examples/generics/describe.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+a value: 2.5
+a slice of 3 elements: [1, 2, 3]
+a pair: 1 and c
+an integer: 3
+\end{lstlisting}
+
+The template of line~3 accepts every one of the four arguments, and yet it runs
+only for \token{2.5}. When several functions fit a call, an ordinary function,
+whose types are written in full, is chosen before the templates, as on line~23.
+Between templates, the compiler counts, and the highest score is chosen:
+
+\begin{itemize}
+\item each template parameter that the call fills in counts for one. For a slice,
+  \token{\{T\}} has a score of 1, and \token{\{T of [U], U\}} a higher one, since it
+  finds \token{U} as well;
+\item a requirement adds to the score of its parameter: \token{\{T of i32\}} and
+  \token{\{T impl Ranked\}} are both chosen before \token{\{T\}}. So is a function
+  with the condition of Section~\ref{sec:generics:question}.
+\end{itemize}
+
+The template that accepts anything has the lowest score, and is left with the
+types that no other function handles. Two templates with the same score are a
+tie, and the call is refused, with \errmsg{E4280}{\errhole{} called with
+  \errhole{} works with multiple candidates}. This is what happens with
+\token{describe \{T\} (x: [T])} in place of line~7. It is made for slices, but it
+has a single parameter to find, and scores 1, as the template of line~3 does.
+Written \token{\{T of [U], U\}}, it has two, and wins.
+
+\cautionbox{An array is not a slice. \token{describe([1, 2, 3])}, without
+  \token{copy}, receives an \token{[i32; 3]}, which the model \token{[U]} does not
+  fit, and prints \texttt{a value: [1, 2, 3]}. The model of an array is
+  \token{[U; N]}, and Section~\ref{sec:generics:values} explains its \token{N}.}
+
+Two functions with nothing in common but their name are easy to read, each on
+its own. When only a few lines change from one type to another, though, writing
+the function twice repeats all the others. The next section avoids it.

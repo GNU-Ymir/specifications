@@ -1,0 +1,10 @@
+use std::io;
+
+fn firstOr {T of [U], U} (values: T, other: U)-> U {
+    if values.len == 0us { other } else { values[0] }
+}
+
+fn main() {
+    println(firstOr(copy [4, 5], 0));
+    println(firstOr("", '?'));
+}

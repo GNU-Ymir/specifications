@@ -1,0 +1,20 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[kept/.style={rectangle, draw=black!60, inner sep=5pt,
+        align=left, font=\ttfamily\footnotesize, fill=ymirfighit,
+        text width=40mm, minimum height=20mm}]
+      \node[kept] (ll) at (0, 0) {let mut sum = 0;\\for v in x \{\\\ \ sum += total(v);\\\}\\sum};
+      \node[kept] (l) at (6.3, 0) {let mut sum = 0;\\for v in x \{\\\ \ sum += total(v);\\\}\\sum};
+      \node[kept] (n) at (12.6, 0 |- l.center) {x};
+      \node[cflab, above=1mm of ll] {\token{x: [[i32]]}};
+      \node[cflab, above=1mm of l] {\token{x: [i32]}};
+      \node[cflab, above=1mm of n] {\token{x: i32}};
+      \draw[cfflow] (ll.east) -- node[cflab, above] {\token{total(v)}} (l.west);
+      \draw[cfflow] (l.east) -- node[cflab, above] {\token{total(v)}} (n.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:generics:total} The three versions of \token{total} in
+    Listing~\ref{lst:generics:total}, with what the \token{cte if} left in each.
+    The \token{total(v)} of one version calls the version of its elements.}
+\end{figure}

@@ -1,0 +1,67 @@
+use std::io;
+
+trait Ranked {
+    pub fn rank(self)-> i32;
+}
+
+class Queue {T impl Ranked} {
+    let mut _items: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, item: T) {
+        let mut at = 0us;
+        while at < self._items.len && self._items[at].rank() >= item.rank() {
+            at += 1us;
+        }
+        self._items = self._items[0us .. at] ~ [item] ~ self._items[at .. $];
+    }
+
+    pub fn pop(mut self)-> T? {
+        if self._items.len == 0us {
+            return none;
+        }
+        let first = self._items[0];
+        self._items = self._items[1us .. $];
+        first?
+    }
+
+    pub fn len(self)-> usize {
+        self._items.len
+    }
+}
+
+@data
+record Patient {
+    let name: [c8];
+    let urgency: i32;
+
+    impl Ranked {
+        pub over rank(self)-> i32 {
+            self.urgency
+        }
+    }
+}
+
+impl Ranked for i32 {
+    pub over rank(self)-> i32 {
+        self
+    }
+}
+
+fn main() {
+    let dmut room = copy Queue!{Patient} ();
+    room:.push(Patient("Ann", 2));
+    room:.push(Patient("Bob", 5));
+    room:.push(Patient("Cid", 2));
+    println(room.len(), " patients are waiting");
+    while let Ok(p) = room:.pop() {
+        println(p.name, ", urgency ", p.urgency);
+    }
+
+    let dmut scores = copy Queue!{i32} ();
+    for s in [12, 40, 7] {
+        scores:.push(s);
+    }
+    println("best score: ", scores:.pop());
+}

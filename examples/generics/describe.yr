@@ -1,0 +1,24 @@
+use std::io;
+
+fn describe {T} (x: T) {
+    println("a value: ", x);
+}
+
+fn describe {T of [U], U} (x: T) {
+    println("a slice of ", x.len, " elements: ", x);
+}
+
+fn describe {T of (A, B), A, B} (x: T) {
+    println("a pair: ", x.0, " and ", x.1);
+}
+
+fn describe(x: i32) {
+    println("an integer: ", x);
+}
+
+fn main() {
+    describe(2.5);
+    describe(copy [1, 2, 3]);
+    describe((1, 'c'));
+    describe(3);
+}

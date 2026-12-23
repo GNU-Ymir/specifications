@@ -1,0 +1,35 @@
+use std::io;
+
+class Stack {T} {
+    let mut _values: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, value: T) {
+        self._values ~= [value];
+    }
+
+    pub fn pop(mut self)-> T? {
+        if self._values.len == 0us {
+            return none;
+        }
+        let last = self._values[$ - 1us];
+        self._values = self._values[0us .. $ - 1us];
+        last?
+    }
+
+    pub fn len(self)-> usize {
+        self._values.len
+    }
+}
+
+fn main() {
+    let dmut numbers = copy Stack!{i32} ();
+    numbers:.push(1);
+    numbers:.push(2);
+    println(numbers:.pop(), ", ", numbers.len(), " left");
+
+    let dmut words = copy Stack();
+    words:.push("hello");
+    println(words:.pop(), " ", words:.pop());
+}

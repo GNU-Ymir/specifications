@@ -1,0 +1,114 @@
+\ymirsectionbreak%
+\section{Saying what a type must do}
+\label{sec:generics:constraints}
+
+\token{biggest} accepts any type, or so its first line says. Its body compares
+two values with \token{>}, which not every type has.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A type that cannot be compared, label=lst:generics:bool]
+use std::io;
+
+fn biggest {T} (a: T, b: T)-> T {
+    if a @\hb{>}@ b { a } else { b } // error
+}
+
+fn main() {
+    println(biggest(true, false));
+}
+\end{lstlisting}
+
+\subsection{Reading the error of a template}
+
+The call is on line~8, and the fault on line~4. The message shows both, and is
+easier to read once its parts are known.
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true]
+|\textcolor{termred}{Error}|[E4202] : template specialization for |\textcolor{termyellow}{bool::biggest \{T\}}| fails with |\textcolor{termyellow}{\{T=> bool\}}|
+ --> bool.yr:(8,20)
+ 8  |\lstglyph{┃}|     println(biggest|\textcolor{termyellow}{(}|true, false));
+    |\lstglyph{╋}|                    ^
+ --> bool.yr:(4,10)
+ 4  |\lstglyph{┃}|     if a |\textcolor{termyellow}{>}| b { a } else { b }
+    |\lstglyph{╋}|          -  |\textcolor{termred}{error: }|undefined operator |\textcolor{termyellow}{>}| for types |\textcolor{termyellow}{bool}| and |\textcolor{termyellow}{bool}|
+    |\lstglyph{┃}|
+    = when validating |\textcolor{termyellow}{bool::biggest!\{bool\}::biggest}| -- (bool.yr:(3,4))
+    = when validating |\textcolor{termyellow}{bool::main}| -- (bool.yr:(7,4))
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}| 
+\end{lstlisting}
+
+\begin{itemize}
+\item The first line gives the types that were chosen: \token{T} is \token{bool}.
+  Making the version of a template for a type is called \textit{specializing} it.
+\item The first place is the call that asked for that version.
+\item The second place is the line of the body that does not work for that type,
+  and the reason.
+\item The last lines say what the compiler was doing, from the inside out: the
+  version of \token{biggest} for \token{bool}, which \token{main} needed.
+\end{itemize}
+
+The mistake is most often in the call. Here the template is right, and asking
+for the bigger of two Booleans is not. Yet the message sends the reader into the
+body of \token{biggest}, which someone else may have written. A template that says
+what it needs gets a better one.
+
+\subsection{Requiring a trait: \texttt{impl}}
+
+A trait names what a type can do (Section~\ref{sec:records:traits}), so a
+template can ask for it. \token{highest}, below, accepts the types that have a
+rank.
+
+\lstinputlisting[style=coloredverbatim, caption={A template that asks for a trait, \textit{examples/generics/ranked.yr}}, label=lst:generics:ranked]{examples/generics/ranked.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+20
+king
+\end{lstlisting}
+
+\token{\{T impl Ranked\}}, on line~30, reads ``any type \token{T} that implements
+\token{Ranked}''. The body then calls \token{rank}, and nothing else, so it works
+for every type that is accepted. A call with Booleans is refused at once, with
+\errmsg{E4226}{the call operator is not defined for \errhole{} and \errhole{}} and
+the note \textit{bool does not implement trait Ranked}. The body is not mentioned:
+the fault is in the call, and the message says what is missing.
+
+\subsection{Requiring a shape: \texttt{of}}
+
+\token{of} compares the type with a model. In \token{\{T of [U], U\}}, below,
+\token{T} must be a slice, of elements of any type, and that type gets a name of
+its own, \token{U}.
+
+\lstinputlisting[style=coloredverbatim, caption={A template for slices, \textit{examples/generics/first\_or.yr}}, label=lst:generics:first_or]{examples/generics/first_or.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+4
+?
+\end{lstlisting}
+
+On line~8, \token{T} is \token{[i32]}, and \token{U} is \token{i32}. On line~9,
+\token{T} is \token{[c8]}, a string, and \token{U} is \token{c8}. The call finds
+both from its arguments. \token{firstOr(3, 0)} is refused, with the note
+\textit{i32 is not a slice type}.
+
+The model can be any type that has others inside: \token{[U; N]} for an array of
+\token{N} elements, \token{(A, B)} for a pair, \token{U?} for an option. The type
+of a parameter can hold the model directly, too: \token{(values: [T], other: T)}
+accepts the same calls as \token{firstOr}, and is shorter when nothing needs a
+name for the whole type.
+
+\subsection{Requiring a parent: \texttt{over}}
+
+\token{over} asks for a class that inherits from another
+(Chapter~\ref{chap:classes}), or that class itself.
+
+\lstinputlisting[style=coloredverbatim, caption={A template for a class and its children, \textit{examples/generics/greet.yr}}, label=lst:generics:greet]{examples/generics/greet.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+hello, dog
+Woof!
+\end{lstlisting}
+
+A parameter declared \token{a: \&Animal} accepts a dog as well, without a
+template. The difference is in the result. Such a function would return an
+\token{\&Animal}, which cannot \token{bark}. In \token{greet}, \token{T} is
+\token{\&Dog}, the function returns what it was given, and line~29 can call
+\token{bark} on it.

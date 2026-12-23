@@ -1,0 +1,30 @@
+use std::io;
+
+class Animal {
+    prot self () {}
+
+    pub fn name(self)-> [c8] {
+        "animal"
+    }
+}
+
+class Dog over Animal {
+    pub self () {}
+
+    pub over name(self)-> [c8] {
+        "dog"
+    }
+
+    pub fn bark(self) {
+        println("Woof!");
+    }
+}
+
+fn greet {T over & Animal} (a: T)-> T {
+    println("hello, ", a.name());
+    a
+}
+
+fn main() {
+    greet(copy Dog()).bark();
+}

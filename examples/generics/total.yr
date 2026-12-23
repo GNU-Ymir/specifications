@@ -1,0 +1,19 @@
+use std::io;
+
+fn total {T} (x: T)-> i32 {
+    cte if template!{T} {U of [V], V} {
+        let mut sum = 0;
+        for v in x {
+            sum += total(v);
+        }
+        sum
+    } else {
+        x
+    }
+}
+
+fn main() {
+    println(total(5));
+    println(total(copy [1, 2, 3]));
+    println(total(copy [copy [1, 2], copy [3, 4]]));
+}

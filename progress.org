@@ -36,7 +36,7 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 18 | Memory layout and execution                | =chapters/course/layout=         | =chap:layout=         | drafted                 |
 | I    | 19 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
 | I    | 20 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
-| I    | 21 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | placeholder             |
+| I    | 21 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | drafted 2026-12-23      |
 | I    | 22 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | placeholder             |
 | I    | 23 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | placeholder             |
 | I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
@@ -509,9 +509,12 @@ synchronization, threads against coroutines. Counterpart: none yet.
 *** TODO Basic version
 *** TODO Exercises
 
-** TODO Templates
-=chapters/course/generics.tex=, =chap:generics=. Placeholder page, added 2026-12-23.
-To cover: ={T}= functions, records, classes and traits, =of= / =over= / =impl=, value and variadic parameters.
+** START Templates
+=chapters/course/generics.tex=, =chap:generics=. Drafted 2026-12-23.
+={T}= functions, =impl= / =of= / =over=, overloading, =template!{}{}= in =fn if= and
+=cte if=, records and classes with parameters, value parameters, traits, variadic
+functions, a priority queue. Functions as template parameters are left to /Advanced
+functions/, =__pragma= tests to /Reflection/, fixed parameters (={N: i32 = 3}=) to Part II.
 
 ** TODO Advanced functions
 =chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Placeholder page, added 2026-12-23.
