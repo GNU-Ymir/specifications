@@ -16,22 +16,28 @@ arrives before any letter does.
 
 A handful of names obey those rules and are still unavailable: the language has
 reserved them for statements and operations of its own. They are the
-\textit{keywords}, and there are no others than these.
+\textit{keywords}:
 
 \token{alias}, \token{assert}, \token{async}, \token{atomic}, \token{await},
 \token{break}, \token{cast}, \token{catch}, \token{class}, \token{const},
 \token{continue}, \token{copy}, \token{cte}, \token{dcopy}, \token{def},
 \token{dg}, \token{dmut}, \token{else}, \token{entity}, \token{enum},
-\token{expand}, \token{extern}, \token{false}, \token{fn}, \token{for},
-\token{future}, \token{if}, \token{impl}, \token{in}, \token{is}, \token{lazy},
-\token{let}, \token{loop}, \token{macro}, \token{match}, \token{mod},
-\token{move}, \token{mut}, \token{none}, \token{null}, \token{of},
-\token{panic}, \token{\_\_pragma}, \token{record}, \token{ref}, \token{return},
-\token{self}, \token{spawn}, \token{static}, \token{super}, \token{template},
-\token{\_\_test}, \token{throw}, \token{throws}, \token{trait}, \token{true},
-\token{typeof}, \token{union}, \token{unsafe}, \token{use}, \token{\_\_version},
-\token{while}, \token{with}, \token{yield}, and the wildcard \token{\_}.
-
+\token{Err}, \token{expand}, \token{extern}, \token{false}, \token{fn},
+\token{for}, \token{future}, \token{if}, \token{impl}, \token{in}, \token{is},
+\token{lazy}, \token{let}, \token{loop}, \token{macro}, \token{match},
+\token{\_\_mock}, \token{mod}, \token{move}, \token{mut}, \token{none},
+\token{null}, \token{of}, \token{Ok}, \token{panic}, \token{\_\_pragma},
+\token{record}, \token{ref}, \token{return}, \token{self}, \token{spawn},
+\token{static}, \token{super}, \token{template}, \token{\_\_test},
+\token{throw}, \token{throws}, \token{trait}, \token{true}, \token{try},
+\token{typeof}, \token{union}, \token{unsafe}, \token{use}, \token{while},
+\token{with}, \token{yield}, and the wildcard \token{\_}.
 
 Each of them is introduced where the book needs it; none is used before it has
-been explained.
+been explained. The names of the native types, such as \token{i32} or
+\token{bool}, cannot name a variable either.
+
+Other words have a meaning only at certain places, and can be used as names
+everywhere else, among them \token{ensures}, \token{exit}, \token{failure},
+\token{invariant}, \token{over}, \token{prot}, \token{prv}, \token{pub},
+\token{requires} and \token{success}.
