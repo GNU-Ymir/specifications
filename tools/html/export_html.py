@@ -905,31 +905,53 @@ FIGURE_DOC = r"""\documentclass[twoside,a4paper,11pt]{book}
 """
 
 
+def figure_key(body, preamble, versions):
+    """Names the rendering of a figure after what it depends on: its source, the preamble without its comment
+    lines, and the tool versions when it prints one."""
+    deps = [FIGURE_DOC, re.sub(r"(?m)^\s*%.*\n", "", preamble), body]
+    if re.search(r"\\(ymir|gyllir)version", body):
+        deps.append(versions)
+    return hashlib.sha256("\0".join(deps).encode()).hexdigest()[:24]
+
+
 def render_figures(units, work, out_dir, versions):
-    """Renders every figure unit to out_dir/fig-NNN.svg; reuses the last run when unchanged."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    doc = FIGURE_DOC + "".join(
-        "\\begin{preview}\\begin{varwidth}{\\linewidth}\\centering\n"
-        f"{body}\n\\end{{varwidth}}\\end{{preview}}\n\\clearpage\n" for body in units
-    ) + "\\end{document}\n"
-    deps = doc + (ROOT / "special_header.tex").read_text() + versions
-    digest = hashlib.sha256(deps.encode()).hexdigest()
-    stamp = work / "figures.sha256"
-    pdf = work / "figures.pdf"
-    if not (stamp.exists() and stamp.read_text() == digest and pdf.exists()):
+    """Renders every figure unit to out_dir/fig-NNN.svg. The renderings are kept in work/figure-cache, and only
+    the figures it does not hold are built."""
+    cache = work / "figure-cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    preamble = (ROOT / "special_header.tex").read_text()
+    keys = [figure_key(body, preamble, versions) for body in units]
+    missing = {key: body for key, body in zip(keys, units) if not (cache / f"{key}.svg").exists()}
+    if missing:
+        doc = FIGURE_DOC + "".join(
+            "\\begin{preview}\\begin{varwidth}{\\linewidth}\\centering\n"
+            f"{body}\n\\end{{varwidth}}\\end{{preview}}\n\\clearpage\n" for body in missing.values()
+        ) + "\\end{document}\n"
         (work / "figures.tex").write_text(doc)
         (work / "versions.tex").write_text(versions)
         env = dict(os.environ, TEXINPUTS=f"{ROOT}:{ROOT / 'frames'}:")
-        print(f"export_html: rendering {len(units)} figures", file=sys.stderr)
+        print(f"export_html: rendering {len(missing)} of {len(units)} figures", file=sys.stderr)
         r = subprocess.run(["lualatex", "-interaction=nonstopmode", "-halt-on-error",
                             "figures.tex"], cwd=work, env=env, capture_output=True,
                            text=True)
-        if r.returncode != 0 or not pdf.exists():
+        if r.returncode != 0:
             sys.exit(f"export_html: figure build failed, see {work / 'figures.log'}")
-        stamp.write_text(digest)
-    for k in range(1, len(units) + 1):
-        subprocess.run(["pdftocairo", "-svg", "-f", str(k), "-l", str(k), str(pdf),
-                        str(out_dir / f"fig-{k:03d}.svg")], check=True)
+
+        def convert(page, key):
+            tmp = cache / f"{key}.tmp"
+            subprocess.run(["pdftocairo", "-svg", "-f", str(page), "-l", str(page),
+                            str(work / "figures.pdf"), str(tmp)], check=True)
+            tmp.rename(cache / f"{key}.svg")
+        with ThreadPoolExecutor() as pool:
+            list(pool.map(convert, range(1, len(missing) + 1), missing))
+
+    shutil.rmtree(out_dir, ignore_errors=True)
+    out_dir.mkdir(parents=True)
+    for k, key in enumerate(keys, 1):
+        shutil.copy(cache / f"{key}.svg", out_dir / f"fig-{k:03d}.svg")
+    for svg in cache.iterdir():
+        if svg.stem not in keys:
+            svg.unlink()
 
 
 # ---------------------------------------------------------------------------
