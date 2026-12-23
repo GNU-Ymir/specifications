@@ -26,22 +26,21 @@ contains three errors. Find them, correct them, and compile the program to test
 your corrections.
 
 \begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
-use std::io;
-use std::rand;
+use std::{io, rand};
 
 mod shapes {
-  fn square(x: f64)-> f64 {
-    x * x
-  }
+    fn square(x: f64)-> f64 {
+        x * x
+    }
 
-  pub fn circleArea(radius: f64)-> f64 {
-    3.14159 * square(radius)
-  }
+    pub fn circleArea(radius: f64)-> f64 {
+        3.14159 * square(radius)
+    }
 }
 
 fn main() {
-  println(shapes::circleArea(2.0), " ", shapes::square(3.0));
-  println(circleArea(1.0));
+    println(shapes::circleArea(2.0), " ", shapes::square(3.0));
+    println(circleArea(1.0));
 }
 \end{lstlisting}
 
@@ -77,14 +76,14 @@ lazy A = announce("A", B + 1);
 lazy B = announce("B", 10);
 
 fn announce(name: [c8], value: i32)-> i32 {
-  println("building ", name);
-  value
+    println("building ", name);
+    value
 }
 
 fn main() {
-  println("main");
-  println(A, " ", B);
-  println(A + B);
+    println("main");
+    println(A, " ", B);
+    println(A + B);
 }
 \end{lstlisting}
 
@@ -174,20 +173,20 @@ removed.
 use std::io;
 
 mod shapes {
-  @\hcb{pub}@ fn square(x: f64)-> f64 {
-    x * x
-  }
+    @\hcb{pub}@ fn square(x: f64)-> f64 {
+        x * x
+    }
 
-  pub fn circleArea(radius: f64)-> f64 {
-    3.14159 * square(radius)
-  }
+    pub fn circleArea(radius: f64)-> f64 {
+        3.14159 * square(radius)
+    }
 }
 
 @\hcb{use shapes;}@
 
 fn main() {
-  println(shapes::circleArea(2.0), " ", shapes::square(3.0));
-  println(circleArea(1.0));
+    println(shapes::circleArea(2.0), " ", shapes::square(3.0));
+    println(circleArea(1.0));
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -322,10 +321,10 @@ both are numerals whose sum fits, or not.
 %% check: skip -- a function of the project, which needs the module numerals
 \begin{lstlisting}[style=coloredverbatim]
 pub fn addRoman(a: [c8], b: [c8])-> [c8]? {
-  match (fromRoman(a), fromRoman(b)) {
-    (Ok(x), Ok(y)) if x + y <= 3999 => toRoman(x + y)?
-    _ => none
-  }
+    match (fromRoman(a), fromRoman(b)) {
+        (Ok(x), Ok(y)) if x + y <= 3999 => toRoman(x + y)?
+        _                               => none
+    }
 }
 \end{lstlisting}
 

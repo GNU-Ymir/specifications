@@ -15,19 +15,19 @@ answer by compiling and running it.
 use std::io;
 
 fn show(label: [c8], value: i32, unit: [c8] = "") {
-  println(label, ": ", value, unit);
+    println(label, ": ", value, unit);
 }
 
 fn twice(x: i32)-> i32 {
-  x * 2
+    x * 2
 }
 
 fn main() {
-  let n = 5;
-  show("n", n);
-  show("twice", n.twice(), unit-> " points");
-  show(value-> n.twice().twice(), "four times");
-  show(unit-> "!", "sum", twice(n) + n);
+    let n = 5;
+    show("n", n);
+    show("twice", n.twice(), unit-> " points");
+    show(value-> n.twice().twice(), "four times");
+    show(unit-> "!", "sum", twice(n) + n);
 }
 \end{lstlisting}
 
@@ -40,19 +40,19 @@ program to test your corrections.
 use std::io;
 
 fn average(a: i32, b: i32)-> i32 {
-  (a + b) / 2;
+    (a + b) / 2;
 }
 
 fn clamp(value: i32, @low: i32, @high: i32)-> i32 {
-  if value < low {
-    value = low;
-  }
-  if value > high { high } else { value }
+    if value < low {
+        value = low;
+    }
+    if value > high { high } else { value }
 }
 
 fn main() {
-  let m = average(4, 10);
-  println(clamp(m, 0, 5));
+    let m = average(4, 10);
+    println(clamp(m, 0, 5));
 }
 \end{lstlisting}
 
@@ -147,22 +147,22 @@ is 7, above the upper bound.
 use std::io;
 
 fn average(a: i32, b: i32)-> i32 {
-  |\hcb{(a + b) / 2}|
+    |\hcb{(a + b) / 2}|
 }
 
 fn clamp(value: i32, @low: i32, @high: i32)-> i32 {
-  if value < low {
-    |\hcb{low}|
-  } else if value > high {
-    high
-  } else {
-    value
-  }
+    if value < low {
+        |\hcb{low}|
+    } else if value > high {
+        high
+    } else {
+        value
+    }
 }
 
 fn main() {
-  let m = average(4, 10);
-  println(clamp(m, |\hcb{low-> 0, high-> 5}|));
+    let m = average(4, 10);
+    println(clamp(m, |\hcb{low-> 0, high-> 5}|));
 }
 \end{lstlisting}
 

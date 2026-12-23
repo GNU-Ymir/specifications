@@ -11,20 +11,20 @@ nobody else.
 use std::io;
 
 mod dice {
-  use std::rand;
+    use std::rand;
 
-  fn roll()-> i32 {
-    uniform(1, 6)
-  }
+    fn roll()-> i32 {
+        uniform(1, 6)
+    }
 
-  pub fn rollTwo()-> i32 {
-    roll() + roll()
-  }
+    pub fn rollTwo()-> i32 {
+        roll() + roll()
+    }
 }
 
 fn main() {
-  println(dice::rollTwo());
-  println(dice::@\hb{roll}@()); // error
+    println(dice::rollTwo());
+    println(dice::@\hb{roll}@()); // error
 }
 \end{lstlisting}
 
@@ -45,24 +45,24 @@ the program. Inside any other module, it sees only what is public.
 use std::io;
 
 fn trace(message: [c8]) {
-  println("[trace] ", message);
+    println("[trace] ", message);
 }
 
 mod dice {
-  use std::rand;
+    use std::rand;
 
-  fn roll()-> i32 {
-    trace("one die");
-    uniform(1, 6)
-  }
+    fn roll()-> i32 {
+        trace("one die");
+        uniform(1, 6)
+    }
 
-  pub fn rollTwo()-> i32 {
-    roll() + roll()
-  }
+    pub fn rollTwo()-> i32 {
+        roll() + roll()
+    }
 }
 
 fn main() {
-  println(dice::rollTwo());
+    println(dice::rollTwo());
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -107,22 +107,22 @@ holds, its public functions included.
 use std::io;
 
 mod games {
-  mod coin {
-    use std::rand;
+    mod coin {
+        use std::rand;
 
-    pub fn toss()-> i32 {
-      uniform(0, 1)
+        pub fn toss()-> i32 {
+            uniform(0, 1)
+        }
     }
-  }
 
-  pub fn heads()-> bool {
-    coin::toss() == 1
-  }
+    pub fn heads()-> bool {
+        coin::toss() == 1
+    }
 }
 
 fn main() {
-  println(games::heads());
-  println(games::@\hb{coin}@::toss()); // error
+    println(games::heads());
+    println(games::@\hb{coin}@::toss()); // error
 }
 \end{lstlisting}
 
@@ -169,25 +169,25 @@ which checks the length first.
 use std::io;
 
 mod stats {
-  fn average(values: [i32])-> i32 {
-    let mut total = 0;
-    for v in values {
-      total += v;
+    fn average(values: [i32])-> i32 {
+        let mut total = 0;
+        for v in values {
+            total += v;
+        }
+        total / cast!i32(values.len)
     }
-    total / cast!i32(values.len)
-  }
 
-  pub fn mean(values: [i32])-> i32? {
-    if values.len == 0 {
-      return none;
+    pub fn mean(values: [i32])-> i32? {
+        if values.len == 0 {
+            return none;
+        }
+        average(values)?
     }
-    average(values)?
-  }
 }
 
 fn main() {
-  println(stats::mean(copy [12, 15, 9]));
-  println(stats::mean([]));
+    println(stats::mean(copy [12, 15, 9]));
+    println(stats::mean([]));
 }
 \end{lstlisting}
 \vspace{-10pt}%

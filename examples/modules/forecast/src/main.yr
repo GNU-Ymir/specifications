@@ -1,8 +1,9 @@
-use std::io;
 use thermo;
 
+use std::io;
+
 fn main() {
-  for celsius in [12.0, 15.5, 9.0] {
-    println(celsius, " C is ", thermo::toFahrenheit(celsius), " F");
-  }
+    for celsius in [12.0, 15.5, 9.0] {
+        println(celsius, " C is ", thermo::toFahrenheit(celsius), " F");
+    }
 }

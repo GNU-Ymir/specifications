@@ -63,13 +63,13 @@ called before the function \token{bar}.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32 {
-  println("In foo.");
-  12
+    println("In foo.");
+    12
 }
 
 fn bar()-> i32 {
-  println("In bar.");
-  1
+    println("In bar.");
+    1
 }
 
 let a = (foo()) .. (bar());
@@ -89,10 +89,10 @@ following source code where \token{T} is the inner type of the range.
 
 \begin{lstlisting}[style=coloredverbatim]
 record Range {T} {
-  let fst: T;
-  let scd: T;
-  let step: T;
-  let contains: bool;
+    let fst: T;
+    let scd: T;
+    let step: T;
+    let contains: bool;
 }
 \end{lstlisting}
 

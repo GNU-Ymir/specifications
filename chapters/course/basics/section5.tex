@@ -11,12 +11,13 @@ Ain't that fun?
 \exercise{2}
 The following program contains several errors:
 
+%% format: skip -- invalid on purpose
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Ymir program with errors]
 */ Comments of the main function @/*@
 fn main {
-  println("If this text")
-  println("appears on the screen, ');
-  println('you got it right').
+    println("If this text")
+    println("appears on the screen, ');
+    println('you got it right').
 )
 \end{lstlisting}
 Correct the errors and compile the program with \token{brokkr} to test your
@@ -28,14 +29,14 @@ What does the following program output to the console?
 use std::io;
 
 fn pause() {
-  print("BREAK");
+    print("BREAK");
 }
 
 fn main() {
-  println("\nDear reader, ");
-  print("have a ");
-  pause();
-  println("!");
+    println("\nDear reader, ");
+    print("have a ");
+    pause();
+    println("!");
 }
 \end{lstlisting}
 
@@ -44,7 +45,7 @@ The following program is correct, and prints \textit{1 + 2 = 3} when it is
 executed, but it does not follow the layout presented in
 Section~\ref{sec:basics:layout}. Rewrite it so that it does.
 
-%% restyle: skip -- the point of the exercise is that this layout is wrong
+%% format: skip -- the point of the exercise is that this layout is wrong
 \begin{lstlisting}[style=coloredverbatim]
 use std::io;
 fn add (a : i32,b : i32)-> i32 {a+b}
@@ -73,22 +74,23 @@ file of the project must be modified?
 use std::io;
 
 fn main() {
-  println("Hello!");
-  println("I wrote my first Ymir program.");
-  println("Ain't that fun?");
+    println("Hello!");
+    println("I wrote my first Ymir program.");
+    println("Ain't that fun?");
 }
 \end{lstlisting}
 
 \exercise{2}
+%% format: skip -- written almost entirely in LaTeX escapes
 %% check: skip -- answer listing is written almost entirely in LaTeX escapes
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
 @\hcb{\color{purple}{use} \color{black}{std::io;}}@
 
 @\hcb{/*}@ @\textit{Comments of the main function}@ @\hcb{*/}@
 fn main@\hcb{()}@ {
-  println(@\color{black!30!applegreen}{"If this text"}@)@\hcb{;}@
-  println(@\color{black!30!applegreen}{"appears on the screen,}@ @\hcb{"}@);
-  println(@\hcb{"}@@\color{black!30!applegreen}{you got it right}@@\hcb{"}@);
+    println(@\color{black!30!applegreen}{"If this text"}@)@\hcb{;}@
+    println(@\color{black!30!applegreen}{"appears on the screen,}@ @\hcb{"}@);
+    println(@\hcb{"}@@\color{black!30!applegreen}{you got it right}@@\hcb{"}@);
 @\hcb{\}}@
 \end{lstlisting}
 
@@ -102,19 +104,19 @@ have a BREAK!
 
 \exercise{4}
 Each statement is written on its own line, the body of the two functions is
-indented by two spaces, the parameter lists and the type colons are attached to
+indented by four spaces, the parameter lists and the type colons are attached to
 the name that precedes them, and the binary operators are surrounded by spaces.
 
 \begin{lstlisting}[style=coloredverbatim, caption=Solution for exercise 4]
 use std::io;
 
 fn add(a: i32, b: i32)-> i32 {
-  a + b
+    a + b
 }
 
 fn main() {
-  let x = add(1, 2);
-  println("1 + 2 = ", x);
+    let x = add(1, 2);
+    println("1 + 2 = ", x);
 }
 \end{lstlisting}
 
@@ -135,7 +137,7 @@ Name [main]: greeter
 use std::io;
 
 fn main() {
-  println("Hello reader!");
+    println("Hello reader!");
 }
 \end{lstlisting}
 

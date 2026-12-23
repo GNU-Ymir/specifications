@@ -10,11 +10,11 @@ of \token{i32} is \token{..i32}.
 \begin{lstlisting}[style=coloredverbatim, caption=A range stored in a variable, label=lst:collections:range_value]
 let week = 1 ... 7;
 println(week.fst, " to ", week.scd); // 1 to 7
-println(3 in week, " ", 9 in week);  // true false
+println(3 in week, " ", 9 in week); // true false
 
 let primes = copy [2, 3, 5, 7, 11, 13];
 let middle = 1 .. 4;
-println(primes[middle]);             // [3, 5, 7]
+println(primes[middle]); // [3, 5, 7]
 \end{lstlisting}
 
 \token{.fst} and \token{.scd} are the first and the second bound of the range,
@@ -34,17 +34,28 @@ Listing~\ref{lst:collections:months} were missing.
 use std::io;
 
 fn main() {
-  let names = ["January", "February", "March", "April",
-               "May", "June", "July", "August",
-               "September", "October", "November", "December"];
-  let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let names = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+    let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-  let month = read!i32(ask-> "Month: ");
-  @\hcb{if month !in 1 ... 12 \{}@
-    @\hcb{println("There is no month ", month, ".");}@
-  @\hcb{\} else \{}@
-    println(names[month - 1], " has ", days[month - 1], " days.");
-  @\hcb{\}}@
+    let month = read!i32(ask-> "Month: ");
+    @\hcb{if month !in 1 ... 12 \{}@
+        @\hcb{println("There is no month ", month, ".");}@
+    @\hcb{\} else \{}@
+        println(names[month - 1], " has ", days[month - 1], " days.");
+    @\hcb{\}}@
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -61,8 +72,8 @@ slice, and \token{!in} whether it is not.
 
 \begin{lstlisting}[style=coloredverbatim]
 let primes = copy [2, 3, 5, 7, 11, 13];
-println(7 in primes, " ", 8 in primes);  // true false
-println('y' in "Ymir", " ", 'Y' in "Ymir");  // false true
+println(7 in primes, " ", 8 in primes); // true false
+println('y' in "Ymir", " ", 'Y' in "Ymir"); // false true
 \end{lstlisting}
 
 The test goes through the elements one by one, until it finds the value or

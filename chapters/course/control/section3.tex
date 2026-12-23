@@ -11,11 +11,11 @@ is skipped, and the program continues after it.
 use std::io;
 
 fn main() {
-  let temperature = read!i32(ask-> "Temperature: ");
-  if temperature > 30 {
-    println("It is hot, drink some water.");
-  }
-  println("Have a nice day.");
+    let temperature = read!i32(ask-> "Temperature: ");
+    if temperature > 30 {
+        println("It is hot, drink some water.");
+    }
+    println("Have a nice day.");
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -44,12 +44,12 @@ can take.
 use std::io;
 
 fn main() {
-  let n = read!i32(ask-> "A number: ");
-  if n % 2 == 0 {
-    println(n, " is even.");
-  } else {
-    println(n, " is odd.");
-  }
+    let n = read!i32(ask-> "A number: ");
+    if n % 2 == 0 {
+        println(n, " is even.");
+    } else {
+        println(n, " is odd.");
+    }
 }
 \end{lstlisting}
 
@@ -66,16 +66,16 @@ holds wins: its block runs, and the rest of the chain is skipped. The final
 use std::io;
 
 fn main() {
-  let score = read!i32(ask-> "Score (0 to 100): ");
-  if score >= 90 {
-    println("Grade A");
-  } else if score >= 75 {
-    println("Grade B");
-  } else if score >= 50 {
-    println("Grade C");
-  } else {
-    println("Grade F");
-  }
+    let score = read!i32(ask-> "Score (0 to 100): ");
+    if score >= 90 {
+        println("Grade A");
+    } else if score >= 75 {
+        println("Grade B");
+    } else if score >= 50 {
+        println("Grade C");
+    } else {
+        println("Grade F");
+    }
 }
 \end{lstlisting}
 
@@ -93,13 +93,13 @@ extremes of temperature and says nothing about the others.
 use std::io;
 
 fn main() {
-  let temperature = read!i32(ask-> "Temperature: ");
-  if temperature > 30 {
-    println("It is hot, drink some water.");
-  } else if temperature < 0 {
-    println("It is freezing, wear a coat.");
-  }
-  println("Have a nice day.");
+    let temperature = read!i32(ask-> "Temperature: ");
+    if temperature > 30 {
+        println("It is hot, drink some water.");
+    } else if temperature < 0 {
+        println("It is freezing, wear a coat.");
+    }
+    println("Have a nice day.");
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -123,9 +123,9 @@ value, so a decision between two values can be written in one line.
 use std::io;
 
 fn main() {
-  let n = read!i32(ask-> "A number: ");
-  let parity = if n % 2 == 0 { "even" } else { "odd" };
-  println(n, " is ", parity, ".");
+    let n      = read!i32(ask-> "A number: ");
+    let parity = if n % 2 == 0 { "even" } else { "odd" };
+    println(n, " is ", parity, ".");
 }
 \end{lstlisting}
 
@@ -139,9 +139,9 @@ Without an \token{else}, the program would have no value to give
 use std::io;
 
 fn main() {
-  let n = read!i32(ask-> "A number: ");
-  let parity = @\hb{if n \% 2 == 0 \{ "even" \}}@;
-  println(n, " is ", parity, ".");
+    let n      = read!i32(ask-> "A number: ");
+    let parity = @\hb{if n \% 2 == 0 \{ "even" \}}@;
+    println(n, " is ", parity, ".");
 }
 \end{lstlisting}
 
@@ -165,10 +165,10 @@ rather than let it pass.
 use std::io;
 
 fn main() {
-  let limit = 30;
-  if @\hb{limit > 20}@ {
-    println("The limit is above 20.");
-  }
+    let limit = 30;
+    if @\hb{limit > 20}@ {
+        println("The limit is above 20.");
+    }
 }
 \end{lstlisting}
 

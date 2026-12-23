@@ -9,20 +9,20 @@ compiler therefore refuses an entity in an array, a slice or a tuple.
 
 \begin{lstlisting}[style=coloredverbatimError]
 entity Ticket {
-  let _number: i32;
+    let _number: i32;
 
-  pub self(number: i32)
-    with _number = number
-  {}
+    pub self (number: i32)
+        with _number = number
+    {}
 
-  pub fn number(self)-> i32 {
-    self._number
-  }
+    pub fn number(self)-> i32 {
+        self._number
+    }
 }
 
 fn main() {
-  let queue = [Ticket(1), Ticket(2)]; // error
-  println(queue[0us].number());
+    let queue = [Ticket(1), Ticket(2)]; // error
+    println(queue[0us].number());
 }
 \end{lstlisting}
 

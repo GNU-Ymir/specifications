@@ -10,19 +10,19 @@ answer by compiling and running it.
 use std::io;
 
 fn shout(word: [c8])-> [c8] {
-  println("shouting ", word);
-  word
+    println("shouting ", word);
+    word
 }
 
 fn twice(lazy w: [c8])-> [c8] {
-  w ~ "-" ~ w
+    w ~ "-" ~ w
 }
 
 fn main() {
-  let lazy a = lazy shout("a");
-  println("start");
-  println(twice(lazy shout("b")));
-  println(a, a);
+    let lazy a = lazy shout("a");
+    println("start");
+    println(twice(lazy shout("b")));
+    println(a, a);
 }
 \end{lstlisting}
 

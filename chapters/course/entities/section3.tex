@@ -11,21 +11,21 @@ assignment from one variable to another as follows.
 
 \begin{lstlisting}[style=coloredverbatimError]
 entity Ticket {
-  let _number: i32;
+    let _number: i32;
 
-  pub self(number: i32)
-    with _number = number
-  {}
+    pub self (number: i32)
+        with _number = number
+    {}
 
-  pub fn number(self)-> i32 {
-    self._number
-  }
+    pub fn number(self)-> i32 {
+        self._number
+    }
 }
 
 fn main() {
-  let mine = Ticket(17);
-  let yours = mine; // error
-  println(yours.number());
+    let mine  = Ticket(17);
+    let yours = mine; // error
+    println(yours.number());
 }
 \end{lstlisting}
 

@@ -7,30 +7,30 @@ What does the following program print? Work it out by hand, then check your
 answer by compiling and running it.
 
 \begin{lstlisting}[style=coloredverbatim]
-use std::{io, conv};
+use std::{conv, io};
 
 fn check(text: [c8])-> i32
-  throws CastFailure
+    throws CastFailure
 {
-  {
-    let n = text.to!i32();
-    println("read ", n);
-    n * 10
-  } exit {
-    println("exit ", text);
-  } failure {
-    println("failure ", text);
-  }
+    {
+        let n = text.to!i32();
+        println("read ", n);
+        n * 10
+    } exit {
+        println("exit ", text);
+    } failure {
+        println("failure ", text);
+    }
 }
 
 fn main() {
-  let a = {
-    check("4") + check("x") + check("5")
-  } catch {
-    _ => -1
-  };
-  println(a);
-  println(check("7") ?? 0, " ", check("y") ?? 0);
+    let a = {
+        check("4") + check("x") + check("5")
+    } catch {
+        _ => -1
+    };
+    println(a);
+    println(check("7") ?? 0, " ", check("y") ?? 0);
 }
 \end{lstlisting}
 
@@ -40,35 +40,35 @@ compile the program to test your corrections. The value 100 stands for a number
 that is too large.
 
 \begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
-use std::{io, conv};
+use std::{conv, io};
 
 class TooLarge over Exception {
-  pub self() {}
+    pub self () {}
 }
 
 fn parse(text: [c8])-> i32 {
-  text.to!i32()
+    text.to!i32()
 }
 
 fn small(text: [c8])-> i32
-  throws CastFailure, TooLarge
+    throws CastFailure, TooLarge
 {
-  let n = parse(text);
-  if n > 100 {
-    throw copy TooLarge();
-  }
-  n
+    let n = parse(text);
+    if n > 100 {
+        throw copy TooLarge();
+    }
+    n
 }
 
 fn main()
-  throws TooLarge
+    throws TooLarge
 {
-  let n = {
-    small("42")
-  } catch {
-    _: &CastFailure => 0
-  };
-  println(n);
+    let n = {
+        small("42")
+    } catch {
+        _: &CastFailure => 0
+    };
+    println(n);
 }
 \end{lstlisting}
 
@@ -125,36 +125,36 @@ also handles \token{TooLarge}. Once it does, nothing leaves \token{main}, whose
 \token{throws TooLarge} is refused (E4208).
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
-use std::{io, conv};
+use std::{conv, io};
 
 class TooLarge over Exception {
-  pub self() {}
+    pub self () {}
 }
 
 fn parse(text: [c8])-> i32
-  @\hcb{throws CastFailure}@
+    @\hcb{throws CastFailure}@
 {
-  text.to!i32()
+    text.to!i32()
 }
 
 fn small(text: [c8])-> i32
-  throws CastFailure, TooLarge
+    throws CastFailure, TooLarge
 {
-  let n = parse(text);
-  if n > 100 {
-    throw copy TooLarge();
-  }
-  n
+    let n = parse(text);
+    if n > 100 {
+        throw copy TooLarge();
+    }
+    n
 }
 
 fn main() {
-  let n = {
-    small("42")
-  } catch {
-    _: &CastFailure => 0
-    @\hcb{\_: \&TooLarge => 100}@
-  };
-  println(n);
+    let n = {
+        small("42")
+    } catch {
+        _: &CastFailure => 0
+        @\hcb{\_: \&TooLarge    => 100}@
+    };
+    println(n);
 }
 \end{lstlisting}
 
@@ -183,7 +183,7 @@ Ok(3) Err(divide::DivisionByZero ())
 block, so that a \token{BadLine} thrown there is reported as the others, by the
 same \token{catch}.
 
-\lstinputlisting[style=coloredverbatim, firstline=64, lastline=80, caption={Solution for exercise 5, the loop of \textit{examples/exceptions/solutions/scores\_twice.yr}}]{examples/exceptions/solutions/scores_twice.yr}
+\lstinputlisting[style=coloredverbatim, firstline=65, lastline=81, caption={Solution for exercise 5, the loop of \textit{examples/exceptions/solutions/scores\_twice.yr}}]{examples/exceptions/solutions/scores_twice.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 (twice.txt closed)

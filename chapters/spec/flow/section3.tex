@@ -31,28 +31,28 @@ same expression.
 \begin{minipage}[t][][t]{0.47\linewidth}
 \begin{lstlisting}[style=coloredverbatim, caption=A conditional as the body of \token{else}]
 fn foo(c1: bool, c2: bool) {
-  if c1 {
-    println("c1");
-  } else if c2 {
-    println("c2");
-  } else {
-    println("neither");
-  }
+    if c1 {
+        println("c1");
+    } else if c2 {
+        println("c2");
+    } else {
+        println("neither");
+    }
 }
 \end{lstlisting}
 \end{minipage}\hspace{10pt}%
 \begin{minipage}[t][][t]{0.47\linewidth}
 \begin{lstlisting}[style=coloredverbatim, caption=A block as the body of \token{else}]
 fn foo(c1: bool, c2: bool) {
-  if c1 {
-    println("c1");
-  } else {
-    if c2 {
-      println("c2");
+    if c1 {
+        println("c1");
     } else {
-      println("neither");
+        if c2 {
+            println("c2");
+        } else {
+            println("neither");
+        }
     }
-  }
 }
 \end{lstlisting}
 \end{minipage}
@@ -76,11 +76,11 @@ array.
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 let a = [1, 2, 3];
 if @\hb{a.len <= 3}@ { // error, always true: the length of an array is known
-  println(a[2]);
+    println(a[2]);
 }
 
 if @\hb{a.len >= 4}@ { // error, always false: the body is dead code
-  println(a[0]);
+    println(a[0]);
 }
 \end{lstlisting}
 
@@ -91,11 +91,11 @@ Figure~\ref{fig:flow:if_cond_simple}: the value of the conditional is a variable
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(cond: bool)-> i32 {
-  if cond {
-    89
-  } else {
-    11
-  }
+    if cond {
+        89
+    } else {
+        11
+    }
 }
 \end{lstlisting}
 
@@ -138,23 +138,23 @@ conditional is the value of the \token{else} branch.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(cond: bool) {
-  let a = @\hb{if}@ cond {
-    12
-  }; // error, no else branch to give a value when /cond/ is false
+    let a = @\hb{if}@ cond {
+        12
+    }; // error, no else branch to give a value when /cond/ is false
 
-  let b = if cond {
-    12
-  } else {
-    @\hb{"str"}@
-  }; // error, incompatible i32 and [c8]
+    let b = if cond {
+        12
+    } else {
+        @\hb{"str"}@
+    }; // error, incompatible i32 and [c8]
 
-  let d = if cond {
-    12
-  } else {
-    11u8
-  }; // ok, 11u8 is implicitly cast to i32, the type of the first branch
+    let d = if cond {
+        12
+    } else {
+        11u8
+    }; // ok, 11u8 is implicitly cast to i32, the type of the first branch
 
-  println(a, b, d);
+    println(a, b, d);
 }
 \end{lstlisting}
 
@@ -171,13 +171,13 @@ condition holds, control leaves the function before \token{a} is needed.
 
 \begin{lstlisting}[style=coloredverbatim, caption=Early return in \token{if} condition, label=lst:flow:if_cond_early_return]
 fn foo(cond: bool)-> i32 {
-  let a = if cond {
-    return 89; // exits the function
-  } else {
-    10
-  }; // ok, all non-returning branches have a value
+    let a = if cond {
+        return 89; // exits the function
+    } else {
+        10
+    }; // ok, all non-returning branches have a value
 
-  a + 9
+    a + 9
 }
 \end{lstlisting}
 
@@ -191,13 +191,13 @@ example the first branch is of type \token{mut [mut i32]} and the second of type
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(cond: bool) {
-  let a = copy [1, 2, 3];
-  let dmut @\hb{b}@ = if cond { // error, mutability does not fit in /b/
-    copy [2, 3, 4] // mut [mut i32]
-  } else {
-    a // mut [i32]
-  };
-  println(b);
+    let a = copy [1, 2, 3];
+    let dmut @\hb{b}@ = if cond { // error, mutability does not fit in /b/
+        copy [2, 3, 4] // mut [mut i32]
+    } else {
+        a // mut [i32]
+    };
+    println(b);
 }
 \end{lstlisting}
 
@@ -208,14 +208,14 @@ already accepted inside the branch, and is not repeated in front of the
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(cond: bool) {
-  let dmut a = copy [1, 2, 3];
-  let dmut b = if cond {
-    alias a // alias is mandatory here
-  } else {
-    copy [2, 3, 4]
-  };
-  b[0] = 9;
-  println(b);
+    let dmut a = copy [1, 2, 3];
+    let dmut b = if cond {
+        alias a // alias is mandatory here
+    } else {
+        copy [2, 3, 4]
+    };
+    b[0] = 9;
+    println(b);
 }
 \end{lstlisting}
 
@@ -234,9 +234,9 @@ pattern's variables do not exist in it.
 fn foo()-> i32?;
 
 fn bar() {
-  if let Ok(x: i32) = foo() {
-    println("Foo returned the value : ", x);
-  }
+    if let Ok(x: i32) = foo() {
+        println("Foo returned the value : ", x);
+    }
 }
 \end{lstlisting}
 
@@ -253,7 +253,7 @@ for the same reason.
 let a = (1, 2, 3);
 
 if let @\hb{(x, y, z)}@ = a { // error, the pattern always fits
-  println(x, ' ', y, ' ', z);
+    println(x, ' ', y, ' ', z);
 }
 \end{lstlisting}
 
@@ -273,11 +273,11 @@ declares a new variable (Section~\ref{sec:flow:pattern_matching}).
 fn foo()-> i32?;
 
 fn bar(x: i32) {
-  if let Ok(y) = foo() && y == x {
-    println("foo() returned ", y, ", which is equal to ", x);
-  } else {
-    println("Either none, or y != x");
-  }
+    if let Ok(y) = foo() && y == x {
+        println("foo() returned ", y, ", which is equal to ", x);
+    } else {
+        println("Either none, or y != x");
+    }
 }
 \end{lstlisting}
 
@@ -289,15 +289,15 @@ Listing~\ref{lst:flow:using_second_cond_no_guard}.
 fn foo()-> i32?;
 
 fn bar(x: i32) {
-  if let Ok(y) = foo() {
-    if y == x {
-      println("foo() returned ", y, ", which is equal to ", x);
+    if let Ok(y) = foo() {
+        if y == x {
+            println("foo() returned ", y, ", which is equal to ", x);
+        } else {
+            println("y != x");
+        }
     } else {
-      println("y != x");
+        println("foo() returned none");
     }
-  } else {
-    println("foo() returned none");
-  }
 }
 \end{lstlisting}
 
@@ -317,12 +317,12 @@ to the whole \token{else if} chain. It does not apply to \token{if let}.
 
 \begin{lstlisting}[style=coloredverbatim, caption=A compile-time conditional]
 fn main() {
-  cte if i32::size == 4us {
-    println("i32 is four bytes");
-  } else {
-    let x: i32 = "not validated"; // never checked
-    println(x);
-  }
+    cte if i32::size == 4us {
+        println("i32 is four bytes");
+    } else {
+        let x: i32 = "not validated"; // never checked
+        println(x);
+    }
 }
 \end{lstlisting}
 

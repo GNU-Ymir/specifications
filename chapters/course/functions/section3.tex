@@ -49,11 +49,11 @@ optional, and a date is never read as a separator by accident.
 use std::io;
 
 fn printDate(day: i32, month: i32, year: i32, separator: c8 = '/') {
-  println(day, separator, month, separator, year);
+    println(day, separator, month, separator, year);
 }
 
 fn main() {
-  printDate(14, 7, 1789, @\hb{'-'}@); // error
+    printDate(14, 7, 1789, @\hb{'-'}@); // error
 }
 \end{lstlisting}
 
@@ -74,12 +74,12 @@ be called with three bare numbers, and every call says which date it means.
 use std::io;
 
 fn printDate(@day: i32, @month: i32, @year: i32) {
-  println(day, "/", month, "/", year);
+    println(day, "/", month, "/", year);
 }
 
 fn main() {
-  printDate(day-> 14, month-> 7, year-> 1789); // ok
-  printDate(|\hb{14, 7, 1789}|);                       // error
+    printDate(day-> 14, month-> 7, year-> 1789); // ok
+    printDate(|\hb{14, 7, 1789}|); // error
 }
 \end{lstlisting}
 
@@ -105,6 +105,7 @@ Chapter~\ref{chap:control} asked for \token{read!i32(ask-> "Your guess: ")} to
 be taken as a fixed formula. Its second half is now ordinary. \token{read} is a
 function of \token{std::io}, and its declaration is, in essence:
 
+%% format: skip -- a prototype alone
 %% check: skip -- the real declaration needs templates; this is its shape
 \begin{lstlisting}[style=coloredverbatim]
 fn read(ask: [c8] = "")-> T
@@ -131,17 +132,17 @@ This way of calling is the \textit{uniform call syntax}.
 use std::io;
 
 fn square(x: i32)-> i32 {
-  x * x
+    x * x
 }
 
 fn add(a: i32, b: i32)-> i32 {
-  a + b
+    a + b
 }
 
 fn main() {
-  let n = 3;
-  println(square(add(square(n), 1)));
-  println(n.square().add(1).square());
+    let n = 3;
+    println(square(add(square(n), 1)));
+    println(n.square().add(1).square());
 }
 \end{lstlisting}
 \vspace{-10pt}%

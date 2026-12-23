@@ -22,15 +22,15 @@ alice got: echo how are you?
 
 \subsection{The server}
 
-\token{main} opens a \token{TcpListener}, line~51, which reserves the port and
+\token{main} opens a \token{TcpListener}, line~53, which reserves the port and
 accepts connections on it, and submits \token{serve}. \token{serve} awaits a
-client with \token{accept}, line~21, and as soon as one connects, submits an
-\token{echo} for it, line~24, and goes back to waiting for the next. It does not
+client with \token{accept}, line~23, and as soon as one connects, submits an
+\token{echo} for it, line~26, and goes back to waiting for the next. It does not
 wait for the client to finish: the conversation with each client is an async of
 its own, and the pool runs them all.
 
-\token{echo} awaits a message, line~5, prints it, and sends it back with
-\token{"echo "} in front, line~12, until the client says \token{"bye"}.
+\token{echo} awaits a message, line~7, prints it, and sends it back with
+\token{"echo "} in front, line~14, until the client says \token{"bye"}.
 \token{receive} and \token{send} are asyncs of the standard library: while a
 message has not arrived, \token{echo} is suspended, and the worker serves the
 others. Their results are options, empty when the connection fails, and
@@ -38,7 +38,7 @@ others. Their results are options, empty when the connection fails, and
 
 \subsection{The clients}
 
-\token{talk} connects to the server, line~30, sends its messages one by one, and
+\token{talk} connects to the server, line~32, sends its messages one by one, and
 prints each answer. Connecting may throw, which an async cannot let pass: the
 \token{catch} gives up on the client. Alice has two messages and Bob one; the
 output shows them taking turns, and the server answering Bob's ``hi'' between

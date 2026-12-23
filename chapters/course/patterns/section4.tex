@@ -43,11 +43,11 @@ compiler cannot see it.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn sign(n: i32)-> [c8] {
-  @\hb{match}@ n { // error
-    0 => "zero",
-    x if x > 0 => "positive",
-    x if x < 0 => "negative",
-  }
+    @\hb{match}@ n { // error
+        0          => "zero",
+        x if x > 0 => "positive",
+        x if x < 0 => "negative",
+    }
 }
 \end{lstlisting}
 

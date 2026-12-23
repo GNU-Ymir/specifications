@@ -20,10 +20,10 @@ force the alias inside the caller as well.
 \begin{lstlisting}[style=coloredverbatim]
 // Function that return a dmut slice
 fn foo(a: i32)-> dmut [i32] {
-  let dmut x = copy [0 ; a]; // allocating a slice of size /a/
+    let dmut x = copy [0; a]; // allocating a slice of size /a/
 
-  // explicitely return a mutable alias of the value, to respect the return value contract
-  alias x
+    // explicitely return a mutable alias of the value, to respect the return value contract
+    alias x
 }
 
 let dmut x = foo(12); // no need for explicit alias the call of /foo/
@@ -41,8 +41,8 @@ returns.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo()-> @\hb{ref}@ i32 { // error, cannot return a reference
-  let a = 12;
-  a
+    let a = 12;
+    a
 }
 \end{lstlisting}
 
@@ -53,12 +53,13 @@ A function cannot return a lazy value. A lazy value is not intended to be passed
 from function to function or from variable to variable. It is constructed once
 and assigned to a variable, which will be the sole reference to that lazy value.
 
-\begin{lstlisting}[style=coloredverbatim, escapechar=@
-]fn bar()-> i32;
+%% format: skip -- does not parse on purpose
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+fn bar()-> i32;
 
 fn foo(lazy a: i32)-> @\hb{lazy}@ i32 { // error, cannot return a lazy value
-  println("In foo");
-  a // even, when constructed with lazy
+    println("In foo");
+    a // even, when constructed with lazy
 }
 
 let lazy x = lazy bar();

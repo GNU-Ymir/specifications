@@ -27,7 +27,7 @@ variable, which can then be given another slice, and the second to its elements,
 the \token{i32} of the block. \token{let mut} makes the first level mutable,
 and \token{let dmut}, for \textit{deeply mutable}, makes every level mutable.
 The messages of the compiler write types in full, levels included: the
-\token{mut [mut i32 ; 4us]} of \errmsg{E4095}{incompatible types [i32] and mut
+\token{mut [mut i32; 4us]} of \errmsg{E4095}{incompatible types [i32] and mut
   [mut i32 ; 4us]} (Section~\ref{sec:collections:copy}) is an array literal,
 which may be changed at both levels since nothing else refers to it yet.
 
@@ -37,7 +37,7 @@ three can change: \token{grid = ...}, \token{grid[1] = ...} and
 \token{grid[1][2] = ...}.
 
 An array has levels too, although its elements are in the variable: the type
-of \token{let dmut counts = [0 ; 6];} is \token{mut [mut i32 ; 6]}, and
+of \token{let dmut counts = [0; 6];} is \token{mut [mut i32; 6]}, and
 \token{let mut} alone does not let its elements change. An integer has only one
 level, and \token{let dmut n = 1;} means the same as \token{let mut n = 1;}.
 

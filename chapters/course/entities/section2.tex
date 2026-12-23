@@ -22,10 +22,10 @@ scores.txt: 49 characters
 missing.txt: cannot be read
 \end{lstlisting}
 
-\token{size}, line~25, opens the file, reads its text and returns its length.
+\token{size}, line~26, opens the file, reads its text and returns its length.
 It closes nothing: \token{file} disappears when \token{size} returns, and the
 file closes then, before \token{main} prints the length. When an entity
-disappears, its destructor runs first, line~20, and the entities of its fields
+disappears, its destructor runs first, line~21, and the entities of its fields
 are destroyed after it, here the \token{File} of line~4, whose destructor
 closes the file. A destructor can therefore still use its fields, which are
 all there until it returns.
@@ -34,7 +34,7 @@ all there until it returns.
 
 \textit{missing.txt} does not exist. \token{File::open}, on line~8, throws an
 \token{FsError}, so the constructor of \token{TextFile} throws it too, as its
-\token{throws} says, line~9, and \token{main} catches it. No line says that the
+\token{throws} says, line~10, and \token{main} catches it. No line says that the
 file is closing: a value whose constructor did not finish was never built, and
 its destructor never runs. The rule is the one that makes entities safe to use.
 Whatever was built is destroyed exactly once, and nothing that was not built is

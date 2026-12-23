@@ -38,24 +38,24 @@ tests that \token{opMatch} returned something.
 
 \begin{lstlisting}[style=coloredverbatim]
 mod Even {
-  pub fn opMatch(n: i32)-> i32? {
-    if n % 2 == 0 {
-      return (n / 2)?;
+    pub fn opMatch(n: i32)-> i32? {
+        if n % 2 == 0 {
+            return (n / 2)?;
+        }
+        none
     }
-    none
-  }
 }
 
 fn parity(n: i32)-> [c8] {
-  match n {
-    Even() => "even",
-    _ => "odd",
-  }
+    match n {
+        Even() => "even",
+        _      => "odd",
+    }
 }
 
 println(parity(7));
 if let Even(half) = 10 {
-  println(half);
+    println(half);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -102,10 +102,10 @@ extractors needs a last arm that fits everything.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=|]
 fn step(n: i32)-> i32 {
-  |\hb{match}| n { // error
-    Even(half) => half,
-    Odd(_) => 3 * n + 1,
-  }
+    |\hb{match}| n { // error
+        Even(half) => half,
+        Odd(_)     => 3 * n + 1,
+    }
 }
 \end{lstlisting}
 

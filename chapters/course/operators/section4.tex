@@ -73,14 +73,14 @@ the same type, and a loop with a number of iterators that no \token{get}
 answers is refused.
 
 The \token{get} of line~44 returns \token{dmut \&Player}: the player itself, not
-a copy. The loop of line~63 can then declare the iterator \token{dmut}, and
+a copy. The loop of line~66 can then declare the iterator \token{dmut}, and
 change the players of the team, as \token{for dmut row in alias grid} changed
 the rows of a grid (Section~\ref{sec:mutability:loops}). With a \token{get}
 that returns \token{\&Player}, the same loop is refused, with
 \errmsg{E4072}{overriding the for loop operation on a class type \errhole{}}, whose note
 reads \tokennolst{discarding the constant property is prohibited}. Since
 \token{begin} takes \token{mut self}, every loop over the team gives it with
-\token{alias}, even the loop of line~66, which only reads the players.
+\token{alias}, even the loop of line~69, which only reads the players.
 
 \subsection{Shorter cursors}
 

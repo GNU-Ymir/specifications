@@ -10,17 +10,18 @@ record, its \textit{constructor}.
 use std::io;
 
 record Size {
-  pub let width: i32;
-  pub let height: i32;
+    pub let width: i32;
+    pub let height: i32;
 
-  pub self(width: i32, height: i32)
-    with width = width, height = height
-  {}
+    pub self (width: i32, height: i32)
+        with width = width
+        , height = height
+    {}
 }
 
 fn main() {
-  let door = Size(90, 210);
-  println(door.width * door.height, " ", door);
+    let door = Size(90, 210);
+    println(door.width * door.height, " ", door);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -34,7 +35,7 @@ fields their values after the keyword \token{with}, one by one, separated by
 commas: in \token{width = width}, the first \token{width} is the field, and the
 second the parameter. The block after it, empty here, runs once the fields have
 their values. A call to the constructor is written with the name of the type:
-\token{Size(90, 210)}, line~13, builds a value of the record.
+\token{Size(90, 210)}, line~14, builds a value of the record.
 
 The fields are read with a dot followed by their name, \token{door.width}, as
 the fields of a tuple are read by their number. The \token{pub} in front of each
@@ -73,9 +74,9 @@ through the name of the type, as a function of a module is.
 1 1.73205
 \end{lstlisting}
 
-\token{cartesian}, line~7, and \token{polar}, line~11, are the two constructors
+\token{cartesian}, line~7, and \token{polar}, line~12, are the two constructors
 of \token{Point}, and \token{main} calls them as \token{Point::cartesian(3.0,
-  4.0)} and \token{Point::polar(2.0, PI / 3.0)}, lines 17 and 18. Both fill the
+  4.0)} and \token{Point::polar(2.0, PI / 3.0)}, lines 19 and 20. Both fill the
 same two fields; \token{polar} computes them from its parameters, with the
 cosine and the sine of the angle, given in radians. Each \textit{named
   constructor} says what its arguments are, and the call reads as what it does.

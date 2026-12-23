@@ -15,16 +15,16 @@ scope, employing the syntax \token{\{...\} catch \{ Pattern => V \}}
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32
-  throws AssertError;
+    throws AssertError;
 
 {
-  foo();
+    foo();
 } exit {
-  println("Called foo");
+    println("Called foo");
 } catch {
-  AssertError() => {
-    println("Foo has failed!");
-  }
+    AssertError() => {
+        println("Foo has failed!");
+    }
 }
 \end{lstlisting}
 
@@ -49,19 +49,19 @@ line 12 is exclusively executed in the event of \token{foo} failing.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32
-  throws AssertError
+    throws AssertError
 {
-  throw copy AssertError("foo failed");
+    throw copy AssertError("foo failed");
 }
 
 {
-  foo();
+    foo();
 } exit {
-  println("Foo was exited");
+    println("Foo was exited");
 } failure {
-  println("Foo failed");
+    println("Foo failed");
 } success {
-  println("Foo succeeded");
+    println("Foo succeeded");
 }
 \end{lstlisting}
 
@@ -75,9 +75,9 @@ no longer exists (and might have never been constructed).
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 {
-  let a = foo();
+    let a = foo();
 } exit {
-  println("Foo returned : ", @\hb{a}@); // error, a does not exists here
+    println("Foo returned : ", @\hb{a}@); // error, a does not exists here
 }
 \end{lstlisting}
 
@@ -98,21 +98,22 @@ utilized, as the next subsection shows.
 let a = {
     1
 } exit {
-  @\hb{2}@ // error, scope guard value must be of type /void/
+    @\hb{2}@ // error, scope guard value must be of type /void/
 };
 // If it was allowed, what would be the value of /a/ here?
 
 {
-  throw AssertError("First exceptions");
+    throw AssertError("First exceptions");
 } failure {
-  @\hb{throw AssertError("Second exception");}@ // error, scope guard can't throw exceptions
+    // error, scope guard can't throw exceptions
+    @\hb{throw AssertError("Second exception");}@
 };
 // If it was allowed, which would be the thrown error?
 
 {
-  return 1;
+    return 1;
 } success {
-  @\hb{return 8}@; // error, exit scope guard cannot return a value
+    @\hb{return 8}@; // error, exit scope guard cannot return a value
 }
 // And what would the function actually return ?
 \end{lstlisting}
@@ -129,9 +130,9 @@ use std::fs; // File, Path, FsError
 
 let dmut f = File::create(Path("file.txt"), write-> true);
 {
-  f:.write("content");
+    f:.write("content");
 } exit {
-  f:.close();
+    f:.close();
 }
 
 f:.write("other content"); // throws FsError, the file is closed
@@ -143,11 +144,11 @@ never be executed or be strictly equivalent to an \token{exit} guard.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 {
-  println("In scope");
+    println("In scope");
 } @\hb{failure}@ { // error, never used
-  println("Failed to print ??");
+    println("Failed to print ??");
 } @\hb{success}@ { // error, always executed, thus exit must be used instead
-  println("Succeed to print");
+    println("Succeed to print");
 }
 \end{lstlisting}
 

@@ -61,19 +61,18 @@ within it.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn main() { // start of a scope
-  let a = 12;
-  { // start of a second scope
+    let a = 12;
+    { // start of a second scope
+        println(@\hb{b}@ + a); // error, /b/ is not defined yet
+        let b = 24;
 
-    println(@\hb{b}@ + a); // error, /b/ is not defined yet
-    let b = 24;
+        println(b + a); // Ok, /b/ and a are defined
 
-    println(b + a); // Ok, /b/ and a are defined
+        let @\hb{a}@ = 89; // error, /a/ is already defined
+    } // exiting the second scope
 
-    let @\hb{a}@ = 89; // error, /a/ is already defined
-  } // exiting the second scope
-
-  println(@\hb{b}@ + a); // Error, /b/ does not exist anymore
-  let b = 9; // ok, /b/ from second scope is not alive anymore
+    println(@\hb{b}@ + a); // Error, /b/ does not exist anymore
+    let b = 9; // ok, /b/ from second scope is not alive anymore
 }
 \end{lstlisting}
 
@@ -98,10 +97,9 @@ in foo;
 lazy pi = 3.1415926535; // global variable
 
 fn calculate(tau: f64) {
-  let pi = 3.14; // local variable (allowed, global pi is still accessible through the module foo)
-  let @\hb{tau}@ = 6.28; // error, shadows parameter
+    let pi = 3.14; // local variable (allowed, global pi is still accessible through the module foo)
+    let @\hb{tau}@ = 6.28; // error, shadows parameter
 }
-
 \end{lstlisting}
 
 \subsection{Scope value}
@@ -113,13 +111,13 @@ a variable declaration).
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 let a = {
-  let b = 12;
-  b + 12
+    let b = 12;
+    b + 12
 };
 
 let c = {
-  let b = 12;
-  b + @\hb{c}@ // error, /c/ does not exist yet
+    let b = 12;
+    b + @\hb{c}@ // error, /c/ does not exist yet
 };
 \end{lstlisting}
 
@@ -144,24 +142,25 @@ source code that is not accepted based on the arguments we presented.
 \begin{minipage}[t][][t]{0.47\linewidth}
   \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Valid]
 fn foo(cond: bool) {
-  let i = if cond {
-    42
-  } else {
-    7
-  };
-  println(i);
+    let i = if cond {
+        42
+    } else {
+        7
+    };
+    println(i);
 }
   \end{lstlisting}
 \end{minipage}\hspace{10pt}%
 \begin{minipage}[t][][t]{0.47\linewidth}
+%% format: skip -- does not parse on purpose
   \begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Invalid]
 fn foo(cond: bool) {
-  let i: i32;
-  if cond {
-    i = 42;
-  } else {
-    i = 7;
-  };
+    let i: i32;
+    if cond {
+        i = 42;
+    } else {
+        i = 7;
+    };
 }
   \end{lstlisting}
 \end{minipage}
@@ -174,6 +173,7 @@ inherently possess a defined value. On the contrary, as for a local variable, a
 global variable must be associated with a value. This value is constructed
 lazily when the variable is first referenced in the program.
 
+%% format: skip -- does not parse on purpose
 \begin{lstlisting}[style=coloredverbatimError]
 lazy X; // error, x has no initial value
 lazy Z = foo(); // ok, will take the return value of foo when first referenced in the program
@@ -210,16 +210,16 @@ They can be used or ignored with the same system as local variables.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
 {
-  let _a_ = 12;
+    let _a_ = 12;
 } // ok, /_a_/ is an ignorable variable
 
 {
-  let _ = 12;
+    let _ = 12;
 } // ok, /_/ is anonymus
 
 {
-  let a = 12;
-  a; // using the variable
+    let a = 12;
+    a; // using the variable
 } // ok, all variables were used
 \end{lstlisting}
 
@@ -247,7 +247,7 @@ let a = 12; // automatically infering i32
 let b: i32 = 12; // declaring i32
 
 let c: i64 = 12; // ok, implicit cast to i64
-let d: [c8 ; 5] = "Hello"; // ok implicit cast from [c8] to [c8 ; 5]
+let d: [c8; 5] = "Hello"; // ok implicit cast from [c8] to [c8 ; 5]
 
 println(a, " ", b, " ", c, " ", d);
 \end{lstlisting}

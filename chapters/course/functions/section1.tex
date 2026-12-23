@@ -99,14 +99,14 @@ next listing tries to count down with its parameter, and is refused.
 use std::io;
 
 fn countdown(from: i32) {
-  while from > 0 {
-    println(from);
-    @\hb{from}@ -= 1; // error
-  }
+    while from > 0 {
+        println(from);
+        @\hb{from}@ -= 1; // error
+    }
 }
 
 fn main() {
-  countdown(3);
+    countdown(3);
 }
 \end{lstlisting}
 
@@ -120,15 +120,15 @@ initialized from the parameter.
 use std::io;
 
 fn countdown(from: i32) {
-  @\hcb{let mut n = from;}@
-  while n > 0 {
-    println(n);
-    n -= 1;
-  }
+    @\hcb{let mut n = from;}@
+    while n > 0 {
+        println(n);
+        n -= 1;
+    }
 }
 
 fn main() {
-  countdown(3);
+    countdown(3);
 }
 \end{lstlisting}
 
@@ -152,17 +152,17 @@ have that type.
 use std::io;
 
 fn line(width: i32) {
-  for _ in 0 .. width {
-    print("*");
-  }
-  println();
+    for _ in 0 .. width {
+        print("*");
+    }
+    println();
 }
 
 fn main() {
-  line(12);    // ok, the literal is an i32
-  let n = 12u8;
-  line(@\hb{n}@);     // error, n is a u8
-  line(@\hb{3, 4}@);  // error, one argument too many
+    line(12); // ok, the literal is an i32
+    let n = 12u8;
+    line(@\hb{n}@); // error, n is a u8
+    line(@\hb{3, 4}@); // error, one argument too many
 }
 \end{lstlisting}
 

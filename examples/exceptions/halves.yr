@@ -1,21 +1,21 @@
-use std::{io, conv};
+use std::{conv, io};
 
 fn half(text: [c8])-> i32
-  throws CastFailure
+    throws CastFailure
 {
-  text.to!i32() / 2
+    text.to!i32() / 2
 }
 
 fn main() {
-  for text in ["42", "seven", "-8"] {
-    let h = {
-      half(text)
-    } catch {
-      _: &CastFailure => {
-        println(text, " is not a number");
-        continue;
-      }
-    };
-    println("half of ", text, " is ", h);
-  }
+    for text in ["42", "seven", "-8"] {
+        let h = {
+            half(text)
+        } catch {
+            _: &CastFailure => {
+                println(text, " is not a number");
+                continue;
+            }
+        };
+        println("half of ", text, " is ", h);
+    }
 }

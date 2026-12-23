@@ -16,7 +16,7 @@ after the declaration of the value to distinguish them from priority operations
 enclosed in parentheses.
 
 \begin{lstlisting}[style=coloredverbatim]
-let a = (1, 'r', false);
+let a         = (1, 'r', false);
 let b: (i32,) = (23,); // tuple value
 let c: i32 = (23); // int value
 
@@ -29,13 +29,13 @@ the function \token{bar}.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32 {
-  println("In foo.");
-  12
+    println("In foo.");
+    12
 }
 
 fn bar()-> f32 {
-  println("In bar.");
-  34.0f
+    println("In bar.");
+    34.0f
 }
 
 let a = (foo(), bar());
@@ -61,9 +61,9 @@ to it without any problem. As with any borrowing type, the keyword
 \token{alias} must be used when borrowing data.
 
 \begin{lstlisting}[style=coloredverbatimError]
-let mut x = 't'c8;
+let mut x                               = 't'c8;
 let mut a: mut (mut i32, f32, dmut *c8) = (1, 12.0f, &x);
-let mut b: mut (i32, f32, dmut *c8) = (1, 7.0f, null);
+let mut b: mut (i32, f32, dmut *c8)     = (1, 7.0f, null);
 
 a = alias b; // no problem
 b = alias a; // no problem either
@@ -167,12 +167,12 @@ pass the data of the tuple as function parameters.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(a: i32, b: f32) {
-  println(a, " ", b);
+    println(a, " ", b);
 }
 
 let a = (1, 5.0f);
 
- // transform a into a list of values
+// transform a into a list of values
 let b: (i32, f32, c32) = (expand a, 't');
 cte assert(b.2 == 't');
 
@@ -206,13 +206,13 @@ be specified for normal variable declaration. This defines more
 complex levels of mutability.
 
 \begin{lstlisting}[style=coloredverbatim]
-  // a is mutable, but not b nor c
+// a is mutable, but not b nor c
 let (mut a, b, c) = (1, 't', 12.0f);
 
 assert(a == 1 && b == 't' && c == 12.0f);
 
 // With type specifications
-let (mut d: i32, mut e: [mut f32 ; 2]) = (1, [1.0f, 2.0f]);
+let (mut d: i32, mut e: [mut f32; 2]) = (1, [1.0f, 2.0f]);
 d += 1;
 e[0] = 3.0f;
 println(d, " ", e);
@@ -351,10 +351,10 @@ values, even immutable ones.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 // No problem, '0' is converted implicitly to '0us', and so on
-let a: ([(usize, isize) ; 1], f32) = ([(0, 0)], 12.0);
+let a: ([(usize, isize); 1], f32) = ([(0, 0)], 12.0);
 
 // error, implicit cast is not allowed 'a' is not a tuple construction value
-let b: ([(i32, i32) ; 1], f32) = @\hb{a}@;
+let b: ([(i32, i32); 1], f32) = @\hb{a}@;
 \end{lstlisting}
 
 \ymirsectionbreak%

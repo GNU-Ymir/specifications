@@ -55,10 +55,11 @@ syntax error; a body \token{"zero"} followed by an arm \token{-1 => ...} would
 read as \token{"zero" - 1}. A body followed by such an arm must be a block, or
 end with a semicolon.
 
+%% format: skip -- does not parse on purpose
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 let s = match t {
-  (0, _) => @\hb{0}@ // read as 0(x, y) => ...
-  (x, y) => x + y
+    (0, _) => @\hb{0}@ // read as 0(x, y) => ...
+    (x, y) => x + y
 };
 \end{lstlisting}
 
@@ -112,17 +113,17 @@ class tests the dynamic type of an instance, and binds \token{x} to it as a
 
 \begin{lstlisting}[style=coloredverbatim, caption=Patterns on integers]
 fn describe(n: i32)-> [c8] {
-  match n {
-    -1 | 1 => "one, in absolute value"
-    0 => "zero"
-    2 ... 9 => "a digit"
-    x if x < 0 => "negative"
-    _ => "large"
-  }
+    match n {
+        -1 | 1     => "one, in absolute value"
+        0          => "zero"
+        2 ... 9    => "a digit"
+        x if x < 0 => "negative"
+        _          => "large"
+    }
 }
 
 fn main() {
-  println(describe(7));
+    println(describe(7));
 }
 \end{lstlisting}
 
@@ -136,19 +137,19 @@ pattern, the remaining elements are ignored.
 
 \begin{lstlisting}[style=coloredverbatim, caption=Variadic tuple and array patterns]
 fn main() {
-  let t = (1, 'c', 2.0);
-  let (w, rest...) = t; // rest = ('c', 2.0), of type (c8, f64)
-  println(w, " ", rest);
+    let t            = (1, 'c', 2.0);
+    let (w, rest...) = t; // rest = ('c', 2.0), of type (c8, f64)
+    println(w, " ", rest);
 
-  let a = copy [1, 2, 3, 4];
-  match a {
-    [x, y, others...] => { // others = [3, 4], of type [i32]
-      println(x, " ", y, " ", others);
+    let a = copy [1, 2, 3, 4];
+    match a {
+        [x, y, others...] => { // others = [3, 4], of type [i32]
+            println(x, " ", y, " ", others);
+        }
+        _ => {
+            println("fewer than two elements");
+        }
     }
-    _ => {
-      println("fewer than two elements");
-    }
-  }
 }
 \end{lstlisting}
 
@@ -161,17 +162,17 @@ binds it under a new name and a guard compares the two.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn check(speed: i32, limit: i32) {
-  match speed {
-    @\hb{limit}@ => { // error, declares a second /limit/
-      println("at the limit");
+    match speed {
+        @\hb{limit}@ => { // error, declares a second /limit/
+            println("at the limit");
+        }
+        s if s == limit => { // ok, compares with the parameter
+            println("at the limit: ", s);
+        }
+        _ => {
+            println("elsewhere");
+        }
     }
-    s if s == limit => { // ok, compares with the parameter
-      println("at the limit: ", s);
-    }
-    _ => {
-      println("elsewhere");
-    }
-  }
 }
 \end{lstlisting}
 
@@ -234,10 +235,10 @@ body, and the others are implicitly cast to it.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn name(day: i32)-> [c8] {
-  @\hb{match}@ day { // error, the match is not complete
-    6 | 7 => "weekend"
-    1 ... 5 => "weekday"
-  }
+    @\hb{match}@ day { // error, the match is not complete
+        6 | 7   => "weekend"
+        1 ... 5 => "weekday"
+    }
 }
 \end{lstlisting}
 

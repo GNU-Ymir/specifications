@@ -12,9 +12,9 @@ is known, a tuple value can be created using the same principle as presented at
 line 3.
 
 \begin{lstlisting}[style=coloredverbatim]
-let a = [i^^2 for i in 0 .. 10];
+let a = [i ^^ 2 for i in 0 .. 10];
 
-let b = (i^^2 for i in 0 .. 10,);
+let b = (i ^^ 2 for i in 0 .. 10,);
 //      Note the coma         ^, which is mandatory to create a tuple
 
 println(a, " ", b);
@@ -33,7 +33,7 @@ rejected.
 fn foo()-> [i32];
 
 let x = foo();
-let a = copy [i^^2 for i in x]; // compute the square of each element of the slice /x/
+let a = copy [i ^^ 2 for i in x]; // compute the square of each element of the slice /x/
 
 let b = @\hb{[i for i in x];}@ // error, size of array is not cte
 let c = @\hb{(i for i in x,);}@ // error, arity of tuple not cte
@@ -61,10 +61,8 @@ listing, each element of \token{a} is modified through the mutable iterator
 \begin{lstlisting}[style=coloredverbatim, caption=Mutable iterator in a list comprehension]
 let dmut a = dcopy [[1, 2], [3, 4]];
 
-let b = copy [{
-    v[0] = 9; // modifies the element of /a/
-    v[1]
-} for dmut v in alias a];
+// v[0] = 9 modifies the element of /a/
+let b = copy [{v[0] = 9; v[1]} for dmut v in alias a];
 
 assert(a[0] == [9, 2] && a[1] == [9, 4]);
 assert(b == [2, 4]);
@@ -78,10 +76,8 @@ separate loops as shown in the next Listing~\ref{lst:compr:compr_two_loops}.
 \begin{lstlisting}[style=coloredverbatim, caption=Modify existing value during list comprehension]
 let dmut a = dcopy [[1, 2], [3, 4]];
 
-let b = copy [{
-    a[i][0] = 9; // ok, /a/ is directly referenced
-    v[1]
-} for i, ref v in a]; // ok, iterating by const reference
+// ok, /a/ is directly referenced, and iterated by const reference
+let b = copy [{a[i][0] = 9; v[1]} for i, ref v in a];
 
 assert(a[0] == [9, 2]);
 assert(b == [2, 4]);
@@ -92,7 +88,7 @@ let dmut a = dcopy [[1, 2], [3, 4]];
 
 let b = copy [v[1] for ref v in a]; // ok, iterating by const reference
 for ref dmut v in ref a { // second loop to modify /a/
-  v[0] = 9;
+    v[0] = 9;
 }
 
 assert(a[0] == [9, 2]);
@@ -181,7 +177,7 @@ println(a);
 
 \begin{lstlisting}[style=coloredverbatim, label=lst:compr:list_compr_array_iter, caption=List comprehension iterating over an array]
 let mut a = [1, 2, 3];
-let b = [i for i in a];
+let b     = [i for i in a];
 println(b);
 \end{lstlisting}
 

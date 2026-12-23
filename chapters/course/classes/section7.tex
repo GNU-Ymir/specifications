@@ -9,7 +9,7 @@ types, and the functions that use them.
 
 \subsection{One trait, a record and classes}
 
-\lstinputlisting[style=coloredverbatim, lastline=41, caption={An armoury, the types, \textit{examples/classes/armoury.yr}}, label=lst:classes:armoury]{examples/classes/armoury.yr}
+\lstinputlisting[style=coloredverbatim, lastline=45, caption={An armoury, the types, \textit{examples/classes/armoury.yr}}, label=lst:classes:armoury]{examples/classes/armoury.yr}
 
 The trait \token{Describe} of Section~\ref{sec:records:traits} is implemented
 here by a record, \token{Coin}, line~11, and by a class, \token{Weapon},
@@ -19,21 +19,21 @@ Listing~\ref{lst:records:describe_bool}.
 
 \token{Weapon} implements the trait for all its children. \token{Bow} says
 nothing of it, and is described as ``a weapon''. \token{Sword} gives its own
-name, line~32, in an \token{impl Describe} of its own: a method of a trait is
+name, line~34, in an \token{impl Describe} of its own: a method of a trait is
 overridden inside the \token{impl}. Written next to \token{damage}, it is
 refused with \errmsg{E4192}{cannot override trait method Weapon::name ()->
   [c8] with Sword::name ()-> [c8] outside impl}.
 
 A trait gives methods, and nothing else: it has no fields, and no constructor.
 A parent class gives its children its fields and its methods, but not its
-constructor either. Each child declares its own, lines~28 and~38, which calls
-the parent's. Without line~38, \token{copy Bow()} is refused with
+constructor either. Each child declares its own, lines~28 and~40, which calls
+the parent's. Without line~40, \token{copy Bow()} is refused with
 \errmsg{E4168}{no constructor found for class Bow}, though the constructor of
 \token{Weapon} takes no argument.
 
 \subsection{A function for each type, or one for all}
 
-\lstinputlisting[style=coloredverbatim, firstline=43, firstnumber=43, caption={An armoury, the functions and \token{main}, \textit{examples/classes/armoury.yr}}, label=lst:classes:armoury_main]{examples/classes/armoury.yr}
+\lstinputlisting[style=coloredverbatim, firstline=47, firstnumber=47, caption={An armoury, the functions and \token{main}, \textit{examples/classes/armoury.yr}}, label=lst:classes:armoury_main]{examples/classes/armoury.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 this is a coin
@@ -42,14 +42,14 @@ this is a weapon
 strongest: 8
 \end{lstlisting}
 
-\token{introduce}, line~43, accepts any type that implements
+\token{introduce}, line~47, accepts any type that implements
 \token{Describe}, as in Section~\ref{sec:records:traits}. The compiler writes a
 version of it for each type it is called with, here three: \token{Coin},
 \token{Sword} and \token{Bow}. Each version knows its type, and the choice is
 made while compiling.
 
-\token{strongest}, line~47, accepts a slice of \token{\&Weapon}, which holds
-swords and bows together, line~61. There is a single version of the function,
+\token{strongest}, line~51, accepts a slice of \token{\&Weapon}, which holds
+swords and bows together, line~65. There is a single version of the function,
 and the method \token{damage} that runs is chosen for each element, while the
 program runs. A trait cannot do that: a slice holds elements of one type, and
 \token{[Coin(20), copy Sword()]} is refused with \errmsg{E4095}{incompatible

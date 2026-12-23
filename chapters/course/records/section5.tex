@@ -44,12 +44,12 @@ the trait.
 
 \subsection{Functions for any type with a trait}
 
-\token{introduce}, on line~30, accepts any value whose type implements
+\token{introduce}, on line~34, accepts any value whose type implements
 \token{Describe}. The braces after its name say so: \token{T} is a name for the
 type of the argument, whatever it is, and \token{impl Describe} requires it to
 implement the trait. Each call with a new type creates a version of the function
-for that type: one for a coin on line~35, one for a date on line~36, which
-line~37 uses again. Functions written for several types this way are called
+for that type: one for a coin on line~39, one for a date on line~40, which
+line~41 uses again. Functions written for several types this way are called
 \textit{templates}; Chapter~\ref{chap:templates} covers them, and this chapter
 needs no more than this form.
 
@@ -73,28 +73,28 @@ it, on both sides.
 use std::io;
 
 trait Describe {
-  pub fn name(self)-> [c8];
+    pub fn name(self)-> [c8];
 }
 
 @data
 record Coin {
-  let value: i32;
+    let value: i32;
 
-  impl Describe;
+    impl Describe;
 }
 
 @data
 record Stamp {
-  let price: i32;
+    let price: i32;
 }
 
 fn introduce {T impl Describe} (x: T) {
-  println("this is ", x.name());
+    println("this is ", x.name());
 }
 
 fn main() {
-  introduce(Coin(20));
-  introduce(Stamp(1)); // error
+    introduce(Coin(20));
+    introduce(Stamp(1)); // error
 }
 \end{lstlisting}
 

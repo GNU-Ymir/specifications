@@ -16,12 +16,12 @@ your answer by compiling and running the program.
 use std::io;
 
 fn main() {
-  let a = 2;
-  let b = 5;
-  let c = 3;
+    let a = 2;
+    let b = 5;
+    let c = 3;
 
-  let r = a + b * c - a;
-  println("R : ", r);
+    let r = a + b * c - a;
+    println("R : ", r);
 }
 \end{lstlisting}
 
@@ -33,13 +33,13 @@ chapter introduced.
 use std::io;
 
 fn main() {
-  let x: i32 = 10;
-  @\hb{x = 20;}@
+    let x: i32 = 10;
+    @\hb{x = 20;}@
 
-  let y: f32 = @\hb{"text"}@;
+    let y: f32 = @\hb{"text"}@;
 
-  println("X : ", x);
-  println("Y : ", y);
+    println("X : ", x);
+    println("Y : ", y);
 }
 \end{lstlisting}
 
@@ -54,10 +54,10 @@ integer type.
 use std::io;
 
 fn main() {
-  let mut x: u8 = 250;
+    let mut x: u8 = 250;
 
-  x += 10;
-  println("X : ", x);
+    x += 10;
+    println("X : ", x);
 }
 \end{lstlisting}
 
@@ -69,17 +69,17 @@ which floating-point or integer type it holds, and explain why.
 use std::io;
 
 fn main() {
-  let a = 12;
-  let b = 12u64;
-  let c = 3.14;
-  let d = 3.14f;
-  let e = 1_000_000;
+    let a = 12;
+    let b = 12u64;
+    let c = 3.14;
+    let d = 3.14f;
+    let e = 1_000_000;
 
-  println("A : ", a);
-  println("B : ", b);
-  println("C : ", c);
-  println("D : ", d);
-  println("E : ", e);
+    println("A : ", a);
+    println("B : ", b);
+    println("C : ", c);
+    println("D : ", d);
+    println("E : ", e);
 }
 \end{lstlisting}
 
@@ -91,9 +91,9 @@ characters. Explain why the printed value is not 4.
 use std::io;
 
 fn main() {
-  let word = "café";
+    let word = "café";
 
-  println(word.len);
+    println(word.len);
 }
 \end{lstlisting}
 
@@ -105,18 +105,18 @@ What does the following program print? List, in order, which calls to
 use std::io;
 
 fn check(name: [c8], value: bool)-> bool {
-  println("Checking ", name);
-  value
+    println("Checking ", name);
+    value
 }
 
 fn main() {
-  let mut ok = true;
+    let mut ok = true;
 
-  if check("a", false) && check("b", true) {
-    ok = false;
-  }
+    if check("a", false) && check("b", true) {
+        ok = false;
+    }
 
-  println("OK : ", ok);
+    println("OK : ", ok);
 }
 \end{lstlisting}
 
@@ -133,11 +133,11 @@ fn main() {
 use std::io;
 
 fn main() {
-  let mut score = 5;
-  println("Score : ", score);
+    let mut score = 5;
+    println("Score : ", score);
 
-  score = score * score;
-  println("Score : ", score);
+    score = score * score;
+    println("Score : ", score);
 }
 \end{lstlisting}
 
@@ -162,13 +162,13 @@ types of the \textit{lvalue} and the \textit{rvalue} do not match.
 use std::io;
 
 fn main() {
-  let @\hcb{mut}@ x: i32 = 10;
-  x = 20;
+    let @\hcb{mut}@ x: i32 = 10;
+    x = 20;
 
-  let y: f32 = @\hcb{2.5}@;
+    let y: f32 = @\hcb{2.5}@;
 
-  println("X : ", x);
-  println("Y : ", y);
+    println("X : ", x);
+    println("Y : ", y);
 }
 \end{lstlisting}
 

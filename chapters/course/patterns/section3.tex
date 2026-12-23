@@ -30,8 +30,8 @@ the value does not fit.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn first(s: [i32])-> i32 {
-  let @\hb{[a, \_...]}@ = s; // error
-  a
+    let @\hb{[a, \_...]}@ = s; // error
+    a
 }
 \end{lstlisting}
 
@@ -51,10 +51,10 @@ pattern gets the same message, since its \token{else} could never run. A
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn sum(p: (i32, i32))-> i32 {
-  if let @\hb{(a, b)}@ = p { // error, a pair always fits
-    return a + b;
-  }
-  0
+    if let @\hb{(a, b)}@ = p { // error, a pair always fits
+        return a + b;
+    }
+    0
 }
 \end{lstlisting}
 

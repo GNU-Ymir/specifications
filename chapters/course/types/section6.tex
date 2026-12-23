@@ -33,7 +33,7 @@ Which is why \token{'🙂'} on its own does not compile. That symbol needs a ful
 32 bits, and an unsuffixed literal offers it 8.
 
 \begin{lstlisting}[style=coloredverbatimError, label=lst:types:char_encode_error, escapechar=@]
-let x = '@\hb{\emoji{slightly-smiling-face}}@'; // Error : malformed literal, number of c8 is 4 
+let x = '@\hb{\emoji{slightly-smiling-face}}@'; // Error : malformed literal, number of c8 is 4
 \end{lstlisting}%
 
 Some characters cannot be typed inside a literal: a line break would end the
@@ -77,7 +77,7 @@ it costs in memory depends on which symbols are in it.
 
 A string literal is a run of symbols between double quotes, \token{"}. Its type
 is written in brackets, and reads as an array of characters: \token{\[c8\]} is a
-UTF-8 string of any length, \token{\[c16 ; 5\]} a UTF-16 string of exactly five.
+UTF-8 string of any length, \token{\[c16; 5\]} a UTF-16 string of exactly five.
 The notation states the encoding and the length constraint in one place. Arrays
 and slices are the subject of a later chapter; all that matters here is that both
 store their elements consecutively in memory.
@@ -86,8 +86,8 @@ String literals take suffixes too -- \token{s8}, \token{s16} and \token{s32} --
 and default to UTF-8 without one.
 
 \begin{lstlisting}[style=coloredverbatim, label=lst:types:string_literal, caption=Example of string literals, escapechar=@]
-let greetings = "Hello World!";
-let utf8_unicode = "@\korean{{\color{black!30!applegreen}안녕하세요 세계}}@";
+let greetings     = "Hello World!";
+let utf8_unicode  = "@\korean{{\color{black!30!applegreen}안녕하세요 세계}}@";
 let utf32_unicode = "@\japan{{\color{black!30!applegreen}こんにちは 世界}}@"s32;
 
 println(greetings, " ", utf8_unicode, " ", utf32_unicode);
@@ -150,7 +150,7 @@ reports. UTF-16 has the same problem in milder form, its characters taking two
 bytes or four depending on the code point.
 
 \begin{lstlisting}[style=coloredverbatim, label=lst:types:encoding_example, caption=Encoding consequence on array length, escapechar=@]
-let utf8_str = "@\korean{\color{black!30!applegreen}안녕하세요 세계}@";
+let utf8_str  = "@\korean{\color{black!30!applegreen}안녕하세요 세계}@";
 let utf16_str = "@\korean{\color{black!30!applegreen}안녕하세요 세계}@"s16;
 let utf32_str = "@\korean{\color{black!30!applegreen}안녕하세요 세계}@"s32;
 
@@ -174,7 +174,7 @@ use std::conv; // to import 'to'
 
 let utf8_str = "@\korean{\color{black!30!applegreen}안녕하세요 세계}@";
 
-let utf32_str = to!{[c32]}(utf8_str); // converting UTF8 into UTF32
+let utf32_str = to!{[c32]} (utf8_str); // converting UTF8 into UTF32
 
 println(utf8_str.len); // 22, bytes
 println(utf32_str.len); // 8, characters

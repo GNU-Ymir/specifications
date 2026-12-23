@@ -37,11 +37,11 @@ single iteration each time the outer one does, so the output alternates
 
 \begin{lstlisting}[style=coloredverbatim]
 loop {
-  loop {
-    println("Inner loop");
-    break;
-  }
-  println("Outer loop");
+    loop {
+        println("Inner loop");
+        break;
+    }
+    println("Outer loop");
 }
 \end{lstlisting}
 
@@ -60,17 +60,17 @@ next element (Section~\ref{sec:flow:for_loop}).
 
 \begin{lstlisting}[style=coloredverbatim, caption=Skipping iterations with \token{continue}, label=lst:flow:continue]
 fn main() {
-  let mut i = 0;
-  loop {
-    i += 1;
-    if i % 2 == 0 {
-      continue; // skips the even numbers
+    let mut i = 0;
+    loop {
+        i += 1;
+        if i % 2 == 0 {
+            continue; // skips the even numbers
+        }
+        if i > 7 {
+            break;
+        }
+        println(i); // 1, 3, 5, 7
     }
-    if i > 7 {
-      break;
-    }
-    println(i); // 1, 3, 5, 7
-  }
 }
 \end{lstlisting}
 
@@ -91,11 +91,11 @@ values of the others are implicitly cast.
 let mut count = 0;
 
 let x = loop {
-  if (count == 10) {
-    break count + 1;
-  }
+    if (count == 10) {
+        break count + 1;
+    }
 
-  count += 1;
+    count += 1;
 };
 
 assert(x == 11);
@@ -109,26 +109,26 @@ classes that share the ancestor \token{A}, and the loop is of type \token{\&A}.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
 class A {
-  pub self() {}
+    pub self () {}
 }
 
 class B over A {
-  pub self() {}
+    pub self () {}
 }
 
 class C over A {
-  pub self() {}
+    pub self () {}
 }
 
 let mut count = 0;
 let x = loop {
-  if count == 1 {
-    break copy B();
-  } else if count == 10 {
-    break copy C();
-  }
+    if count == 1 {
+        break copy B();
+    } else if count == 10 {
+        break copy C();
+    }
 
-  count += 1;
+    count += 1;
 };
 
 println(typeof(x)::typeid); // &(A), prefixed by the name of the module
@@ -147,16 +147,16 @@ among the values of its \token{break}s. In the next example the value of the
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
 let mut count = 1;
-let a = copy [2, 3, 4];
+let a         = copy [2, 3, 4];
 
 let x = loop {
-  if count == 1 {
-    break copy [1, 2, 3];
-  } else if count == 10 {
-    break a;
-  }
+    if count == 1 {
+        break copy [1, 2, 3];
+    } else if count == 10 {
+        break a;
+    }
 
-  count += 1;
+    count += 1;
 };
 
 println(x);
@@ -168,14 +168,14 @@ in front of the \token{loop}.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
 let mut count = 0;
-let dmut a = copy [1, 2, 3];
+let dmut a    = copy [1, 2, 3];
 
 let dmut x = loop { // no need for explicit /alias/
-  if count == 10 {
-    break alias a; // /alias/ is mandatory here
-  }
+    if count == 10 {
+        break alias a; // /alias/ is mandatory here
+    }
 
-  count += 1;
+    count += 1;
 };
 
 x[0] = 9;

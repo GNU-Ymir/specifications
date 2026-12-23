@@ -74,7 +74,7 @@ command line, exactly as the object file of an Ymir package would be.
 int counter = 41;
 
 int bump(int a) {
-  return a + 1;
+    return a + 1;
 }
 \end{lstlisting}
 \end{minipage}\hspace{5pt}%
@@ -88,8 +88,8 @@ extern (C) fn bump(a: i32)-> i32;
 extern (C) static mut counter: i32;
 
 fn main() {
-  counter = bump(counter);
-  println("counter = ", counter);
+    counter = bump(counter);
+    println("counter = ", counter);
 }
 \end{lstlisting}
 \end{minipage}

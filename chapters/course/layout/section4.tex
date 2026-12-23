@@ -9,16 +9,18 @@ what each costs.
 use std::io;
 
 class Box {
-  pub let value: i32;
+    pub let value: i32;
 
-  pub self(value: i32) with value = value {}
+    pub self (value: i32)
+        with value = value
+    {}
 }
 
 fn main() {
-  let days = [31, 28, 31];
-  let primes = copy [2, 3, 5, 7];
-  let b = copy Box(4);
-  println(days, primes, b.value);
+    let days   = [31, 28, 31];
+    let primes = copy [2, 3, 5, 7];
+    let b      = copy Box(4);
+    println(days, primes, b.value);
 }
 \end{lstlisting}
 
@@ -81,11 +83,11 @@ use std::io;
 
 @nogc
 fn doubled(values: [i32])-> [i32] {
-  copy |\hb{[v * 2 for v in values]}| // error
+    copy |\hb{[v * 2 for v in values]}| // error
 }
 
 fn main() {
-  println(doubled(copy [1, 2, 3]));
+    println(doubled(copy [1, 2, 3]));
 }
 \end{lstlisting}
 

@@ -58,7 +58,7 @@ fn foo(a: [i32])-> [i32] {
 }
 
 fn bar()-> [i32] {
-    let a: [i32 ; 2] = [1, 2]; // 'a' does not exist at the end of bar
+    let a: [i32; 2] = [1, 2]; // 'a' does not exist at the end of bar
 
     foo(a) // but is returned from this function call
 }
@@ -76,8 +76,8 @@ and restricting their operations to unsafe contexts only would be extremely
 limiting.
 
 \begin{lstlisting}[style=coloredverbatimError]
-let a: [i32 ; 2] = [1, 2];
-let b: [i32] = a; // not allowed
+let a: [i32; 2] = [1, 2];
+let b: [i32]    = a; // not allowed
 let c: [i32] = copy a; // ok
 \end{lstlisting}
 
@@ -202,7 +202,7 @@ Binary operators are divided into four groups:
   allowed.
 
   \begin{lstlisting}[style=coloredverbatimError]
-let      a = copy [1, 2, 3]; // const [i32]
+let a = copy [1, 2, 3]; // const [i32]
 let dmut b = copy [2, 3, 4]; // mut [mut i32]
 let dmut c = copy [5, 9]; // mut [mut i32]
 
@@ -229,7 +229,7 @@ value or a range value as the right operand.
 
   \begin{lstlisting}[style=coloredverbatimError]
 let dmut a = copy [1, 2, 3];
-let mut  b = copy [4, 5];
+let mut b  = copy [4, 5];
 
 a[0] = 9; // ok, mutability level of 'a' is high enough
 b[0] = 11; // not allowed, b inner values are not mutable
@@ -300,12 +300,12 @@ value of the slice element at that particular index.
 \begin{lstlisting}[style=coloredverbatim]
 let a = copy [1, 2, 3, 4];
 for i, elem in a {
-  assert(a[i] == elem);
+    assert(a[i] == elem);
 }
 
 // only one iterator, captures the value
 for elem in a {
-  print(elem, ' '); // 1 2 3 4
+    print(elem, ' '); // 1 2 3 4
 }
 \end{lstlisting}
 
@@ -344,17 +344,18 @@ the size of the slice value to be known so that it can be used in a
 
 \begin{lstlisting}[style=coloredverbatimError]
 fn foo()-> [i32] {
-  // ...
+    // ...
 }
 
 fn bar(a: i32, b: i32) {
-  // ...
+    // ...
 }
 
 let a = foo(); // 'a' slice size is unknown
 
 bar(expand a[0 .. 2]); // ok, slice size is known and is 2
-let c: [i32 ; 4] = [expand a[1 .. 4], 9]; // expansion, might panic at runtime if 'a' is not big enough
+// expansion, might panic at runtime if 'a' is not big enough
+let c: [i32; 4] = [expand a[1 .. 4], 9];
 
 let d: (i32, i32, c32) = (expand a[1 .. 3], 't');
 
@@ -409,11 +410,11 @@ inner values are mutable and the alias is not obvious.
 
 \begin{lstlisting}[style=coloredverbatim]
 class A {
-  pub self() {}
+    pub self () {}
 }
 
 class B over A {
-  pub self() {}
+    pub self () {}
 }
 
 let b: [&B] = copy [copy B(), copy B()];

@@ -19,11 +19,11 @@ four, counts each part in a thread, and shows its progress as the parts finish.
 
 \subsection{The parts}
 
-The comprehension of line~47 spawns four threads, one per part, and collects
+The comprehension of line~56 spawns four threads, one per part, and collects
 their futures in a slice. Each thread counts the primes of its range in a
 variable of its own, \token{count}: the counting shares nothing, needs no lock,
 and runs at full speed on each processor. \token{main} then reads the futures
-one by one, line~51, waiting for each, and adds the counts. On a machine with
+one by one, line~58, waiting for each, and adds the counts. On a machine with
 four free processors, the program takes about a quarter of the time of a single
 thread; the \textit{time} command of the terminal measures it, in its line
 \textit{real}.
@@ -35,7 +35,7 @@ lines changes from one run to the next; the total does not.
 \subsection{The shared progress}
 
 The only shared object is \token{progress}, which every thread updates once,
-when its part is done, line~38. \token{finished} changes \token{\_done} and
+when its part is done, line~47. \token{finished} changes \token{\_done} and
 prints in an \token{atomic} block on the object itself, line~12, so that two
 threads finishing at the same moment cannot both read the same count, nor mix
 their lines. The lock is taken four times in all, which costs nothing next to

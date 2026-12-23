@@ -17,10 +17,10 @@ February has 28 days.
 \end{lstlisting}
 
 An array is written as its elements between square brackets, separated by
-commas, as on lines~4 and~7. A long one can be spread over several lines. Its
+commas, as on lines~4 and~18. A long one can be spread over several lines. Its
 type gives the type of the elements and their number, separated by a semicolon:
-\token{days} is an \token{[i32 ; 12]}, and \token{names} an
-\token{[[c8] ; 12]}, twelve strings. The number is part of the type. An array of
+\token{days} is an \token{[i32; 12]}, and \token{names} an
+\token{[[c8]; 12]}, twelve strings. The number is part of the type. An array of
 12 elements and one of 13 have different types, and an array never grows or
 shrinks. February has 28 days here; the leap years of the calendar are left
 out, to keep the listing short.
@@ -30,7 +30,7 @@ out, to keep the listing short.
 \token{days[i]} is the element of \token{days} at \textit{index} \token{i}. The
 first element is at index 0, so the last of twelve is at index 11, as
 Figure~\ref{fig:collections:array_indices} shows. The user counts the months
-from 1, and the array from 0, hence the \token{month - 1} of line~10. The index
+from 1, and the array from 0, hence the \token{month - 1} of line~21. The index
 can be any integer expression.
 
 \input{chapters/course/collections/figures/array_indices}
@@ -48,15 +48,15 @@ compiling, the compiler checks it.
 use std::io;
 
 fn main() {
-  let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  println("December has ", @\hb{days[12]}@, " days."); // error
+    let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    println("December has ", @\hb{days[12]}@, " days."); // error
 }
 \end{lstlisting}
 
 The compiler says \errmsg{E4005}{slice access, index overflow 12us (len) <= 12
   (index)}: the length is 12, and a valid index must be below it.
 
-On line~10 of Listing~\ref{lst:collections:months}, the index depends on what the
+On line~21 of Listing~\ref{lst:collections:months}, the index depends on what the
 user types, and the compiler cannot check it. The program checks it instead,
 every time it reads an element, and stops at once when the index is outside the
 array.
@@ -64,7 +64,7 @@ array.
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./months
 Month: 13
-Panic in file "months.yr", at line 10, in function "months::main" !!!
+Panic in file "months.yr", at line 21, in function "months::main" !!!
 Aborted (core dumped)
 \end{lstlisting}
 
@@ -95,8 +95,8 @@ Section~\ref{sec:collections:ranges} does so for the month.
 
 \subsection{Filling an array}
 
-\token{[v ; n]} is an array of \token{n} elements, all equal to \token{v}:
-\token{[0 ; 6]} is \token{[0, 0, 0, 0, 0, 0]}. The length must be known while
+\token{[v; n]} is an array of \token{n} elements, all equal to \token{v}:
+\token{[0; 6]} is \token{[0, 0, 0, 0, 0, 0]}. The length must be known while
 compiling, since it is part of the type. This form is the usual start of an
 array whose elements are computed later, such as the counters of the next
 listing, which rolls a die 6\,000 times and counts how often each face comes up.
@@ -118,22 +118,21 @@ next.
 \subsection{Changing the elements}
 \label{sec:collections:dmut}
 
-Line~8 of Listing~\ref{lst:collections:dice} adds 1 to one element of
+Line~7 of Listing~\ref{lst:collections:dice} adds 1 to one element of
 \token{counts}. That is allowed because \token{counts} is declared with
-\token{dmut} on line~5. With \token{let} alone, or with \token{let mut}, the
+\token{dmut} on line~4. With \token{let} alone, or with \token{let mut}, the
 elements of an array cannot change.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Changing an element of an array declared with \token{let}]
-use std::io;
-use std::rand;
+use std::{io, rand};
 
 fn main() {
-  let counts = [0 ; 6];
-  for _ in 0 .. 6000 {
-    let die = uniform(1, 6);
-    @\hb{counts[die - 1]}@ += 1; // error
-  }
-  println(counts);
+    let counts = [0; 6];
+    for _ in 0 .. 6000 {
+        let die = uniform(1, 6);
+        @\hb{counts[die - 1]}@ += 1; // error
+    }
+    println(counts);
 }
 \end{lstlisting}
 
@@ -148,9 +147,9 @@ elements inside it. The declaration says which ones may.
       \toprule
       \ymirth{Declaration} & \ymirth{What may change} \\[0pt]
       \midrule
-      \token{let counts = [0 ; 6];} & nothing\\[0pt]
-      \token{let mut counts = [0 ; 6];} & the variable: \token{counts = [1, 1, 1, 1, 1, 1];} is allowed\\[0pt]
-      \token{let dmut counts = [0 ; 6];} & the variable and its elements: \token{counts[0] = 5;} is allowed too\\[0pt]
+      \token{let counts = [0; 6];} & nothing\\[0pt]
+      \token{let mut counts = [0; 6];} & the variable: \token{counts = [1, 1, 1, 1, 1, 1];} is allowed\\[0pt]
+      \token{let dmut counts = [0; 6];} & the variable and its elements: \token{counts[0] = 5;} is allowed too\\[0pt]
       \bottomrule
     \end{tabular}
   \end{adjustbox}
@@ -167,8 +166,8 @@ enough: a collection whose elements change is declared \token{dmut}.
 
 \token{for x in a} runs its block once for each element of \token{a}, in order
 of index, and \token{x} holds the current element. With two names, as on
-line~10 of Listing~\ref{lst:collections:dice}, the first holds the index, a
-\token{usize}, and the second the element. Line~11 prints \token{i + 1}, so that
+line~9 of Listing~\ref{lst:collections:dice}, the first holds the index, a
+\token{usize}, and the second the element. Line~10 prints \token{i + 1}, so that
 the faces are numbered from 1, as on the die.
 
 Both names are constants, like the iterator of a range: \token{count = 0;} in
@@ -197,7 +196,7 @@ expanded like a tuple.
   \token{volume(2, 3, 4)}: each element of the array is an argument.
 \item \textit{In an array.} On line~13, \token{[expand spring, expand summer]}
   is the array \token{[3, 4, 5, 6, 7, 8]}, the elements of \token{spring}
-  followed by those of \token{summer}. Its type is \token{[i32 ; 6]}: the
+  followed by those of \token{summer}. Its type is \token{[i32; 6]}: the
   compiler adds the lengths.
 \item \textit{In a tuple.} On line~16, \token{(expand spring, "spring")} is a
   tuple of four fields, three numbers and a string.
@@ -212,19 +211,19 @@ of a slice whose bounds are known while compiling can be
 \subsection{Arrays of arrays}
 
 The elements of an array can be of any type, arrays included.
-\token{[[0 ; 3] ; 3]} is a grid of 3 rows of 3 zeros, of type
-\token{[[i32 ; 3] ; 3]}. \token{grid[1]} is its second row, and
+\token{[[0; 3]; 3]} is a grid of 3 rows of 3 zeros, of type
+\token{[[i32; 3]; 3]}. \token{grid[1]} is its second row, and
 \token{grid[1][2]} the third element of that row.
 
 \begin{lstlisting}[style=coloredverbatim]
-let dmut grid = [[0 ; 3] ; 3];
+let dmut grid = [[0; 3]; 3];
 grid[1][2] = 5;
 println(grid[1]);
 for row in grid {
-  for cell in row {
-    print(cell, " ");
-  }
-  println();
+    for cell in row {
+        print(cell, " ");
+    }
+    println();
 }
 \end{lstlisting}
 \vspace{-10pt}%

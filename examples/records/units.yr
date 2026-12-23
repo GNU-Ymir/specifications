@@ -2,25 +2,25 @@ use std::io;
 
 @data
 record Meters {
-  let value: f64;
+    let value: f64;
 }
 
 @data
 record Feet {
-  let value: f64;
+    let value: f64;
 
-  pub fn toMeters(self)-> Meters {
-    Meters(self.value * 0.3048)
-  }
+    pub fn toMeters(self)-> Meters {
+        Meters(self.value * 0.3048)
+    }
 }
 
 fn passesUnder(height: Meters)-> bool {
-  height.value < 4.0
+    height.value < 4.0
 }
 
 fn main() {
-  let truck = Feet(14.0);
-  let van = Meters(2.6);
-  println(truck.toMeters().value, " m: ", passesUnder(truck.toMeters()));
-  println(van.value, " m: ", passesUnder(van));
+    let truck = Feet(14.0);
+    let van   = Meters(2.6);
+    println(truck.toMeters().value, " m: ", passesUnder(truck.toMeters()));
+    println(van.value, " m: ", passesUnder(van));
 }

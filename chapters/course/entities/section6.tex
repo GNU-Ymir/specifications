@@ -10,32 +10,32 @@ answer by compiling and running it.
 use std::io;
 
 entity Echo {
-  let _word: [c8];
+    let _word: [c8];
 
-  pub self()
-    with _word = ""
-  {}
+    pub self ()
+        with _word = ""
+    {}
 
-  pub self(word: [c8])
-    with _word = word
-  {}
+    pub self (word: [c8])
+        with _word = word
+    {}
 
-  __dtor(mut self) {
-    if self._word != "" {
-      println(self._word);
+    __dtor(mut self) {
+        if self._word != "" {
+            println(self._word);
+        }
     }
-  }
 }
 
 fn main() {
-  let mut a = Echo("one");
-  {
-    let _b_ = Echo("two");
-    let _c_ = move a;
-    println("three");
-  }
-  let _d_ = Echo("four");
-  println("five");
+    let mut a = Echo("one");
+    {
+        let _b_ = Echo("two");
+        let _c_ = move a;
+        println("three");
+    }
+    let _d_ = Echo("four");
+    println("five");
 }
 \end{lstlisting}
 
@@ -110,33 +110,33 @@ function can still return one, if it returns the value as it builds it, without
 keeping it in a variable first: nothing then needs to be reset.
 
 \begin{lstlisting}[style=coloredverbatim]
-use std::{io, fs};
+use std::{fs, io};
 
 entity TextFile {
-  let mut _file: File;
+    let mut _file: File;
 
-  pub self(name: [c8])
-    with _file = File::open(Path(name))
-    throws FsError
-  {}
+    pub self (name: [c8])
+        with _file = File::open(Path(name))
+        throws FsError
+    {}
 
-  pub fn text(mut self)-> [c8]
-    throws FsError
-  {
-    self._file:.readAll()
-  }
+    pub fn text(mut self)-> [c8]
+        throws FsError
+    {
+        self._file:.readAll()
+    }
 }
 
 fn open(name: [c8])-> TextFile
-  throws FsError
+    throws FsError
 {
-  TextFile(name)
+    TextFile(name)
 }
 
 fn main()
-  throws FsError
+    throws FsError
 {
-  let mut file = open("scores.txt");
-  println(file:.text().len);
+    let mut file = open("scores.txt");
+    println(file:.text().len);
 }
 \end{lstlisting}

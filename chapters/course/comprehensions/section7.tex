@@ -7,27 +7,27 @@ Rewrite each of the following functions as a single comprehension.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn negatives(values: [i32])-> [i32] {
-  let mut result: [i32] = [];
-  for v in values if v < 0 {
-    result ~= [v];
-  }
-  result
+    let mut result: [i32] = [];
+    for v in values if v < 0 {
+        result ~= [v];
+    }
+    result
 }
 
 fn lengths(words: [[c8]])-> [usize] {
-  let mut result: [usize] = [];
-  for w in words {
-    result ~= [w.len];
-  }
-  result
+    let mut result: [usize] = [];
+    for w in words {
+        result ~= [w.len];
+    }
+    result
 }
 
 fn evenPositions(values: [i32])-> [i32] {
-  let mut result: [i32] = [];
-  for i, v in values if i % 2us == 0us {
-    result ~= [v];
-  }
-  result
+    let mut result: [i32] = [];
+    for i, v in values if i % 2us == 0us {
+        result ~= [v];
+    }
+    result
 }
 \end{lstlisting}
 
@@ -39,10 +39,10 @@ answer by compiling and running it.
 use std::io;
 
 fn main() {
-  let a = [i % 3 for i in 0 .. 7];
-  let b = copy [x => i for i, x in a];
-  let c = copy [i for i, x in a if x == 0];
-  println(a, " ", b.len, " ", b[1] ?? 0us, " ", c);
+    let a = [i % 3 for i in 0 .. 7];
+    let b = copy [x => i for i, x in a];
+    let c = copy [i for i, x in a if x == 0];
+    println(a, " ", b.len, " ", b[1] ?? 0us, " ", c);
 }
 \end{lstlisting}
 
@@ -54,14 +54,14 @@ compile the program to test your corrections.
 use std::io;
 
 fn plusOne(values: [i32])-> [i32] {
-  [v + 1 for v in values]
+    [v + 1 for v in values]
 }
 
 fn main() {
-  let values = copy [3, 8, 1];
-  let evens = [i for i in 0 .. 10 if i % 2 == 0];
-  let squares = [x => x * x for x in values];
-  println(plusOne(values), " ", evens, " ", squares);
+    let values  = copy [3, 8, 1];
+    let evens   = [i for i in 0 .. 10 if i % 2 == 0];
+    let squares = [x => x * x for x in values];
+    println(plusOne(values), " ", evens, " ", squares);
 }
 \end{lstlisting}
 
@@ -104,15 +104,15 @@ Each loop builds a slice from an empty one, so each comprehension takes a
 
 \begin{lstlisting}[style=coloredverbatim]
 fn negatives(values: [i32])-> [i32] {
-  copy [v for v in values if v < 0]
+    copy [v for v in values if v < 0]
 }
 
 fn lengths(words: [[c8]])-> [usize] {
-  copy [w.len for w in words]
+    copy [w.len for w in words]
 }
 
 fn evenPositions(values: [i32])-> [i32] {
-  copy [v for i, v in values if i % 2us == 0us]
+    copy [v for i, v in values if i % 2us == 0us]
 }
 \end{lstlisting}
 
@@ -141,14 +141,14 @@ which is always in the heap: the compiler says \errmsg{E4037}{creating an
 use std::io;
 
 fn plusOne(values: [i32])-> [i32] {
-  @\hcb{copy}@ [v + 1 for v in values]
+    @\hcb{copy}@ [v + 1 for v in values]
 }
 
 fn main() {
-  let values = copy [3, 8, 1];
-  let evens = @\hcb{copy}@ [i for i in 0 .. 10 if i % 2 == 0];
-  let squares = @\hcb{copy}@ [x => x * x for x in values];
-  println(plusOne(values), " ", evens, " ", squares);
+    let values  = copy [3, 8, 1];
+    let evens   = @\hcb{copy}@ [i for i in 0 .. 10 if i % 2 == 0];
+    let squares = @\hcb{copy}@ [x => x * x for x in values];
+    println(plusOne(values), " ", evens, " ", squares);
 }
 \end{lstlisting}
 

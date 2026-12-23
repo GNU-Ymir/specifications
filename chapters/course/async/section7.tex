@@ -10,21 +10,21 @@ answer by compiling and running it.
 use std::io;
 
 async say(word: [c8])-> usize {
-  println(word);
-  word.len
+    println(word);
+    word.len
 }
 
 async both()-> usize {
-  let a = say("one");
-  let b = say("three");
-  println("created");
-  (await b) + (await a)
+    let a = say("one");
+    let b = say("three");
+    println("created");
+    (await b) + (await a)
 }
 
 fn main() {
-  let h = both();
-  println("start");
-  println(h.run());
+    let h = both();
+    println("start");
+    println(h.run());
 }
 \end{lstlisting}
 
@@ -33,19 +33,19 @@ The following program contains three errors. Find them, correct them, and
 compile the program to test your corrections.
 
 \begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
-use std::{io, conv, time};
+use std::{conv, io, time};
 
 async parse(text: [c8])-> i32 {
-  text.to!i32()
+    text.to!i32()
 }
 
 fn pause() {
-  await delay(millis(10u64));
+    await delay(millis(10u64));
 }
 
 async main() {
-  pause();
-  println(parse("4").run());
+    pause();
+    println(parse("4").run());
 }
 \end{lstlisting}
 
@@ -89,19 +89,19 @@ and \token{main} cannot be async (\errmsg{E4343}{the main function cannot be
   async}): it runs \token{pause} instead of calling it.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
-use std::{io, conv, time};
+use std::{conv, io, time};
 
 async parse(text: [c8])-> i32@\hcb{?}@ {
-  text.to!i32()@\hcb{?}@
+    text.to!i32()@\hcb{?}@
 }
 
 @\hcb{async}@ pause() {
-  await delay(millis(10u64));
+    await delay(millis(10u64));
 }
 
 @\hcb{fn}@ main() {
-  pause()@\hcb{.run()}@;
-  println(parse("4").run());
+    pause()@\hcb{.run()}@;
+    println(parse("4").run());
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -129,7 +129,7 @@ slow done
 Each \token{echo} counts its own messages, in a variable of its frame: the two
 conversations have a count each, since each client has an async of its own.
 
-\lstinputlisting[style=coloredverbatim, firstline=3, lastline=20, caption={Solution for exercise 4, the new \token{echo} of \textit{examples/async/solutions/echo\_count.yr}}]{examples/async/solutions/echo_count.yr}
+\lstinputlisting[style=coloredverbatim, firstline=5, lastline=22, caption={Solution for exercise 4, the new \token{echo} of \textit{examples/async/solutions/echo\_count.yr}}]{examples/async/solutions/echo_count.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
   server, client 1: hello

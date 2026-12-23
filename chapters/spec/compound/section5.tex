@@ -3,7 +3,7 @@
 
  An array is a compound type containing a list of values of the same type stored
  in a contiguous memory segment and whose size is known at compile time. An
- array type is described using the following syntax \token{[T ; N]} where
+ array type is described using the following syntax \token{[T; N]} where
  \token{T} is the inner type of the array and \token{N} is an integer value
  describing the number of elements contained in the array.
 
@@ -11,20 +11,20 @@
 
 Array literals are a list of values enclosed in brackets \token{[} and
   \token{]}. An array literal of size \token{0} contains no data and consists
-only of the brackets, its type is always \token{[void ; 0]}, and it can be
+only of the brackets, its type is always \token{[void; 0]}, and it can be
 assigned to any lvalue with an array type whose size is \token{0}.
 
 \begin{lstlisting}[style=coloredverbatim]
-fn foo(x: [i32 ; 4]) {
-  println(x);
+fn foo(x: [i32; 4]) {
+    println(x);
 }
 
 let a = [1, 2, 3]; // array [i32 ; 3]
-let b: [i32 ; 3] = [1, 2, 3]; // array [i32 ; 3]
+let b: [i32; 3] = [1, 2, 3]; // array [i32 ; 3]
 
 foo([1, 2, 3, 4]); // calling with an array [i32 ; 4]
 
-let c: [i32 ; 0] = []; // ok, [void ; 0] can be implicitly cast to [i32 ; 0]
+let c: [i32; 0] = []; // ok, [void ; 0] can be implicitly cast to [i32 ; 0]
 
 println(a, " ", b);
 cte assert(c.len == 0us);
@@ -36,22 +36,22 @@ following example, the function \token{foo} is called before the function
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32 {
-  println("In foo.");
-  1
+    println("In foo.");
+    1
 }
 
 fn bar()-> i32 {
-  println("In bar.");
-  2
+    println("In bar.");
+    2
 }
 
-let a: [i32 ; 2] = [foo(), bar()];
+let a: [i32; 2] = [foo(), bar()];
 println(a);
 \end{lstlisting}
 
 There are two other ways to define an array literal value. The first is the
 array construction syntax. This syntax is similar to the type description of the
-type array, but uses a value instead of a type \token{[V ; N]}. Each element of
+type array, but uses a value instead of a type \token{[V; N]}. Each element of
 the array takes the value \token{V}. When this syntax is used, the inner value
 is constructed only once and replicated at each index of the array. In the
 following example, the function \token{foo} is called once and each index of
@@ -59,11 +59,11 @@ the array contains the value \token{12}.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32 {
-  println("In foo.");
-  12
+    println("In foo.");
+    12
 }
 
-let a = [foo() ; 4];
+let a = [foo(); 4];
 println(a); // [12, 12, 12, 12], after a single "In foo."
 \end{lstlisting}
 
@@ -76,8 +76,8 @@ would have been called only once using the array construction syntax.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32 {
-  println("In foo.");
-  12
+    println("In foo.");
+    12
 }
 
 let a = [foo() for _ in 0 .. 4];
@@ -93,13 +93,13 @@ of the array borrows data, similar to tuples. Figure~\ref{fig:compound:data_repr
 shows the memory representation of the following example.
 
 \begin{lstlisting}[style=coloredverbatimError]
-let dmut a: [i32 ; 3] = [1, 2, 3];
+let dmut a: [i32; 3] = [1, 2, 3];
 
 let dmut b = a; // no need for alias
-                // a and b don't refer to the same memory segment
+// a and b don't refer to the same memory segment
 
-let i = 89;
-let c: [*i32 ; 1] = [&i];
+let i            = 89;
+let c: [*i32; 1] = [&i];
 
 let dmut d = c; // not allowed, discard const property of the inner type
 \end{lstlisting}
@@ -166,7 +166,7 @@ literal containing the length of the array in number of elements contained.
   be used if the left and right operands have the same internal type, regardless
   of their relative sizes. The mutability of the generated value is the
   strictest mutability between the two operands. For example, the type and
-  mutability of \token{([*i32 ; 4]) \~\ (dmut [*i32 ; 2])} is \token{[*i32 ;
+  mutability of \token{([*i32; 4]) \~\ (dmut [*i32; 2])} is \token{[*i32;
       6]} to avoid discarding the constant property of the values contained in
   the left operand. Notice that the type of the generated value is an array
   whose size is the sum of the left and right operand sizes.
@@ -184,10 +184,10 @@ literal containing the length of the array in number of elements contained.
   operator is obviously not commutative.
 
   \begin{lstlisting}[style=coloredverbatim]
-let a: [i32 ; 3] = [1, 2, 3];
-let b: [i32 ; 2] = [4, 5];
+let a: [i32; 3] = [1, 2, 3];
+let b: [i32; 2] = [4, 5];
 
-let c: [i32 ; 5] = a ~ b;
+let c: [i32; 5] = a ~ b;
 
 assert(c == [1, 2, 3, 4, 5]);
   \end{lstlisting}
@@ -222,7 +222,7 @@ assert(c == [1, 2, 3, 4, 5]);
   size of the left and right operands must of course be strictly equal.
 
   \begin{lstlisting}[style=coloredverbatim]
-let mut a: [i32 ; 2] = [1, 2];
+let mut a: [i32; 2] = [1, 2];
 
 a = [2, 3];
   \end{lstlisting}
@@ -242,8 +242,8 @@ value or a range value as the right operand.
   \token{2}, the result value can be used as lvalue.
 
   \begin{lstlisting}[style=coloredverbatimError]
-let mut a: [mut i32 ; 3] = [1, 2, 3];
-let mut b: [i32 ; 2] = [4, 5];
+let mut a: [mut i32; 3] = [1, 2, 3];
+let mut b: [i32; 2]     = [4, 5];
 
 a[0] = 9; // ok, mutability level of 'a' is high enough
 
@@ -275,7 +275,7 @@ b = [9, 10]; // ok, b is mutable
   limitation~\ref{sec:compound:slice_lim}) and to prevent implicit memory allocations.
 
   \begin{lstlisting}[style=coloredverbatim]
-let a: [i32 ; 4] = [1, 2, 3, 4];
+let a: [i32; 4] = [1, 2, 3, 4];
 
 let b: [i32] = copy a[0 .. 2];
 println(b); // [1, 2]
@@ -294,8 +294,8 @@ println(b); // [1, 2]
   mandatory, and the result of the operand is an array value.
 
   \begin{lstlisting}[style=coloredverbatim]
-fn foo(a: [i32 ; 3]) {
-  println(a);
+fn foo(a: [i32; 3]) {
+    println(a);
 }
 
 let a = [1, 2, 3, 4];
@@ -311,7 +311,7 @@ expression. The dollar value takes the value of the size of the array and its
 type is \token{usize}. Its value is known at compile time.
 
 \begin{lstlisting}[style=coloredverbatim]
-let a: [i32 ; 4] = [1, 2, 3, 4];
+let a: [i32; 4] = [1, 2, 3, 4];
 
 let b = a[0us .. $ - 1us]; // all the values except the last one
 
@@ -330,14 +330,14 @@ are used, the first variable represents the iteration index, while the second
 variable stores the value of the array element at that specific index.
 
 \begin{lstlisting}[style=coloredverbatim]
-let a: [i32 ; 4] = [1, 2, 3, 4];
+let a: [i32; 4] = [1, 2, 3, 4];
 for i, elem in a {
     assert(a[i] == elem);
 }
 
 // Only 1 iterator, captures the value
 for elem in a {
-  print(elem, ' '); // 1 2 3 4
+    print(elem, ' '); // 1 2 3 4
 }
 \end{lstlisting}
 
@@ -372,15 +372,16 @@ function parameters, or to construct another array, or even a tuple.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(a: i32, b: i32) {
-  println(a, " ", b);
+    println(a, " ", b);
 }
 
-let a: [i32 ; 2] = [1, 2];
-let b: [i32 ; 3] = [expand a, 3];
+let a: [i32; 2] = [1, 2];
+let b: [i32; 3] = [expand a, 3];
 
 foo(expand a);
 
-let c: (i32, i32, i32) = (expand b,); // the trailing comma is mandatory, it is a tuple literal
+// the trailing comma is mandatory, it is a tuple literal
+let c: (i32, i32, i32) = (expand b,);
 println(c);
 \end{lstlisting}
 
@@ -417,7 +418,7 @@ implicitly.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 // ok, '1' literal can be implicitly converted to '1us'
-let mut a: [usize ; 2] = [1, 2];
+let mut a: [usize; 2] = [1, 2];
 
 let mut i = 12;
 // error, 'i' is not cte, it cannot be converted
@@ -430,10 +431,10 @@ values, even immutable ones.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 // No problem, '0' is converted implicitly to '0us', and so on
-let a: [(usize, isize) ; 2] = [(0, 8), (1, 2)];
+let a: [(usize, isize); 2] = [(0, 8), (1, 2)];
 
 // error, implicit cast is not allowed, 'a' is not an array literal
-let b: [(i32, i32) ; 2] = @\hb{a}@;
+let b: [(i32, i32); 2] = @\hb{a}@;
 \end{lstlisting}
 
 \subsubsection{Implicit conversion of string literal}
@@ -446,8 +447,8 @@ literal values. This conversion is done implicitly using an array type value as
 lvalue and a \token{cte} string literal value as rvalue.
 
 \begin{lstlisting}[style=coloredverbatim]
-let a: [c32 ; 5] = "Hello";
-let b: [c8 ; 5] = "Hello"; // no need for suffix, implicit char conversion is allowed on cte values
+let a: [c32; 5] = "Hello";
+let b: [c8; 5] = "Hello"; // no need for suffix, implicit char conversion is allowed on cte values
 
 println(a, ' ', b); // [H, e, l, l, o] [H, e, l, l, o]
 \end{lstlisting}

@@ -8,15 +8,15 @@ chapters taught, the function builds the new prices one by one.
 use std::io;
 
 fn withTax(prices: [i32])-> [i32] {
-  let mut result: [i32] = [];
-  for p in prices {
-    result ~= [p * 120 / 100];
-  }
-  result
+    let mut result: [i32] = [];
+    for p in prices {
+        result ~= [p * 120 / 100];
+    }
+    result
 }
 
 fn main() {
-  println(withTax(copy [12, 45, 8, 30]));
+    println(withTax(copy [12, 45, 8, 30]));
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -31,11 +31,11 @@ comprehension says it directly.
 use std::io;
 
 fn withTax(prices: [i32])-> [i32] {
-  copy [p * 120 / 100 for p in prices]
+    copy [p * 120 / 100 for p in prices]
 }
 
 fn main() {
-  println(withTax(copy [12, 45, 8, 30]));
+    println(withTax(copy [12, 45, 8, 30]));
 }
 \end{lstlisting}
 
@@ -66,9 +66,9 @@ compiled. Figure~\ref{fig:mutability:array_slice} drew the two.
 use std::io;
 
 fn main() {
-  let squares = [i * i for i in 1 ... 5];
-  let cubes = copy [i * i * i for i in 1 ... 5];
-  println(squares, " ", cubes);
+    let squares = [i * i for i in 1 ... 5];
+    let cubes   = copy [i * i * i for i in 1 ... 5];
+    println(squares, " ", cubes);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -77,7 +77,7 @@ fn main() {
 \end{lstlisting}
 
 The range \token{1 ... 5} has five elements, which the compiler knows, so
-\token{squares} is an array, a \token{[i32 ; 5]}. \token{cubes} is a slice, a
+\token{squares} is an array, a \token{[i32; 5]}. \token{cubes} is a slice, a
 \token{[i32]}. In \token{withTax}, the length of \token{prices} is known only
 when the program runs, and only a slice can hold the result.
 
@@ -85,11 +85,11 @@ when the program runs, and only a slice can hold the result.
 use std::io;
 
 fn withTax(prices: [i32])-> [i32] {
-  [p * 120 / 100 for p in @\hb{prices}@] // error
+    [p * 120 / 100 for p in @\hb{prices}@] // error
 }
 
 fn main() {
-  println(withTax(copy [12, 45, 8, 30]));
+    println(withTax(copy [12, 45, 8, 30]));
 }
 \end{lstlisting}
 

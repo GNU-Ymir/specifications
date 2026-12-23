@@ -2,28 +2,29 @@ use std::io;
 
 @data
 record Size {
-  let mut width: i32;
-  let mut height: i32;
+    let mut width: i32;
+    let mut height: i32;
 }
 
 class Frame {
-  pub let mut width: i32;
-  pub let mut height: i32;
+    pub let mut width: i32;
+    pub let mut height: i32;
 
-  pub self(width: i32, height: i32)
-    with width = width, height = height
-  {}
+    pub self (width: i32, height: i32)
+        with width = width
+        , height = height
+    {}
 }
 
 fn main() {
-  let a = Size(2, 3);
-  let mut b = a;
-  b.width = 10;
-  println("sizes:  ", a.width, " ", b.width);
+    let a     = Size(2, 3);
+    let mut b = a;
+    b.width = 10;
+    println("sizes:  ", a.width, " ", b.width);
 
-  let dmut p = copy Frame(2, 3);
-  let dmut q = alias p;
-  q.width = 10;
-  println("frames: ", p.width, " ", q.width);
-  println(p is q, " ", p is copy Frame(10, 3));
+    let dmut p = copy Frame(2, 3);
+    let dmut q = alias p;
+    q.width = 10;
+    println("frames: ", p.width, " ", q.width);
+    println(p is q, " ", p is copy Frame(10, 3));
 }

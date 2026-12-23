@@ -1,38 +1,42 @@
 use std::io;
 
 trait Describe {
-  pub fn name(self)-> [c8];
+    pub fn name(self)-> [c8];
 }
 
 @data
 record Coin {
-  let value: i32;
+    let value: i32;
 
-  impl Describe {
-    pub over name(self)-> [c8] {
-      "a coin"
+    impl Describe {
+        pub over name(self)-> [c8] {
+            "a coin"
+        }
     }
-  }
 }
 
 @data
 record Date {
-  let day: i32;
-  let month: i32;
+    let day: i32;
+    let month: i32;
 
-  impl Describe {
-    pub over name(self)-> [c8] {
-      if self.month == 1 && self.day == 1 { "new year's day" } else { "a date" }
+    impl Describe {
+        pub over name(self)-> [c8] {
+            if self.month == 1 && self.day == 1 {
+                "new year's day"
+            } else {
+                "a date"
+            }
+        }
     }
-  }
 }
 
 fn introduce {T impl Describe} (x: T) {
-  println("this is ", x.name());
+    println("this is ", x.name());
 }
 
 fn main() {
-  introduce(Coin(20));
-  introduce(Date(1, 1));
-  introduce(Date(14, 7));
+    introduce(Coin(20));
+    introduce(Date(1, 1));
+    introduce(Date(14, 7));
 }

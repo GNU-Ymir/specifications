@@ -10,20 +10,20 @@ answer by compiling and running it.
 use std::io;
 
 fn label(s: [i32])-> [c8] {
-  match s {
-    [] => "empty",
-    [x] if x < 0 => "one negative",
-    [0, _...] => "starts with zero",
-    [a, b] if a == b => "a pair of twins",
-    [1 ... 9, _...] => "starts with a digit",
-    _ => "something else",
-  }
+    match s {
+        []               => "empty",
+        [x] if x < 0     => "one negative",
+        [0, _...]        => "starts with zero",
+        [a, b] if a == b => "a pair of twins",
+        [1 ... 9, _...]  => "starts with a digit",
+        _                => "something else",
+    }
 }
 
 fn main() {
-  for s in [copy [0], copy [-4], copy [7, 7], copy [12, 3], copy [5, 8, 9]] {
-    println(label(s));
-  }
+    for s in [copy [0], copy [-4], copy [7, 7], copy [12, 3], copy [5, 8, 9]] {
+        println(label(s));
+    }
 }
 \end{lstlisting}
 
@@ -33,25 +33,25 @@ errors, one per function. Find them, correct them, and compile the program to
 test your corrections.
 
 \begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
-use std::{io, conv};
+use std::{conv, io};
 
 fn parse(text: [c8])-> i32 {
-  let Ok(n) = text.to!i32()?;
-  n
+    let Ok(n) = text.to!i32()?;
+    n
 }
 
 fn size(n: i32)-> [c8] {
-  match n {
-    x if x < 10 => "small",
-    x if x >= 10 => "large",
-  }
+    match n {
+        x if x < 10  => "small",
+        x if x >= 10 => "large",
+    }
 }
 
 fn main() {
-  let pair = (parse("4"), parse("12"));
-  if let (a, b) = pair {
-    println(size(a), " ", size(b));
-  }
+    let pair = (parse("4"), parse("12"));
+    if let (a, b) = pair {
+        println(size(a), " ", size(b));
+    }
 }
 \end{lstlisting}
 
@@ -99,25 +99,25 @@ the last arm must be \token{\_}. Last, the pattern of the \token{if let} of
 \token{main} always fits, and a \token{let} is enough.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
-use std::{io, conv};
+use std::{conv, io};
 
 fn parse(text: [c8])-> i32 {
-  let Ok(n) = text.to!i32()? @\hcb{else \{}@
-    @\hcb{return 0;}@
-  @\hcb{\}}@;
-  n
+    let Ok(n) = text.to!i32()? @\hcb{else \{}@
+        @\hcb{return 0;}@
+    @\hcb{\}}@;
+    n
 }
 
 fn size(n: i32)-> [c8] {
-  match n {
-    x if x < 10 => "small",
-    @\hcb{\_}@ => "large",
-  }
+    match n {
+        x if x < 10 => "small",
+        @\hcb{\_}@           => "large",
+    }
 }
 
 fn main() {
-  @\hcb{let (a, b) = (parse("4"), parse("12"));}@
-  println(size(a), " ", size(b));
+    @\hcb{let (a, b) = (parse("4"), parse("12"));}@
+    println(size(a), " ", size(b));
 }
 \end{lstlisting}
 
@@ -147,7 +147,7 @@ slice holds one element or none, and \token{[last]} fits only the first case.
 Each order is one more arm. Moving backwards is moving forward by a negative
 number of squares, and turning around is turning left twice.
 
-\lstinputlisting[style=coloredverbatim, firstline=47, lastline=65, caption={Solution for exercise 5, the function \token{obey} of \textit{examples/patterns/solutions/robot.yr}}]{examples/patterns/solutions/robot.yr}
+\lstinputlisting[style=coloredverbatim, firstline=50, lastline=78, caption={Solution for exercise 5, the function \token{obey} of \textit{examples/patterns/solutions/robot.yr}}]{examples/patterns/solutions/robot.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 at (0, 8), facing (0, -1)

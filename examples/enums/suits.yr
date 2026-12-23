@@ -1,30 +1,30 @@
 use std::io;
 
 enum Suit
-| Clubs = "clubs"
+| Clubs    = "clubs"
 | Diamonds = "diamonds"
-| Hearts = "hearts"
-| Spades = "spades";
+| Hearts   = "hearts"
+| Spades   = "spades";
 
 fn color(suit: Suit)-> [c8] {
-  match suit {
-    Suit::Hearts | Suit::Diamonds => "red"
-    Suit::Clubs | Suit::Spades => "black"
-  }
+    match suit {
+        Suit::Hearts | Suit::Diamonds => "red"
+        Suit::Clubs | Suit::Spades    => "black"
+    }
 }
 
 fn parse(name: [c8])-> Suit? {
-  Suit::__valueOf__(name)
+    Suit::__valueOf__(name)
 }
 
 fn main() {
-  for suit in Suit::members {
-    println(suit, " are ", color(suit));
-  }
-  for name in ["Spades", "Stars"] {
-    match parse(name) {
-      Ok(suit) => println(name, " is the suit of ", suit);
-      _ => println(name, " is not a suit");
+    for suit in Suit::members {
+        println(suit, " are ", color(suit));
     }
-  }
+    for name in ["Spades", "Stars"] {
+        match parse(name) {
+            Ok(suit) => println(name, " is the suit of ", suit);
+            _        => println(name, " is not a suit");
+        }
+    }
 }

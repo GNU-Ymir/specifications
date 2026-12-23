@@ -34,15 +34,15 @@ they leave the block in another way, with \token{continue}, \token{break},
 as follows.
 
 \begin{lstlisting}[style=coloredverbatim]
-use std::{io, conv};
+use std::{conv, io};
 
 fn main() {
-  let n = {
-    "seven".to!i32()
-  } catch {
-    _ => 0
-  };
-  println(n);
+    let n = {
+        "seven".to!i32()
+    } catch {
+        _ => 0
+    };
+    println(n);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -55,16 +55,16 @@ It then catches every exception of the body, and the value of its arms is the
 result of the function.
 
 \begin{lstlisting}[style=coloredverbatim]
-use std::{io, conv};
+use std::{conv, io};
 
 fn half(text: [c8])-> i32 {
-  text.to!i32() / 2
+    text.to!i32() / 2
 } catch {
-  _ => 0
+    _ => 0
 }
 
 fn main() {
-  println(half("42"), " ", half("seven"));
+    println(half("42"), " ", half("seven"));
 }
 \end{lstlisting}
 \vspace{-10pt}%

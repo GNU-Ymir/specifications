@@ -51,13 +51,14 @@ read builds. The keyword \token{let}, for its part, declares the variables of a
 function only. At the top level of a module, the compiler refuses it, and lists
 what it expected there instead.
 
+%% format: skip -- does not parse on purpose
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 use std::io;
 
 @\hb{let}@ GREETING = "Hello"; // error, a global variable is declared with lazy
 
 fn main() {
-  println(GREETING);
+    println(GREETING);
 }
 \end{lstlisting}
 
@@ -80,17 +81,17 @@ lazy AREA = makeArea();
 lazy SIDE = makeSide();
 
 fn makeArea()-> i32 {
-  println("(AREA is built)");
-  SIDE * SIDE
+    println("(AREA is built)");
+    SIDE * SIDE
 }
 
 fn makeSide()-> i32 {
-  println("(SIDE is built)");
-  12
+    println("(SIDE is built)");
+    12
 }
 
 fn main() {
-  println("the area is ", AREA);
+    println("the area is ", AREA);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -118,7 +119,7 @@ lazy A = @\hb{B}@ + 1; // error, B is built from A
 lazy B = A + 1;
 
 fn main() {
-  println(A);
+    println(A);
 }
 \end{lstlisting}
 
@@ -135,12 +136,12 @@ lazy A = makeA();
 lazy B = A + 1;
 
 fn makeA()-> i32 {
-  println("(A is built)");
-  B * 2
+    println("(A is built)");
+    B * 2
 }
 
 fn main() {
-  println(A);
+    println(A);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -174,8 +175,8 @@ use std::io;
 lazy greeted = 0;
 
 fn main() {
-  @\hb{greeted}@ += 1; // error, greeted is not mutable
-  println(greeted);
+    @\hb{greeted}@ += 1; // error, greeted is not mutable
+    println(greeted);
 }
 \end{lstlisting}
 
@@ -199,17 +200,17 @@ by the value, which is built again at each use, and stored nowhere.
 \begin{lstlisting}[style=coloredverbatim]
 use std::io;
 
-def D = make("def");
+def D  = make("def");
 lazy L = make("lazy");
 
 fn make(s: [c8])-> i32 {
-  println("building ", s);
-  1
+    println("building ", s);
+    1
 }
 
 fn main() {
-  println(D + D);
-  println(L + L);
+    println(D + D);
+    println(L + L);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -237,20 +238,20 @@ def Score: ([c8], i32);
 def Table: [Score];
 
 fn best(table: Table)-> Score {
-  let mut res = table[0];
-  for s in table {
-    if s._1 > res._1 {
-      res = s;
+    let mut res = table[0];
+    for s in table {
+        if s._1 > res._1 {
+            res = s;
+        }
     }
-  }
-  res
+    res
 }
 
 fn main() {
-  let bob: ([c8], i32) = ("Bob", 17);
-  let table: Table = copy [("Alice", 14), bob, ("Carol", 12)];
-  let (name, points) = best(table);
-  println(name, " leads with ", points, " points");
+    let bob: ([c8], i32) = ("Bob", 17);
+    let table: Table     = copy [("Alice", 14), bob, ("Carol", 12)];
+    let (name, points)   = best(table);
+    println(name, " leads with ", points, " points");
 }
 \end{lstlisting}
 \vspace{-10pt}%

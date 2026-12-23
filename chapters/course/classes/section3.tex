@@ -35,13 +35,13 @@ does not give its own.
 
 \subsection{Declaring a child}
 
-\lstinputlisting[style=coloredverbatim, firstline=18, lastline=45, firstnumber=18, caption={Shapes, the children, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_children]{examples/classes/shapes.yr}
+\lstinputlisting[style=coloredverbatim, firstline=18, lastline=48, firstnumber=18, caption={Shapes, the children, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_children]{examples/classes/shapes.yr}
 
 \token{class Circle over Shape}, line~18, declares \token{Circle} as a child of
 \token{Shape}. A circle is a shape: it has every method of \token{Shape}, and
 the fields declared here, its \token{\_radius}. Its constructor calls the
 parent's as \token{super()}, first in the \token{with} of line~22, and so does
-the rectangle's, on line~39. A constructor that leaves the call out still
+the rectangle's, on line~40. A constructor that leaves the call out still
 makes it, when the parent has a constructor without parameters; the shapes
 write it, so that it shows.
 
@@ -53,8 +53,8 @@ Without its \token{area}, \token{Circle} is refused with
 
 A child gives its own version of a method of its parent with \token{over} in
 place of \token{fn}: \token{Circle} \textit{overrides} \token{area} and
-\token{describe}, on lines 25 and 29. \token{Rectangle} overrides only
-\token{area}, on line~42, and keeps the \token{describe} of \token{Shape}.
+\token{describe}, on lines 26 and 30. \token{Rectangle} overrides only
+\token{area}, on line~45, and keeps the \token{describe} of \token{Shape}.
 
 The keyword is required both ways. A child method named as a method of the
 parent but declared with \token{fn} is refused with
@@ -75,7 +75,7 @@ called with the same syntax, so one cannot stand in for the other.
 
 \subsection{One call, the method of the object}
 
-\lstinputlisting[style=coloredverbatim, firstline=47, firstnumber=47, caption={Shapes, the function \token{main}, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_main]{examples/classes/shapes.yr}
+\lstinputlisting[style=coloredverbatim, firstline=50, firstnumber=50, caption={Shapes, the function \token{main}, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_main]{examples/classes/shapes.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 a circle of area 3.14159
@@ -86,10 +86,10 @@ true
 true false
 \end{lstlisting}
 
-The slice of line~48 is a slice of \token{\&Shape}, and holds a circle and a
+The slice of line~51 is a slice of \token{\&Shape}, and holds a circle and a
 rectangle: wherever a shape is expected, a child fits.
 
-The call \token{s.describe()}, on line~50, is the heart of inheritance. The
+The call \token{s.describe()}, on line~53, is the heart of inheritance. The
 type of \token{s} is \token{\&Shape}, but the method that runs is that of the
 object: the circle's for the circle, and the one of \token{Shape} for the
 rectangle, which is why the rectangle describes itself as ``a shape''. The
@@ -104,7 +104,7 @@ A method of the parent can call the methods that its children override.
 \token{isLargerThan}, line~13 of Listing~\ref{lst:classes:shapes}, compares
 the areas of two shapes, and is written once, in \token{Shape}, although
 \token{Shape} cannot compute an area: each call of \token{area} runs the method
-of the object, the circle's or the rectangle's. Line~57 of
+of the object, the circle's or the rectangle's. Line~65 of
 Listing~\ref{lst:classes:shapes_main} asks whether the
 rectangle is larger than the circle, and it is. The parent fixes the steps,
 and leaves some of them to its children. This is the design pattern called
@@ -114,10 +114,10 @@ method written this way, by writing nothing more than its \token{area}.
 \subsection{Telling the children apart}
 
 Sometimes the program does need to know which kind of shape it has. A
-\token{match} can test the class of an object, on line~51. The pattern
-\token{r: \&Rectangle}, line~52, matches a rectangle, and names it \token{r},
+\token{match} can test the class of an object, on line~54. The pattern
+\token{r: \&Rectangle}, line~55, matches a rectangle, and names it \token{r},
 with the type \token{\&Rectangle}, so that its fields \token{width} and
-\token{height} are readable. The pattern \token{Circle()}, line~53, matches a
+\token{height} are readable. The pattern \token{Circle()}, line~61, matches a
 circle without naming it. A shape that is neither goes to \token{\_}. That arm
 could be left out, since this \token{match} gives no value: the children of a
 class are never all known, and the compiler does not ask a \token{match} to
@@ -126,9 +126,9 @@ list them.
 When the question is only yes or no, the operator \token{of} answers it:
 \token{s of Rectangle} is \token{true} when the object of \token{s} is a
 rectangle, or of a class declared over \token{Rectangle}, and \token{!of} is
-its negation. Line~58 asks it of the first shape: a circle, and not a
+its negation. Line~66 asks it of the first shape: a circle, and not a
 rectangle. The class is written without \token{\&}, unlike in the pattern of
-line~52: \token{s of \&Rectangle} is refused with
+line~55: \token{s of \&Rectangle} is refused with
 \errmsg{E4224}{undefined operator of for types \&(Shape) and \&(Rectangle)},
 the note saying that the \token{\&} is useless.
 

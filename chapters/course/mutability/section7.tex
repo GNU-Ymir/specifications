@@ -64,17 +64,17 @@ elements already in it.
 
 A reference without \token{mut} gives read access to the caller's variable. It
 is useful for a large value stored in its variable, such as an array of a
-thousand elements: a parameter of type \token{[i32 ; 1000]} copies the thousand
+thousand elements: a parameter of type \token{[i32; 1000]} copies the thousand
 elements into the frame at each call, a reference copies an address.
 
 \begin{lstlisting}[style=coloredverbatim]
-fn last(ref values: [i32 ; 1000])-> i32 {
-  values[999]
+fn last(ref values: [i32; 1000])-> i32 {
+    values[999]
 }
 
 fn main() {
-  let big = [7 ; 1000];
-  println(last(big));
+    let big = [7; 1000];
+    println(last(big));
 }
 \end{lstlisting}
 
@@ -95,16 +95,16 @@ alone lets it give the array a new value, but not change its elements, for the
 reason of Section~\ref{sec:mutability:levels}.
 
 \begin{lstlisting}[style=coloredverbatim]
-fn clear(ref dmut counts: [i32 ; 6]) {
-  for i in 0 .. 6 {
-    counts[i] = 0;
-  }
+fn clear(ref dmut counts: [i32; 6]) {
+    for i in 0 .. 6 {
+        counts[i] = 0;
+    }
 }
 
 fn main() {
-  let dmut counts = [1, 2, 3, 4, 5, 6];
-  clear(ref counts);
-  println(counts);
+    let dmut counts = [1, 2, 3, 4, 5, 6];
+    clear(ref counts);
+    println(counts);
 }
 \end{lstlisting}
 
@@ -117,10 +117,10 @@ fn main() {
       \ymirth{The function} & \ymirth{Parameter} & \ymirth{Call} \\[0pt]
       \midrule
       reads its argument & \token{x: T} & \token{f(x)}\\[0pt]
-      reads a large array without copying it & \token{ref x: [T ; n]} & \token{f(x)}\\[0pt]
+      reads a large array without copying it & \token{ref x: [T; n]} & \token{f(x)}\\[0pt]
       changes the elements of a slice or a map & \token{dmut x: [T]} & \token{f(alias x)}\\[0pt]
       gives the caller's variable a new value & \token{ref mut x: T} & \token{f(ref x)}\\[0pt]
-      changes the elements of the caller's array & \token{ref dmut x: [T ; n]} & \token{f(ref x)}\\[0pt]
+      changes the elements of the caller's array & \token{ref dmut x: [T; n]} & \token{f(ref x)}\\[0pt]
       \bottomrule
     \end{tabular}
   \end{adjustbox}

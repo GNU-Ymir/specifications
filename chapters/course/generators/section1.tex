@@ -34,15 +34,15 @@ created.
 use std::io;
 
 fn expensive()-> i32 {
-  println("  (computing)");
-  42
+    println("  (computing)");
+    42
 }
 
 fn main() {
-  let mut k = 1;
-  let lazy x = lazy (k * expensive());
-  k = 2;
-  println(x, " ", k);
+    let mut k  = 1;
+    let lazy x = lazy (k * expensive());
+    k = 2;
+    println(x, " ", k);
 }
 \end{lstlisting}
 \vspace{-10pt}%

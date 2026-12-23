@@ -39,20 +39,20 @@ A generator can also yield every value of another, with \token{yield in}.
 use std::io;
 
 yield upTo(n: i32)-> i32 {
-  for i in 1 ... n {
-    yield i;
-  }
+    for i in 1 ... n {
+        yield i;
+    }
 }
 
 yield upAndDown(n: i32)-> i32 {
-  yield in upTo(n);
-  for i in (1 .. n).reverse() {
-    yield i;
-  }
+    yield in upTo(n);
+    for i in (1 .. n).reverse() {
+        yield i;
+    }
 }
 
 fn main() {
-  println(copy [x for x in upAndDown(4)]);
+    println(copy [x for x in upAndDown(4)]);
 }
 \end{lstlisting}
 \vspace{-10pt}%

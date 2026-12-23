@@ -31,7 +31,7 @@ is drawn in Figure~\ref{fig:flow:simple_while_loop}.
 let mut count = 0;
 
 while count < 5 {
-  count += 1;
+    count += 1;
 }
 
 assert(count == 5);
@@ -47,13 +47,13 @@ which must be written \token{loop} (E4100).
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 let a = [1, 2, 3];
 while @\hb{a.len > 5}@ { // error, loop is never entered
-  println(a);
+    println(a);
 }
 
 let mut i = 0;
 while @\hb{true}@ { // error, use /loop/
-  i += 1;
-  if i == 10 { break; }
+    i += 1;
+    if i == 10 { break; }
 }
 println(i);
 \end{lstlisting}
@@ -69,8 +69,8 @@ at the end of its body.
 let mut count = 0;
 
 loop {
-  count += 1;
-  if count >= 5 { break; }
+    count += 1;
+    if count >= 5 { break; }
 }
 
 assert(count == 5);
@@ -98,14 +98,14 @@ holds a value lower than \token{5}.
 fn foo(i: i32)-> i32?;
 
 fn bar() {
-  let mut x = foo(0);
-  let mut count = 0;
+    let mut x     = foo(0);
+    let mut count = 0;
 
-  while let Ok(z) = x && z < 5 {
-    count += 1;
-    x = foo(count);
-  }
-  println(count);
+    while let Ok(z) = x && z < 5 {
+        count += 1;
+        x = foo(count);
+    }
+    println(count);
 }
 \end{lstlisting}
 
@@ -120,16 +120,16 @@ Section~\ref{sec:flow:cond_pattern} says of the pattern and the guard applies to
 fn foo(i: i32)-> i32?;
 
 fn bar() {
-  let mut x = foo(0);
-  let mut count = 0;
+    let mut x     = foo(0);
+    let mut count = 0;
 
-  loop {
-    if let Ok(z) = x && z < 5 {
-      count += 1;
-      x = foo(count);
-    } else break;
-  }
-  println(count);
+    loop {
+        if let Ok(z) = x && z < 5 {
+            count += 1;
+            x = foo(count);
+        } else break;
+    }
+    println(count);
 }
 \end{lstlisting}
 

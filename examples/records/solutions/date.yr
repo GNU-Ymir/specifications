@@ -2,38 +2,38 @@ use std::{io, stream};
 
 @data
 record Date {
-  let year: i32;
-  let month: i32;
-  let day: i32;
+    let year: i32;
+    let month: i32;
+    let day: i32;
 
-  pub fn isBefore(self, other: Date)-> bool {
-    if self.year != other.year {
-      self.year < other.year
-    } else if self.month != other.month {
-      self.month < other.month
-    } else {
-      self.day < other.day
+    pub fn isBefore(self, other: Date)-> bool {
+        if self.year != other.year {
+            self.year < other.year
+        } else if self.month != other.month {
+            self.month < other.month
+        } else {
+            self.day < other.day
+        }
     }
-  }
 
-  impl Streamable {
-    pub over toStream(self, dmut stream: &StringStream) {
-      stream:.write(self.year, "-");
-      if self.month < 10 {
-        stream:.write("0");
-      }
-      stream:.write(self.month, "-");
-      if self.day < 10 {
-        stream:.write("0");
-      }
-      stream:.write(self.day);
+    impl Streamable {
+        pub over toStream(self, dmut stream: &StringStream) {
+            stream:.write(self.year, "-");
+            if self.month < 10 {
+                stream:.write("0");
+            }
+            stream:.write(self.month, "-");
+            if self.day < 10 {
+                stream:.write("0");
+            }
+            stream:.write(self.day);
+        }
     }
-  }
 }
 
 fn main() {
-  let moon = Date(1969, 7, 20);
-  let web = Date(1991, 8, 6);
-  println(moon, " is before ", web, ": ", moon.isBefore(web));
-  println(web.isBefore(moon), " ", moon.isBefore(moon));
+    let moon = Date(1969, 7, 20);
+    let web  = Date(1991, 8, 6);
+    println(moon, " is before ", web, ": ", moon.isBefore(web));
+    println(web.isBefore(moon), " ", moon.isBefore(moon));
 }

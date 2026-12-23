@@ -2,14 +2,14 @@ use std::io;
 
 @data
 record Point {
-  let mut x: f64;
-  let mut y: f64;
+    let mut x: f64;
+    let mut y: f64;
 }
 
 fn main() {
-  let mut p = Point(3.0, 4.0);
-  let q = p;
-  p.x += 1.0;
-  p.y -= 1.0;
-  println(p.x, " ", p.y, " and ", q.x, " ", q.y);
+    let mut p = Point(3.0, 4.0);
+    let q     = p;
+    p.x += 1.0;
+    p.y -= 1.0;
+    println(p.x, " ", p.y, " and ", q.x, " ", q.y);
 }

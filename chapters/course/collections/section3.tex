@@ -57,8 +57,8 @@ variable that receives it.
 use std::io;
 
 fn main() {
-  let odd: [i32] = @\hb{[1, 3, 5, 7]}@; // error
-  println(odd);
+    let odd: [i32] = @\hb{[1, 3, 5, 7]}@; // error
+    println(odd);
 }
 \end{lstlisting}
 
@@ -150,7 +150,7 @@ for the length of the slice, so \token{s[\$ - 1]} is its last element and
 let primes = copy [2, 3, 5, 7, 11, 13];
 println(primes[1 .. 4]); // [3, 5, 7]
 println(primes[3 .. $]); // [7, 11, 13]
-println(primes[$ - 1]);  // 13
+println(primes[$ - 1]); // 13
 \end{lstlisting}
 
 \input{chapters/course/collections/figures/subslice}
@@ -175,15 +175,15 @@ assigned at once, from an array or a slice of the same length.
 use std::io;
 
 fn main() {
-  let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  println(days[5, 6, 7]);
-  let dmut scores = copy [12, 15, 9, 18, 14];
-  scores[0 .. 2] = [0, 0];
-  println(scores);
-  scores[1 .. 5] = scores[0 .. 4];
-  println(scores);
-  scores[0, 4] = [7, 7];
-  println(scores);
+    let days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    println(days[5, 6, 7]);
+    let dmut scores = copy [12, 15, 9, 18, 14];
+    scores[0 .. 2] = [0, 0];
+    println(scores);
+    scores[1 .. 5] = scores[0 .. 4];
+    println(scores);
+    scores[0, 4] = [7, 7];
+    println(scores);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -245,11 +245,11 @@ slice of \token{rows} slices of \token{cols} elements each, of type
 and \token{grid[i][j]} its element in column \token{j}.
 
 \begin{lstlisting}[style=coloredverbatim]
-let rows = 3;
-let cols = 4;
+let rows               = 3;
+let cols               = 4;
 let dmut grid: [[i32]] = [];
 for _ in 0 .. rows {
-  grid ~= [copy [0 ; cols]];
+    grid ~= [copy [0; cols]];
 }
 grid[1][2] = 7;
 println(grid); // [[0, 0, 0, 0], [0, 0, 7, 0], [0, 0, 0, 0]]
@@ -263,8 +263,8 @@ where each row is and how long it is. The rows are not next to each other in
 memory: each lies wherever its block was found
 (Figure~\ref{fig:collections:grid_layout}, above).
 
-\cautionbox{\token{copy [copy [0 ; cols] ; rows]} looks like a shorter way to make
-  the grid, but it does not make \token{rows} rows. \token{[v ; n]} computes
+\cautionbox{\token{copy [copy [0; cols]; rows]} looks like a shorter way to make
+  the grid, but it does not make \token{rows} rows. \token{[v; n]} computes
   \token{v} once, and repeats it \token{n} times: every element of the grid is
   then the same row, and \token{grid[1][2] = 7;} changes the third element of
   every row. The loop above makes a new row at each turn. The next chapter
@@ -275,9 +275,9 @@ memory: each lies wherever its block was found
 
 An allocation takes time, and a grid of a thousand rows takes a thousand of
 them. A single slice of \token{rows * cols} elements holds the same numbers
-with one allocation: \token{copy [0 ; rows * cols]}. Since the result of
+with one allocation: \token{copy [0; rows * cols]}. Since the result of
 \token{copy} is a slice, whose length is not part of its type, the \token{n} of
-\token{[v ; n]} may then be known only at run time.
+\token{[v; n]} may then be known only at run time.
 
 The program lays the rows out one after the other, and finds the elements
 itself. Row 0 takes the indices 0 to \token{cols - 1}, row 1 the next
@@ -287,9 +287,9 @@ elements of its own row: it is at index \token{i * cols + j}
 (Figure~\ref{fig:collections:grid_layout}, below).
 
 \begin{lstlisting}[style=coloredverbatim]
-let rows = 3;
-let cols = 4;
-let dmut flat = copy [0 ; rows * cols];
+let rows      = 3;
+let cols      = 4;
+let dmut flat = copy [0; rows * cols];
 flat[1 * cols + 2] = 7;
 println(flat); // [0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0]
 \end{lstlisting}

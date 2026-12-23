@@ -13,7 +13,7 @@ apart into several variables at once.
 
 \begin{lstlisting}[style=coloredverbatim]
 let (quotient, remainder) = (17 / 5, 17 % 5);
-let [first, second] = [3, 8];
+let [first, second]       = [3, 8];
 println(quotient, " ", remainder, " ", first + second);
 \end{lstlisting}
 \vspace{-10pt}%
@@ -55,11 +55,11 @@ computed from. The next loop adds up a slice by taking off its first element
 at each turn, until the slice is empty and the pattern no longer fits.
 
 \begin{lstlisting}[style=coloredverbatim]
-let mut rest = copy [3, 1, 4, 1, 5];
+let mut rest  = copy [3, 1, 4, 1, 5];
 let mut total = 0;
 while let [head, others...] = rest {
-  total += head;
-  rest = others;
+    total += head;
+    rest = others;
 }
 println(total);
 \end{lstlisting}

@@ -10,10 +10,10 @@ too is refused, if it is declared as \token{seen} was.
 use std::io;
 
 fn main() {
-  let dmut scores = copy [12, 15, 9];
-  let dmut same = @\hb{scores}@; // error
-  same[2] = 10;
-  println(scores, " ", same);
+    let dmut scores = copy [12, 15, 9];
+    let dmut same   = @\hb{scores}@; // error
+    same[2] = 10;
+    println(scores, " ", same);
 }
 \end{lstlisting}
 
@@ -51,9 +51,9 @@ keeps marking only these places.
 use std::io;
 
 fn main() {
-  let dmut scores = copy [12, 15, 9];
-  let seen = @\hb{alias}@ scores; // error
-  println(scores, " ", seen);
+    let dmut scores = copy [12, 15, 9];
+    let seen        = @\hb{alias}@ scores; // error
+    println(scores, " ", seen);
 }
 \end{lstlisting}
 
@@ -71,7 +71,7 @@ fields. A field that is a slice is copied as a slice is, length and address, and
 its elements are then shared.
 
 \begin{lstlisting}[style=coloredverbatim]
-let dmut team = (1, copy [12, 15, 9]);
+let dmut team  = (1, copy [12, 15, 9]);
 let dmut other = alias team;
 other.0 = 2;
 other.1[0] = 20;

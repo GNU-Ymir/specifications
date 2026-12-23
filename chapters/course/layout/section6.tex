@@ -12,15 +12,15 @@ on it. The next generator is the smallest that loops.
 use std::io;
 
 yield upTo(n: i32)-> i32 {
-  for i in 0 .. n {
-    yield i;
-  }
+    for i in 0 .. n {
+        yield i;
+    }
 }
 
 fn main() {
-  for x in upTo(3) {
-    println(x);
-  }
+    for x in upTo(3) {
+        println(x);
+    }
 }
 \end{lstlisting}
 

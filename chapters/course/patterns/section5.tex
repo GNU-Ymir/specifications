@@ -24,13 +24,13 @@ handled first, and the update of the score is no longer nested.
 \begin{lstlisting}[style=coloredverbatim]
 let dmut best: i32? = none;
 for score in [12, 17, 9] {
-  let Ok(ref mut b) = ref best else {
-    best = score?;
-    continue;
-  };
-  if score > b {
-    b = score;
-  }
+    let Ok(ref mut b) = ref best else {
+        best = score?;
+        continue;
+    };
+    if score > b {
+        b = score;
+    }
 }
 println(best);
 \end{lstlisting}

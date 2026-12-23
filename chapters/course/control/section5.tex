@@ -17,13 +17,13 @@ block.
 use std::io;
 
 fn main() {
-  let mut n = read!i32(ask-> "A positive number: ");
-  let mut digits = 1;
-  while n >= 10 {
-    n = n / 10;
-    digits += 1;
-  }
-  println("That number has ", digits, " digits.");
+    let mut n      = read!i32(ask-> "A positive number: ");
+    let mut digits = 1;
+    while n >= 10 {
+        n = n / 10;
+        digits += 1;
+    }
+    println("That number has ", digits, " digits.");
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -44,16 +44,16 @@ program reports a single digit without entering the loop. The same program writt
 use std::io;
 
 fn main() {
-  let mut n = read!i32(ask-> "A positive number: ");
-  let mut digits = 1;
-  loop {
-    if !(n >= 10) {
-      break;
+    let mut n      = read!i32(ask-> "A positive number: ");
+    let mut digits = 1;
+    loop {
+        if !(n >= 10) {
+            break;
+        }
+        n = n / 10;
+        digits += 1;
     }
-    n = n / 10;
-    digits += 1;
-  }
-  println("That number has ", digits, " digits.");
+    println("That number has ", digits, " digits.");
 }
 \end{lstlisting}
 
@@ -73,15 +73,15 @@ is rejected with \errmsg{E4100}{infinite loop with always true test is not
 use std::io;
 
 fn main() {
-  let mut total = 0;
-  while @\hb{true}@ {
-    let n = read!i32(ask-> "A number (0 to stop): ");
-    if n == 0 {
-      break;
+    let mut total = 0;
+    while @\hb{true}@ {
+        let n = read!i32(ask-> "A number (0 to stop): ");
+        if n == 0 {
+            break;
+        }
+        total += n;
     }
-    total += n;
-  }
-  println("Total: ", total);
+    println("Total: ", total);
 }
 \end{lstlisting}
 

@@ -11,9 +11,9 @@ the loop, and \token{1 ... 5} is a \textit{range}.
 use std::io;
 
 fn main() {
-  for i in 1 ... 5 {
-    println(i, " squared is ", i * i);
-  }
+    for i in 1 ... 5 {
+        println(i, " squared is ", i * i);
+    }
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -46,12 +46,12 @@ times; the next listing relies on that when the user types \token{0}.
 use std::io;
 
 fn main() {
-  let n = read!i32(ask-> "Up to: ");
-  let mut sum = 0;
-  for i in 1 ... n {
-    sum += i;
-  }
-  println("1 + 2 + ... + ", n, " = ", sum);
+    let n       = read!i32(ask-> "Up to: ");
+    let mut sum = 0;
+    for i in 1 ... n {
+        sum += i;
+    }
+    println("1 + 2 + ... + ", n, " = ", sum);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -73,15 +73,15 @@ the whole range rather than to its last bound.
 use std::io;
 
 fn main() {
-  for i in (1 ... 10).reverse() {
-    print(i, " ");
-  }
-  println("liftoff!");
+    for i in (1 ... 10).reverse() {
+        print(i, " ");
+    }
+    println("liftoff!");
 
-  for i in (0 ... 20).stepBy(5) {
-    print(i, " ");
-  }
-  println();
+    for i in (0 ... 20).stepBy(5) {
+        print(i, " ");
+    }
+    println();
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -110,9 +110,9 @@ therefore never unused.
 use std::io;
 
 fn main() {
-  for _ in 0 .. 3 {
-    println("Hip hip hooray!");
-  }
+    for _ in 0 .. 3 {
+        println("Hip hip hooray!");
+    }
 }
 \end{lstlisting}
 
@@ -131,15 +131,15 @@ its triangle shape. \token{continue} likewise affects only the innermost loop.
 use std::io;
 
 fn main() {
-  for row in 1 ... 4 {
-    for col in 1 ... 4 {
-      if col > row {
-        break;
-      }
-      print(row * col, " ");
+    for row in 1 ... 4 {
+        for col in 1 ... 4 {
+            if col > row {
+                break;
+            }
+            print(row * col, " ");
+        }
+        println();
     }
-    println();
-  }
 }
 \end{lstlisting}
 \vspace{-10pt}%

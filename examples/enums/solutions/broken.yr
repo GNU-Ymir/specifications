@@ -1,46 +1,51 @@
 use std::io;
 
 enum State
-| Locked = "locked"
+| Locked   = "locked"
 | Unlocked = "unlocked"
-| Broken = "broken";
+| Broken   = "broken";
 
 enum Event
-| Coin = "coin"
-| Push = "push"
-| Fault = "fault"
+| Coin   = "coin"
+| Push   = "push"
+| Fault  = "fault"
 | Repair = "repair";
 
 fn step(state: State, event: Event)-> State {
-  match state {
-    State::Locked => match event {
-      Event::Coin => State::Unlocked
-      Event::Push => State::Locked
-      Event::Fault => State::Broken
-      Event::Repair => State::Locked
+    match state {
+        State::Locked => match event {
+                Event::Coin   => State::Unlocked
+                Event::Push   => State::Locked
+                Event::Fault  => State::Broken
+                Event::Repair => State::Locked
+            }
+        State::Unlocked => match event {
+                Event::Coin   => State::Unlocked
+                Event::Push   => State::Locked
+                Event::Fault  => State::Broken
+                Event::Repair => State::Unlocked
+            }
+        State::Broken => match event {
+                Event::Coin   => State::Broken
+                Event::Push   => State::Broken
+                Event::Fault  => State::Broken
+                Event::Repair => State::Locked
+            }
     }
-    State::Unlocked => match event {
-      Event::Coin => State::Unlocked
-      Event::Push => State::Locked
-      Event::Fault => State::Broken
-      Event::Repair => State::Unlocked
-    }
-    State::Broken => match event {
-      Event::Coin => State::Broken
-      Event::Push => State::Broken
-      Event::Fault => State::Broken
-      Event::Repair => State::Locked
-    }
-  }
 }
 
 fn main() {
-  let mut s = State::Locked;
-  let events = [Event::Coin, Event::Fault, Event::Push, Event::Repair,
-                Event::Coin];
-  for e in events {
-    let next = step(s, e);
-    println(s, " + ", e, " -> ", next);
-    s = next;
-  }
+    let mut s = State::Locked;
+    let events = [
+        Event::Coin,
+        Event::Fault,
+        Event::Push,
+        Event::Repair,
+        Event::Coin,
+    ];
+    for e in events {
+        let next = step(s, e);
+        println(s, " + ", e, " -> ", next);
+        s = next;
+    }
 }

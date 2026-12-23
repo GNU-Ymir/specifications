@@ -1,8 +1,20 @@
 in writing;
 
-lazy SYMBOLS = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
-                (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
-                (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")];
+lazy SYMBOLS = [
+    (1000, "M"),
+    (900, "CM"),
+    (500, "D"),
+    (400, "CD"),
+    (100, "C"),
+    (90, "XC"),
+    (50, "L"),
+    (40, "XL"),
+    (10, "X"),
+    (9, "IX"),
+    (5, "V"),
+    (4, "IV"),
+    (1, "I"),
+];
 
 /**
  * Write a number in roman numerals.
@@ -12,16 +24,16 @@ lazy SYMBOLS = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
  * @returns: its roman numeral, the empty string if n is out of bounds
  */
 pub fn toRoman(n: i32)-> [c8] {
-  if n < 1 || n > 3999 {
-    return "";
-  }
-  let mut rest = n;
-  let mut result = "";
-  for symbol in SYMBOLS {
-    while rest >= symbol.0 {
-      result ~= symbol.1;
-      rest -= symbol.0;
+    if n < 1 || n > 3999 {
+        return "";
     }
-  }
-  result
+    let mut rest   = n;
+    let mut result = "";
+    for symbol in SYMBOLS {
+        while rest >= symbol.0 {
+            result ~= symbol.1;
+            rest -= symbol.0;
+        }
+    }
+    result
 }

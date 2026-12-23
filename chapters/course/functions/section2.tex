@@ -42,11 +42,11 @@ gives no value, while the declaration promises an \token{i32}.
 use std::io;
 
 fn square(x: i32)-> @\hb{i32}@ {
-  x * x@\hb{;}@ // error
+    x * x@\hb{;}@ // error
 }
 
 fn main() {
-  println(square(3));
+    println(square(3));
 }
 \end{lstlisting}
 
@@ -93,11 +93,11 @@ right after it could never run. The compiler refuses it, with the message
 use std::io;
 
 fn half(n: i32)-> i32 {
-  return n / 2;
-  @\hb{println("Halved.");}@ // error
+    return n / 2;
+    @\hb{println("Halved.");}@ // error
 }
 
 fn main() {
-  println(half(10));
+    println(half(10));
 }
 \end{lstlisting}

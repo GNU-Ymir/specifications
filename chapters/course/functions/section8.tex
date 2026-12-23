@@ -43,11 +43,11 @@ than one expression is a block, whose value is the result of the lambda.
 use std::io;
 
 fn main() {
-  let half = |x: f64| => x / 2.0;
-  let describe = |n: i32| => {
-    if n % 2 == 0 { "even" } else { "odd" }
-  };
-  println(half(5.0), " ", describe(7));
+    let half     = |x: f64| => x / 2.0;
+    let describe = |n: i32| => {
+        if n % 2 == 0 { "even" } else { "odd" }
+    };
+    println(half(5.0), " ", describe(7));
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -66,9 +66,9 @@ in: a lambda written in \token{main} does not see the variables of
 use std::io;
 
 fn main() {
-  let rate = 2;
-  let scale = |x: i32| => x * @\hb{rate}@; // error
-  println(scale(10));
+    let rate  = 2;
+    let scale = |x: i32| => x * @\hb{rate}@; // error
+    println(scale(10));
 }
 \end{lstlisting}
 
@@ -83,10 +83,10 @@ it encloses the values it needs.
 use std::io;
 
 fn main() {
-  let mut rate = 2;
-  let scale = copy |x: i32| => x * rate;
-  rate = 3;
-  println(scale(10), " ", rate);
+    let mut rate = 2;
+    let scale    = copy |x: i32| => x * rate;
+    rate = 3;
+    println(scale(10), " ", rate);
 }
 \end{lstlisting}
 \vspace{-10pt}%

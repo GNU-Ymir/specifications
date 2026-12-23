@@ -33,9 +33,9 @@ error, \errmsg{E4260}{unreachable statement}.
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 let mut i = 0;
 loop {
-  i += 1;
-  break;
-  @\hb{println(i);}@ // error, unreachable statement
+    i += 1;
+    break;
+    @\hb{println(i);}@ // error, unreachable statement
 }
 \end{lstlisting}
 

@@ -10,37 +10,37 @@ answer by compiling and running it.
 use std::io;
 
 record Tally {
-  pub let mut n: i32 = 0;
+    pub let mut n: i32 = 0;
 
-  pub self() {}
+    pub self () {}
 
-  pub fn add(mut self) {
-    self.n += 1;
-  }
+    pub fn add(mut self) {
+        self.n += 1;
+    }
 }
 
 class Counter {
-  pub let mut n: i32 = 0;
+    pub let mut n: i32 = 0;
 
-  pub self() {}
+    pub self () {}
 
-  pub fn add(mut self) {
-    self.n += 1;
-  }
+    pub fn add(mut self) {
+        self.n += 1;
+    }
 }
 
 fn main() {
-  let mut a = Tally();
-  let mut b = a;
-  a:.add();
-  b:.add();
-  b:.add();
-  let dmut c = copy Counter();
-  let dmut d = alias c;
-  c:.add();
-  d:.add();
-  d:.add();
-  println(a.n, " ", b.n, " ", c.n, " ", d.n);
+    let mut a = Tally();
+    let mut b = a;
+    a:.add();
+    b:.add();
+    b:.add();
+    let dmut c = copy Counter();
+    let dmut d = alias c;
+    c:.add();
+    d:.add();
+    d:.add();
+    println(a.n, " ", b.n, " ", c.n, " ", d.n);
 }
 \end{lstlisting}
 
@@ -120,7 +120,7 @@ Err()
 \token{area} on each shape, and needs no change for a new shape: each shape
 computes its own area.
 
-\lstinputlisting[style=coloredverbatim, firstline=43, caption={Solution for exercise 4, the new class and function of \textit{examples/classes/solutions/triangle.yr}}]{examples/classes/solutions/triangle.yr}
+\lstinputlisting[style=coloredverbatim, firstline=46, caption={Solution for exercise 4, the new class and function of \textit{examples/classes/solutions/triangle.yr}}]{examples/classes/solutions/triangle.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 a circle of area 3.14159
@@ -135,9 +135,9 @@ total: 15.1416
 \token{send} does not change its notifier, so the recorder keeps the messages in
 a global variable, which each test empties first.
 
-\lstinputlisting[style=coloredverbatim, firstline=30, lastline=38, caption={Solution for exercise 5, the recorder of \textit{examples/classes/solutions/alarm\_test.yr}}]{examples/classes/solutions/alarm_test.yr}
+\lstinputlisting[style=coloredverbatim, firstline=33, lastline=43, caption={Solution for exercise 5, the recorder of \textit{examples/classes/solutions/alarm\_test.yr}}]{examples/classes/solutions/alarm_test.yr}
 
-\lstinputlisting[style=coloredverbatim, firstline=62, lastline=74, caption={Solution for exercise 5, the tests}]{examples/classes/solutions/alarm_test.yr}
+\lstinputlisting[style=coloredverbatim, firstline=67, lastline=79, caption={Solution for exercise 5, the tests}]{examples/classes/solutions/alarm_test.yr}
 
 \exercise{6}
 Neither class changes once built, so neither can break a promise about how it

@@ -11,18 +11,18 @@ and lists the possibilities below it.
 use std::io;
 
 fn main() {
-  let day = read!i32(ask-> "Day of the week (1 to 7): ");
-  match day {
-    6 | 7 => {
-      println("Weekend.");
+    let day = read!i32(ask-> "Day of the week (1 to 7): ");
+    match day {
+        6 | 7 => {
+            println("Weekend.");
+        }
+        1 ... 5 => {
+            println("Weekday.");
+        }
+        _ => {
+            println("There is no day ", day, ".");
+        }
     }
-    1 ... 5 => {
-      println("Weekday.");
-    }
-    _ => {
-      println("There is no day ", day, ".");
-    }
-  }
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -74,18 +74,18 @@ braces can go.
 use std::io;
 
 fn main() {
-  let day = read!i32(ask-> "Day of the week (1 to 7): ");
-  let name = match day {
-    1 => "Monday"
-    2 => "Tuesday"
-    3 => "Wednesday"
-    4 => "Thursday"
-    5 => "Friday"
-    6 => "Saturday"
-    7 => "Sunday"
-    _ => "no day at all"
-  };
-  println("Day ", day, " is ", name, ".");
+    let day = read!i32(ask-> "Day of the week (1 to 7): ");
+    let name = match day {
+        1 => "Monday"
+        2 => "Tuesday"
+        3 => "Wednesday"
+        4 => "Thursday"
+        5 => "Friday"
+        6 => "Saturday"
+        7 => "Sunday"
+        _ => "no day at all"
+    };
+    println("Day ", day, " is ", name, ".");
 }
 \end{lstlisting}
 
@@ -117,22 +117,22 @@ with a guard on line~13.
 use std::io;
 
 fn main() {
-  let limit = read!i32(ask-> "Speed limit: ");
-  let speed = read!i32(ask-> "Your speed: ");
-  match speed {
-    0 => {
-      println("You are not moving.");
+    let limit = read!i32(ask-> "Speed limit: ");
+    let speed = read!i32(ask-> "Your speed: ");
+    match speed {
+        0 => {
+            println("You are not moving.");
+        }
+        s = 1 ... 9 => {
+            println("Only ", s, "? You could walk faster.");
+        }
+        s if s > limit => {
+            println("Slow down, you are ", s - limit, " over the limit.");
+        }
+        _ => {
+            println("All good.");
+        }
     }
-    s = 1 ... 9 => {
-      println("Only ", s, "? You could walk faster.");
-    }
-    s if s > limit => {
-      println("Slow down, you are ", s - limit, " over the limit.");
-    }
-    _ => {
-      println("All good.");
-    }
-  }
 }
 \end{lstlisting}
 \vspace{-10pt}%

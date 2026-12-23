@@ -10,7 +10,7 @@ Patterns can be used for many things, such as deconstructing tuples, arrays,
 accessing class fields, etc.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Tuple deconstruction]
-let t = (1, 't', 12.0f);
+let t         = (1, 't', 12.0f);
 let (x, y, z) = t;
 let (w, _...) = t; // taking only the first value, ignoring the rest
 
@@ -18,8 +18,8 @@ println(x, " ", y, " ", z, " ", w);
 \end{lstlisting}
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Array deconstruction]
-let a = [1, 2, 3];
-let [i, j, k] = a;
+let a            = [1, 2, 3];
+let [i, j, k]    = a;
 let [l, m, _...] = a; // taking only the first two values ignoring the rest
 
 println(i, " ", j, " ", k, " ", l, " ", m);
@@ -27,16 +27,18 @@ println(i, " ", j, " ", k, " ", l, " ", m);
 
 \begin{lstlisting}[style=coloredverbatim, caption=Class field access]
 class A {
-  pub let i: i32;
-  pub self(i: i32) with i = i {}
+    pub let i: i32;
+    pub self (i: i32)
+        with i = i
+    {}
 
-  @field
-  pub fn len(self)-> i32 {
-    2
-  }
+    @field
+    pub fn len(self)-> i32 {
+        2
+    }
 }
 
-let a = copy A(1);
+let a                 = copy A(1);
 let A(i-> x, len-> y) = a;
 
 assert(x == a.i && y == a.len);
@@ -70,12 +72,12 @@ field, however the keyword \token{alias} has to be used over the value
 \token{t} to allow mutable access from \token{a}.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
-let dmut t = (copy [1, 2], copy [2, 3]);
+let dmut t                    = (copy [1, 2], copy [2, 3]);
 let (dmut a: [i32], b: [i32]) = alias t;
 //     /alias/ is mandatory here  ^^^^^
 
 a[0] = 9;
-t.1 [0] = 9;
+t.1[0] = 9;
 println(t); // ([9, 2], [9, 3])
 println(b); // [9, 3]
 \end{lstlisting}
@@ -87,7 +89,7 @@ referenced. In the next example, the variable \token{a} is a reference to the
 first field of the tuple value stored in \token{t}.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
-let dmut t = (copy [1, 2], copy [2, 3]);
+let dmut t                 = (copy [1, 2], copy [2, 3]);
 let (dmut ref a: [i32], _) = ref t;
 
 a = copy [9, 8, 7];
@@ -107,10 +109,11 @@ allowed, since neither \token{c} nor \token{d} create a reference, the keyword
 \token{alias} must be used.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
-let dmut t = (copy [1, 2], copy [2, 3]);
+let dmut t               = (copy [1, 2], copy [2, 3]);
 let (dmut ref a, dmut b) = ref t; // ok, /ref/ replaces /alias/ in that case
 
-let (dmut c, dmut d) = @\hb{ref}@ t; // error, no mutable references needed, thus /alias/ has to be used
+// error, no mutable references needed, thus /alias/ has to be used
+let (dmut c, dmut d) = @\hb{ref}@ t;
 \end{lstlisting}
 
 If there is no mutable alias and no mutable reference, then the keyword is not

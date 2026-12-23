@@ -12,15 +12,15 @@ functions can then be called by their short name.
 use std::io;
 
 mod convert {
-  pub fn toFahrenheit(celsius: f64)-> f64 {
-    celsius * 9.0 / 5.0 + 32.0
-  }
+    pub fn toFahrenheit(celsius: f64)-> f64 {
+        celsius * 9.0 / 5.0 + 32.0
+    }
 }
 
 use convert;
 
 fn main() {
-  println(toFahrenheit(37.0));
+    println(toFahrenheit(37.0));
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -59,18 +59,19 @@ problem, which the next listing shows.
 use std::io;
 
 mod metric {
-  pub fn unitName()-> [c8] { "metre" }
+    pub fn unitName()-> [c8] { "metre" }
 }
 
 mod imperial {
-  pub fn unitName()-> [c8] { "foot" }
+    pub fn unitName()-> [c8] { "foot" }
 }
 
-use metric;
 use imperial;
 
+use metric;
+
 fn main() {
-  println(@\hb{unitName}@()); // error
+    println(@\hb{unitName}@()); // error
 }
 \end{lstlisting}
 
@@ -104,23 +105,23 @@ Inside a module, a relative path can therefore find more than one module.
 use std::io;
 
 mod units {
-  pub fn name()-> [c8] { "top" }
+    pub fn name()-> [c8] { "top" }
 }
 
 mod shop {
-  mod units {
-    pub fn name()-> [c8] { "inner" }
-  }
+    mod units {
+        pub fn name()-> [c8] { "inner" }
+    }
 
-  use units;
+    use units;
 
-  pub fn show() {
-    println(@\hb{name}@()); // error
-  }
+    pub fn show() {
+        println(@\hb{name}@()); // error
+    }
 }
 
 fn main() {
-  shop::show();
+    shop::show();
 }
 \end{lstlisting}
 
@@ -143,19 +144,19 @@ library.
 
 \begin{lstlisting}[style=coloredverbatim]
 mod std {
-  pub fn version()-> [c8] { "1.0" }
+    pub fn version()-> [c8] { "1.0" }
 }
 
 mod report {
-  use ::std::io;
+    use ::std::io;
 
-  pub fn show() {
-    println("version ", std::version());
-  }
+    pub fn show() {
+        println("version ", std::version());
+    }
 }
 
 fn main() {
-  report::show();
+    report::show();
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -185,15 +186,15 @@ an equal sign. The module is then reached through that name.
 use std::io;
 
 mod imperial {
-  pub fn unitName()-> [c8] { "foot" }
+    pub fn unitName()-> [c8] { "foot" }
 }
 
 use imp = imperial;
 use say = std::io::println;
 
 fn main() {
-  say(imp::unitName());
-  println(imperial::unitName());
+    say(imp::unitName());
+    println(imperial::unitName());
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -237,25 +238,25 @@ public functions are.
 use std::io;
 
 mod convert {
-  mod fahrenheit {
-    pub fn fromCelsius(celsius: f64)-> f64 {
-      celsius * 9.0 / 5.0 + 32.0
+    mod fahrenheit {
+        pub fn fromCelsius(celsius: f64)-> f64 {
+            celsius * 9.0 / 5.0 + 32.0
+        }
     }
-  }
 
-  mod kelvin {
-    pub fn fromCelsius(celsius: f64)-> f64 {
-      celsius + 273.15
+    mod kelvin {
+        pub fn fromCelsius(celsius: f64)-> f64 {
+            celsius + 273.15
+        }
     }
-  }
 
-  pub use toFahrenheit = fahrenheit::fromCelsius;
-  pub use toKelvin = kelvin::fromCelsius;
+    pub use toFahrenheit = fahrenheit::fromCelsius;
+    pub use toKelvin = kelvin::fromCelsius;
 }
 
 fn main() {
-  println(convert::toFahrenheit(100.0));
-  println(convert::toKelvin(100.0));
+    println(convert::toFahrenheit(100.0));
+    println(convert::toKelvin(100.0));
 }
 \end{lstlisting}
 \vspace{-10pt}%

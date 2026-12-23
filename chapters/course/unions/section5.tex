@@ -71,7 +71,7 @@ compares the two designs.
 
 \exercise{3}
 Both records get a field \token{laps}, since both states keep them. Every arm
-that builds a state passes the laps on, and the new arm, line~32, builds a
+that builds a state passes the laps on, and the new arm, line~34, builds a
 running watch with one more lap. A record that gains a field makes the compiler
 point at every place that builds it.
 
@@ -93,7 +93,7 @@ With the union, the subtraction is a new class and member, and a new arm in
 \token{eval} and in \token{show}: two functions to edit, which the compiler
 pointed at. \token{count} is a new function, and nothing else.
 
-\lstinputlisting[style=coloredverbatim, firstline=62, lastline=69, caption={Solution for exercise 4, \token{count} in \textit{examples/unions/solutions/expr\_sub.yr}}]{examples/unions/solutions/expr_sub.yr}
+\lstinputlisting[style=coloredverbatim, firstline=65, lastline=72, caption={Solution for exercise 4, \token{count} in \textit{examples/unions/solutions/expr\_sub.yr}}]{examples/unions/solutions/expr_sub.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 2 * (10 - 4) = 12, with 3 numbers

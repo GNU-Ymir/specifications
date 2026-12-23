@@ -18,10 +18,10 @@ A variable of a pattern that shares elements that it may change is declared
 \begin{lstlisting}[style=coloredverbatim]
 let dmut team = (1, copy [12, 15, 9]);
 match alias team {
-  (1, dmut scores) => {
-    scores[0] = 20;
-  }
-  _ => {}
+    (1, dmut scores) => {
+        scores[0] = 20;
+    }
+    _ => {}
 }
 println(team);
 \end{lstlisting}
@@ -47,12 +47,12 @@ listing puts the two bounds of an interval in order.
 \begin{lstlisting}[style=coloredverbatim]
 let dmut range = (9, 4);
 match ref range {
-  (ref mut low, ref mut high) if low > high => {
-    let old = low;
-    low = high;
-    high = old;
-  }
-  _ => {}
+    (ref mut low, ref mut high) if low > high => {
+        let old = low;
+        low = high;
+        high = old;
+    }
+    _ => {}
 }
 println(range);
 \end{lstlisting}
@@ -73,22 +73,22 @@ a slice, whose pattern can take references to its first elements.
 \begin{lstlisting}[style=coloredverbatim]
 let dmut best: i32? = none;
 for score in copy [12, 17, 9] {
-  if let Ok(ref mut b) = ref best {
-    if score > b {
-      b = score;
+    if let Ok(ref mut b) = ref best {
+        if score > b {
+            b = score;
+        }
+    } else {
+        best = score?;
     }
-  } else {
-    best = score?;
-  }
 }
 println(best);
 
 let dmut word = copy "hello";
 match ref word {
-  [ref mut first, _...] => {
-    first = 'H';
-  }
-  _ => {}
+    [ref mut first, _...] => {
+        first = 'H';
+    }
+    _ => {}
 }
 println(word);
 \end{lstlisting}
@@ -102,7 +102,7 @@ A \token{let} declaration is a pattern too, and takes the same keywords. The
 next declaration makes two references to the fields of \token{range}.
 
 \begin{lstlisting}[style=coloredverbatim]
-let dmut range = (9, 4);
+let dmut range                  = (9, 4);
 let (ref mut low, ref mut high) = ref range;
 low = 0;
 println(range, " ", high);

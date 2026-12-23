@@ -11,22 +11,22 @@ would be. The failure becomes a value instead, an option, with the tools of
 Section~\ref{sec:exceptions:options}.
 
 \begin{lstlisting}[style=coloredverbatim]
-use std::{io, conv};
+use std::{conv, io};
 
 async parse(text: [c8])-> i32? {
-  text.to!i32()?
+    text.to!i32()?
 }
 
 async total(texts: [[c8]])-> i32 {
-  let mut sum = 0;
-  for t in texts {
-    sum += (await parse(t)) ?? 0;
-  }
-  sum
+    let mut sum = 0;
+    for t in texts {
+        sum += (await parse(t)) ?? 0;
+    }
+    sum
 }
 
 fn main() {
-  println(total(copy ["12", "x", "30"]).run());
+    println(total(copy ["12", "x", "30"]).run());
 }
 \end{lstlisting}
 \vspace{-10pt}%

@@ -138,13 +138,13 @@ Such a module is a child of the file that holds it.
 use std::io;
 
 mod convert {
-  pub fn toFahrenheit(celsius: f64)-> f64 {
-    celsius * 9.0 / 5.0 + 32.0
-  }
+    pub fn toFahrenheit(celsius: f64)-> f64 {
+        celsius * 9.0 / 5.0 + 32.0
+    }
 }
 
 fn main() {
-  println(convert::toFahrenheit(100.0));
+    println(convert::toFahrenheit(100.0));
 }
 \end{lstlisting}
 \vspace{-10pt}%

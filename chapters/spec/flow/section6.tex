@@ -39,7 +39,7 @@ Throughout this section, the iterator that receives an element is called the
 let a = copy [1, 2, 3];
 
 for i, v in a {
-  println("Value at index : ", i , " equals to : ", v);
+    println("Value at index : ", i, " equals to : ", v);
 }
 \end{lstlisting}
 
@@ -66,15 +66,15 @@ iterated value. Any other number of iterators is an error, E4244.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
 for i in 0 .. 10 {
-  println("Index iteration : ", i);
+    println("Index iteration : ", i);
 }
 
 for v in [1, 2, 3] {
-  println("Value iteration : ", v);
+    println("Value iteration : ", v);
 }
 
 for i, v in [1, 2, 3] {
-  println("Value and index iteration : ", i, ' ', v);
+    println("Value and index iteration : ", i, ' ', v);
 }
 \end{lstlisting}
 
@@ -89,7 +89,7 @@ carry mutability (Section~\ref{sec:flow:mut_value_iterators}).
 let a = copy [1, 2, 3];
 
 for i: usize, v: i32 in a {
-  println("Value at index : ", i , " equals to : ", v);
+    println("Value at index : ", i, " equals to : ", v);
 }
 \end{lstlisting}
 
@@ -128,8 +128,8 @@ reference.
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 let dmut a = dcopy [[1, 2], [3, 4]];
 for dmut v in alias a {
-  v[0] = 10; // ok, aliasing /a/
-  @\hb{v = copy [8, 9];}@ // error, /v/ is not a lvalue
+    v[0] = 10; // ok, aliasing /a/
+    @\hb{v = copy [8, 9];}@ // error, /v/ is not a lvalue
 }
 
 println(a);
@@ -141,7 +141,7 @@ mutability could have no effect on the iterated value.
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Useless mutable iterator, label=lst:flow:useless_mut_iterator]
 let dmut a = copy [1, 2, 3];
 for @\hb{mut}@ v in alias a { // error, /v/ does not borrow mutable data
-  @\hb{v = 1;}@ // would have no effect on /a/
+    @\hb{v = 1;}@ // would have no effect on /a/
 }
 \end{lstlisting}
 
@@ -155,13 +155,13 @@ elements; in the next example, both loops print the same thing, but the second
 copies a pointer at each iteration where the first copies 1024 integers.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
-let a: [[i32 ; 1024]] = copy [[0 ; 1024], [1 ; 1024]];
+let a: [[i32; 1024]] = copy [[0; 1024], [1; 1024]];
 for v in a { // copy 1024 i32, at each iteration
-  println(v);
+    println(v);
 }
 
 for ref v in a { // reference, copying only 1 pointer (8 bytes)
-  println(v);
+    println(v);
 }
 \end{lstlisting}
 
@@ -173,22 +173,22 @@ Listing~\ref{lst:flow:copy_value_iter_tu} and
 Listing~\ref{lst:flow:ref_value_iter_tu}.
 
 \begin{lstlisting}[style=coloredverbatim, caption=iteration using reference value iterator, label=lst:flow:ref_value_iter_ex]
-let a = ([0 ; 100], [1 ; 10]);
+let a = ([0; 100], [1; 10]);
 for v in a {
-  println(v);
+    println(v);
 }
 
 for ref v in a {
-  println(v);
+    println(v);
 }
 
-let b: [[i32 ; 1024] ; 2] = [[0 ; 1024], [1 ; 1024]];
+let b: [[i32; 1024]; 2] = [[0; 1024], [1; 1024]];
 for v in b {
-  println(v);
+    println(v);
 }
 
 for ref v in b {
-  println(v);
+    println(v);
 }
 \end{lstlisting}
 
@@ -243,8 +243,8 @@ must have the mutability of the iterator, and the contract is accepted by writin
 let dmut a = copy [1, 2, 3];
 
 for i, ref mut v in ref a {
-  //                ^^^ mandatory
-  v = cast!i32(i) + 9;
+    //                ^^^ mandatory
+    v = cast!i32(i) + 9;
 }
 
 println(a); // [9, 10, 11]
@@ -258,17 +258,17 @@ of line~9 asks for one level of mutability, which \token{a} has, and replaces
 the inner slices without touching \token{y}.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
-let y = copy [3, 4];
+let y                  = copy [3, 4];
 let mut a: [mut [i32]] = dcopy [[1, 2], y];
 
 for @\hb{ref dmut}@ v in ref a {
-  //    ^^^, error, incompatible mut [i32] -> mut [mut i32]
-  @\hb{v[0] = 9;}@ // would modify values that /a/ does not own
+    //    ^^^, error, incompatible mut [i32] -> mut [mut i32]
+    @\hb{v[0] = 9;}@ // would modify values that /a/ does not own
 }
 
 for ref mut v in ref a {
-  //    ^^^ Ok, slice in /a/ is mutable
-  v = copy [10, 11];
+    //    ^^^ Ok, slice in /a/ is mutable
+    v = copy [10, 11];
 }
 
 println(a); // [[10, 11], [10, 11]]
@@ -293,13 +293,13 @@ test whose outcome the compiler knows (Section~\ref{sec:flow:cte}).
 
 \begin{lstlisting}[style=coloredverbatim, caption=A compile-time loop]
 fn main() {
-  cte for i in 0 .. 4 {
-    cte if i == 2 {
-      println("two");
-    } else {
-      println(i);
+    cte for i in 0 .. 4 {
+        cte if i == 2 {
+            println("two");
+        } else {
+            println(i);
+        }
     }
-  }
 }
 \end{lstlisting}
 

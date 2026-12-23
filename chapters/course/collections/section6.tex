@@ -34,9 +34,9 @@ I do not know Chile.
 \subsection{Writing a map}
 
 A map is written as its entries between square brackets, separated by commas.
-An entry is a key and its value, separated by \token{=>}, as on lines~4 to~7.
-By convention, the entries are written one per line, unless there are only two
-of them, or a great many. The compiler does not enforce it.
+An entry is a key and its value, separated by \token{=>}, as on lines~4 to~9.
+The formatter puts the entries on one line when they fit, and writes them one per
+line otherwise. The compiler does not enforce it.
 
 The type of a map is written the same way, with the type of the keys and the
 type of the values: \token{capitals} is a \token{[[c8] => [c8]]}, a map from
@@ -44,10 +44,8 @@ strings to strings. All the keys have the same type, and so do all the values,
 but the two types may differ.
 
 \begin{lstlisting}[style=coloredverbatim]
-let ages = copy ["Alice" => 31, "Bruno" => 27];
-let squares = copy [1 => 1,
-                    2 => 4,
-                    3 => 9];
+let ages    = copy ["Alice" => 31, "Bruno" => 27];
+let squares = copy [1 => 1, 2 => 4, 3 => 9];
 println(ages, " ", squares);
 \end{lstlisting}
 
@@ -56,11 +54,11 @@ println(ages, " ", squares);
 
 Like a slice, a map stores its entries away from the variable, and is made with
 \token{copy} (Section~\ref{sec:collections:copy}). Its length is its number of
-entries: \token{capitals.len}, on line~8, is 4.
+entries: \token{capitals.len}, on line~10, is 4.
 
 \subsection{Looking up a key}
 
-\token{capitals[country]}, on line~11, looks up the value of the key
+\token{capitals[country]}, on line~13, looks up the value of the key
 \token{country}. The key may be missing, so the result is not a string, but an
 option (Section~\ref{sec:collections:options}) that holds the string when the key
 is there.
@@ -71,7 +69,7 @@ println(capitals["Japan"]); // Ok(Tokyo)
 println(capitals["Chile"]); // Err()
 \end{lstlisting}
 
-\token{if let} takes the value out when there is one, as on line~11.
+\token{if let} takes the value out when there is one, as on line~13.
 
 When the value itself is not needed, \token{key in m} tests whether the map
 \token{m} has the key, and \token{key !in m} whether it has not. On a map,
@@ -79,9 +77,9 @@ When the value itself is not needed, \token{key in m} tests whether the map
 
 \begin{lstlisting}[style=coloredverbatim]
 let capitals = copy ["France" => "Paris", "Japan" => "Tokyo"];
-println("Japan" in capitals);  // true
+println("Japan" in capitals); // true
 println("Chile" !in capitals); // true
-println("Paris" in capitals);  // false, "Paris" is a value
+println("Paris" in capitals); // false, "Paris" is a value
 \end{lstlisting}
 
 \subsection{Adding and changing entries}
@@ -96,9 +94,9 @@ Section~\ref{sec:collections:dmut} applies, and the map must be declared
 use std::io;
 
 fn main() {
-  let ages = copy ["Alice" => 31, "Bruno" => 27];
-  @\hb{ages["Chloe"]}@ = 22; // error
-  println(ages);
+    let ages = copy ["Alice" => 31, "Bruno" => 27];
+    @\hb{ages["Chloe"]}@ = 22; // error
+    println(ages);
 }
 \end{lstlisting}
 
@@ -155,18 +153,18 @@ Total: 10
 \end{lstlisting}
 
 \begin{itemize}
-\item With two names, on line~8, the loop goes through the keys and their
+\item With two names, on line~6, the loop goes through the keys and their
   values.
-\item With a single name, on line~12, it goes through the keys only.
-\item With the wildcard in place of the key, on line~18, it goes through the
+\item With a single name, on line~10, it goes through the keys only.
+\item With the wildcard in place of the key, on line~16, it goes through the
   values only.
 \end{itemize}
 
 As for arrays, the names are constants. \token{price = price * 2;} in the loop
-of line~23 would be refused with \errmsg{E4153}{price is a value iterator, and
+of line~21 would be refused with \errmsg{E4153}{price is a value iterator, and
   cannot be used as a lvalue}: \token{price} is a copy of the value, and changing
 it would not change the map. A value is changed through the map itself, with
-\token{prices[item] = price * 2;}, as on line~24. That requires the map to be
+\token{prices[item] = price * 2;}, as on line~22. That requires the map to be
 declared \token{dmut}, as it is on line~4.
 
 \subsection{The order of the entries}
@@ -182,16 +180,14 @@ cannot rely on it. When the order matters, the program goes through the keys it
 wants, in the order it wants, and looks each one up.
 
 \begin{lstlisting}[style=coloredverbatim]
-let ages = copy ["Alice" => 31,
-                 "Bruno" => 27,
-                 "Chloe" => 22];
+let ages = copy ["Alice" => 31, "Bruno" => 27, "Chloe" => 22];
 for name, age in ages {
-  println(name, " ", age);
+    println(name, " ", age);
 }
 for name in ["Alice", "Bruno", "Chloe"] {
-  if let Ok(age) = ages[name] {
-    println(name, " ", age);
-  }
+    if let Ok(age) = ages[name] {
+        println(name, " ", age);
+    }
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -215,13 +211,11 @@ marks a call that changes \token{m} itself, so the map must be declared
 \token{dmut}. A later chapter explains that colon; until then, it is a formula.
 
 \begin{lstlisting}[style=coloredverbatim]
-let dmut ages = copy ["Alice" => 31,
-                      "Bruno" => 27,
-                      "Chloe" => 22];
+let dmut ages = copy ["Alice" => 31, "Bruno" => 27, "Chloe" => 22];
 ages:.remove("Bruno");
 println(ages.len, " ", "Bruno" in ages); // 2 false
 ages:.remove("Zoe");
-println(ages.len);                       // 2
+println(ages.len); // 2
 \end{lstlisting}
 
 Removing a key that the map does not have, such as \token{"Zoe"}, does nothing.
@@ -238,12 +232,12 @@ set of strings is a \token{[[c8] => ()]}.
 \begin{lstlisting}[style=coloredverbatim]
 let dmut seen: [[c8] => ()] = copy [];
 for word in ["the", "cat", "saw", "the", "dog"] {
-  seen[word] = ();
+    seen[word] = ();
 }
 println(seen.len, " ", "cat" in seen, " ", "cow" in seen);
 seen:.remove("cat");
 for word in seen {
-  print(word, " ");
+    print(word, " ");
 }
 println();
 \end{lstlisting}

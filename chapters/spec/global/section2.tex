@@ -22,7 +22,7 @@ in Chapter~\ref{chap:memory}.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(a: i32, b: i32) {
-  std::io::println(a, " ", b);
+    std::io::println(a, " ", b);
 }
 \end{lstlisting}
 
@@ -84,13 +84,13 @@ three calls, but the third one is preferred for code clarity.
 %% check: skip -- /foo/ is the function declared above
 \begin{lstlisting}[style=coloredverbatim]
 fn bar()-> i32 {
-  println("In bar");
-  12
+    println("In bar");
+    12
 }
 
 fn baz()-> i32 {
-  println("In baz");
-  15
+    println("In baz");
+    15
 }
 
 foo(a-> bar(), b-> baz());
@@ -127,7 +127,7 @@ the function definition to allow for \textit{UCS}.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn add(a: i32, b: i32)-> i32 {
-  a + b
+    a + b
 }
 
 let a = 12;
@@ -167,7 +167,7 @@ list.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(a: i32 = 12, b: i32) {
-  std::io::println(a, " ", b);
+    std::io::println(a, " ", b);
 }
 \end{lstlisting}
 
@@ -194,12 +194,12 @@ below.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn bar()-> i32 {
-  println("In bar.");
-  12
+    println("In bar.");
+    12
 }
 
 fn foo(a: i32 = bar()) {
-  println("In foo : ", a);
+    println("In foo : ", a);
 }
 
 foo();
@@ -219,18 +219,18 @@ parameters of the function.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 mod bar {
-  pub fn foo(a: i32 = prvInBar()) {
-    println(a);
-  }
+    pub fn foo(a: i32 = prvInBar()) {
+        println(a);
+    }
 
-  fn prvInBar()-> i32 {
-    12
-  }
+    fn prvInBar()-> i32 {
+        12
+    }
 }
 
 bar::foo(); // ok, no need to have access to prvInBar from here because foo has the access
 
-@\hb{bar::prvInBar}@ (); // error, prvInBar is private within this context
+@\hb{bar::prvInBar}@(); // error, prvInBar is private within this context
 \end{lstlisting}
 
 \subsubsection*{Recursive optional parameter}
@@ -247,15 +247,15 @@ the three functions are refused.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(a: i32 = @\hb{foo()}@)-> i32 { // error, the prototype of /foo/ calls /foo/
-  a + 1
+    a + 1
 }
 
 fn bar(a: i32 = @\hb{baz()}@)-> i32 { // error, the prototype of /baz/ calls /bar/
-  a + 1
+    a + 1
 }
 
 fn baz(a: i32 = @\hb{bar(a-> 1)}@)-> i32 { // error, even with /a/ given
-  a - 1
+    a - 1
 }
 \end{lstlisting}
 
@@ -266,11 +266,11 @@ calls \token{baz}, whose body calls \token{bar} back. The program prints
 
 \begin{lstlisting}[style=coloredverbatim]
 fn bar(a: i32 = baz())-> i32 {
-  if a > 10 { a } else { baz(a-> a + 1) }
+    if a > 10 { a } else { baz(a-> a + 1) }
 }
 
 fn baz(a: i32 = 0)-> i32 {
-  bar(a-> a * 2)
+    bar(a-> a * 2)
 }
 
 println(bar());
@@ -298,22 +298,20 @@ The braces are mandatory, even when the body is a single expression.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(a: i32)-> i32 {
-  a + 1 // value of the block, returned by /foo/
+    a + 1 // value of the block, returned by /foo/
 }
 
-fn bar()-> i32
-{ // start of a block
-  let a = 12;
-  let b = 34;
-  a + b // value of the block
+fn bar()-> i32 { // start of a block
+    let a = 12;
+    let b = 34;
+    a + b // value of the block
 }
 
 fn baz()-> void {
-  let a = 12;
-  let b = 34;
-  std::io::println(a + b);
+    let a = 12;
+    let b = 34;
+    std::io::println(a + b);
 } // block value is <unit>
-
 \end{lstlisting}
 
 We can distinguish two kinds of expressions, those that have a value and those
@@ -321,14 +319,15 @@ that don't (or actually have the value \token{unit} of type \token{void}). An
 expression that has no value is called a statement. Ending an expression with a
 semicolon inside a block construction turns it into a statement.
 
+%% format: skip -- does not parse on purpose
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo() {
-  let a = @\hb{(let b = 12)}@; // error, /let b = 12/ is of type void
+    let a = @\hb{(let b = 12)}@; // error, /let b = 12/ is of type void
 
-  let y = {
-    let x = 1;
-    x + 1
-  };
+    let y = {
+        let x = 1;
+        x + 1
+    };
 }
 \end{lstlisting}
 
@@ -362,8 +361,8 @@ in bar;
 use std::io;
 
 pub fn funcInBar(a: i32)-> i32 {
-  println("Hello from bar");
-  a + 1
+    println("Hello from bar");
+    a + 1
 }
 \end{lstlisting}
 \end{minipage}\hspace{5pt}%
@@ -373,11 +372,12 @@ pub fn funcInBar(a: i32)-> i32 {
 in foo;
 
 use bar;
+
 use std::io;
 
 pub fn main() {
-  println("Hello from foo");
-  println("Res : ", funcInBar(12));
+    println("Hello from foo");
+    println("Res : ", funcInBar(12));
 }
 \end{lstlisting}
 \end{minipage}
@@ -421,7 +421,7 @@ in its prototype.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32 {
-  12
+    12
 }
 fn bar() {}
 fn baz()-> void {}
@@ -433,11 +433,11 @@ value must be the same as the type of the function.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32 {
-  return 12;
+    return 12;
 }
 
 fn bar() {
-  return; // return with /unit/ value
+    return; // return with /unit/ value
 }
 \end{lstlisting}
 
@@ -462,11 +462,11 @@ after an early exit are not allowed.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(b: bool)-> i32 {
-  if (b) return 12;
-  else return 0;
+    if (b) return 12;
+    else return 0;
 
-  @\hb{println("Unreachable !");}@ // error, unreachable statement
-  @\hb{87}@ // unreachable as well
+    @\hb{println("Unreachable !");}@ // error, unreachable statement
+    @\hb{87}@ // unreachable as well
 }
 \end{lstlisting}
 
@@ -493,13 +493,13 @@ exception value, exits the function early by throwing an exception.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(a: bool)-> i32
-  throws AssertError
+    throws AssertError
 {
-  println("In foo.");
-  if (!a) throw copy AssertError("a must be true."); // exit the function
+    println("In foo.");
+    if (!a) throw copy AssertError("a must be true."); // exit the function
 
-  println("Exiting foo.");
-  22 // return the value /22/
+    println("Exiting foo.");
+    22 // return the value /22/
 }
 \end{lstlisting}
 
@@ -514,11 +514,11 @@ define in its prototype that exception might be thrown.
 %% check: skip -- /foo/ is the throwing function declared above
 \begin{lstlisting}[style=coloredverbatim]
 fn bar()
-   throws AssertError
+    throws AssertError
 {
-  println("In bar.");
-  let x = foo(false) + 32; // /foo/ can throw /AssertError/
-  println("Result of bar : ", x);
+    println("In bar.");
+    let x = foo(false) + 32; // /foo/ can throw /AssertError/
+    println("Result of bar : ", x);
 }
 \end{lstlisting}
 
@@ -543,14 +543,14 @@ displayed in the result block underneath.
 %% check: skip -- /bar/ is the throwing function declared above
 \begin{lstlisting}[style=coloredverbatim]
 fn main() {
-  {
-    bar();
-  } catch {
-    _ => { // catching all exceptions
-      eprintln("An error occured in bar");
+    {
+        bar();
+    } catch {
+        _ => { // catching all exceptions
+            eprintln("An error occured in bar");
+        }
     }
-  }
-  println("Normally exiting program.");
+    println("Normally exiting program.");
 }
 \end{lstlisting}
 
@@ -596,20 +596,20 @@ source code, which reduces the work involved in detecting unsafe code.
 \begin{lstlisting}[style=coloredverbatimError, escapechar=$]
 @unsafe
 fn foo() {
-  let mut a = 12;
-  let dmut b = &a;
+    let mut a  = 12;
+    let dmut b = &a;
 
-  *b = 34; // unsafe, but not in unsafe block
+    *b = 34; // unsafe, but not in unsafe block
 }
 
 fn bar() {
-  $\hb{foo();}$ // error, foo is unsafe but /bar/ isn't
+    $\hb{foo();}$ // error, foo is unsafe but /bar/ isn't
 }
 
 fn baz() {
-  unsafe { // ok, as foo is unsafe
-    foo();
-  }
+    unsafe { // ok, as foo is unsafe
+        foo();
+    }
 }
 \end{lstlisting}
 
@@ -624,7 +624,7 @@ started (the runtime manages the transformation of the C-like parameters
 
 \begin{lstlisting}[style=coloredverbatim, caption=The simplest main function prototype]
 fn main() {
-  println("Hello world!");
+    println("Hello world!");
 }
 \end{lstlisting}
 
@@ -637,22 +637,23 @@ it throws itself, and \token{CastFailure}, which the conversion \token{to} may
 throw and which \token{main} does not catch.
 
 \begin{lstlisting}[style=coloredverbatim, caption=The most complex main function prototype]
-use std::{io, conv}; // for string to int conversion
+use std::{conv, io}; // for string to int conversion
 
 @unsafe
 fn main(args: [[c8]])-> i32
-   throws AssertError, CastFailure
+    throws AssertError, CastFailure
 {
-  println("Command line options : ", args);
-  if (args.len != 2us) throw copy AssertError("Missing or wrong number of parameters");
+    println("Command line options : ", args);
+    if (args.len != 2us)
+        throw copy AssertError("Missing or wrong number of parameters");
 
-  let a = args[1].to!{i32}();
-  let b = &a;
+    let a = args[1].to!{i32} ();
+    let b = &a;
 
-  // useless unsafe code, to make the main function unsafe :)
-  println("First parameter is : ", *b);
+    // useless unsafe code, to make the main function unsafe :)
+    println("First parameter is : ", *b);
 
-  *b + 12 // return value of the program
+    *b + 12 // return value of the program
 }
 \end{lstlisting}
 

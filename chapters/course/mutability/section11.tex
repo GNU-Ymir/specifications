@@ -11,15 +11,15 @@ running it.
 use std::io;
 
 fn main() {
-  let dmut a = copy [1, 2, 3];
-  let b = a;
-  let dmut c = alias a;
-  let dmut d = copy a;
-  c[0] = 10;
-  d[1] = 20;
-  a = copy [7, 8, 9];
-  a[2] = 30;
-  println(a, " ", b, " ", c, " ", d);
+    let dmut a = copy [1, 2, 3];
+    let b      = a;
+    let dmut c = alias a;
+    let dmut d = copy a;
+    c[0] = 10;
+    d[1] = 20;
+    a = copy [7, 8, 9];
+    a[2] = 30;
+    println(a, " ", b, " ", c, " ", d);
 }
 \end{lstlisting}
 
@@ -31,24 +31,24 @@ program to test your corrections.
 \begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
 use std::io;
 
-fn reset(dmut values: [i32 ; 3]) {
-  for i in 0 .. 3 {
-    values[i] = 0;
-  }
+fn reset(dmut values: [i32; 3]) {
+    for i in 0 .. 3 {
+        values[i] = 0;
+    }
 }
 
 fn scale(dmut values: [i32], factor: i32) {
-  for mut v in values {
-    v = v * factor;
-  }
+    for mut v in values {
+        v = v * factor;
+    }
 }
 
 fn main() {
-  let dmut counts = [4, 5, 6];
-  reset(counts);
-  let dmut prices = copy [10, 20];
-  scale(prices, 3);
-  println(counts, " ", prices);
+    let dmut counts = [4, 5, 6];
+    reset(counts);
+    let dmut prices = copy [10, 20];
+    scale(prices, 3);
+    println(counts, " ", prices);
 }
 \end{lstlisting}
 
@@ -135,24 +135,24 @@ passes \token{alias prices}.
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]
 use std::io;
 
-fn reset(@\hcb{ref dmut}@ values: [i32 ; 3]) {
-  for i in 0 .. 3 {
-    values[i] = 0;
-  }
+fn reset(@\hcb{ref dmut}@ values: [i32; 3]) {
+    for i in 0 .. 3 {
+        values[i] = 0;
+    }
 }
 
 fn scale(dmut values: [i32], factor: i32) {
-  @\hcb{for i in 0 .. values.len \{}@
-    @\hcb{values[i] = values[i] * factor;}@
-  }
+    @\hcb{for i in 0 .. values.len \{}@
+        @\hcb{values[i] = values[i] * factor;}@
+    }
 }
 
 fn main() {
-  let dmut counts = [4, 5, 6];
-  reset(@\hcb{ref}@ counts);
-  let dmut prices = copy [10, 20];
-  scale(@\hcb{alias}@ prices, 3);
-  println(counts, " ", prices);
+    let dmut counts = [4, 5, 6];
+    reset(@\hcb{ref}@ counts);
+    let dmut prices = copy [10, 20];
+    scale(@\hcb{alias}@ prices, 3);
+    println(counts, " ", prices);
 }
 \end{lstlisting}
 \vspace{-10pt}%

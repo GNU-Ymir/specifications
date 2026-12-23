@@ -50,7 +50,7 @@ affected.
 
 \begin{lstlisting}[style=coloredverbatim]
 let mut primes = copy [2, 3, 5];
-let seen = primes;
+let seen       = primes;
 primes = copy [11, 13];
 println(primes, " ", seen);
 \end{lstlisting}
@@ -70,7 +70,7 @@ shared the elements before still shares the first ones.
 
 \begin{lstlisting}[style=coloredverbatim]
 let dmut numbers = copy [1, 2, 3];
-let seen = numbers;
+let seen         = numbers;
 numbers ~= [4];
 numbers[0] = 9;
 println(numbers, " ", seen);

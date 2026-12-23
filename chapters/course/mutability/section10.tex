@@ -76,7 +76,7 @@ Ymir does not mix integer types in an operation.
 \subsection{The next generation, in place}
 
 \token{step} is the heart of the program. It receives the board as a
-\token{dmut} parameter, called with \token{alias board} on line~88, and rewrites
+\token{dmut} parameter, called with \token{alias board} on line~86, and rewrites
 its cells: \token{main} sees the next generation when the call returns. The
 loop of line~56 gives each row as an iterator declared \token{dmut}, as in
 Section~\ref{sec:mutability:loops}, and line~59 writes the new state of each
@@ -94,5 +94,5 @@ Exercise~6 tries it.
 \token{neighbours} and \token{show} take the board as a plain parameter: they
 only read it. \token{parse} returns a board whose cells can change, and
 \token{step} changes one, and their signatures say so. So does \token{main}:
-its only \token{alias} is the call of line~88, the one place where the board
+its only \token{alias} is the call of line~86, the one place where the board
 changes.

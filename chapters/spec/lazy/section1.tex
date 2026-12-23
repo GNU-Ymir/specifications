@@ -17,12 +17,12 @@ until it's actually needed.
 /*
  * The value of 'b' might be unnecessary for the function to return a result
  */
-fn foo(x: bool, a: i32, lazy b: i32) -> i32 {
-  if (x) {
-    a
-  } else {
-    a + b
-  }
+fn foo(x: bool, a: i32, lazy b: i32)-> i32 {
+    if (x) {
+        a
+    } else {
+        a + b
+    }
 }
 
 // Define a lazy variable
@@ -37,10 +37,11 @@ only decorate a variable that is not part of a pattern declaration. This means
 that an iterator, a variable within a pattern in pattern matching, and similar
 constructs cannot be decorated with the keyword \token{lazy}.
 
+%% format: skip -- does not parse on purpose
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 class A {
-  pub let x = 12;
-  /// ...
+    pub let x = 12;
+    /// ...
 }
 
 let A(x-> @\hb{lazy}@ x) = lazy copy A(); // error, lazy cannot decorate a variable in a pattern matching
@@ -49,8 +50,8 @@ for @\hb{lazy}@ i in [1, 2, 3] { // error, lazy cannot decorate a iterator
 }
 
 match foo() {
-  @\hb{lazy}@ x => { // error, cannot decorate a variable with lazy in a pattern matching
-  }
+    @\hb{lazy}@ x => { // error, cannot decorate a variable with lazy in a pattern matching
+    }
 }
 \end{lstlisting}
 
@@ -68,11 +69,11 @@ network communications, etc.).
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo(useA: bool, lazy a: i32)-> i32 {
-  if (useA) {
-    a
-  } else {
-    0
-  }
+    if (useA) {
+        a
+    } else {
+        0
+    }
 }
 \end{lstlisting}
 
@@ -92,20 +93,20 @@ the second call of the function \token{foo}.
 
 \begin{lstlisting}[style=coloredverbatim, label=lst:lazy:accept_laziness, caption=Example of laziness contract acceptance]
 fn foo(useA: bool, lazy a: i32)-> i32 {
-  println("In foo");
-  let x = if (useA) {
-    a
-  } else {
-    0
-  };
+    println("In foo");
+    let x = if (useA) {
+        a
+    } else {
+        0
+    };
 
-  println("Exit foo");
-  x
+    println("Exit foo");
+    x
 }
 
 fn bar()-> i32 {
-  println("In bar");
-  12
+    println("In bar");
+    12
 }
 
 let a = foo(true, lazy bar());
@@ -149,15 +150,15 @@ use std::io;
 lazy mut COUNTER = init();
 
 fn init()-> i32 {
-  println("In init");
-  0
+    println("In init");
+    0
 }
 
 fn main() {
-  println("In main");
-  COUNTER = 12; // constructs COUNTER, then writes 12
-  COUNTER += 1;
-  println("COUNTER = ", COUNTER);
+    println("In main");
+    COUNTER = 12; // constructs COUNTER, then writes 12
+    COUNTER += 1;
+    println("COUNTER = ", COUNTER);
 }
 \end{lstlisting}
 
@@ -192,20 +193,20 @@ borrow mutable data but is never mutable itself.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(lazy dmut a: [i32]) {
-  @\hb{a = copy [1, 2, 3];}@ // error, a is not a lvalue
-  a[0] = 3; // ok, a borrows mutable data
+    @\hb{a = copy [1, 2, 3];}@ // error, a is not a lvalue
+    a[0] = 3; // ok, a borrows mutable data
 }
 
 fn main() {
-  let lazy dmut a = lazy {
-    println("Allocate");
-    copy [1, 2, 3]
-  };
+    let lazy dmut a = lazy {
+        println("Allocate");
+        copy [1, 2, 3]
+    };
 
-  a @\hb{=}@ copy [2, 3]; // prints "Allocate" ?
-  // so, it is not allowed
+    a @\hb{=}@ copy [2, 3]; // prints "Allocate" ?
+    // so, it is not allowed
 
-  a[0] = 9; // ok, a borrows mutable data
+    a[0] = 9; // ok, a borrows mutable data
 }
 \end{lstlisting}
 

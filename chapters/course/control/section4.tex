@@ -16,15 +16,15 @@ user types \token{0}.
 use std::io;
 
 fn main() {
-  let mut total = 0;
-  loop {
-    let n = read!i32(ask-> "A number (0 to stop): ");
-    if n == 0 {
-      break;
+    let mut total = 0;
+    loop {
+        let n = read!i32(ask-> "A number (0 to stop): ");
+        if n == 0 {
+            break;
+        }
+        total += n;
     }
-    total += n;
-  }
-  println("Total: ", total);
+    println("Total: ", total);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -59,22 +59,22 @@ Figure~\ref{fig:control:loop_jumps} draws the three jumps.
 use std::io;
 
 fn main() {
-  let mut total = 0;
-  loop {
-    let n = read!i32(ask-> "A number (0 to stop): ");
-    if n == 0 {
-      break;
+    let mut total = 0;
+    loop {
+        let n = read!i32(ask-> "A number (0 to stop): ");
+        if n == 0 {
+            break;
+        }
+        if n < 0 {
+            println("Negative numbers are ignored.");
+            continue;
+        }
+        total += n;
+        if total >= 100 {
+            break;
+        }
     }
-    if n < 0 {
-      println("Negative numbers are ignored.");
-      continue;
-    }
-    total += n;
-    if total >= 100 {
-      break;
-    }
-  }
-  println("Total: ", total);
+    println("Total: ", total);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -103,16 +103,16 @@ above it has already left the loop.
 use std::io;
 
 fn main() {
-  let mut total = 0;
-  loop {
-    let n = read!i32(ask-> "A number (0 to stop): ");
-    if n == 0 {
-      break;
-      @\hb{println("Goodbye.")}@;
+    let mut total = 0;
+    loop {
+        let n = read!i32(ask-> "A number (0 to stop): ");
+        if n == 0 {
+            break;
+            @\hb{println("Goodbye.")}@;
+        }
+        total += n;
     }
-    total += n;
-  }
-  println("Total: ", total);
+    println("Total: ", total);
 }
 \end{lstlisting}
 
@@ -136,14 +136,14 @@ so \token{month} is always between 1 and 12.
 use std::io;
 
 fn main() {
-  let month = loop {
-    let m = read!i32(ask-> "Month (1 to 12): ");
-    if m >= 1 && m <= 12 {
-      break m;
-    }
-    println("There is no month ", m, ".");
-  };
-  println("Month ", month, " it is.");
+    let month = loop {
+        let m = read!i32(ask-> "Month (1 to 12): ");
+        if m >= 1 && m <= 12 {
+            break m;
+        }
+        println("There is no month ", m, ".");
+    };
+    println("Month ", month, " it is.");
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -169,17 +169,17 @@ carries nothing.
 use std::io;
 
 fn main() {
-  let month = loop {
-    let m = read!i32(ask-> "Month (1 to 12, 0 to cancel): ");
-    if m == 0 {
-      break;
-    }
-    if m >= 1 && m <= 12 {
-      @\hb{break m}@;
-    }
-    println("There is no month ", m, ".");
-  };
-  println("Month ", month, " it is.");
+    let month = loop {
+        let m = read!i32(ask-> "Month (1 to 12, 0 to cancel): ");
+        if m == 0 {
+            break;
+        }
+        if m >= 1 && m <= 12 {
+            @\hb{break m}@;
+        }
+        println("There is no month ", m, ".");
+    };
+    println("Month ", month, " it is.");
 }
 \end{lstlisting}
 

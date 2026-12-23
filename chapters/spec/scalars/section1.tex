@@ -111,7 +111,7 @@ a value of type \token{i64} without explicitly mentioning it. The cast operator
 
   \begin{lstlisting}[style=coloredverbatim]
 let a: c32 = cast!c32(97u32);
-let b: u8 = cast!u8('a'c8);
+let b: u8  = cast!u8('a'c8);
 
 println(a); // a
 println(b); // 97
@@ -148,7 +148,7 @@ cast.
 
   \begin{lstlisting}[style=coloredverbatim]
 fn foo(a: u64) {
-  println(a);
+    println(a);
 }
 
 let a: i64 = 1;
@@ -317,7 +317,7 @@ operators are divided into five groups:
 
   \begin{lstlisting}[style=coloredverbatim]
 let mut a = 11;
-let b = a * 12 + 3;
+let b     = a * 12 + 3;
 a *= 12 + 3;
 
 assert(b == 135);

@@ -24,12 +24,12 @@ written last and without a semicolon, and that is what \token{total} receives.
 use std::io;
 
 fn main() {
-  let price = read!i32(ask-> "Price: ");
-  let total = {
-    let tax = price / 5;
-    price + tax
-  };
-  println("Total with tax: ", total);
+    let price = read!i32(ask-> "Price: ");
+    let total = {
+        let tax = price / 5;
+        price + tax
+    };
+    println("Total with tax: ", total);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -52,12 +52,12 @@ no longer has a value to give. Its type is then \token{void}, the type of
 use std::io;
 
 fn main() {
-  let price = read!i32(ask-> "Price: ");
-  let @\hb{total}@ = {
-    let tax = price / 5;
-    price + tax;
-  };
-  println("Total with tax: ", total);
+    let price = read!i32(ask-> "Price: ");
+    let @\hb{total}@ = {
+        let tax = price / 5;
+        price + tax;
+    };
+    println("Total with tax: ", total);
 }
 \end{lstlisting}
 

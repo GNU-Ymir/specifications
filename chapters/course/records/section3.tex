@@ -35,26 +35,26 @@ Outside the type, each private member is refused, as in this shorter
 use std::io;
 
 record Duration {
-  let _seconds: i32;
+    let _seconds: i32;
 
-  pub self(hours: i32, minutes: i32, seconds: i32)
-    with _seconds = hours * 3600 + minutes * 60 + seconds
-  {}
+    pub self (hours: i32, minutes: i32, seconds: i32)
+        with _seconds = hours * 3600 + minutes * 60 + seconds
+    {}
 
-  pub fn minutes(self)-> i32 {
-    self.part(60, 60)
-  }
+    pub fn minutes(self)-> i32 {
+        self.part(60, 60)
+    }
 
-  fn part(self, unit: i32, count: i32)-> i32 {
-    self._seconds / unit % count
-  }
+    fn part(self, unit: i32, count: i32)-> i32 {
+        self._seconds / unit % count
+    }
 }
 
 fn main() {
-  let d = Duration(1, 52, 30);
-  println(d.minutes());
-  println(d._seconds);     // error
-  println(d.part(60, 60)); // error
+    let d = Duration(1, 52, 30);
+    println(d.minutes());
+    println(d._seconds); // error
+    println(d.part(60, 60)); // error
 }
 \end{lstlisting}
 

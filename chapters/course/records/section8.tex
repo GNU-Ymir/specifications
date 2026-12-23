@@ -18,15 +18,15 @@ use std::io;
 
 @data
 record Team {
-  let name: [c8];
-  let mut scores: [mut i32];
+    let name: [c8];
+    let mut scores: [mut i32];
 }
 
 fn main() {
-  let dmut blue = Team("blue", copy [3, 1, 2]);
-  let dmut red = blue;
-  red.scores[0] = 10;
-  println(blue.name, " ", blue.scores, ", ", red.name, " ", red.scores);
+    let dmut blue = Team("blue", copy [3, 1, 2]);
+    let dmut red  = blue;
+    red.scores[0] = 10;
+    println(blue.name, " ", blue.scores, ", ", red.name, " ", red.scores);
 }
 \end{lstlisting}
 
@@ -39,25 +39,25 @@ your corrections.
 use std::io;
 
 record Temperature {
-  let _celsius: f64;
+    let _celsius: f64;
 
-  pub self(celsius: f64)
-    with _celsius = celsius
-  {}
+    pub self (celsius: f64)
+        with _celsius = celsius
+    {}
 
-  pub fn celsius(self)-> f64 {
-    self._celsius
-  }
+    pub fn celsius(self)-> f64 {
+        self._celsius
+    }
 
-  pub fn warm(mut self, degrees: f64) {
-    self._celsius += degrees;
-  }
+    pub fn warm(mut self, degrees: f64) {
+        self._celsius += degrees;
+    }
 }
 
 fn main() {
-  let mut t = Temperature(20.0);
-  t.warm(5.0);
-  println(t._celsius);
+    let mut t = Temperature(20.0);
+    t.warm(5.0);
+    println(t._celsius);
 }
 \end{lstlisting}
 
@@ -149,25 +149,25 @@ call of \token{warm} changes \token{t}, and is written with \token{:.}. Last,
 use std::io;
 
 record Temperature {
-  let @\hcb{mut}@ _celsius: f64;
+    let @\hcb{mut}@ _celsius: f64;
 
-  pub self(celsius: f64)
-    with _celsius = celsius
-  {}
+    pub self (celsius: f64)
+        with _celsius = celsius
+    {}
 
-  pub fn celsius(self)-> f64 {
-    self._celsius
-  }
+    pub fn celsius(self)-> f64 {
+        self._celsius
+    }
 
-  pub fn warm(mut self, degrees: f64) {
-    self._celsius += degrees;
-  }
+    pub fn warm(mut self, degrees: f64) {
+        self._celsius += degrees;
+    }
 }
 
 fn main() {
-  let mut t = Temperature(20.0);
-  t@\hcb{:.}@warm(5.0);
-  println(t@\hcb{.celsius()}@);
+    let mut t = Temperature(20.0);
+    t@\hcb{:.}@warm(5.0);
+    println(t@\hcb{.celsius()}@);
 }
 \end{lstlisting}
 
@@ -176,7 +176,7 @@ fn main() {
 multiplies by its inverse. Dividing by zero has no result, so the precondition
 of \token{dividedBy} is that \token{other} is not zero.
 
-\lstinputlisting[style=coloredverbatim, firstline=27, lastline=40, caption={Solution for exercise 4, the two methods of \textit{examples/records/solutions/division.yr}}]{examples/records/solutions/division.yr}
+\lstinputlisting[style=coloredverbatim, firstline=30, lastline=43, caption={Solution for exercise 4, the two methods of \textit{examples/records/solutions/division.yr}}]{examples/records/solutions/division.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 1/2 - 1/3 = 1/6

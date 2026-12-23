@@ -30,14 +30,14 @@ shows that they do not read the same prices to find it.
 use std::io;
 
 fn main() {
-  let prices = copy [12, 45, 8, 30];
-  for p in prices {
-    if p > 40 {
-      println("loop: ", p);
-      break;
+    let prices = copy [12, 45, 8, 30];
+    for p in prices {
+        if p > 40 {
+            println("loop: ", p);
+            break;
+        }
     }
-  }
-  println("comprehension: ", copy [p for p in prices if p > 40]);
+    println("comprehension: ", copy [p for p in prices if p > 40]);
 }
 \end{lstlisting}
 \vspace{-10pt}%

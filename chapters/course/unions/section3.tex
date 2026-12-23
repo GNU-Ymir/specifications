@@ -15,31 +15,31 @@ The first design is the one of Chapter~\ref{chap:classes}: an abstract class
 \token{Expr}, with a method for each operation, and a child for each kind of
 node, which overrides them all.
 
-\lstinputlisting[style=coloredverbatim, lastline=25, caption={Expressions as a hierarchy, the parent and the numbers, \textit{examples/unions/expr\_classes.yr}}, label=lst:unions:expr_classes]{examples/unions/expr_classes.yr}
+\lstinputlisting[style=coloredverbatim, lastline=26, caption={Expressions as a hierarchy, the parent and the numbers, \textit{examples/unions/expr\_classes.yr}}, label=lst:unions:expr_classes]{examples/unions/expr_classes.yr}
 
 \token{Expr} names the two operations, lines~7 and~8, and gives neither a body.
-\token{Num}, a number, gives both: its value is the number itself, line~18,
-and its text the number written out, line~22.
+\token{Num}, a number, gives both: its value is the number itself, line~19,
+and its text the number written out, line~23.
 
 \subsection{Nodes made of nodes}
 
-\lstinputlisting[style=coloredverbatim, firstline=27, firstnumber=27, caption={Expressions as a hierarchy, the sums, the products and \token{main}, \textit{examples/unions/expr\_classes.yr}}, label=lst:unions:expr_main]{examples/unions/expr_classes.yr}
+\lstinputlisting[style=coloredverbatim, firstline=28, firstnumber=28, caption={Expressions as a hierarchy, the sums, the products and \token{main}, \textit{examples/unions/expr\_classes.yr}}, label=lst:unions:expr_main]{examples/unions/expr_classes.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 2 * (3 + 4) = 14
 \end{lstlisting}
 
 Each class holds everything about its kind of node: \token{Add} knows how to
-compute a sum, line~35, and how to print one, line~39. Its fields, lines~28
-and~29, are \token{\&Expr}, so that a sum may hold any expression, a sum of
+compute a sum, line~38, and how to print one, line~42. Its fields, lines~29
+and~30, are \token{\&Expr}, so that a sum may hold any expression, a sum of
 products included. The type is recursive: an \token{Add} may hold an
 \token{Add}. A record could not, since it would contain itself
 (Section~\ref{sec:unions:data}); a class can, since its fields hold addresses.
-Figure~\ref{fig:unions:expr} shows the objects that line~62 builds.
+Figure~\ref{fig:unions:expr} shows the objects that line~67 builds.
 
 \input{chapters/course/unions/figures/expr}
 
-\token{eval} on the product, line~52, asks its two operands for their values,
+\token{eval} on the product, line~57, asks its two operands for their values,
 and each answers with its own method, down to the numbers. An object made of
 objects of its own parent, and used as any one of them, follows the design
 pattern called \textit{composite}: a sum is an expression made of expressions,
@@ -51,23 +51,23 @@ The second design keeps the data and the operations apart. Each kind of node is
 a class with public fields and no method, the union \token{Expr} lists them, and
 each operation is a function that takes the union apart with a \token{match}.
 
-\lstinputlisting[style=coloredverbatim, lastline=32, caption={Expressions as a union, the members, \textit{examples/unions/expr\_union.yr}}, label=lst:unions:expr_union]{examples/unions/expr_union.yr}
+\lstinputlisting[style=coloredverbatim, lastline=34, caption={Expressions as a union, the members, \textit{examples/unions/expr\_union.yr}}, label=lst:unions:expr_union]{examples/unions/expr_union.yr}
 
 The members are classes, and not the records that Section~\ref{sec:unions:data}
 recommends, for the same reason as above: \token{Add} holds two
 \token{\&Expr}, lines~12 and~13, and the union \token{Expr} holds an
-\token{Add}. The union lists its members on lines~29 to~32.
+\token{Add}. The union lists its members on lines~31 to~34.
 
 \subsection{One function per operation}
 
-\lstinputlisting[style=coloredverbatim, firstline=34, firstnumber=34, caption={Expressions as a union, the operations and \token{main}, \textit{examples/unions/expr\_union.yr}}, label=lst:unions:expr_union_main]{examples/unions/expr_union.yr}
+\lstinputlisting[style=coloredverbatim, firstline=36, firstnumber=36, caption={Expressions as a union, the operations and \token{main}, \textit{examples/unions/expr\_union.yr}}, label=lst:unions:expr_union_main]{examples/unions/expr_union.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 2 * (3 + 4) = 14
 \end{lstlisting}
 
-Each function holds everything about one operation: \token{eval}, line~34,
-knows how to compute every kind of node, and \token{show}, line~42, how to
+Each function holds everything about one operation: \token{eval}, line~36,
+knows how to compute every kind of node, and \token{show}, line~44, how to
 print every kind. Each arm names the type of its member as a variable of that
 member is written, \token{\&Num}, with the \token{\&} of a class; \token{n: Num}
 is refused with \errmsg{E4314}{union \&(Expr) does not list the member Num}.
@@ -75,7 +75,7 @@ is refused with \errmsg{E4314}{union \&(Expr) does not list the member Num}.
 The union is \textit{sealed}: its list of members is closed, and the compiler
 checks that each \token{match} handles every member
 (Section~\ref{sec:unions:unions}). No default arm is needed, and none may be
-forgotten: without line~38, \token{eval} is refused with \errmsg{E4406}{the pattern
+forgotten: without line~40, \token{eval} is refused with \errmsg{E4406}{the pattern
   matching over \&(Expr) is not complete}, and the note \textit{the member
   \dots Mul is never matched}.
 

@@ -24,7 +24,7 @@ does an array of 1000 readings save?
 
 \exercise{3}
 Give the size of each of the following types, then check your answers with a
-program: \token{(u8, u8, u16)}, \token{(u8, u16, u8)}, \token{[(i32, bool) ; 4]},
+program: \token{(u8, u8, u16)}, \token{(u8, u16, u8)}, \token{[(i32, bool); 4]},
 \token{[[i32]]}, \token{[c8]?}.
 
 \exercise{4}
@@ -35,13 +35,13 @@ explain the number it receives as its last argument.
 \begin{lstlisting}[style=coloredverbatim]
 use std::io;
 
-fn scaler(factor: f64, offset: i32)-> dg(i32)-> f64 {
-  copy |x: i32| => cast!f64(x + offset) * factor
+fn scaler(factor: f64, offset: i32)-> dg (i32)-> f64 {
+    copy |x: i32| => cast!f64(x + offset) * factor
 }
 
 fn main() {
-  let f = scaler(1.5, 2);
-  println(f(4));
+    let f = scaler(1.5, 2);
+    println(f(4));
 }
 \end{lstlisting}
 

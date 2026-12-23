@@ -39,8 +39,8 @@ constructor, line~6, is private. \token{fromKelvin}, line~21, returns
 temperature, as \token{i?} held an index in
 Section~\ref{sec:collections:options}. \token{fromCelsius} and
 \token{fromFahrenheit} convert their argument and go through it, so the check
-is written once, and \token{main} builds temperatures through them, lines 38
-and 39. Figure~\ref{fig:records:smart} shows the ways to a temperature.
+is written once, and \token{main} builds temperatures through them, lines 39
+to 41. Figure~\ref{fig:records:smart} shows the ways to a temperature.
 
 \input{chapters/course/records/figures/smart}
 
@@ -50,7 +50,7 @@ private, it is the only way in: every \token{Temperature} of the program has
 gone through the check, and no method needs to check again. The caller, for its
 part, cannot forget the problem, since it receives an option, which it must
 take apart before it holds a temperature: \token{main} does it with a
-\token{match}, line~42.
+\token{match}, line~44.
 
 \subsection{Wrapper types}
 
@@ -75,20 +75,20 @@ line~24. Forgetting to convert is refused:
 \begin{lstlisting}[style=coloredverbatimError]
 @data
 record Meters {
-  let value: f64;
+    let value: f64;
 }
 
 @data
 record Feet {
-  let value: f64;
+    let value: f64;
 }
 
 fn passesUnder(height: Meters)-> bool {
-  height.value < 4.0
+    height.value < 4.0
 }
 
 fn main() {
-  println(passesUnder(Feet(14.0))); // error
+    println(passesUnder(Feet(14.0))); // error
 }
 \end{lstlisting}
 

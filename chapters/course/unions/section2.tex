@@ -64,13 +64,13 @@ one \token{match}.
 \begin{lstlisting}[style=coloredverbatim]
 @data
 record Move {
-  let dx: i32;
-  let dy: i32;
+    let dx: i32;
+    let dy: i32;
 }
 
 @data
 record Say {
-  let text: [c8];
+    let text: [c8];
 }
 
 @data
@@ -82,11 +82,11 @@ union Order
 | Quit;
 
 fn handle(order: Order) {
-  match order {
-    m: Move => println("moving by ", m.dx, ", ", m.dy);
-    s: Say => println(s.text);
-    Quit() => println("bye");
-  }
+    match order {
+        m: Move => println("moving by ", m.dx, ", ", m.dy);
+        s: Say  => println(s.text);
+        Quit()  => println("bye");
+    }
 }
 \end{lstlisting}
 

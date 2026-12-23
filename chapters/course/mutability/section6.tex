@@ -39,7 +39,7 @@ and each row with its elements.
 
 \begin{lstlisting}[style=coloredverbatim]
 let dmut grid = dcopy [[1, 2], [3, 4]];
-let shallow = copy grid;
+let shallow   = copy grid;
 let dmut deep = dcopy grid;
 grid[0][0] = 9;
 deep[1][1] = 0;
@@ -78,11 +78,11 @@ for a grid, one level of that recursion is a \token{copy} of each row.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn deepCopy(grid: [[i32]])-> dmut [[i32]] {
-  let dmut result: [[i32]] = [];
-  for row in grid {
-    result ~= [copy row];
-  }
-  alias result
+    let dmut result: [[i32]] = [];
+    for row in grid {
+        result ~= [copy row];
+    }
+    alias result
 }
 \end{lstlisting}
 
@@ -92,7 +92,7 @@ numbers, a slice of grids of type \token{[[[i32]]]}, has three levels, and
 and the elements of each row.
 
 \begin{lstlisting}[style=coloredverbatim]
-let cube = dcopy [[[1, 2], [3, 4]], [[5, 6], [7, 8]]];
+let cube       = dcopy [[[1, 2], [3, 4]], [[5, 6], [7, 8]]];
 let dmut other = dcopy cube;
 other[1][1][1] = 0;
 println(cube, " ", other);
@@ -115,10 +115,10 @@ from existing.
 use std::io;
 
 fn main() {
-  let dmut b = copy [copy [1]];
-  let dmut a = copy [alias b];
-  b[0] = @\hb{a}@; // error
-  println(a);
+    let dmut b = copy [copy [1]];
+    let dmut a = copy [alias b];
+    b[0] = @\hb{a}@; // error
+    println(a);
 }
 \end{lstlisting}
 
@@ -173,9 +173,9 @@ The other way puts the copy inside the function.
 %% check: skip
 \begin{lstlisting}[style=coloredverbatim]
 fn sorted(values: [i32])-> [i32] {
-  let dmut result = copy values;
-  sort(alias result);
-  result
+    let dmut result = copy values;
+    sort(alias result);
+    result
 }
 \end{lstlisting}
 
@@ -197,8 +197,8 @@ caller. It sorts a copy, as Exercise~8 does.
 \label{sec:mutability:repeated_row}
 
 A caution of Section~\ref{sec:collections:grids} warned against
-\token{copy [copy [0 ; cols] ; rows]}, which looks like a grid of \token{rows}
-rows but changes all of them at once. The reason is now visible. \token{[v ; n]}
+\token{copy [copy [0; cols]; rows]}, which looks like a grid of \token{rows}
+rows but changes all of them at once. The reason is now visible. \token{[v; n]}
 computes \token{v} once, and makes \token{n} copies of the value: for a slice,
 \token{n} copies of the same length and the same address.
 Figure~\ref{fig:mutability:repeated_row} shows the grid.
@@ -206,7 +206,7 @@ Figure~\ref{fig:mutability:repeated_row} shows the grid.
 \input{chapters/course/mutability/figures/repeated_row}
 
 \begin{lstlisting}[style=coloredverbatim]
-let dmut grid = copy [copy [0 ; 4] ; 3];
+let dmut grid = copy [copy [0; 4]; 3];
 grid[1][2] = 7;
 println(grid);
 \end{lstlisting}
@@ -222,5 +222,5 @@ the grid above also gives distinct rows, since it copies each of them in turn:
 \token{let dmut fixed = dcopy grid;} is a grid of three rows of its own, which
 start with the 7 of the shared row. In version \ymirversion{} of the compiler,
 \token{dcopy} written directly around the repeated literal,
-\token{dcopy [copy [0 ; 4] ; 3]}, still gives a single shared row, and the loop
+\token{dcopy [copy [0; 4]; 3]}, still gives a single shared row, and the loop
 is the way to write it.

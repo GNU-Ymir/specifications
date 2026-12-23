@@ -13,9 +13,9 @@ so no other data needs a lock.
 385
 \end{lstlisting}
 
-\token{produce} runs in a thread of its own, line~23, and sends the squares of 1
+\token{produce} runs in a thread of its own, line~22, and sends the squares of 1
 to 10 into the box, then closes it. \token{consume} is an async, run by a pool,
-line~22: it awaits each value, line~6, and suspends while the box is empty,
+line~21: it awaits each value, line~5, and suspends while the box is empty,
 freeing the worker of the pool. When the box is closed and empty,
 \token{receive} gives nothing, and the loop ends. The type of the box,
 \token{AsyncMailBox!\{i32\}}, gives the type of its values between braces.

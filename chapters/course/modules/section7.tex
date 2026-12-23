@@ -35,7 +35,7 @@ ABC is not a roman numeral
 line~3: an array of pairs, each giving a value and the letters that write it,
 from the largest to the smallest. The pairs of two letters, such as
 \token{(900, "CM")}, are what the rule of subtraction produces, so that the
-function never has to apply it. For each pair, the loop of line~21 writes the
+function never has to apply it. For each pair, the loop of line~33 writes the
 letters as many times as their value fits in what is left of the number. 1994
 takes one \texttt{M}, leaving 994, then one \texttt{CM}, leaving 94, then one
 \texttt{XC} and one \texttt{IV}.
@@ -50,14 +50,14 @@ once, at the first call.
 \subsection{Reading a number}
 
 \token{fromRoman} adds the values of the letters, except when a letter is
-followed by a larger one, on line~44: it is then subtracted. \token{value}
+followed by a larger one, on line~56: it is then subtracted. \token{value}
 returns 0 for a character that is not a roman letter, and the function returns
-\token{none} as soon as it meets one, on line~41. Its result is an option,
+\token{none} as soon as it meets one, on line~53. Its result is an option,
 since a string is not always a roman numeral (Section~\ref{sec:collections:options}).
 
 Adding and subtracting accepts too much: \texttt{IIII} gives 4, and
 \texttt{IC} gives 99, although neither is written by the rules. Rather than
-checking every rule, line~50 writes the result back with \token{toRoman}, and
+checking every rule, line~62 writes the result back with \token{toRoman}, and
 accepts the text only if it is the numeral that \token{toRoman} gives. Since
 \token{toRoman} follows the rules, a text it would not write is refused.
 
@@ -68,7 +68,7 @@ works, and nothing outside the module needs it.
 \subsection{The tests}
 
 The module tests \token{value} itself, in the test \token{letters} of
-line~69, since it is private and only a test of its own module can reach it.
+line~81, since it is private and only a test of its own module can reach it.
 The public functions are tested from the directory \textit{test}, whose root
 reaches the module \token{numerals} through \token{use}, as \token{main} does.
 

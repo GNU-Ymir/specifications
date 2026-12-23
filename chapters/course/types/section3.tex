@@ -36,17 +36,17 @@ The listing below puts the first two groups to work on \token{i32} values.
 use std::io;
 
 fn main() {
-  let x = 12;
-  let y = 24;
+    let x = 12;
+    let y = 24;
 
-  let z = x + y;
-  let w = z * 4;
+    let z = x + y;
+    let w = z * 4;
 
-  println("Z : ", z);
-  println("W : ", w);
-  let b = z > x;
+    println("Z : ", z);
+    println("W : ", w);
+    let b = z > x;
 
-  println("Z > X : ", b);
+    println("Z > X : ", b);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -94,7 +94,7 @@ or splitting the work over several lines.
 
 \begin{lstlisting}[style=coloredverbatim]
 let mut x = 10;
-let y = 3;
+let y     = 3;
 
 x *= 2 + y; // rewritten into x = x * (2 + y);
 println("X : ", x);

@@ -11,11 +11,11 @@ The condition is called a \textit{filter}.
 use std::io;
 
 fn main() {
-  let prices = copy [12, 45, 8, 30];
-  let cheap = copy [p for p in prices if p < 20];
-  let expensive = copy [i for i, p in prices if p > 20];
-  let vowels = copy [c for c in "comprehension" if c in "aeiou"];
-  println(cheap, " ", expensive, " ", vowels);
+    let prices    = copy [12, 45, 8, 30];
+    let cheap     = copy [p for p in prices if p < 20];
+    let expensive = copy [i for i, p in prices if p > 20];
+    let vowels    = copy [c for c in "comprehension" if c in "aeiou"];
+    println(cheap, " ", expensive, " ", vowels);
 }
 \end{lstlisting}
 \vspace{-10pt}%
@@ -39,19 +39,19 @@ A filter can call a function, which then reads like a sentence.
 use std::io;
 
 fn isPrime(n: i32)-> bool {
-  if n < 2 {
-    return false;
-  }
-  for d in 2 .. n if d * d <= n {
-    if n % d == 0 {
-      return false;
+    if n < 2 {
+        return false;
     }
-  }
-  true
+    for d in 2 .. n if d * d <= n {
+        if n % d == 0 {
+            return false;
+        }
+    }
+    true
 }
 
 fn main() {
-  println(copy [n for n in 1 ... 50 if isPrime(n)]);
+    println(copy [n for n in 1 ... 50 if isPrime(n)]);
 }
 \end{lstlisting}
 \vspace{-10pt}%

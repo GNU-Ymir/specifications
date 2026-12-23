@@ -49,9 +49,9 @@ a reference: the iterator is declared \token{dmut}, and the grid is given with
 \begin{lstlisting}[style=coloredverbatim]
 let dmut grid = dcopy [[1, 2], [3, 4]];
 for dmut row in alias grid {
-  for j in 0 .. row.len {
-    row[j] = row[j] * 10;
-  }
+    for j in 0 .. row.len {
+        row[j] = row[j] * 10;
+    }
 }
 println(grid);
 \end{lstlisting}
@@ -71,7 +71,7 @@ Listing~\ref{lst:collections:letters} writes \token{counts[c]}.
 \begin{lstlisting}[style=coloredverbatim]
 let dmut stock = copy ["apples" => 3, "pears" => 5];
 for fruit, count in stock {
-  stock[fruit] = count * 2;
+    stock[fruit] = count * 2;
 }
 println(stock);
 \end{lstlisting}

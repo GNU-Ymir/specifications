@@ -48,15 +48,15 @@ two functions apart.
 use std::io;
 
 fn area(side: f64)-> f64 {
-  side * side
+    side * side
 }
 
 fn @\hb{area}@(width: f64)-> f64 { // error
-  width * width
+    width * width
 }
 
 fn main() {
-  println(area(3.0));
+    println(area(3.0));
 }
 \end{lstlisting}
 
@@ -69,15 +69,15 @@ type it expects.
 use std::io;
 
 fn zero()-> i32 {
-  0
+    0
 }
 
 fn @\hb{zero}@()-> f64 { // error
-  0.0
+    0.0
 }
 
 fn main() {
-  println(@\hb{zero()}@); // error
+    println(@\hb{zero()}@); // error
 }
 \end{lstlisting}
 

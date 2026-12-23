@@ -38,17 +38,17 @@ here, \token{break}, \token{return}, or an exception, since the lines after the
 always there, without a level of indentation for the case where it is.
 
 \begin{lstlisting}[style=coloredverbatim]
-use std::{io, conv};
+use std::{conv, io};
 
 fn twice(text: [c8])-> i32? {
-  let Ok(n) = text.to!i32()? else {
-    return none;
-  };
-  (n * 2)?
+    let Ok(n) = text.to!i32()? else {
+        return none;
+    };
+    (n * 2)?
 }
 
 fn main() {
-  println(twice("21"), " ", twice("x"));
+    println(twice("21"), " ", twice("x"));
 }
 \end{lstlisting}
 \vspace{-10pt}%

@@ -22,7 +22,7 @@ of memory referenced by the variable \token{a}. More simply, the operation
 retrieves the address of the variable \token{a}.
 
 \begin{lstlisting}[style=coloredverbatim]
-let a = 12;
+let a       = 12;
 let b: *i32 = &a;
 
 println(b); // the address of a, in hexadecimal
@@ -57,7 +57,6 @@ let dmut a: *i32 = null;
 let b = 12;
 a = &b; // not allowed 'b' is not mutable
 *a = 24; // but it would be modified by this operation
-
 
 let mut c = 11;
 a = &c; // allowed c is mutable
@@ -101,14 +100,14 @@ immutable otherwise. This is the only allowed cast on pointer types.
 \smallskip
 
 \begin{lstlisting}[style=coloredverbatimError]
-  let dmut a: [i32]  = copy [12];
-  let dmut b: *[i32] = &a;
+let dmut a: [i32]  = copy [12];
+let dmut b: *[i32] = &a;
 
-  // c : dmut *[f32];
-  let dmut c = cast!{*[f32]}(alias b);
+// c : dmut *[f32];
+let dmut c = cast!{*[f32]} (alias b);
 
-  // not allowed, from *[f32] to dmut *[f32];
-  let dmut d = cast!{*[f32]}(b);
+// not allowed, from *[f32] to dmut *[f32];
+let dmut d = cast!{*[f32]} (b);
 \end{lstlisting}
 
 \subsection{Unary operators}
@@ -125,8 +124,8 @@ let i = 10;
 let x = &i;
 
 unsafe {
-  let j = *x;
-  println(j); // 10
+    let j = *x;
+    println(j); // 10
 }
 \end{lstlisting}
 
@@ -185,7 +184,7 @@ Binary operators are divided into three groups:
   and \token{y} must be a value of type \token{usize}.
 
   \begin{lstlisting}[style=coloredverbatimError]
-let mut a = 11;
+let mut a  = 11;
 let dmut b = &a;
 
 let mut c = &a;
@@ -214,11 +213,11 @@ because it dereferences a raw pointer.
 \smallskip
 
 \begin{lstlisting}[style=coloredverbatim]
-let mut a = 12;
+let mut a  = 12;
 let dmut b = &a;
 
 unsafe {
-  b[0] = 89;
+    b[0] = 89;
 }
 assert(a == 89);
 \end{lstlisting}

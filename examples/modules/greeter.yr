@@ -1,21 +1,21 @@
 use std::io;
 
-lazy GREETING = makeGreeting();
+lazy GREETING    = makeGreeting();
 lazy mut greeted = 0;
 
 fn makeGreeting()-> [c8] {
-  println("(the greeting is built)");
-  "Hello"
+    println("(the greeting is built)");
+    "Hello"
 }
 
 fn greet(name: [c8]) {
-  greeted += 1;
-  println(GREETING, ", ", name, "!");
+    greeted += 1;
+    println(GREETING, ", ", name, "!");
 }
 
 fn main() {
-  println("Start");
-  greet("Alice");
-  greet("Bob");
-  println(greeted, " people greeted");
+    println("Start");
+    greet("Alice");
+    greet("Bob");
+    println(greeted, " people greeted");
 }

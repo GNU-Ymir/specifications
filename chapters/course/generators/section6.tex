@@ -36,7 +36,7 @@ Four generators are chained, each doing one thing.
   \token{return}, on line~43, ends the generator, as the end of its body would.
 \end{enumerate}
 
-The loop of line~51 asks \token{take} for a pair; \token{take} asks the
+The loop of line~50 asks \token{take} for a pair; \token{take} asks the
 comprehension, which asks \token{consecutive} for pairs until one differs by 2,
 and \token{consecutive} asks \token{primes} for primes. When \token{take} has
 yielded eight pairs, it ends, the loop ends, and nobody asks \token{primes} for
@@ -44,7 +44,7 @@ anything more: it has tested the numbers up to 73, and not one further.
 
 \subsection{Pairs as values}
 
-\token{consecutive} yields tuples, \token{(i64, i64)}, and the loop of line~51
+\token{consecutive} yields tuples, \token{(i64, i64)}, and the loop of line~50
 takes each tuple apart into \token{a} and \token{b}, as a loop over a map takes
 its pairs apart. The comprehension reads the fields of the pair with
 \token{pair.0} and \token{pair.1}.

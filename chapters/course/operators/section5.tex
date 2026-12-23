@@ -20,29 +20,29 @@ fibonacci(90) = 2880067194370816120
 \subsection{A matrix of two rows and two columns}
 
 A \token{Matrix} holds four numbers, two rows of two, written
-\texttt{[a b ; c d]}. Its product with another, line~13, is the rule of
+\texttt{[a b ; c d]}. Its product with another, line~16, is the rule of
 mathematics: each number of the result combines a row of the left matrix with
-a column of the right one. Its \token{opEquals}, line~18, compares the four
-numbers, and its \token{opIndex}, line~22, reads a number by its row and its
+a column of the right one. Its \token{opEquals}, line~25, compares the four
+numbers, and its \token{opIndex}, line~29, reads a number by its row and its
 column, with a \token{match} on the pair of indices.
 
 The matrix \token{step}, \texttt{[1 1 ; 1 0]}, has a property that makes it
 worth computing: multiplied by itself $n$ times, it gives
 \texttt{[F(n+1) F(n) ; F(n) F(n-1)]}, where \texttt{F(n)} is the $n$th
-Fibonacci number. The fifth power of line~55 is \texttt{[8 5 ; 5 3]}, and 5 is
+Fibonacci number. The fifth power of line~62 is \texttt{[8 5 ; 5 3]}, and 5 is
 \texttt{F(5)}. The number at row 0, column 1, of the $n$th power is thus the
 $n$th Fibonacci number.
 
 \subsection{A function for any type with \texttt{*}}
 
-\token{power}, line~39, raises \token{x} to the power \token{n} with few
+\token{power}, line~46, raises \token{x} to the power \token{n} with few
 multiplications. When \token{n} is even, it computes the power \token{n / 2}
-once, and multiplies it by itself, line~44: the 90th power takes 10
+once, and multiplies it by itself, line~51: the 90th power takes 10
 multiplications, not 90. \token{one} is the value of the power 0.
 
 \token{power} is a template (Section~\ref{sec:records:traits}), and works for
-any type \token{T} whose values can be multiplied with \token{*}: line~51 calls
-it on an integer and on a float, and line~57 on a matrix. The function was
+any type \token{T} whose values can be multiplied with \token{*}: line~58 calls
+it on an integer and on a float, and line~64 on a matrix. The function was
 written without matrices in mind, and accepts them because \token{Matrix} gives
 \token{*} a meaning. This is the real reward of operator overloading: a type
 that answers the operators of the language fits the code written for the types

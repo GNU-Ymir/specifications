@@ -52,26 +52,26 @@ use std::{io, math};
 
 @data
 record Point {
-  let mut x: f64;
-  let mut y: f64;
+    let mut x: f64;
+    let mut y: f64;
 
-  pub fn distance(self, other: Point)-> f64 {
-    let dx = self.x - other.x;
-    let dy = self.y - other.y;
-    sqrt(dx * dx + dy * dy)
-  }
+    pub fn distance(self, other: Point)-> f64 {
+        let dx = self.x - other.x;
+        let dy = self.y - other.y;
+        sqrt(dx * dx + dy * dy)
+    }
 
-  pub fn moveBy(mut self, dx: f64, dy: f64) {
-    self.x += dx;
-    self.y += dy;
-  }
+    pub fn moveBy(mut self, dx: f64, dy: f64) {
+        self.x += dx;
+        self.y += dy;
+    }
 }
 
 fn main() {
-  let home = Point(0.0, 0.0);
-  let mut walker = home;
-  home:.moveBy(1.0, 1.0);          // error
-  println(walker:.distance(home)); // error
+    let home       = Point(0.0, 0.0);
+    let mut walker = home;
+    home:.moveBy(1.0, 1.0); // error
+    println(walker:.distance(home)); // error
 }
 \end{lstlisting}
 

@@ -17,29 +17,29 @@ answer by compiling and running it.
 use std::io;
 
 record Temp {
-  pub let deg: i32;
+    pub let deg: i32;
 
-  pub self(deg: i32)
-    with deg = deg
-  {}
+    pub self (deg: i32)
+        with deg = deg
+    {}
 
-  pub fn opBinary {"+"} (self, d: i32)-> Temp {
-    Temp(self.deg + d)
-  }
+    pub fn opBinary {"+"} (self, d: i32)-> Temp {
+        Temp(self.deg + d)
+    }
 
-  pub fn opBinaryRight {"-"} (self, d: i32)-> i32 {
-    d - self.deg
-  }
+    pub fn opBinaryRight {"-"} (self, d: i32)-> i32 {
+        d - self.deg
+    }
 
-  pub fn opCmp(self, o: Temp)-> i32 {
-    self.deg - o.deg
-  }
+    pub fn opCmp(self, o: Temp)-> i32 {
+        self.deg - o.deg
+    }
 }
 
 fn main() {
-  let a = Temp(20);
-  let b = a + 5;
-  println(b.deg, " ", 30 - b, " ", a < b, " ", a == Temp(20));
+    let a = Temp(20);
+    let b = a + 5;
+    println(b.deg, " ", 30 - b, " ", a < b, " ", a == Temp(20));
 }
 \end{lstlisting}
 
@@ -51,38 +51,38 @@ Find them, correct them, and compile the program to test your corrections.
 use std::io;
 
 record Counter {
-  pub let n: i32;
+    pub let n: i32;
 
-  pub self(n: i32)
-    with n = n
-  {}
+    pub self (n: i32)
+        with n = n
+    {}
 
-  pub fn opBinary(self, k: i32)-> Counter {
-    Counter(self.n + k)
-  }
+    pub fn opBinary(self, k: i32)-> Counter {
+        Counter(self.n + k)
+    }
 }
 
 class Board {
-  let dmut _cells: [i32];
+    let dmut _cells: [i32];
 
-  pub self()
-    with _cells = copy [0, 0, 0]
-  {}
+    pub self ()
+        with _cells = copy [0, 0, 0]
+    {}
 
-  pub fn opIndex(self, i: usize)-> i32 {
-    self._cells[i]
-  }
+    pub fn opIndex(self, i: usize)-> i32 {
+        self._cells[i]
+    }
 
-  pub fn opIndexAssign(self, i: usize, v: i32) {
-    self._cells[i] = v;
-  }
+    pub fn opIndexAssign(self, i: usize, v: i32) {
+        self._cells[i] = v;
+    }
 }
 
 fn main() {
-  let c = Counter(1) + 2;
-  let dmut b = copy Board();
-  b[0us] = c.n;
-  println(b[0us], " ", c == Counter(3));
+    let c      = Counter(1) + 2;
+    let dmut b = copy Board();
+    b[0us] = c.n;
+    println(b[0us], " ", c == Counter(3));
 }
 \end{lstlisting}
 
@@ -138,42 +138,42 @@ board, and takes \token{mut self}. Last, \token{Counter} has neither
 use std::io;
 
 record Counter {
-  pub let n: i32;
+    pub let n: i32;
 
-  pub self(n: i32)
-    with n = n
-  {}
+    pub self (n: i32)
+        with n = n
+    {}
 
-  pub fn opBinary @\hcb{\{"+"\}}@ (self, k: i32)-> Counter {
-    Counter(self.n + k)
-  }
+    pub fn opBinary @\hcb{\{"+"\}}@ (self, k: i32)-> Counter {
+        Counter(self.n + k)
+    }
 
-  @\hcb{pub fn opEquals(self, o: Counter)-> bool \{}@
-    @\hcb{self.n == o.n}@
-  @\hcb{\}}@
+    @\hcb{pub fn opEquals(self, o: Counter)-> bool \{}@
+        @\hcb{self.n == o.n}@
+    @\hcb{\}}@
 }
 
 class Board {
-  let dmut _cells: [i32];
+    let dmut _cells: [i32];
 
-  pub self()
-    with _cells = copy [0, 0, 0]
-  {}
+    pub self ()
+        with _cells = copy [0, 0, 0]
+    {}
 
-  pub fn opIndex(self, i: usize)-> i32 {
-    self._cells[i]
-  }
+    pub fn opIndex(self, i: usize)-> i32 {
+        self._cells[i]
+    }
 
-  pub fn opIndexAssign(@\hcb{mut}@ self, i: usize, v: i32) {
-    self._cells[i] = v;
-  }
+    pub fn opIndexAssign(@\hcb{mut}@ self, i: usize, v: i32) {
+        self._cells[i] = v;
+    }
 }
 
 fn main() {
-  let c = Counter(1) + 2;
-  let dmut b = copy Board();
-  b[0us] = c.n;
-  println(b[0us], " ", c == Counter(3));
+    let c      = Counter(1) + 2;
+    let dmut b = copy Board();
+    b[0us] = c.n;
+    println(b[0us], " ", c == Counter(3));
 }
 \end{lstlisting}
 

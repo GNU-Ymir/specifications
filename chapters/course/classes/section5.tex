@@ -13,13 +13,13 @@ is shown in two parts: the two classes, and the code written for rectangles.
 
 \subsection{A square over a rectangle}
 
-\lstinputlisting[style=coloredverbatim, lastline=38, caption={A square that breaks a rectangle's promise, the classes, \textit{examples/classes/square.yr}}, label=lst:classes:square]{examples/classes/square.yr}
+\lstinputlisting[style=coloredverbatim, lastline=39, caption={A square that breaks a rectangle's promise, the classes, \textit{examples/classes/square.yr}}, label=lst:classes:square]{examples/classes/square.yr}
 
 A rectangle can have its width and height set separately, by the methods of
-lines 11 and 15. \token{Square} must keep its sides equal, so it overrides both
-methods, lines 29 and 34, and each sets both sides. To set them, it calls the
+lines 12 and 16. \token{Square} must keep its sides equal, so it overrides both
+methods, lines 30 and 35, and each sets both sides. To set them, it calls the
 methods of its parent through \token{self.super}, the object seen as its
-parent: \token{self.super:.setWidth(width)}, line~30, runs the
+parent: \token{self.super:.setWidth(width)}, line~31, runs the
 \token{setWidth} of \token{Rectangle}. Written \token{self:.setWidth(width)},
 the call would run the override again, which would call itself until the
 program crashes.
@@ -27,7 +27,7 @@ Each class is correct on its own.
 
 \subsection{Code written for the parent}
 
-\lstinputlisting[style=coloredverbatim, firstline=40, firstnumber=40, caption={A square that breaks a rectangle's promise, the code written for rectangles, \textit{examples/classes/square.yr}}, label=lst:classes:square_main]{examples/classes/square.yr}
+\lstinputlisting[style=coloredverbatim, firstline=41, firstnumber=41, caption={A square that breaks a rectangle's promise, the code written for rectangles, \textit{examples/classes/square.yr}}, label=lst:classes:square_main]{examples/classes/square.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 expected an area of 20, got 20
@@ -35,7 +35,7 @@ expected an area of 20, got 25
 \end{lstlisting}
 
 \token{stretch}, written for rectangles, sets a width of 4, then a height of 5,
-lines 41 and 42, and expects an area of 20, which every rectangle gives. The
+lines 42 and 43, and expects an area of 20, which every rectangle gives. The
 square gives 25: it is a rectangle that does not behave as one.
 
 The fault is not in \token{stretch}, nor in \token{Square}: it is the

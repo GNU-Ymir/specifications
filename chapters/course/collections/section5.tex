@@ -57,16 +57,16 @@ An option is not the value it may hold, and cannot be used as one.
 use std::io;
 
 fn find(values: [i32], wanted: i32)-> usize? {
-  for i, v in values if v == wanted {
-    return i?;
-  }
-  none
+    for i, v in values if v == wanted {
+        return i?;
+    }
+    none
 }
 
 fn main() {
-  let primes = copy [2, 3, 5, 7, 11, 13, 17, 19];
-  let i = find(primes, 7);
-  println("7 is prime number ", @\hb{i + 1}@); // error
+    let primes = copy [2, 3, 5, 7, 11, 13, 17, 19];
+    let i      = find(primes, 7);
+    println("7 is prime number ", @\hb{i + 1}@); // error
 }
 \end{lstlisting}
 
@@ -84,9 +84,9 @@ pattern declares; the \token{else} block, if any, runs otherwise.
 %% check: skip -- partial program, find is the function of the listing above
 \begin{lstlisting}[style=coloredverbatim]
 if let Ok(i) = find(primes, n) {
-  println(n, " is prime number ", i + 1, ".");
+    println(n, " is prime number ", i + 1, ".");
 } else {
-  println(n, " is not among the first eight primes.");
+    println(n, " is not among the first eight primes.");
 }
 \end{lstlisting}
 
@@ -101,22 +101,22 @@ once, and go on as if the value were always there.
 use std::io;
 
 fn find(values: [i32], wanted: i32)-> usize? {
-  for i, v in values if v == wanted {
-    return i?;
-  }
-  none
+    for i, v in values if v == wanted {
+        return i?;
+    }
+    none
 }
 
 fn rank(values: [i32], wanted: i32)-> usize {
-  let Ok(i) = find(values, wanted) else {
-    return 0us;
-  };
-  i + 1us
+    let Ok(i) = find(values, wanted) else {
+        return 0us;
+    };
+    i + 1us
 }
 
 fn main() {
-  let primes = copy [2, 3, 5, 7, 11, 13, 17, 19];
-  println(rank(primes, 7), " ", rank(primes, 8));
+    let primes = copy [2, 3, 5, 7, 11, 13, 17, 19];
+    println(rank(primes, 7), " ", rank(primes, 8));
 }
 \end{lstlisting}
 \vspace{-10pt}%

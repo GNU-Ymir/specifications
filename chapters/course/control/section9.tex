@@ -15,19 +15,19 @@ iteration, then check your answer by compiling and running it.
 use std::io;
 
 fn main() {
-  let mut i = 0;
-  while i < 10 {
-    i += 1;
-    if i % 3 == 0 {
-      continue;
+    let mut i = 0;
+    while i < 10 {
+        i += 1;
+        if i % 3 == 0 {
+            continue;
+        }
+        if i == 8 {
+            break;
+        }
+        print(i, " ");
     }
-    if i == 8 {
-      break;
-    }
-    print(i, " ");
-  }
-  println();
-  println("i = ", i);
+    println();
+    println("i = ", i);
 }
 \end{lstlisting}
 
@@ -41,20 +41,20 @@ corrections.
 use std::io;
 
 fn main() {
-  let n = read!i32(ask-> "A number: ");
-  let mut root = 0;
-  while true {
-    if root * root >= n {
-      break;
+    let n        = read!i32(ask-> "A number: ");
+    let mut root = 0;
+    while true {
+        if root * root >= n {
+            break;
+        }
+        root += 1;
     }
-    root += 1;
-  }
 
-  let sign = if n < 0 { "negative" };
-  if root {
-    println("Smallest root: ", root);
-  }
-  println(n, " is ", sign);
+    let sign = if n < 0 { "negative" };
+    if root {
+        println("Smallest root: ", root);
+    }
+    println(n, " is ", sign);
 }
 \end{lstlisting}
 
@@ -110,17 +110,17 @@ multiple of 3, and the chain stops at the first condition that holds.
 use std::io;
 
 fn main() {
-  for i in 1 ... 15 {
-    if i % 15 == 0 {
-      println("FizzBuzz");
-    } else if i % 3 == 0 {
-      println("Fizz");
-    } else if i % 5 == 0 {
-      println("Buzz");
-    } else {
-      println(i);
+    for i in 1 ... 15 {
+        if i % 15 == 0 {
+            println("FizzBuzz");
+        } else if i % 3 == 0 {
+            println("Fizz");
+        } else if i % 5 == 0 {
+            println("Buzz");
+        } else {
+            println(i);
+        }
     }
-  }
 }
 \end{lstlisting}
 
@@ -146,20 +146,20 @@ condition of the last \token{if} must be a comparison.
 use std::io;
 
 fn main() {
-  let n = read!i32(ask-> "A number: ");
-  let mut root = 0;
-  @\hcb{loop}@ {
-    if root * root >= n {
-      break;
+    let n        = read!i32(ask-> "A number: ");
+    let mut root = 0;
+    @\hcb{loop}@ {
+        if root * root >= n {
+            break;
+        }
+        root += 1;
     }
-    root += 1;
-  }
 
-  let sign = if n < 0 { "negative" } @\hcb{else \{ "positive or zero" \}}@;
-  if @\hcb{root != 0}@ {
-    println("Smallest root: ", root);
-  }
-  println(n, " is ", sign);
+    let sign = if n < 0 { "negative" } @\hcb{else \{ "positive or zero" \}}@;
+    if @\hcb{root != 0}@ {
+        println("Smallest root: ", root);
+    }
+    println(n, " is ", sign);
 }
 \end{lstlisting}
 
@@ -169,13 +169,13 @@ fn main() {
 use std::io;
 
 fn main() {
-  let mut n = read!i32(ask-> "A positive number: ");
-  let mut sum = 0;
-  while n > 0 {
-    sum += n % 10;
-    n /= 10;
-  }
-  println("Sum of the digits: ", sum);
+    let mut n   = read!i32(ask-> "A positive number: ");
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    println("Sum of the digits: ", sum);
 }
 \end{lstlisting}
 
@@ -187,13 +187,13 @@ inner iterator is never read, so it is \token{\_}.
 use std::io;
 
 fn main() {
-  let height = read!i32(ask-> "Height: ");
-  for row in 1 ... height {
-    for _ in 0 .. row {
-      print("*");
+    let height = read!i32(ask-> "Height: ");
+    for row in 1 ... height {
+        for _ in 0 .. row {
+            print("*");
+        }
+        println();
     }
-    println();
-  }
 }
 \end{lstlisting}
 
@@ -207,19 +207,19 @@ without it, the \token{match} would have no value for 13.
 use std::io;
 
 fn main() {
-  let month = read!i32(ask-> "Month (1 to 12): ");
-  let days = match month {
-    2 => 28
-    4 | 6 | 9 | 11 => 30
-    1 ... 12 => 31
-    _ => 0
-  };
+    let month = read!i32(ask-> "Month (1 to 12): ");
+    let days = match month {
+        2              => 28
+        4 | 6 | 9 | 11 => 30
+        1 ... 12       => 31
+        _              => 0
+    };
 
-  if days == 0 {
-    println("There is no month ", month, ".");
-  } else {
-    println("Month ", month, " has ", days, " days.");
-  }
+    if days == 0 {
+        println("There is no month ", month, ".");
+    } else {
+        println("Month ", month, " has ", days, " days.");
+    }
 }
 \end{lstlisting}
 
@@ -233,12 +233,12 @@ when the numbers are known in advance.
 use std::io;
 
 fn main() {
-  let mut i = 0;
-  while i <= 20 {
-    print(i, " ");
-    i += 5;
-  }
-  println();
+    let mut i = 0;
+    while i <= 20 {
+        print(i, " ");
+        i += 5;
+    }
+    println();
 }
 \end{lstlisting}
 
@@ -252,20 +252,20 @@ the range \token{2 .. n} is then empty, so the loop does not run at all.
 use std::io;
 
 fn main() {
-  let n = read!i32(ask-> "A number: ");
-  let mut prime = n >= 2;
-  for d in 2 .. n {
-    if n % d == 0 {
-      prime = false;
-      break;
+    let n         = read!i32(ask-> "A number: ");
+    let mut prime = n >= 2;
+    for d in 2 .. n {
+        if n % d == 0 {
+            prime = false;
+            break;
+        }
     }
-  }
 
-  if prime {
-    println(n, " is prime.");
-  } else {
-    println(n, " is not prime.");
-  }
+    if prime {
+        println(n, " is prime.");
+    } else {
+        println(n, " is not prime.");
+    }
 }
 \end{lstlisting}
 
@@ -279,35 +279,34 @@ Checking the number of tries at the top of the block, before reading, stops the
 game after the seventh wrong guess without asking for an eighth.
 
 \begin{lstlisting}[style=coloredverbatim, caption=Solution for exercise 9]
-use std::io;
-use std::rand;
+use std::{io, rand};
 
 fn main() {
-  let secret = uniform(1, 100);
-  let mut tries = 0;
+    let secret    = uniform(1, 100);
+    let mut tries = 0;
 
-  println("I am thinking of a number between 1 and 100. You have 7 tries.");
-  let found = loop {
-    if tries == 7 {
-      break false;
-    }
+    println("I am thinking of a number between 1 and 100. You have 7 tries.");
+    let found = loop {
+        if tries == 7 {
+            break false;
+        }
 
-    let guess = read!i32(ask-> "Your guess: ");
-    tries += 1;
+        let guess = read!i32(ask-> "Your guess: ");
+        tries += 1;
 
-    if guess < secret {
-      println("Too small.");
-    } else if guess > secret {
-      println("Too big.");
+        if guess < secret {
+            println("Too small.");
+        } else if guess > secret {
+            println("Too big.");
+        } else {
+            break true;
+        }
+    };
+
+    if found {
+        println("Found it in ", tries, " tries!");
     } else {
-      break true;
+        println("Lost! The number was ", secret, ".");
     }
-  };
-
-  if found {
-    println("Found it in ", tries, " tries!");
-  } else {
-    println("Lost! The number was ", secret, ".");
-  }
 }
 \end{lstlisting}

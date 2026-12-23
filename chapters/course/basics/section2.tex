@@ -11,21 +11,21 @@ module of its own.
 use std::io;
 
 fn foo() {
-  println("Called foo");
-  bar(); // calling the bar function
+    println("Called foo");
+    bar(); // calling the bar function
 }
 
 fn bar() {
-  // because we use std::io, println can be called directly
-  println("Called bar");
+    // because we use std::io, println can be called directly
+    println("Called bar");
 }
 
 /**
  * The entry point of the program
  */
 fn main() {
-  println("Program started");
-  foo();
+    println("Program started");
+    foo();
 }
 \end{lstlisting}
 

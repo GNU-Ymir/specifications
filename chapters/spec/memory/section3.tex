@@ -18,13 +18,11 @@ let a = 12;
 let mut b = 12;
 b = 9; // ok, /b/ is mutable
 
-
 let @\hb{c: [mut i32]}@ // error, /c/ is immutable, its inner value cannot be mutable
-           = copy [1, 2, 3];
+= copy [1, 2, 3];
 
-let mut d: [mut i32]  // ok, /d/ is of type mut [mut i32]
-          = copy [1, 2, 3];
-
+let mut d: [mut i32] // ok, /d/ is of type mut [mut i32]
+= copy [1, 2, 3];
 
 let dmut e = copy [1, 2, 3]; // same as /d/
 
@@ -52,7 +50,7 @@ and must follow the same rules regarding mutability levels.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(dmut x: [i32]) {
-  x[0] = 12; // ok, a is mutable
+    x[0] = 12; // ok, a is mutable
 }
 
 let dmut a = copy [1, 2, 3];
@@ -64,7 +62,7 @@ let dmut b = copy [1, 2, 3];
 foo(@\hb{b}@); // forbidden, /b/ should be passed by alias
 
 let c = copy [1, 2, 3];
-foo(@\hb{alias c}@);// error, the mutability level of c is not high enough
+foo(@\hb{alias c}@); // error, the mutability level of c is not high enough
 \end{lstlisting}
 
 Figure~\ref{fig:memory:example_mut_params} shows the stack and heap memory state when
@@ -86,8 +84,8 @@ parameters.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(dmut x: [i32]) {
-  @\hb{x = [4, 5, 6];}@ // forbidden, x is not a lvalue
-  x[0] = 3; // ok, x borrows mutable data
+    @\hb{x = [4, 5, 6];}@ // forbidden, x is not a lvalue
+    x[0] = 3; // ok, x borrows mutable data
 }
 
 let dmut a = copy [1, 2, 3];
@@ -108,7 +106,7 @@ not apply to default variables or reference parameters.
 fn foo(@\hb{mut a: [i32]}@);
 
 // forbidden as well, a [0] is not borrowed, and a[0][0] is const
-fn bar(@\hb{mut a: [mut [i32] ; 2]}@);
+fn bar(@\hb{mut a: [mut [i32]; 2]}@);
 
 // obviously forbidden, no data are borrowed
 fn baz(@\hb{mut a: i32}@);
@@ -137,7 +135,7 @@ practice, for that reason it is enforced by the compiler.
 fn foo(mut a: [mut i32]);
 fn bar(a: [i32]);
 
-let x = copy [1, 2, 3];
+let x      = copy [1, 2, 3];
 let dmut y = copy [1, 2, 3];
 
 foo(@\hb{alias x}@); // forbidden, x is const

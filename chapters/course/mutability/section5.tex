@@ -36,15 +36,15 @@ The \token{alias} of the call is required. Without it, the call is refused.
 use std::io;
 
 fn discount(dmut prices: [i32], percent: i32) {
-  for i in 0 .. prices.len {
-    prices[i] = prices[i] * (100 - percent) / 100;
-  }
+    for i in 0 .. prices.len {
+        prices[i] = prices[i] * (100 - percent) / 100;
+    }
 }
 
 fn main() {
-  let dmut prices = copy [120, 80, 45];
-  discount(@\hb{prices}@, 10); // error
-  println(prices);
+    let dmut prices = copy [120, 80, 45];
+    discount(@\hb{prices}@, 10); // error
+    println(prices);
 }
 \end{lstlisting}
 
@@ -68,7 +68,7 @@ value to a variable of its caller.
 
 For the same reason, \token{mut} and \token{dmut} are refused on a parameter
 whose value borrows nothing, such as \token{dmut n: i32} or
-\token{dmut days: [i32 ; 12]}. Its argument is copied whole into the frame of
+\token{dmut days: [i32; 12]}. Its argument is copied whole into the frame of
 the function, so changing it could never affect the caller, and the compiler
 says \errmsg{E4138}{a parameter cannot be mutable, if it is not a reference or
   does not borrow mutable data}.
@@ -80,13 +80,13 @@ with a return type written \token{dmut [i32]}.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn zeros(n: usize)-> dmut [i32] {
-  copy [0 ; n]
+    copy [0; n]
 }
 
 fn main() {
-  let dmut counts = zeros(3);
-  counts[1] = 5;
-  println(counts);
+    let dmut counts = zeros(3);
+    counts[1] = 5;
+    println(counts);
 }
 \end{lstlisting}
 \vspace{-10pt}%

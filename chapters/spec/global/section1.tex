@@ -55,7 +55,6 @@ in foo;
 mod .baz;
 pub mod ::bar;
 mod ::qux;
-
 \end{lstlisting}
 \end{minipage}\hspace{5pt}%
 \begin{minipage}[t][][t]{0.47\linewidth}
@@ -141,13 +140,13 @@ in foo;
 mod .baz;
 
 pub mod bar {
-  pub fn pubFuncInBar() {}
-  fn prvFuncInBar() {}
+    pub fn pubFuncInBar() {}
+    fn prvFuncInBar() {}
 }
 
 mod qux {
-  pub fn pubFuncInQux() {}
-  fn prvFuncInQux() {}
+    pub fn pubFuncInQux() {}
+    fn prvFuncInQux() {}
 }
 \end{lstlisting}
 %\end{minipage}
@@ -202,9 +201,9 @@ sub-module \token{bar}, and a second package \token{qux}, located in the path
 in foo;
 
 mod bar {
-  pub fn tryAccessToBaz() {
-    qux::baz::funcInBaz();
-  }
+    pub fn tryAccessToBaz() {
+        qux::baz::funcInBaz();
+    }
 }
 \end{lstlisting}
 
@@ -212,9 +211,9 @@ mod bar {
 in qux;
 
 pub mod baz {
-  pub fn funcInBaz() {
-    std::io::println("Success !");
-  }
+    pub fn funcInBaz() {
+        std::io::println("Success !");
+    }
 }
 \end{lstlisting}
 
@@ -274,18 +273,17 @@ statement and its children.
 in foo;
 
 mod bar {
-  use qux::baz;
-  use std::io;
+    use qux::baz;
+    use std::io;
 
-  pub fn tryAccessToBaz() {
-    funcInBaz();
-    println("io without full name");
-  }
+    pub fn tryAccessToBaz() {
+        funcInBaz();
+        println("io without full name");
+    }
 }
 
-
 fn funcInFoo() {
-  std::io::println("Need full name, foo did not use std::io");
+    std::io::println("Need full name, foo did not use std::io");
 }
 \end{lstlisting}
 %\end{minipage}
@@ -320,17 +318,18 @@ tree of modules to use. For example, you may want to use the modules
 \begin{lstlisting}[style=coloredverbatim]
 in foo;
 
-use std::{io, fs, encoding::{base64, hex}};
+use std::{fs, io};
+use std::encoding::{base64, hex};
 
 fn printFile(name: [c8]) {
-  {
-    let dmut f = File::open(Path(name)); // std::fs
-    let content = f:.readAll();
-    println(base64::encode(content)); // std::encoding::base64
-    println(hex::encode(content)); // std::encoding::hex
-  } catch {
-    _ => println("cannot read ", name); // std::io
-  }
+    {
+        let dmut f = File::open(Path(name)); // std::fs
+        let content = f:.readAll();
+        println(base64::encode(content)); // std::encoding::base64
+        println(hex::encode(content)); // std::encoding::hex
+    } catch {
+        _ => println("cannot read ", name); // std::io
+    }
 }
 \end{lstlisting}
 
@@ -354,9 +353,9 @@ in foo;
 use std::io;
 
 mod bar {
-  fn inBar() {
-    println("In bar."); // ok, with the use statement from /foo/.
-  }
+    fn inBar() {
+        println("In bar."); // ok, with the use statement from /foo/.
+    }
 }
 \end{lstlisting}
 
@@ -372,7 +371,7 @@ use std::io;
 mod ::bar;
 
 fn inFoo() {
-  println("In foo."); // ok
+    println("In foo."); // ok
 }
 \end{lstlisting}
 \end{minipage}%
@@ -382,7 +381,7 @@ fn inFoo() {
 in bar;
 
 fn inBar() {
-  @\hb{println}@("In bar."); // error, parent use statement is hidden
+    @\hb{println}@("In bar."); // error, parent use statement is hidden
 }
 \end{lstlisting}
 \end{minipage}%

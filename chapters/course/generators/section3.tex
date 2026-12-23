@@ -61,21 +61,21 @@ the other, in a \token{loop} that never stops.
 use std::io;
 
 yield naturals()-> i64 {
-  let mut n = 0i64;
-  loop {
-    yield n;
-    n += 1i64;
-  }
+    let mut n = 0i64;
+    loop {
+        yield n;
+        n += 1i64;
+    }
 }
 
 fn main() {
-  for n in naturals() {
-    if n * n > 50i64 {
-      break;
+    for n in naturals() {
+        if n * n > 50i64 {
+            break;
+        }
+        print(n * n, " ");
     }
-    print(n * n, " ");
-  }
-  println();
+    println();
 }
 \end{lstlisting}
 \vspace{-10pt}%

@@ -11,18 +11,18 @@ patterns relevant for matching over an object.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()
-  throws AssertError;
+    throws AssertError;
 
 fn main() {
-  {
-    foo();
-  } catch {
-    a: &AssertError => {
-      println("Caught an assert error with message : ", a.msg);
+    {
+        foo();
+    } catch {
+        a: &AssertError => {
+            println("Caught an assert error with message : ", a.msg);
+        }
     }
-  }
 
-  println("Continuing normally");
+    println("Continuing normally");
 }
 \end{lstlisting}
 
@@ -31,22 +31,23 @@ include all exceptions thrown within the guarded scope. It is mandatory for the
 scope guard to catch all exceptions; there is no automatic rethrowing of
 uncaught exceptions as might be done in other programming languages.
 
+%% format: skip -- does not parse on purpose
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 fn foo(x: i32?)
-  throws AssertError, EmptyValOption;
+    throws AssertError, EmptyValOption;
 
 fn main() {
-  {
-    foo(none);
-  } catch {
-    @\hb{EmptyErrOption()}@ => { // error, foo cannot throw EmptyErrOption
+    {
+        foo(none);
+    } catch {
+        @\hb{EmptyErrOption()}@ => { // error, foo cannot throw EmptyErrOption
 
+        }
+        EmptyValOption() => {
+            println("Option was empty");
+        }
+        @\hb{\}}@ // error, AssertError exception is not caught
     }
-    EmptyValOption() => {
-      println("Option was empty");
-    }
-    @\hb{\}}@ // error, AssertError exception is not caught
-  }
 }
 \end{lstlisting}
 
@@ -67,14 +68,14 @@ break, generate or return a value, throw exceptions, etc.).
 
 \begin{lstlisting}[style=coloredverbatim]
 {
-  foo();
+    foo();
 } catch {
-  EmptyValOption() => {
-    println("Recovering");
-  }
-  e => { // catch every other exceptions
-    throw e; // and rethrow them
-  }
+    EmptyValOption() => {
+        println("Recovering");
+    }
+    e => { // catch every other exceptions
+        throw e; // and rethrow them
+    }
 }
 
 println("Foo succeeded, or we successfully recovered from the error");
@@ -89,17 +90,17 @@ guard at line 7, thus allowing it to be used within an \token{exit} scope guard.
 
 \begin{lstlisting}[style=coloredverbatim]
 {
-  println("Start");
+    println("Start");
 } exit {
-  {
-    throw copy AssertError("Error");
-  } catch {
-    AssertError(msg-> msg) => {
-      println("Catching msg : ", msg);
+    {
+        throw copy AssertError("Error");
+    } catch {
+        AssertError(msg-> msg) => {
+            println("Catching msg : ", msg);
+        }
     }
-  }
 
-  println("Exit");
+    println("Exit");
 }
 \end{lstlisting}
 
@@ -118,16 +119,16 @@ entered when an exception is thrown instead of a condition being unmet.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> i32
-  throws AssertError;
+    throws AssertError;
 
 fn main() {
-  let a = {
-    foo() // value of foo, if foo succeeds
-  } catch {
-    _ => { 0 } // 0 if foo fails
-  };
+    let a = {
+        foo() // value of foo, if foo succeeds
+    } catch {
+        _ => { 0 } // 0 if foo fails
+    };
 
-  println(a); // a is always correctly set
+    println(a); // a is always correctly set
 }
 \end{lstlisting}
 
@@ -144,29 +145,29 @@ applies to the \token{catch} scope guard.
 
 \begin{lstlisting}[style=coloredverbatim]
 fn foo()-> dmut [i32]
-  throws AssertError;
+    throws AssertError;
 
 fn main() {
-  let x = copy [1, 2, 3];
-  let a = {
-    foo()
-  } catch {
-    AssertError(msg-> m) => {
-      println("Message of the assert error : ", m);
-      x
-    }
-  };
+    let x = copy [1, 2, 3];
+    let a = {
+        foo()
+    } catch {
+        AssertError(msg-> m) => {
+            println("Message of the assert error : ", m);
+            x
+        }
+    };
 
-  let dmut b = {
-    foo()
-  } catch {
-    _ => {
-      copy x // ok, creates a dmut [i32]
-    }
-  };
+    let dmut b = {
+        foo()
+    } catch {
+        _ => {
+            copy x // ok, creates a dmut [i32]
+        }
+    };
 
-  b[0] = 9;
-  println(a, " ", b);
+    b[0] = 9;
+    println(a, " ", b);
 }
 \end{lstlisting}
 
@@ -180,14 +181,14 @@ return from functions early, using the keywords \token{break} and
 Section~\ref{sec:global:function_early_return} and Section~\ref{sec:flow:inf_loop} apply.
 
 \begin{lstlisting}[style=coloredverbatim]
-let mut i = 0;
+let mut i   = 0;
 let nbIters = loop {
-  {
-    foo();
-    i += 1;
-  } catch {
-    _ => break i;
-  }
+    {
+        foo();
+        i += 1;
+    } catch {
+        _ => break i;
+    }
 };
 
 println("Foo function ran ", nbIters, " times before failing");
@@ -195,17 +196,17 @@ println("Foo function ran ", nbIters, " times before failing");
 
 \begin{lstlisting}[style=coloredverbatim]
 fn bar()-> i32 {
-  let x = {
-    foo()
-  } catch {
-    _ => {
-      println("Foo failed, simply returning 1");
-      return 1;
-    }
-  };
+    let x = {
+        foo()
+    } catch {
+        _ => {
+            println("Foo failed, simply returning 1");
+            return 1;
+        }
+    };
 
-  println("Value of foo : ", x);
-  x + 1
+    println("Value of foo : ", x);
+    x + 1
 }
 \end{lstlisting}
 
@@ -223,11 +224,11 @@ cases, the \token{exit} scope guard is always executed last.
 
 \begin{lstlisting}[style=coloredverbatim]
 {
-  foo();
+    foo();
 } catch {
-  e => println("Caught an execption : ", e);
+    e => println("Caught an execption : ", e);
 } failure {
-  println("Scope failed");
+    println("Scope failed");
 }
 \end{lstlisting}
 
