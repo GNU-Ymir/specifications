@@ -87,7 +87,7 @@ a failing listing.
   and topic the chapter's directory name (`basics types control functions
   collections mutability modules comprehensions records classes enums unions patterns
   operators exceptions entities generators layout async concurrency
-  advanced_functions generics functional comptime reflection tagging
+  generics advanced_functions comptime reflection tagging
   metaprogramming versions
   testing interop stdlib contracts notation scalars flow compound memory global
   compr error lazy structures custom_types representation coroutines threads templates cte

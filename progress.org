@@ -36,42 +36,41 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 18 | Memory layout and execution                | =chapters/course/layout=         | =chap:layout=         | drafted                 |
 | I    | 19 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
 | I    | 20 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
-| I    | 21 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | placeholder             |
-| I    | 22 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | placeholder             |
-| I    | 23 | Functional programming                     | =chapters/course/functional=     | =chap:functional=     | placeholder             |
-| I    | 24 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | placeholder             |
-| I    | 25 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
-| I    | 26 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
-| I    | 27 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | placeholder             |
-| I    | 28 | Conditional compilation                    | =chapters/course/versions=       | =chap:versions=       | placeholder             |
-| I    | 29 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
-| I    | 30 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
-| I    | 31 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
-| I    | 32 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | placeholder             |
-| II   | 33 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
-| II   | 34 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
-| II   | 35 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
-| II   | 36 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
-| II   | 37 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
-| II   | 38 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
-| II   | 39 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
-| II   | 40 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
-| II   | 41 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
-| II   | 42 | Records and entities                       | =chapters/spec/structures=       | =chap:structures=     | placeholder             |
-| II   | 43 | Custom types                               | =chapters/spec/custom_types=     | =chap:custom_types=   | placeholder             |
-| II   | 44 | Memory layout and execution                | =chapters/spec/representation=   | =chap:representation= | placeholder             |
-| II   | 45 | Asynchronous programming                   | =chapters/spec/coroutines=       | =chap:coroutines=     | placeholder             |
-| II   | 46 | Concurrency                                | =chapters/spec/threads=          | =chap:threads=        | placeholder             |
-| II   | 47 | Templates                                  | =chapters/spec/templates=        | =chap:templates=      | placeholder             |
-| II   | 48 | Compile-time execution                     | =chapters/spec/cte=              | =chap:cte=            | placeholder             |
-| II   | 49 | Conditional compilation and pragmas        | =chapters/spec/conditional_compilation= | =chap:conditional_compilation= | placeholder             |
-| II   | 50 | Tags                                       | =chapters/spec/tags=             | =chap:tags=           | placeholder             |
-| II   | 51 | Macros                                     | =chapters/spec/macros=           | =chap:macros=         | placeholder             |
-| II   | 52 | Attributes                                 | =chapters/spec/attributes=       | =chap:attributes=     | placeholder             |
-| II   | 53 | Contracts                                  | =chapters/spec/obligations=      | =chap:obligations=    | placeholder             |
-| II   | 54 | Documentation                              | =chapters/spec/documentation=    | =chap:documentation=  | placeholder             |
-| II   | 55 | Types and values                           | =chapters/spec/type_and_values=  | =chap:type_and_values= | placeholder             |
-| II   | 56 | Standard library and runtime               | =chapters/spec/std_and_core_runtime= | =chap:std_and_core_runtime= | placeholder             |
+| I    | 21 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | placeholder             |
+| I    | 22 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | placeholder             |
+| I    | 23 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | placeholder             |
+| I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
+| I    | 25 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
+| I    | 26 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | placeholder             |
+| I    | 27 | Conditional compilation                    | =chapters/course/versions=       | =chap:versions=       | placeholder             |
+| I    | 28 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
+| I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
+| I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
+| I    | 31 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | placeholder             |
+| II   | 32 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
+| II   | 33 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
+| II   | 34 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
+| II   | 35 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
+| II   | 36 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
+| II   | 37 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
+| II   | 38 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
+| II   | 39 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
+| II   | 40 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
+| II   | 41 | Records and entities                       | =chapters/spec/structures=       | =chap:structures=     | placeholder             |
+| II   | 42 | Custom types                               | =chapters/spec/custom_types=     | =chap:custom_types=   | placeholder             |
+| II   | 43 | Memory layout and execution                | =chapters/spec/representation=   | =chap:representation= | placeholder             |
+| II   | 44 | Asynchronous programming                   | =chapters/spec/coroutines=       | =chap:coroutines=     | placeholder             |
+| II   | 45 | Concurrency                                | =chapters/spec/threads=          | =chap:threads=        | placeholder             |
+| II   | 46 | Templates                                  | =chapters/spec/templates=        | =chap:templates=      | placeholder             |
+| II   | 47 | Compile-time execution                     | =chapters/spec/cte=              | =chap:cte=            | placeholder             |
+| II   | 48 | Conditional compilation and pragmas        | =chapters/spec/conditional_compilation= | =chap:conditional_compilation= | placeholder             |
+| II   | 49 | Tags                                       | =chapters/spec/tags=             | =chap:tags=           | placeholder             |
+| II   | 50 | Macros                                     | =chapters/spec/macros=           | =chap:macros=         | placeholder             |
+| II   | 51 | Attributes                                 | =chapters/spec/attributes=       | =chap:attributes=     | placeholder             |
+| II   | 52 | Contracts                                  | =chapters/spec/obligations=      | =chap:obligations=    | placeholder             |
+| II   | 53 | Documentation                              | =chapters/spec/documentation=    | =chap:documentation=  | placeholder             |
+| II   | 54 | Types and values                           | =chapters/spec/type_and_values=  | =chap:type_and_values= | placeholder             |
+| II   | 55 | Standard library and runtime               | =chapters/spec/std_and_core_runtime= | =chap:std_and_core_runtime= | placeholder             |
 |------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
 
 Each specification chapter answers the course chapter on the same subject, but
@@ -510,17 +509,18 @@ synchronization, threads against coroutines. Counterpart: none yet.
 *** TODO Basic version
 *** TODO Exercises
 
-** TODO Advanced functions
-=chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Placeholder page, added 2026-12-23.
-To cover: =fn= and =dg= values, functions as template parameters, =@unsafe=, =@inline=. Lambdas and closures are taught by =sec:functions:lambdas=.
-
 ** TODO Templates
 =chapters/course/generics.tex=, =chap:generics=. Placeholder page, added 2026-12-23.
 To cover: ={T}= functions, records, classes and traits, =of= / =over= / =impl=, value and variadic parameters.
 
-** TODO Functional programming
-=chapters/course/functional.tex=, =chap:functional=. Placeholder page, added 2026-12-23.
-To cover: pure functions, =any= / =count= / =fold= / =reduce= of =std::algorithm=, composition, chains of generators.
+** TODO Advanced functions
+=chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Placeholder page, added 2026-12-23.
+Absorbed /Functional programming/ on 2026-12-23, and moved after /Templates/.
+To cover: function values (=fn=, =dg=, =&= on methods, =&?=), higher-order
+functions, functions as template parameters, composition and partial application,
+callbacks, chains of calls with the uniform call syntax, streaming with
+=std::algorithm::iteration=, pure functions, purely functional style, =@inline=.
+Lambdas and closures are taught by =sec:functions:lambdas=; =@unsafe= goes to /Calling C/.
 
 ** TODO Compile-time execution
 =chapters/course/comptime.tex=, =chap:comptime=. Placeholder page, added 2026-12-23.
