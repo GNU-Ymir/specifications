@@ -49,8 +49,8 @@ them as a single separator. Spaces, tabulations and line breaks are
 interchangeable, and there may be any number of them. A function can therefore be
 written on one line, or spread over a dozen, without changing its meaning.
 
-%% restyle: skip -- spacing here is deliberately arbitrary, that is the point
-\begin{lstlisting}[style=coloredverbatim, caption=Arbitrary code layout example]
+%% format: skip -- spacing here is deliberately arbitrary, that is the point
+\begin{lstlisting}[style=coloredverbatim, caption=Arbitrary code layout example, label=lst:basics:arbitrary_layout]
 use std::io;
 fn foo(){println("Called foo");bar();}
 
@@ -71,7 +71,7 @@ follows one layout throughout:
 
 \begin{itemize}
 \item one statement per line;
-\item two spaces of indentation per level of scope, a scope being what the tokens
+\item four spaces of indentation per level of scope, a scope being what the tokens
   \token{\{\}} delimit;
 \item spaces around binary operators;
 \item no space before \token{()} or \token{[]}, which attach to the name in front
@@ -82,5 +82,33 @@ follows one layout throughout:
 
 Every listing in this book is written this way, and Ymir programs are best
 written the same way -- uniform code is code a reader can skim.
+
+There is no need to do it by hand: the compiler is installed with a formatter,
+\textit{ymirfmt}, which rewrites the files it is given in a uniform layout and
+leaves their meaning unchanged. Here it is applied to
+Listing~\ref{lst:basics:arbitrary_layout}, saved in a file named
+\textit{layout.yr}.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ymirfmt layout.yr
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ cat layout.yr
+use std::io;
+fn foo() {
+    println("Called foo");
+    bar();
+}
+
+fn main() {
+    println("Program started");
+    foo();
+}
+\end{lstlisting}
+
+The listings of this book are formatted by \textit{ymirfmt}, with the option
+\textit{-{}-width 80} to keep their lines within the page. With the option
+\textit{-{}-check}, \textit{ymirfmt} leaves the files as they are, and shows what
+it would change. In a project managed by Gyllir, presented in
+Section~\ref{sec:basics:gyllir}, the command \textit{gyllir fmt} formats all the
+source files at once.
 
 \ymirsectionbreak%
