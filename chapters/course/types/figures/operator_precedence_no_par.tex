@@ -1,0 +1,25 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \node[memaddr] (sub) at (0, 0) {-};
+      \node[cflab, right=1mm of sub] {\texttt{= 4}};
+      \node[memaddr] (add) at (-1.4, -1.3) {+};
+      \node[cflab, right=1mm of add] {\texttt{= 13}};
+      \node[memcell] (nine) at (1.4, -1.3) {9};
+      \node[memcell] (one) at (-2.8, -2.6) {1};
+      \node[memhit] (mul) at (0, -2.6) {*};
+      \node[cflab, right=1mm of mul] {\texttt{= 12}};
+      \node[memcell] (three) at (-1.4, -3.9) {3};
+      \node[memcell] (four) at (1.4, -3.9) {4};
+
+      \foreach \parent/\child in {sub/add, sub/nine, add/one, add/mul, mul/three, mul/four} {
+        \draw[thick, rounded corners=3pt] (\parent.south) -- ++(0, -3mm)
+          -| (\child.north);
+      }
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:types:operator_precedence_no_par} The tree of
+    \token{1 + 3 * 4 - 9}. The multiplication, in green, has the highest
+    precedence and runs first.}
+\end{figure}
