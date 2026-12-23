@@ -730,6 +730,7 @@ class Book:
         r"|\\hyperref\[([^\]]*)\]"
         r"|\\ymirbadge(ymir|error|shell|myil|lyil|c|grammar|toml)\b"
         r"|\\fcolorbox\{[^}]*\}\{([^}]*)\}\{\\phantom\{[^}]*\}\}"
+        r"|\\(hb|hcb)\s*(?=\{)"
         r"|\\begin\{verbatim\}.*?\\end\{verbatim\}", re.S)
 
     def transform(self, text):
@@ -834,6 +835,9 @@ class Book:
         if g(19):
             cls = SWATCHES.get(g(19), "ymir")
             return self.raw(f'<span class="swatch {cls}"></span>'), i
+        if g(20):
+            arg, i = read_group(text, i)
+            return self.raw(f'<mark class="{g(20)}">{html.escape(arg)}</mark>'), i
         return s, i
 
     def listing(self, n):
