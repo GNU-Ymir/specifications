@@ -133,7 +133,7 @@ fn main() {
 \end{lstlisting}
 
 A parameter follows the other rules of variables, too. One that the body never
-reads is refused, as an unused variable is
+reads is reported by a warning, as an unused variable is
 (Section~\ref{sec:types:variable_declaration}). A parameter that must exist
 without being read, because every call passes an argument for it, is named
 \token{\_}, and the value passed for it is ignored. A name that starts and ends

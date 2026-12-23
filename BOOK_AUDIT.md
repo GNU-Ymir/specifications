@@ -736,7 +736,7 @@ confirmed by direct test. All are now fixed in the book.
    `cte assert`, or `println` in Part I, which has not met `cte`. The YIL after
    `spec/compound/section3.tex` l. 218 lost its runtime `abort` lines
    accordingly.
-5. **An unused variable is a fatal error** (E4038), and so is a `use` that
+5. **An unused variable is refused** (E4038; without `-g`, a warning with it), and so is a `use` that
    resolves nothing (E3038). The spec already said so
    (`sec:memory:unused_variables`: `_a_`, `_`, or a statement using the
    variable). Part I now says it too, in `course/types/section2.tex`. The 33

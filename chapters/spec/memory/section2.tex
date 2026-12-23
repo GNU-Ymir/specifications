@@ -189,24 +189,24 @@ Section~\ref{sec:lazy:variable_laziness}.
 \subsection{Unused variable}
 \label{sec:memory:unused_variables}
 
-A declared local or parameter variable has to be used during its lifetime,
-otherwise the compiler will send an error, as the variable is useless and only
-complexify the source code with dead code.
+A local or parameter variable that is never used is reported with
+\errmsg[Warning]{E4038}{the symbol \errhole{} was declared but never used}. A debug
+build, made with the option \token{-g}, still produces its output. Any other
+build stops, as in the following listing.
 
 \begin{lstlisting}[style=coloredverbatimError, escapechar=@]
 {
-  let a = 12;
-@\hb{\}}@ // error, /a/ is defined but not used
+    let a = 12;
+@\hb{\}}@ // error in a release build, /a/ is defined but not used
 \end{lstlisting}
 
-There are two ways to force the compiler to ignore an unused variable, the first
+There are two ways to make the compiler ignore an unused variable, the first
 is to use a special identifier for the variable, either by putting an underscore
 at the beginning and end of the variable (e.g. \token{\_a\_}), or by naming the
 variable directly \token{\_}. A variable named \token{\_} is anonymous and
 cannot be used at all. The second way is to use the variable in a statement.
 This statement can be empty (i.e. \token{a;}). Function parameters follow the
-exact same semantic, and therefore must be used within the body of the function.
-They can be used or ignored with the same system as local variables.
+exact same semantic, and can be used or ignored with the same system as local variables.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@]
 {
