@@ -1,51 +1,95 @@
 \ymirsectionbreak%
-\section{Putting it together: a waiting room}
-\label{sec:generics:queue}
+\section{Templates of the standard library}
+\label{sec:generics:std}
 
-In the waiting room of a hospital, the next patient is not the first who came,
-but the most urgent. Two patients as urgent as each other are taken in the order
-of their arrival. A list with that rule is called a \textit{priority queue}, and
-hospitals are not alone in needing one: a printer has urgent documents, and a
-game has events to handle in the order of their dates.
+The standard library is written in Ymir, and most of it is templates. The
+program below uses a few of them, and this chapter has presented nearly all that they are
+made of.
 
-The queue should therefore know nothing of patients. It needs one thing from the
-values it holds, a number that ranks them, and that is a trait.
-
-\lstinputlisting[style=coloredverbatim, caption={A priority queue, \textit{examples/generics/waiting\_room.yr}}, label=lst:generics:waiting_room]{examples/generics/waiting_room.yr}
+\lstinputlisting[style=coloredverbatim, caption={Some templates of the standard library, \textit{examples/generics/standard.yr}}, label=lst:generics:standard]{examples/generics/standard.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-3 patients are waiting
-Bob, urgency 5
-Ann, urgency 2
-Cid, urgency 2
-best score: Ok(40)
+42
+255
+0xff
+25 m
+8 1.5
+Ok(7) 2
 \end{lstlisting}
 
-\subsection{How it works}
+\subsection{One name for every conversion}
 
-\begin{itemize}
-\item The trait \token{Ranked}, line~3, is all that the queue and its values know
-  of each other.
-\item \token{Queue \{T impl Ranked\}}, line~7, is a class template with a
-  requirement, which is written as for a function. \token{Queue!\{[c8]\}} is
-  refused where it is written, with \textit{[c8] does not implement trait Ranked}.
-\item \token{push}, line~12, keeps the queue sorted. It goes past the values
-  whose rank is at least that of the new one, and inserts it there. The
-  \token{>=} of line~14 is what keeps the order of arrival: with \token{>}, Cid
-  would pass before Ann.
-\item \token{pop}, line~20, has nothing to search: the first value is the next one.
-  It returns an option, and the loop of line~58 ends when the queue is empty.
-\item \token{Patient}, line~35, is ranked by its urgency.
-\item Line~46 implements the trait for \token{i32}, whose rank is its own value.
-  The same queue then finds the best of three scores, lines 62 to~66, without
-  a line of it being changed.
-\end{itemize}
+\token{to}, from \token{std::conv}, converts a value into another type
+(Section~\ref{sec:exceptions:throwing}). Two types take part in a conversion. The
+argument gives the first, and nothing gives the second, which the call must
+write: \token{to!i32()} or \token{to![c8]()}.
 
-The queue was written once, and the rule that orders it is in the type of the
-values. Another rule needs another type, not another queue: Exercise~8 lets the
-older patient go first when two are as urgent as each other.
+Behind the name, there are more than thirty templates, that divide the work with
+the means of Section~\ref{sec:generics:question}. Here is the first line of the
+one that reads an integer in a string:
 
-\notebox{\token{push} goes through the queue from the start, which is slow when it
-  holds thousands of values. Other ways of storing them are faster. A program
-  that uses \token{push}, \token{pop} and \token{len} would not notice the change,
-  since the fields are private (Section~\ref{sec:records:privacy}).}
+%% format: skip -- the prototype alone
+%% check: skip -- the prototype alone
+\begin{lstlisting}[style=coloredverbatim]
+pub fn if (isSigned!{T} && isChar!{U}) to {T, F of [U], U} (str: F)-> T
+\end{lstlisting}
+
+\token{T} is the type to make, and \token{F} that of the string, a slice whose
+elements must be characters. Other versions take a value as well. On line~21, the
+\token{"x"} asks for the hexadecimal form of the number. A number in its place,
+such as \token{7}, gives the base.
+
+A record is converted into a string as \token{println} writes it, and line~22 would
+give \texttt{standard::Meters(25)}. To choose another text, or to convert a record
+into something else than a string, a type implements a trait that \token{to} looks
+for:
+
+%% format: skip -- the prototype alone
+%% check: skip -- the prototype alone
+\begin{lstlisting}[style=coloredverbatim]
+pub fn to {U, T impl Into!{U}} (x: T)-> U
+\end{lstlisting}
+
+\token{Into} is a trait with a parameter, the type to make. Line~12 implements it
+for \token{Meters} and \token{[c8]}, and \token{to![c8]()} on line~22 calls
+\token{into}. The second parameter of \token{into}, a \token{Tag}, has no
+use in the body. It only carries the type in the prototype, so that one record
+can be converted into several types. Another trait, \token{TryInto}, is for the
+conversions that can throw a \token{CastFailure}.
+
+\subsection{Functions on numbers}
+
+\token{max} and \token{min}, from \token{std::algorithm::comparison}, are variadic,
+and compare any values that have a \token{<}. Most functions of
+\token{std::math} exist for the floating point types only:
+
+%% format: skip -- the prototype alone
+%% check: skip -- the prototype alone
+\begin{lstlisting}[style=coloredverbatim]
+pub fn if isFloating!{T} sqrt {T} (x: T)-> T
+\end{lstlisting}
+
+\token{sqrt(2)} is therefore refused, with the note \textit{the test of the
+  template specialization failed}, and \token{sqrt(2.0)} is not.
+
+\subsection{Collections}
+
+The slices and the maps are part of the language, and the module
+\token{std::collection} adds classes with parameters. \token{PriorityQueue}, on
+line~26, gives the smallest of its values first, whatever the order in which they
+came. It asks nothing of its parameter on its first line, but it uses \token{<}:
+a \token{PriorityQueue!\{bool\}} is refused, with the kind of error that
+Section~\ref{sec:generics:constraints} explained how to read.
+
+\subsection{How println is made}
+
+\token{println} is variadic. It prints its first argument, then each of the
+others, then ends the line. Each is printed with \token{print}, a name shared by
+many functions: one for \token{\{T of [U], U\}}, one for arrays, one for options,
+one for tuples, and one with a condition, for the classes and the records. That
+is how a slice of pairs is printed without anyone having written a function for
+it. The one for slices prints the brackets, and calls \token{print} on each
+element, and the one for tuples does the rest. To go through its arguments,
+\token{println} uses a \token{cte for}, which copies its block once for each field, as
+the \token{for} of Section~\ref{sec:collections:tuples} does.
+Chapter~\ref{chap:comptime} presents it.

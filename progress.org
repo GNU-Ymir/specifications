@@ -513,7 +513,7 @@ synchronization, threads against coroutines. Counterpart: none yet.
 =chapters/course/generics.tex=, =chap:generics=. Drafted 2026-12-23.
 ={T}= functions, =impl= / =of= / =over=, overloading, =template!{}{}= in =fn if= and
 =cte if=, records and classes with parameters, value parameters, traits, variadic
-functions, a priority queue. Functions as template parameters are left to /Advanced
+functions, templates of the std (=to=, =max=, =PriorityQueue=), a priority queue. Functions as template parameters are left to /Advanced
 functions/, =__pragma= tests to /Reflection/, fixed parameters (={N: i32 = 3}=) to Part II.
 
 ** TODO Advanced functions

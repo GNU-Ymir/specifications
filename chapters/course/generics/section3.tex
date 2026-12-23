@@ -29,13 +29,71 @@ Between templates, the compiler counts, and the highest score is chosen:
   with the condition of Section~\ref{sec:generics:question}.
 \end{itemize}
 
-The template that accepts anything has the lowest score, and is left with the
-types that no other function handles. Two templates with the same score are a
-tie, and the call is refused, with \errmsg{E4280}{\errhole{} called with
-  \errhole{} works with multiple candidates}. This is what happens with
-\token{describe \{T\} (x: [T])} in place of line~7. It is made for slices, but it
-has a single parameter to find, and scores 1, as the template of line~3 does.
-Written \token{\{T of [U], U\}}, it has two, and wins.
+The template of line~3 finds a single type and requires nothing. No score is lower,
+so it is left with the types that no other function handles.
+
+\subsection{When two templates tie}
+
+The template for slices could be written in a way that looks simpler, with
+\token{[T]} as the type of the parameter. On its own, that function works. Beside
+the template that accepts anything, it does not:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Two templates with the same score, label=lst:generics:tie]
+use std::io;
+
+fn describe {T} (x: T) {
+    println("a value: ", x);
+}
+
+fn describe {T} (x: @\hb{[T]}@) {
+    println("a slice of ", x.len, " elements: ", x);
+}
+
+fn main() {
+    describe(2.5); // ok
+    describe(copy [1, 2, 3]); // error
+}
+\end{lstlisting}
+
+The call of line~12 has one candidate, since 2.5 is not a slice. That of line~13
+has two. A slice is a value like any other, so both functions accept it, and the
+compiler compares their scores. Table~\ref{tab:generics:scores} counts what each
+way of writing the function has to find for this call.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{llc}
+    \toprule
+    \ymirth{Template} & \ymirth{Types found for} \token{[i32]} & \ymirth{Score} \\
+    \midrule
+    \token{\{T\} (x: T)} & \token{T} is \token{[i32]} & 1 \\
+    \ymirtablerule
+    \token{\{T\} (x: [T])} & \token{T} is \token{i32} & 1 \\
+    \ymirtablerule
+    \token{\{T of [U], U\} (x: T)} & \token{T} is \token{[i32]}, \token{U} is \token{i32} & 2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:generics:scores} Three templates that accept a slice of
+    integers.}
+\end{table}
+
+A reader sees that \token{[T]} is more precise than \token{T}. The score does not:
+it counts the types that were found, and each of the first two templates found
+one. Nothing makes one better than the other, and the compiler does not choose
+for the programmer. It refuses the call, with \errmsg{E4280}{\errhole{} called
+  with \errhole{} works with multiple candidates}, and lists the two functions.
+
+\token{\{T of [U], U\}} accepts the same slices, but gives a name to the whole type
+and another to the type of the elements. That makes two types to find, a score of
+2, and a winner. This is why Listing~\ref{lst:generics:describe} is written that
+way, although its body never uses \token{U}.
+
+A pair does not have the problem. \token{describe \{A, B\} (x: (A, B))} has two
+types to find in any case, and is chosen before \token{\{T\}}.
+
+\tipbox{The error is on the call, not on the functions, and may appear long after
+  they were written, with the first slice. When a template shares its name with
+  one that accepts anything, write its model after \token{of}.}
 
 \cautionbox{An array is not a slice. \token{describe([1, 2, 3])}, without
   \token{copy}, receives an \token{[i32; 3]}, which the model \token{[U]} does not

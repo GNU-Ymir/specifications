@@ -1,0 +1,31 @@
+use std::{collection, conv, io, math};
+use std::algorithm::comparison;
+
+record Meters {
+    pub let value: i32;
+
+    pub self (value: i32)
+        with value = value
+    {}
+}
+
+impl Into!{[c8]} for Meters {
+    pub over into(self, _: Tag!{[c8]})-> [c8] {
+        self.value.to![c8]() ~ " m"
+    }
+}
+
+fn main() {
+    println("42".to!i32() ?? 0);
+    println((255).to![c8]());
+    println((255).to!{[c8], "x"} ());
+    println(Meters(25).to![c8]());
+
+    println(max(3, 8, 5), " ", sqrt(2.25));
+
+    let dmut scores = copy PriorityQueue!{i32} ();
+    for s in [12, 40, 7] {
+        scores:.push(s);
+    }
+    println(scores:.pop(), " ", scores.len);
+}

@@ -24,7 +24,8 @@ true
 
 The second pair of braces is written as the template parameters of a function
 are, and the answer is \token{true} when the type of the first pair would be
-accepted by them. Line~5 asks whether a function declared with
+accepted by them. As in a function, \token{U} is the name given to that type, and
+\token{of} what is required of it. Line~5 asks whether a function declared with
 \token{\{U of [V], V\}} would take an \token{i32}: it would not. The answer is a
 \token{bool}, known while compiling. Table~\ref{tab:generics:questions} lists the
 questions a program asks most.
@@ -44,12 +45,9 @@ questions a program asks most.
     \token{\{class C\}} & a class? \\
     \bottomrule
   \end{tabular}
-  \caption{\label{tab:generics:questions} Questions for the second pair of braces of \token{template!}}
+  \caption{\label{tab:generics:questions} Questions for the second pair of braces of
+    \token{template!}.}
 \end{table}
-
-\cautionbox{The model comes after a name and \token{of}. The question
-  \token{template!\{[i32]\}\{[V], V\}}, without \token{U of}, compiles, and its
-  answer is \token{false}.}
 
 \subsection{Choosing who can call}
 
@@ -67,9 +65,10 @@ numbers, and only of numbers.
 Lines 3 and~4 name the question. \token{def} gives a name to an expression
 (Section~\ref{sec:modules:globals}), and that expression can have template
 parameters of its own: \token{isNumber!\{i32\}} is \token{true}, and
-\token{isNumber!\{c8\}} is \token{false}. The \token{cte} in front makes sure that
-the compiler computes the answer itself. The three questions are joined with
-\token{||}, as any Booleans would be, which \token{of} alone could not say.
+\token{isNumber!\{c8\}} is \token{false}. The \token{cte} in front makes sure
+that the compiler computes the answer itself (Chapter~\ref{chap:comptime}). The
+three questions are joined with \token{||}, as any Booleans would be, which
+\token{of} alone could not say.
 
 On line~6, \token{if isNumber!\{T\}} is the condition of \token{average}. The
 function does not exist for the types that fail it: \token{average('a', 'b')} is
@@ -78,17 +77,76 @@ refused with \errmsg{E4226}{the call operator is not defined for \errhole{} and
   failed}. In the body, line~7 writes \token{cast!\{T\} (2)}, since the \token{2}
 must have the type of the sum it divides.
 
-The module \token{std::traits} has the questions that come up in most programs,
-\token{isIntegral}, \token{isFloating} or \token{isChar} among them, written the
-same way.
+\subsection{The questions of \texttt{std::traits}}
+\label{sec:generics:std_traits}
+
+\token{isNumber} forgets some numbers: an \token{u8} or an \token{f32} is refused.
+The complete list is long, and the standard library has it already. The module
+\token{std::traits} gives a name to the questions that come up in most programs.
+
+\lstinputlisting[style=coloredverbatim, caption={The same function for every number, \textit{examples/generics/numbers.yr}}, label=lst:generics:numbers]{examples/generics/numbers.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+7
+1.5
+false true
+\end{lstlisting}
+
+Each name is a \token{def} with a template parameter, as \token{isNumber} is, and
+they combine in the same way, on line~3. Table~\ref{tab:generics:std_traits} lists
+the main ones.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Name} & \ymirth{Is the type\dots} \\
+    \midrule
+    \token{isIntegral} & an integer, of any size? \\
+    \ymirtablerule
+    \token{isSigned}, \token{isUnsigned} & an integer with a sign, or without? \\
+    \ymirtablerule
+    \token{isFloating} & a floating point number? \\
+    \ymirtablerule
+    \token{isChar} & a character? \\
+    \ymirtablerule
+    \token{isScalar} & one of the above, or \token{bool}? \\
+    \ymirtablerule
+    \token{isString} & a slice of characters? \\
+    \ymirtablerule
+    \token{isTuple} & a tuple, of any arity? \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:generics:std_traits} Questions of \token{std::traits}.}
+\end{table}
+
+\token{isString} is not a list of types, since the characters of a string can be of
+several. It is written twice, as the functions of
+Section~\ref{sec:generics:overloading} are:
+
+%% format: skip -- declarations of the standard library
+%% check: skip -- declarations of the standard library
+\begin{lstlisting}[style=coloredverbatim]
+pub def isString {T of [U], U} = isChar!{U};
+
+pub def isString {T} = false;
+\end{lstlisting}
+
+For a slice, the first one has the higher score, and asks about the elements. Any
+other type is left to the second, which answers \token{false}.
+
+\notebox{In spite of its name, \token{std::traits} contains no \token{trait}. The
+  \textit{traits} of a type are here what is known about it. To ask whether a
+  type implements a trait, write the question with \token{impl}.}
 
 \subsection{Rewriting a block: \texttt{cte if}}
 \label{sec:generics:cte_if}
 
 Most of a function can be the same for every type, except for one block. The
-question then goes inside the body, in a \token{cte if}: an \token{if} decided by
-the compiler, which Section~\ref{sec:operators:arith} used to choose the code
-of an operator.
+question then goes inside the body, in a \token{cte if}: an \token{if} decided
+by the compiler, which Section~\ref{sec:operators:arith} used to choose the code
+of an operator. Chapter~\ref{chap:comptime} covers it in full, along with the
+rest of what \token{cte} can do.
 
 \lstinputlisting[style=coloredverbatim, caption={A body that depends on the type, \textit{examples/generics/total.yr}}, label=lst:generics:total]{examples/generics/total.yr}
 \vspace{-10pt}%

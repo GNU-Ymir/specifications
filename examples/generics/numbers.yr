@@ -1,0 +1,13 @@
+use std::{io, traits};
+
+def isNumber {T} = cte (isIntegral!{T} || isFloating!{T});
+
+fn if isNumber!{T} average {T} (a: T, b: T)-> T {
+    (a + b) / cast!{T} (2)
+}
+
+fn main() {
+    println(average(4u8, 10u8));
+    println(average(1.0f, 2.0f));
+    println(isNumber!{c8}, " ", isString!{[c8]});
+}
