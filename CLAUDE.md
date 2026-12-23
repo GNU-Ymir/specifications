@@ -13,6 +13,10 @@ language. See `README.md` for layout and build commands.
   - `make check-listings [BROKKR=path]`: `tools/check_listings.py`; add
     `--only SUBSTR`, `--verbose`, or `--dump chapters/spec/flow/section2.tex:LINE`
     to see the reconstructed translation unit for one listing.
+  - `make check-format`: `tools/format_listings.py --check`; `make format` runs
+    `ymirfmt --width 80` over `examples/` and the inline listings. Put
+    `%% format: skip -- reason` above a listing it cannot parse, and indent that
+    one by four spaces by hand.
 - `make error-codes`: builds the separate `error_codes.pdf` (one page per
   compiler error code). `make gen-error-codes [BOOTSTRAP=path]` regenerates
   `chapters/appendix/codes/` from the compiler's `docs/errors/`. Those files are
@@ -103,6 +107,8 @@ a failing listing.
   `\lstinputlisting[style=coloredverbatim, caption={..., \textit{examples/...}}]{examples/...}`.
   Never copy it inline. Error demos, fragments, and listings with highlights stay
   inline. Prose that cites line numbers of an example must follow the file.
+- Formatting a listing moves its lines: update the line numbers cited in the
+  prose, the captions and the program output that names them.
 - A listing showing a parameter declared `@name` cannot use `escapechar=@`:
   use `escapechar=|`.
 - Tool versions: write `\ymirversion` and `\gyllirversion`, never a literal

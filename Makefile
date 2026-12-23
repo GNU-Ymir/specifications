@@ -25,10 +25,17 @@ clean:
 
 # Consistency checks over the sources; see BOOK_AUDIT.md.
 # BROKKR overrides the reference compiler, e.g. `make check BROKKR=/path/to/brokkr`.
-check: check-refs check-listings
+check: check-refs check-format check-listings
 
 check-refs:
 	python3 tools/check_refs.py
+
+# ymirfmt over the programs of examples/ and the listings of the chapters.
+check-format:
+	python3 tools/format_listings.py --check
+
+format:
+	python3 tools/format_listings.py
 
 check-listings:
 	python3 tools/check_listings.py $(if $(BROKKR),--compiler $(BROKKR),)
@@ -136,4 +143,4 @@ play-service:
 gen-error-codes:
 	python3 tools/gen_error_codes.py $(if $(BOOTSTRAP),--bootstrap $(BOOTSTRAP),)
 
-.PHONY: main refs build clean check check-refs check-listings error-codes examples icons gen-error-codes html play-page deploy-html serve play-service
+.PHONY: main refs build clean check check-refs check-format format check-listings error-codes examples icons gen-error-codes html play-page deploy-html serve play-service

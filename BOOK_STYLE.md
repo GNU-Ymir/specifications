@@ -224,6 +224,8 @@ Set once in `special_header.tex`; nothing in `chapters/` should override it.
   read densely on screen.
 - **Measure** 16cm on a 21.5cm page, about 85 characters in Charter. It was
   18.4cm, some 110 characters, half again what a reader tracks comfortably.
+- **Ymir code** is formatted by `ymirfmt --width 80` (`make format`): four spaces
+  of indentation. C code is indented by four spaces too.
 - **Paragraphs** are block-style: no indent, elastic space between. The space
   was a rigid 10pt, which gave the page-breaker nothing to work with.
 - **Links** are a dark desaturated blue, not boxed in red. The table of contents
