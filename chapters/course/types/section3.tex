@@ -108,18 +108,29 @@ X : 50
 \end{lstlisting}
 
 
-Everything so far has been binary -- two operands. Unary operators take one, and
-bind more tightly than any binary operator. Ymir has four: \token{-}, \token{&},
-\token{*} and \token{!}. What each one means depends on the type it is applied
-to:
-\vspace{-8pt}%
-\begin{itemize}
-\setlength\itemsep{0.2mm}
-\item \token{-} on an integer gives its opposite.
-\item \token{-} does not apply to a \token{bool} at all.
-\item \token{!} on a \token{bool} gives the other \token{bool} -- logical
-  \textit{not}.
-\item \token{!} on an integer is a bitwise operation, and waits for the chapter
-  that covers those.
-\end{itemize}
+The operators seen so far are binary: they take two operands. A unary operator
+takes only one, written after it, and binds more tightly than any binary
+operator: \token{-x + 2} means \token{(-x) + 2}. Two of them are useful from the
+start. On a number, \token{-} gives the opposite; on a \token{bool}, \token{!}
+gives the other \token{bool}, the logical \textit{not}.
+
+\begin{lstlisting}[style=coloredverbatim]
+let x    = 5;
+let done = false;
+
+println("-x + 2 : ", -x + 2);
+println("!done  : ", !done);
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+-x + 2 : -3
+!done  : true
+\end{lstlisting}
+
+An operator works only on the types that define it: \token{-done} is refused by
+the compiler, since a \token{bool} has no opposite in that sense. \token{!} also
+applies to integers, where it inverts every bit;
+Section~\ref{sec:types:integer_memory} comes back to it. The last two unary
+operators, \token{&} and \token{*}, deal with pointers, which this part of the
+book does not need; Section~\ref{sec:compound:pointer_type} describes them.
 
