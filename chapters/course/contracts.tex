@@ -1,0 +1,21 @@
+\chapter{Contract programming}
+\label{chap:contracts}
+
+\cautionbox{This chapter is not written yet. This page holds its place, and says
+  what it will cover.}
+
+Section~\ref{sec:records:contracts} presented the contract of a type: what it
+promises, and what it asks for in return. That contract was written in comments
+and in checks made by hand. This chapter will show how to write it in the
+declaration of a function, where the compiler reads it:
+
+\begin{itemize}
+\item \token{requires} states a precondition, what a function asks of its
+  arguments;
+\item \token{ensures} states a postcondition, what a function promises about its
+  result;
+\item \token{invariant} states what stays true at every iteration of a loop.
+\end{itemize}
+
+It will come back to integer overflow
+(Section~\ref{sec:types:integer_overflow}), which a precondition can rule out.

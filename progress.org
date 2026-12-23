@@ -36,22 +36,49 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 18 | Memory layout and execution                | =chapters/course/layout=         | =chap:layout=         | drafted                 |
 | I    | 19 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
 | I    | 20 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
-| II   | 21 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
-| II   | 22 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
-| II   | 23 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
-| II   | 24 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
-| II   | 25 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
-| II   | 26 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
-| II   | 27 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
-| II   | 28 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
-| II   | 29 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
+| I    | 21 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | placeholder             |
+| I    | 22 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | placeholder             |
+| I    | 23 | Functional programming                     | =chapters/course/functional=     | =chap:functional=     | placeholder             |
+| I    | 24 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | placeholder             |
+| I    | 25 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
+| I    | 26 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
+| I    | 27 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | placeholder             |
+| I    | 28 | Conditional compilation                    | =chapters/course/versions=       | =chap:versions=       | placeholder             |
+| I    | 29 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
+| I    | 30 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
+| I    | 31 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
+| I    | 32 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | placeholder             |
+| II   | 33 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
+| II   | 34 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
+| II   | 35 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
+| II   | 36 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
+| II   | 37 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
+| II   | 38 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
+| II   | 39 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
+| II   | 40 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
+| II   | 41 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
+| II   | 42 | Records and entities                       | =chapters/spec/structures=       | =chap:structures=     | placeholder             |
+| II   | 43 | Custom types                               | =chapters/spec/custom_types=     | =chap:custom_types=   | placeholder             |
+| II   | 44 | Memory layout and execution                | =chapters/spec/representation=   | =chap:representation= | placeholder             |
+| II   | 45 | Asynchronous programming                   | =chapters/spec/coroutines=       | =chap:coroutines=     | placeholder             |
+| II   | 46 | Concurrency                                | =chapters/spec/threads=          | =chap:threads=        | placeholder             |
+| II   | 47 | Templates                                  | =chapters/spec/templates=        | =chap:templates=      | placeholder             |
+| II   | 48 | Compile-time execution                     | =chapters/spec/cte=              | =chap:cte=            | placeholder             |
+| II   | 49 | Conditional compilation and pragmas        | =chapters/spec/conditional_compilation= | =chap:conditional_compilation= | placeholder             |
+| II   | 50 | Tags                                       | =chapters/spec/tags=             | =chap:tags=           | placeholder             |
+| II   | 51 | Macros                                     | =chapters/spec/macros=           | =chap:macros=         | placeholder             |
+| II   | 52 | Attributes                                 | =chapters/spec/attributes=       | =chap:attributes=     | placeholder             |
+| II   | 53 | Contracts                                  | =chapters/spec/obligations=      | =chap:obligations=    | placeholder             |
+| II   | 54 | Documentation                              | =chapters/spec/documentation=    | =chap:documentation=  | placeholder             |
+| II   | 55 | Types and values                           | =chapters/spec/type_and_values=  | =chap:type_and_values= | placeholder             |
+| II   | 56 | Standard library and runtime               | =chapters/spec/std_and_core_runtime= | =chap:std_and_core_runtime= | placeholder             |
 |------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
 
 Each specification chapter answers the course chapter on the same subject, but
 Part II is ordered by the language rather than by the course: /Control flows/
-comes after /Native compound types/. Part II has no chapter yet for
-Part I chapters 9 to 13, 15 and 17 to 19 (=BOOK_PLAN.md=). LaTeX numbers chapters across
-the whole book, so Part II starts at 20. Its first chapter, /Notation/, answers
+comes after /Native compound types/. Part II has only placeholders for
+Part I chapters 9 to 14, 16 and 18 to 21 (=BOOK_PLAN.md=). LaTeX numbers chapters across
+the whole book, so Part II starts at 33. Its first chapter, /Notation/, answers
 no course chapter: it holds the conventions every other chapter of the part
 uses.
 
@@ -453,19 +480,6 @@ destructor is a scope guard carried by a value. Counterpart: none yet.
 Four, one of them a program in =examples/entities/solutions/=.
 *** TODO Editorial pass
 
-** TODO Advanced functions
-Lambdas, functional programming - pure functions, unsafe functions...
-Function pointers
-*** TODO list of Content
-*** TODO Basic version
-*** Exercises
-
-** TODO Templates
-Part II Templates.
-*** TODO List of content
-*** TODO Basic version
-*** TODO Exercises
-
 ** TODO Laziness and generators
 =lazy= values, parameters and globals, how they are built as closures, =yield=
 functions. Counterpart: Part II Laziness.
@@ -496,7 +510,55 @@ synchronization, threads against coroutines. Counterpart: none yet.
 *** TODO Basic version
 *** TODO Exercises
 
+** TODO Advanced functions
+=chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Placeholder page, added 2026-12-23.
+To cover: =fn= and =dg= values, functions as template parameters, =@unsafe=, =@inline=. Lambdas and closures are taught by =sec:functions:lambdas=.
 
+** TODO Templates
+=chapters/course/generics.tex=, =chap:generics=. Placeholder page, added 2026-12-23.
+To cover: ={T}= functions, records, classes and traits, =of= / =over= / =impl=, value and variadic parameters.
+
+** TODO Functional programming
+=chapters/course/functional.tex=, =chap:functional=. Placeholder page, added 2026-12-23.
+To cover: pure functions, =any= / =count= / =fold= / =reduce= of =std::algorithm=, composition, chains of generators.
+
+** TODO Compile-time execution
+=chapters/course/comptime.tex=, =chap:comptime=. Placeholder page, added 2026-12-23.
+To cover: =cte=, =cte assert=, =cte if=, =cte for=.
+
+** TODO Reflection
+=chapters/course/reflection.tex=, =chap:reflection=. Placeholder page, added 2026-12-23.
+To cover: =typeof=, =typeid=, =typeinfo=, =field_infos=, the =__pragma= family.
+
+** TODO Tags
+=chapters/course/tagging.tex=, =chap:tagging=. Placeholder page, added 2026-12-23.
+To cover: =tag= declarations, =#[...]=, reading them by reflection.
+
+** TODO Macros
+=chapters/course/metaprogramming.tex=, =chap:metaprogramming=. Placeholder page, added 2026-12-23.
+To cover: =macro=, its rules, calls, macros against templates.
+
+** TODO Conditional compilation
+=chapters/course/versions.tex=, =chap:versions=. Placeholder page, added 2026-12-23.
+To cover: =#if=, =--fversion=, valued versions, Gyllir.
+
+** TODO Testing in depth
+=chapters/course/testing.tex=, =chap:testing=. Placeholder page, added 2026-12-23.
+To cover: =__mock=, =@parameters=, tests over intervals, =@cases=, =@limit=, coverage.
+
+** TODO Calling C
+=chapters/course/interop.tex=, =chap:interop=. Placeholder page, added 2026-12-23.
+To cover: =extern (C)=, pointers, =null=, =unsafe=, linking.
+
+** TODO The standard library
+=chapters/course/stdlib.tex=, =chap:stdlib=. Placeholder page, added 2026-12-23.
+To cover: a visit of =std=, module by module.
+
+** TODO Contract programming
+=chapters/course/contracts.tex=, =chap:contracts=. Placeholder page, added
+2026-12-23. =requires=, =ensures= and =invariant=; comes back to integer
+overflow, which cites it. Last of Part I for now: it needs compile-time
+execution. Counterpart: none yet.
 
 * Part II: Language specification
 
@@ -742,63 +804,87 @@ generators" once they are specified.
 No editorial pass yet.
 
 
-** TODO Chapters referenced but not written
-The book already refers to these by label. The labels are listed in
-=tools/pending_labels.txt=; delete a line there once its label exists
-(=BOOK_AUDIT.md= § 3.1).
+** Placeholders
+One page each, added 2026-12-23.
+
+*** TODO Records and entities
+=chapters/spec/structures.tex=, =chap:structures=. Placeholder page, added 2026-12-23.
+To cover: =record=, =entity=, layout, destructors, moves.
 
 *** TODO Custom types
-=chap:custom_types=. User-defined types, classes, =self= / =super=. Part II
-Control flows already uses =class B over A=, and Control flows and
-Comprehensions refer to
-=sec:class_override_for_loop= and =sec:class_override_lst_compr=. It is the
-most-referenced missing chapter, and blocks Part I Structures and custom types.
-*** TODO Structures
-=chap:structures=. =record= and =entity=. Open: a chapter of its own, or part
-of Custom types?
-*** TODO Templates
-=chap:templates=. ={T}= templates, =of= / =over= / =impl=, the =template=
-keyword.
-*** TODO Macros
-=chap:macros=. =macro= and the macro rule keys.
-*** TODO Conditional compilation and pragmas
-=chap:conditional_compilation=, =sec:pragmas=. =__version=, =cte=, =__pragma=.
-*** TODO Documentation
-=chap:documentation=. Doc comments, =-fdoc=.
-*** TODO Standard library and runtime
-=chap:std_and_core_runtime=.
-*** TODO Types and values
-=chap:type_and_values=. The exhaustive list of expressions and statements.
-*** TODO Sections with no chapter yet
-=sec:pattern_matching= (Control flows, Variables and memory management),
-=sec:function_overloading=, =sec:string_lit=.
-
-** TODO Chapters planned but not referenced yet
-Part II counterparts of Part I chapters 12 to 14 (=BOOK_PLAN.md=). Topics
-reserved in =BOOK_STYLE.md=.
+=chapters/spec/custom_types.tex=, =chap:custom_types=. Placeholder page, added 2026-12-23.
+To cover: classes, traits, enumerations, unions, operator overloading, iteration, extractors.
 
 *** TODO Memory layout and execution
-=layout=. Would hold =sec:impl_lazy_closure=.
-*** TODO Asynchronous programming
-=async=. =await= validates since 1.11.
-*** TODO Concurrency
-=concurrency=. =spawn=, =future=, =atomic=, =@thread=, synchronization.
-*** TODO Tags
-New in 1.11 to 1.14: =tag= declarations, =#[...]= on symbols, fields and
-methods, =apply= merged into a type, the =__pragma!tag= family.
+=chapters/spec/representation.tex=, =chap:representation=. Placeholder page, added 2026-12-23.
+To cover: layout of each type, closures, lazy values, generators, garbage collector.
 
-** TODO Features the book does not cover
-Implemented in the compiler, absent from the book (=BOOK_AUDIT.md= § 3.2).
+*** TODO Asynchronous programming
+=chapters/spec/coroutines.tex=, =chap:coroutines=. Placeholder page, added 2026-12-23.
+To cover: =async=, =await=, =run=, =poll=.
+
+*** TODO Concurrency
+=chapters/spec/threads.tex=, =chap:threads=. Placeholder page, added 2026-12-23.
+To cover: =spawn=, =future=, =atomic=, =@thread=.
+
+*** TODO Templates
+=chapters/spec/templates.tex=, =chap:templates=. Placeholder page, added 2026-12-23.
+To cover: parameters, specialization, inference, resolution.
+
+*** TODO Compile-time execution
+=chapters/spec/cte.tex=, =chap:cte=. Placeholder page, added 2026-12-23.
+To cover: =cte=, what can be evaluated, =typeof=, =typeinfo=, type attributes.
+
+*** TODO Conditional compilation and pragmas
+=chapters/spec/conditional_compilation.tex=, =chap:conditional_compilation=. Placeholder page, added 2026-12-23.
+To cover: =#if=, versions, =__pragma=. =sec:pragmas= stays pending.
+
+*** TODO Tags
+=chapters/spec/tags.tex=, =chap:tags=. Placeholder page, added 2026-12-23.
+To cover: =tag=, =#[...]=, the tag pragmas.
+
+*** TODO Macros
+=chapters/spec/macros.tex=, =chap:macros=. Placeholder page, added 2026-12-23.
+To cover: =macro=, matching rules, expansion.
 
 *** TODO Attributes
-=abstract=, =final=, =field=, =thread=, =overlaid=, =packed=, =inline=.
-*** TODO Compile-time reflection
-=field_infos=, =typeinfo=, =typeid=, =size=, and the native type attributes
-(=epsilon=, =mant_dig=, …). The property tables use some of them without
-explaining them.
-*** TODO Added by Ymir 1.9 to 1.16
-Placed chapter by chapter in =BOOK_PLAN.md=, "Ymir 1.16" § What is new:
-=let ... else=, extractor patterns, impls outside the type and blanket impls,
-named uses, friend modules, =mod= rooting, mocks, several indices and range
-assignment, =#if= on versions and valued versions, enum =__valueOf__=,
-=@nogc=, the reflection pragmas.
+=chapters/spec/attributes.tex=, =chap:attributes=. Placeholder page, added 2026-12-23.
+To cover: every =@= attribute, by the declaration it applies to.
+
+*** TODO Contracts
+=chapters/spec/obligations.tex=, =chap:obligations=. Placeholder page, added 2026-12-23.
+To cover: =requires=, =ensures=, =old=, =invariant=, obligations.
+
+*** TODO Documentation
+=chapters/spec/documentation.tex=, =chap:documentation=. Placeholder page, added 2026-12-23.
+To cover: doc comments, =--fdoc=.
+
+*** TODO Types and values
+=chapters/spec/type_and_values.tex=, =chap:type_and_values=. Placeholder page, added 2026-12-23.
+To cover: list of expressions and statements.
+
+*** TODO Standard library and runtime
+=chapters/spec/std_and_core_runtime.tex=, =chap:std_and_core_runtime=. Placeholder page, added 2026-12-23.
+To cover: =core=, =std=, runtime.
+
+** TODO Owed by the chapters already written
+Implemented in the compiler, placed in a chapter that exists and does not cover
+them yet (=BOOK_AUDIT.md= § 3.2, =BOOK_PLAN.md= "Ymir 1.16").
+
+*** TODO Sections referenced but not written
+Listed in =tools/pending_labels.txt=: =sec:class_override_for_loop= and
+=sec:class_override_lst_compr= (Custom types), =sec:impl_lazy_closure= (Memory
+layout and execution), =sec:pragmas= (Conditional compilation and pragmas),
+=sec:function_overloading=, =sec:mutable_parameter= and =sec:mut_ret_param=
+(Global constructions), =sec:string_lit= (Native compound types).
+*** TODO Global constructions
+=mod= rooting, named uses, friend modules, =@name= parameters, mocks,
+=@parameters=, tests over intervals.
+*** TODO Control flows
+=let ... else=, extractor patterns.
+*** TODO Native compound types
+Several indices and range assignment.
+*** TODO Comprehensions
+Filters, map comprehensions.
+*** TODO Laziness
+Generators, =yield=.

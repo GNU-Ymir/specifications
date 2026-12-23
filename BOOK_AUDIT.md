@@ -855,7 +855,11 @@ same text. Unchanged by this audit.
 
 ### 3.1 Chapters the book already promises but does not contain
 
-These are live `\ref`s that resolve to nothing, so the book itself names them.
+**Superseded** 2026-12-23: every chapter below now has a placeholder page, so
+its label resolves; `progress.org` lists them. Only the sections at the end are
+still pending.
+
+These were live `\ref`s that resolved to nothing, so the book itself named them.
 The list is maintained as `tools/pending_labels.txt`; delete a line there when
 the material lands and `check_refs.py` starts enforcing it.
 

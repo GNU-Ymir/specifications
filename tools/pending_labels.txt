@@ -4,14 +4,6 @@
 # check_refs.py will then start enforcing that the label really is defined.
 
 # --- chapters ---
-chap:conditional_compilation
-chap:custom_types
-chap:documentation
-chap:macros
-chap:std_and_core_runtime
-chap:structures
-chap:templates
-chap:type_and_values
 
 # --- sections ---
 sec:class_override_for_loop

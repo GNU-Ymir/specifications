@@ -1,0 +1,16 @@
+\chapter{Templates}
+\label{chap:generics}
+
+\cautionbox{This chapter is not written yet. This page holds its place, and says
+  what it will cover.}
+
+Functions such as \token{println} accept values of many types, and
+Section~\ref{sec:records:traits} wrote one that accepts any type implementing a
+trait. This chapter will show how such functions are written in full:
+
+\begin{itemize}
+\item functions with type parameters, \token{fn biggest \{T\}(a: T, b: T)-> T}, and how a call chooses them;
+\item what a template can require of a type, with \token{of}, \token{over} and \token{impl};
+\item records, classes and traits with parameters;
+\item parameters that are values, and lists of parameters of any length.
+\end{itemize}

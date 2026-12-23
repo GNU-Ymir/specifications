@@ -112,7 +112,13 @@ thresholds (`\ymirlstkeepwhole`, `\ymirlstkeephead`, `\ymirlstkeeptail`) instead
 Part I    basics  types  control  functions  collections  mutability  modules
           comprehensions  records  classes  enums  unions  patterns  operators
           exceptions  entities  generators  layout  async  concurrency
+          advanced_functions  generics  functional  comptime  reflection  tagging
+          metaprogramming  versions
+          testing  interop  stdlib  contracts
 Part II   notation  scalars  flow  compound  memory  global  compr  error  lazy
+          structures  custom_types  representation  coroutines  threads  templates
+          cte  conditional_compilation  tags  macros  attributes  obligations
+          documentation  type_and_values  std_and_core_runtime
 Appendix  codes
 ```
 
