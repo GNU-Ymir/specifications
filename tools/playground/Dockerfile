@@ -16,6 +16,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 socat \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=toolchain /toolchain /opt/ymir-play/toolchain
 COPY server.py compiler.py /opt/ymir-play/
-RUN install -d -o nobody -g nogroup -m 700 /cache /run/ymir-play
+RUN install -d -m 700 /cache && install -d -m 755 /run/ymir-play
 ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1
 USER nobody

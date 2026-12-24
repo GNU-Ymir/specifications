@@ -50,14 +50,19 @@ record of `play.ymir-lang.org`, its certificate and the Apache site below are se
 It runs in two containers of the image, which holds the release, the wasi-sdk, Python and socat, and nothing of
 the NUC:
 
-- `compile` runs `server.py --unix /run/ymir-play/compile.sock --cache /cache`, with no network at all;
+- `compile` runs `server.py --unix /run/ymir-play/compile.sock --cache /cache --uids 200000:65536`, with no
+  network at all, and each compilation as a user id of its own;
 - `front` runs socat on the network of the NUC: it takes `PLAY_BIND`:`PLAY_PORT` (10.8.0.2:8790) from
   `PLAY_PROXY` (10.8.0.1, the VPS) alone, and hands each connection to that socket, in a volume they share.
 
-The compiler reads what anyone sends, so both are confined: the user `nobody`, a read-only system but the
-cache and the socket, a private `/tmp`, no capability, no new privilege, Docker's filter of system calls. A
-flaw in brokkr, LLVM or the linker then reaches nothing of the NUC, neither its files, nor its users, nor its
-network: the compiler has none.
+The compiler reads what anyone sends, so both are confined: a read-only system but the cache and the socket,
+a private `/tmp`, no new privilege, Docker's filter of system calls. `front` runs as `nobody` with no
+capability; `server.py` as root with none but `SETUID` and `SETGID`, so that it reads and writes nothing it does
+not own, and gives each compilation a user id of the range: it compiles in a directory of its own, writes the
+program or the diagnostics on a pipe, and every process of that id is killed when it ends, the processes it
+left included. A flaw in brokkr, LLVM or the linker then reaches nothing of the NUC, neither its files, nor its
+users, nor its network: the compiler has none. Nor does it reach the cache, `server.py` or the compilations of
+others.
 
 It needs nothing but Python 3 and the compiler, and bounds what a client can take (`--help` for the values).
 The playground calls it from its own origin: the pages of another (`--origin`, none here) cannot read its

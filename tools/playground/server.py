@@ -7,7 +7,7 @@ of the compiler. It never runs a program: the
 page does, in the browser of the reader. What it bounds, so that no client can take the machine:
 
 - the size of a source (--max-source), the time and CPU of a compilation (--timeout), and its address space
-  (--memory);
+  (--memory), run as a user id of its own (--uids);
 - the compilations of a client, a token bucket per address (--rate a minute, --burst at once): 429 past it;
 - the compilations at once (--jobs) and those waiting for one (--queue): 503 past them.
 
@@ -234,6 +234,8 @@ def main():
     p.add_argument("--burst", type=int, default=3, help="compilations at once per client")
     p.add_argument("--timeout", type=int, default=20, help="seconds a compilation may take")
     p.add_argument("--memory", type=int, default=1536, help="MiB of address space of a compilation")
+    p.add_argument("--uids", metavar="FIRST:COUNT",
+                   help="user ids to run each compilation as one of its own (needs CAP_SETUID and CAP_SETGID)")
     p.add_argument("--max-source", type=int, default=64 << 10, help="bytes of a source")
     p.add_argument("--cache", default="/var/cache/ymir-play")
     p.add_argument("--cache-mb", type=int, default=512)
@@ -243,14 +245,19 @@ def main():
                    help="a reverse proxy, whose X-Forwarded-For names the client (repeatable)")
     args = p.parse_args()
 
+    uids = None
+    if args.uids:
+        first, count = (int(n) for n in args.uids.split(":"))
+        uids = range(first, first + count)
     compiler = Compiler(args.brokkr, args.wasi_sdk, timeout=args.timeout, cpu=args.timeout * 2,
-                        memory=args.memory << 20)
+                        memory=args.memory << 20, uids=uids)
     gate = Gate(args.jobs, args.queue, wait=args.timeout * 2)
     Handler = handler(args, compiler, Buckets(args.rate, args.burst), gate,
                       Cache(args.cache, args.cache_mb << 20))
     if args.unix:
         Path(args.unix).unlink(missing_ok=True)
         server = UnixHTTPServer(args.unix, Handler)
+        os.chmod(args.unix, 0o666)
     else:
         server = http.server.ThreadingHTTPServer((args.bind, args.port), Handler)
     server.daemon_threads = True
