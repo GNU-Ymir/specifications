@@ -1,0 +1,20 @@
+use std::io;
+
+fn power(base: i32, n: i32)-> i32 {
+    let mut res = 1;
+    for _ in 0 .. n {
+        res *= base;
+    }
+    res
+}
+
+fn show {N: i32} () {
+    println("N is ", N);
+}
+
+fn main() {
+    show!{power(2, 8)} ();
+
+    let board = [0; cte power(2, 3)];
+    println(board);
+}

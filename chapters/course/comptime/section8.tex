@@ -1,0 +1,226 @@
+\ymirsectionbreak%
+\section{Putting it together: a text with holes}
+\label{sec:comptime:show}
+
+\token{println(name, " is ", age, " years old")} is hard to read, and a space is
+soon forgotten. Many languages write the text whole, with holes for the values:
+\token{"\{\} is \{\} years old"}. In most of them, a hole without a value is found
+when the program runs, on the day that line is reached. Here the compiler finds
+it.
+
+\lstinputlisting[style=coloredverbatim, caption={A text with holes, \textit{examples/comptime/show.yr}}, label=lst:comptime:show]{examples/comptime/show.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ann is 31 years old
+total: 12.5 euros
+goodbye Ann
+\end{lstlisting}
+
+\subsection{How it works}
+
+\begin{itemize}
+\item \token{show}, line~23, has two kinds of parameters. \token{F} is the text,
+  known since it is a template parameter. \token{args} holds the values, as many
+  as needed (Section~\ref{sec:generics:variadic}), which are known only when the
+  program runs.
+\item \token{holes}, line~3, counts the holes, and line~24 compares their number
+  with that of the values. \token{(T,)} is a tuple type even for a single value.
+\item \token{piece}, line~11, returns the text before the hole \token{n}, or what
+  follows the last hole. It builds no string: it returns a part of the one it
+  receives, which the compiler can do.
+\item Line~25 makes sure that the values are in a tuple. A single argument is not,
+  and \token{(args,)} puts it in one.
+\item Line~26 goes through the values. In each copy \token{i} is known, and
+  \token{cte piece(F, i)} is computed.
+\item Line~29 prints the end of the text.
+\end{itemize}
+
+For the call of line~34, what remains in the program is the following. Nothing
+searches for a \tokennolst{\{} when it runs.
+
+%% check: skip -- what remains of a template
+\begin{lstlisting}[style=coloredverbatim]
+print("", name);
+print(" is ", age);
+println(" years old");
+\end{lstlisting}
+
+With a value forgotten, \token{show!\{"\{\} is \{\} years old"\}(name)} stops the
+compilation, and the first error under the call is
+\textit{cte assertion failed "one value is needed for each \{\}"}.
+
+\cautionbox{\token{show} trusts the text to close each hole. A \tokennolst{\{}
+  alone would be counted as a hole, and the character that follows it lost. A
+  function that checks the text, called in a second \token{cte assert}, would
+  refuse it, as \token{isColor} does in Section~\ref{sec:comptime:assert}.}
+
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+Two lines of the following program are refused. Which ones, and why? What does the
+program print without them? Check your answers by compiling it.
+
+\begin{lstlisting}[style=coloredverbatimError]
+use std::io;
+
+fn square(n: i32)-> i32 {
+    n * n
+}
+
+fn main() {
+    let n     = 10;
+    let mut m = 10;
+    m += 1;
+
+    cte assert(n > 5);
+    println(cte square(n));
+    println(cte square(m));
+    println(square(m));
+    if square(n) > 50 { println("big"); }
+    if n > 5 { println("bigger"); }
+    cte if n > 5 { println("biggest"); }
+}
+\end{lstlisting}
+
+\exercise{2}
+Write a template \token{date} such that \token{date!\{29, 2, 2024\}()} returns the
+tuple \token{(29, 2, 2024)}, and \token{date!\{29, 2, 2023\}()} does not compile.
+
+\exercise{3}
+The following program should print the cubes of 3, 1, 2 and~3, and say that the
+first is big. It contains four errors. Find them, and correct them. The compiler
+does not show them all at once.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+fn cube(n: i32)-> i32 {
+    println("cube of ", n);
+    n * n * n
+}
+
+fn main() {
+    let mut side = 3;
+    println(cte cube(side));
+
+    if cte cube(side) > 20 {
+        println("big");
+    }
+
+    let sizes = copy [1, 2, 3];
+    cte for s in sizes {
+        println(cube(s));
+    }
+}
+\end{lstlisting}
+
+\exercise{4}
+Write a template \token{bin} that gives the value of a binary number written as a
+string: \token{bin!\{"1011"\}()} is 11. A string that is empty, or that contains
+another character than 0 and~1, must not compile.
+
+\exercise{5}
+Write a template \token{title} that prints the string it receives, and underlines
+it with as many \token{=} as it has characters. The number of \token{=} must be
+decided while compiling, without any loop left in the program.
+
+\exercise{6}
+Write a function \token{allEqual} that says whether all the fields of a tuple are
+equal. The fields have the same type, and there can be any number of them.
+
+\exercise{7}
+\token{show}, in Listing~\ref{lst:comptime:show}, gives the same message whether a
+value is missing or there is one too many. Give a message for each case.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+Line~14 is refused with E4256: \token{m} is mutable, and its value is not known.
+Line~15 makes the same call at run time, and is accepted. Line~17 is refused with
+E4268, since \token{n} is known and the test is always true. Line~16 has an answer
+that never changes either, but it calls a function without \token{cte}, and the
+compiler leaves it to the program. Without lines 14 and~17, the program prints:
+
+\begin{lstlisting}[style=bashVerb]
+100
+121
+big
+biggest
+\end{lstlisting}
+
+\exercise{2}
+The rule is an ordinary function, \token{isDate}, and the template only demands
+it.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/comptime/solutions/date.yr}}]{examples/comptime/solutions/date.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+(29, 2, 2024)
+\end{lstlisting}
+
+\exercise{3}
+\begin{itemize}
+\item \token{cube} prints, line~4, which the compiler cannot do;
+\item \token{side} is mutable, line~9, without needing to be;
+\item once \token{side} is known, the condition of line~12 is known too, and the
+  \token{if} must be a \token{cte if};
+\item \token{sizes} is a slice, line~16, and \token{cte for} needs an array.
+\end{itemize}
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/comptime/solutions/errors.yr}}]{examples/comptime/solutions/errors.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+27
+big
+1
+8
+27
+\end{lstlisting}
+
+The condition of a \token{cte if} is always computed by the compiler, and a second
+\token{cte} in front of \token{cube} has no use. Another correction of the last
+error is to remove the \token{cte} of the loop.
+
+\exercise{4}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/comptime/solutions/binary.yr}}]{examples/comptime/solutions/binary.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+11
+\end{lstlisting}
+
+\exercise{5}
+A function that returns the line of \token{=} would have to build a string, and
+the compiler cannot run it. A \token{cte for} repeats the \token{print} instead.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/comptime/solutions/title.yr}}]{examples/comptime/solutions/title.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Results
+=======
+\end{lstlisting}
+
+\exercise{6}
+Each field is compared with the first, and the range starts at 1. A tuple with a
+single field is refused: no copy is made, and \token{t} is never used, as
+\token{text} was in Listing~\ref{lst:comptime:trace}. The line
+\token{let \_ = t;} would accept it.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/comptime/solutions/all\_equal.yr}}]{examples/comptime/solutions/all_equal.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true
+false
+\end{lstlisting}
+
+\exercise{7}
+Two assertions replace the one of \token{show}. The rest of the program does not
+change.
+
+\lstinputlisting[style=coloredverbatim, firstline=23, lastline=31, caption={Solution for exercise 7, \textit{examples/comptime/solutions/show\_messages.yr}}]{examples/comptime/solutions/show_messages.yr}

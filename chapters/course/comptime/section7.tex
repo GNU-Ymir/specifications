@@ -1,0 +1,35 @@
+\ymirsectionbreak%
+\section{When to use it}
+\label{sec:comptime:when}
+
+The question to ask is when the value becomes known. A value typed by the user
+leaves no choice. For a value written in the source, there is one, and
+Table~\ref{tab:comptime:when} gives the tool.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{To\dots} & \ymirth{Write} \\
+    \midrule
+    choose from a value of the running program & \token{if} \\
+    choose from a type, a constant or a parameter & \token{cte if} \\
+    choose from the options of the compiler & \token{\#if} (Chapter~\ref{chap:versions}) \\
+    \ymirtablerule
+    check what the user or a caller gives & \token{assert}, or an exception \\
+    check what the source says & \token{cte assert} \\
+    check what a function does & a test \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:comptime:when} At run time or while compiling.}
+\end{table}
+
+The best reason is a mistake found earlier, as with the colours. The second is a
+version of the code that contains only what it needs. Speed comes last: a
+computation done once at the start of a program takes too little time to be
+noticed, and gains nothing by moving.
+
+There is a price. The work is done at each compilation, the messages of the
+templates are longer, and a parameter such as \token{\{S: [c8]\}} accepts only what
+is written in the source. When a function must also serve values of the running
+program, give it ordinary parameters, and leave \token{cte} to the calls.

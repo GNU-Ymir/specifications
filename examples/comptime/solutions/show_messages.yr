@@ -1,0 +1,37 @@
+use std::io;
+
+fn holes(text: [c8])-> usize {
+    let mut n = 0us;
+    for c in text {
+        if c == '{' { n += 1us; }
+    }
+    n
+}
+
+fn piece(text: [c8], n: usize)-> [c8] {
+    let mut start = 0us, mut seen = 0us;
+    for i in 0us .. text.len {
+        if text[i] == '{' {
+            if seen == n { return text[start .. i]; }
+            seen += 1us;
+            start = i + 2us;
+        }
+    }
+    text[start .. $]
+}
+
+fn show {F: [c8], T...} (args: T) {
+    cte assert(holes(F) <= (T,)::arity, "a {} has no value");
+    cte assert(holes(F) >= (T,)::arity, "a value has no {}");
+    let values = cte if (T,)::arity == 1us { (args,) } else { args };
+    cte for i, x in values {
+        print(cte piece(F, i), x);
+    }
+    println(cte piece(F, holes(F)));
+}
+
+fn main() {
+    let name = "Ann", age = 31;
+    show!{"{} is {} years old"} (name, age);
+    show!{"total: {} euros"} (12.5);
+}

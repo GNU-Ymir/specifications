@@ -1,0 +1,83 @@
+\section{What the compiler knows}
+\label{sec:comptime:known}
+
+The compiler has already shown that it computes. Section~\ref{sec:control:if}
+had an \token{if} refused because its condition was always true, and an index too
+big for an array is an error before the program runs. Both need the value of an
+expression, and the compiler had it.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A value that is known{,} and one that is not]
+use std::io;
+
+fn main() {
+    let side = 4;
+    let area = side * side;
+    cte assert(area == 16); // ok
+
+    let mut height = 4;
+    @\hb{cte assert(height == 4)}@; // error
+    height += 1;
+    println(area, " ", height);
+}
+\end{lstlisting}
+
+\token{cte} stands for \textit{compile-time execution}. \token{cte assert} checks
+a condition while compiling, and leaves nothing in the program. Line~6 is
+accepted: \token{side} is written in the source and never changes, and
+\token{area} is computed from it. Line~9 is refused with
+\errmsg{E4256}{value of type \errhole{} is needed but unknown at compilation
+  time}. \token{height} is mutable, and the compiler does not follow the changes
+of a variable, even when a reader could.
+
+A value is \textit{known} when it is one of these:
+
+\begin{itemize}
+\item a literal, such as \token{4}, \token{'a'} or \token{"text"};
+\item a template parameter that is a value, as \token{N} in \token{\{N: usize\}}
+  (Section~\ref{sec:generics:values});
+\item an immutable variable, or a \token{def}, whose value is known;
+\item an operation on known values, the length of a known string for example;
+\item the result of a function called with known values, when the program asks for
+  it. That is the subject of the next section.
+\end{itemize}
+
+What comes from outside is never known: the keyboard, a file, the clock, the
+arguments of the command line.
+
+\subsection{The types of the known values}
+\label{sec:comptime:types}
+
+Where a value comes from is half of the question. The other half is its type:
+Table~\ref{tab:comptime:types} lists the types whose values the compiler can hold.
+All of them can be the type of a template parameter, as in
+\token{fn show \{V: (i32, [c8])\} ()}, called with \token{show!\{(1, "a")\}()}.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Type} & \ymirth{Known value} \\
+    \midrule
+    integers, of any size & \token{3}, \token{5us} \\
+    floating point numbers & \token{1.5} \\
+    \token{bool} & \token{true} \\
+    characters & \token{'a'} \\
+    strings & \token{"text"} \\
+    enumerations & \token{Dir::NORTH} \\
+    functions & \token{\&isPrime} \\
+    ranges & \token{0 .. 3} \\
+    \ymirtablerule
+    arrays of known values & \token{[1, 2, 3]}, \token{["a", "b"]} \\
+    tuples of known values & \token{(1, "a")} \\
+    options of known values & \token{3?} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:comptime:types} The types whose values can be known while
+    compiling.}
+\end{table}
+
+Records and objects are missing from it, even when they are built from literals:
+\token{cte Point(1, 2)} is refused with E4256. So are the slices, except for the
+strings. The usual way around is to keep the parts, which can be known, and to
+build the record from them when the program runs.
+Section~\ref{sec:comptime:assert} does so for a colour.

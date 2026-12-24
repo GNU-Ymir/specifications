@@ -1,0 +1,158 @@
+\ymirsectionbreak%
+\section{Repeating the code}
+\label{sec:comptime:for}
+
+\token{cte for} is a loop that the compiler unrolls: it copies the block once for
+each value, and the program contains the copies, one after the other, without a
+loop.
+
+\lstinputlisting[style=coloredverbatim, firstline=13, firstnumber=13, caption={Two unrolled loops, \textit{examples/comptime/unroll.yr}}, label=lst:comptime:unroll]{examples/comptime/unroll.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 is prime
+3 is prime
+5 is prime
+0: 12
+1: rue
+2: B
+\end{lstlisting}
+
+\token{isPrime} is that of Listing~\ref{lst:comptime:primes}. The M-YIL of
+\token{main} (Section~\ref{sec:layout:yil_language}) shows what the compiler made of
+the first loop:
+
+\begin{lstlisting}[style=myilVerb, caption=M-YIL of the first loop{,} with \token{cte for}, label=lst:comptime:unroll_yil]
+{
+    std::io::println!{i32, [c8]}::println (2, " is prime"s8);
+};
+{
+    std::io::println!{i32, [c8]}::println (3, " is prime"s8);
+};
+{
+    std::io::println!{i32, [c8]}::println (5, " is prime"s8);
+}
+\end{lstlisting}
+
+The loop is gone, and so are \token{i}, the \token{cte if} and the calls to
+\token{isPrime}. The compiler wrote the block four times, with 2, 3, 4 and 5 in place
+of \token{i}. Each time, it ran \token{isPrime} and kept the \token{println} or
+dropped it. Nothing is left of the copy for 4.
+
+The same loop written with \token{for} and \token{if}, without \token{cte}, gives:
+
+\begin{lstlisting}[style=myilVerb, caption=M-YIL of the same loop{,} with \token{for}, label=lst:comptime:for_yil]
+let mut #_iter(#l): usize = 0us;
+let #_nb_iters(#o): usize = 4us;
+while (#_iter(#l) < #_nb_iters(#o)) {
+    let mut i(#r): i32 = 0;
+    i(#r) = (2 + cast!{i32}(#_iter));
+    if unroll::isPrime (i(#r)) {
+        std::io::println!{i32, [c8]}::println (i(#r), " is prime"s8);
+    }
+} step #_iter(#l) = (#_iter(#l) + 1us)
+\end{lstlisting}
+
+Here the block exists once, and \token{i} is a variable that changes while the program
+runs. This is why line~15 of Listing~\ref{lst:comptime:unroll} needs the
+\token{cte for}: in an ordinary loop, \token{cte if isPrime(i)} would ask for a value
+that the compiler does not have.
+
+The second loop goes through a tuple. Its copies differ by more than a value:
+
+\begin{lstlisting}[style=myilVerb, caption=M-YIL of the second loop, label=lst:comptime:tuple_yil]
+cte for {
+    {
+        let i(#av): usize = 0us;
+        let x(#ay): i32 = 12;
+        std::io::println!{usize, ([c8], i32,...)}::println (
+            i(#av), (": "s8, x(#ay)));
+    };
+    {
+        let i(#iv): usize = 1us;
+        let x(#iy): [c8] = "rue"s8;
+        std::io::println!{usize, ([c8], [c8],...)}::println (
+            i(#iv), (": "s8, x(#iy)));
+    };
+    {
+        let i(#qv): usize = 2us;
+        let x(#qy): c8 = 'B'c8;
+        std::io::println!{usize, ([c8], c8,...)}::println (
+            i(#qv), (": "s8, x(#qy)));
+    }
+}
+\end{lstlisting}
+
+The name \token{cte for} remains in the M-YIL, but only to group the three blocks,
+which run once each. Every block declares its own \token{x}, an \token{i32}, then a
+\token{[c8]}, then a \token{c8}, and calls the version of \token{println} made for
+that type. The single \token{x} of an ordinary loop could not have three types. The
+\token{for} of Section~\ref{sec:collections:tuples} makes the same copies without
+\token{cte}, because a tuple cannot be gone through in any other way.
+
+\token{cte for} accepts what has a known length: a tuple, an array, or a range
+whose bounds are known. A slice is refused, with
+\errmsg{E4239}{undefined cte for loop operator with \errhole{} iterator for type
+  \errhole{}}.
+
+\subsection{The fields of two tuples}
+
+The fields of a tuple are named by numbers, \token{t.0} and \token{t.1}. A known
+integer can take the place of the number.
+
+\lstinputlisting[style=coloredverbatim, caption={What differs between two tuples, \textit{examples/comptime/same.yr}}, label=lst:comptime:same]{examples/comptime/same.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+field 1: 31 and 32
+field 2: F and M
+2
+\end{lstlisting}
+
+The range of line~5 goes up to the arity of the tuple, which its type gives.
+On line~6, \token{a.i} is \token{a.0} in the first copy, \token{a.1} in the
+second, and \token{a.2} in the third: the same field of both tuples, whatever its
+type:
+
+\begin{lstlisting}[style=myilVerb, caption=M-YIL of the last copy]
+if (a(#q).2 != b(#r).2) {
+    std::io::println!{[c8], (u32, [c8], c8, [c8], c8,...)}::println ("field "s8, (2u32, ": "s8, a(#q).2, " and "s8, b(#r).2));
+    n(#u) = (n(#u) + 1);
+}
+\end{lstlisting}
+
+\token{i} has become a 2 everywhere. \token{n} is still there: it is an ordinary
+variable, which lives when the program runs, and the three copies change it in turn.
+
+\subsection{Counting from the end}
+
+The number of a field can also be computed, between parentheses: \token{t.(1 + 1)} is
+\token{t.2}. Inside them, \token{\$} is the arity of the tuple, as it is the length of
+a slice in \token{s[\$ - 1]} (Section~\ref{sec:collections:slices}). The last field is
+therefore \token{t.(\$ - 1)}, whatever the size of the tuple.
+
+\lstinputlisting[style=coloredverbatim, caption={The last field, and the opposite one, \textit{examples/comptime/mirror.yr}}, label=lst:comptime:mirror]{examples/comptime/mirror.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+ends with F
+ends with 15
+true
+false
+\end{lstlisting}
+
+The compiler does the subtraction, and the program only contains its result. In the
+M-YIL, line~4 reads \token{t.2} in the version of \token{last} for three fields, and
+\token{t.1} in the version for two.
+
+\token{isMirror} says whether a tuple reads the same in both directions. On line~9,
+\token{i} counts from the start and \token{\$ - 1u32 - i} from the end. For five
+fields, the two copies compare \token{t.0} with \token{t.4}, then \token{t.1} with
+\token{t.3}. The two fields must have types that can be compared, or the copy is
+refused.
+
+What is between the parentheses must be known while compiling, and must be the number
+of a field: \token{t.(\$)} is one too far, and is refused with
+\errmsg{E4214}{tuple access out of bound(\errhole{}), tuple arity is \errhole{}}.
+
+\cautionbox{Each copy is compiled. A \token{cte for} over a thousand values makes a
+  program with a thousand blocks, slower to compile, and seldom faster to run.
+  Unroll a loop because its turns differ, by their types or by a
+  \token{cte if}, and not to save the loop.}

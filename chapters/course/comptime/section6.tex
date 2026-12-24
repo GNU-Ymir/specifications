@@ -1,0 +1,87 @@
+\ymirsectionbreak%
+\section{What the compiler cannot run}
+\label{sec:comptime:limits}
+
+The compiler runs numbers, conditions, loops, calls, and the reading of strings
+and arrays. The rest needs a real program, and is refused.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A function that only a program can run]
+use std::io;
+
+fn half(n: i32)-> i32 {
+    println("half of ", n);
+    n / 2
+}
+
+fn main() {
+    println(half(10)); // ok
+    println(@\hb{cte half(10)}@); // error
+}
+\end{lstlisting}
+
+The error is again E4256, and its note says what stopped the compiler:
+\textit{the external function \dots{} cannot be executed at compile time}.
+\token{println} ends in a call to the system, and there is no program yet to
+print anything. Table~\ref{tab:comptime:limits} lists the refusals met most often.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Refused in a function run by the compiler} & \ymirth{Instead} \\
+    \midrule
+    printing, reading a file or the keyboard & return a value, and print it later \\
+    \ymirtablerule
+    \token{copy}, a comprehension, a slice being built & compute without storing \\
+    \ymirtablerule
+    joining strings with \tokennolst{\textasciitilde} & return a part of a known string \\
+    \ymirtablerule
+    changing an element of an array & use mutable variables \\
+    \ymirtablerule
+    \token{for x in a}, on an array & \token{for i in 0us .. a.len}, and \token{a[i]} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:comptime:limits} What stops a compile-time execution.}
+\end{table}
+
+Most of these come down to one rule: the function may read what it receives, and
+change its own variables, but not build a collection. The following function
+stores the squares only to add them, and the second version does without:
+
+%% check: skip -- two versions of one function
+\begin{lstlisting}[style=coloredverbatim]
+fn total(n: i32)-> i32 { // refused with cte
+    let squares = copy [i * i for i in 0 .. n];
+    let mut s   = 0;
+    for x in squares { s += x; }
+    s
+}
+
+fn total(n: i32)-> i32 { // accepted
+    let mut s = 0;
+    for i in 0 .. n { s += i * i; }
+    s
+}
+\end{lstlisting}
+
+\notebox{This list is a limit of the compiler, not a rule of the language, and it
+  may shrink from one version to the next. The note of the error shows the
+  expression that stopped it.}
+
+\subsection{Functions that fail}
+
+A function can be one that the compiler runs, and still fail. What would stop the
+program stops the compilation, and the error points at the line that failed:
+
+\begin{itemize}
+\item an exception that nothing catches is \errmsg{E4364}{the compile-time
+    execution throws an exception of type \errhole{}}, as for
+  \token{cte "4x".to!i32()}. With a \token{catch} in the function
+  (Section~\ref{sec:exceptions:catch}), the compiler runs the \token{catch};
+\item a panic, such as an index out of a string, is \errmsg{E4366}{the
+    compile-time execution panics};
+\item a loop that does not end, or lasts too long, is \errmsg{E4365}{the
+    compile-time execution exceeds its limit of \errhole{}}. The limit is of
+  100\,000 steps, and of 256 calls inside each other. A recursion that is fine at
+  run time can therefore be too deep here.
+\end{itemize}

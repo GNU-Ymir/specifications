@@ -1,0 +1,17 @@
+use std::io;
+
+def LEVEL = 1;
+
+fn trace {L: i32} (text: [c8]) {
+    cte if L <= LEVEL {
+        println("[", L, "] ", text);
+    } else {
+        let _ = text;
+    }
+}
+
+fn main() {
+    trace!{1} ("the program starts");
+    trace!{2} ("nothing to do");
+    trace!{1} ("the program ends");
+}

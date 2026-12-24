@@ -1,0 +1,150 @@
+\ymirsectionbreak%
+\section{Expanding what has a known length}
+\label{sec:comptime:expand}
+
+\token{expand} passes the fields of a tuple as separate arguments
+(Section~\ref{sec:collections:expand}). Like \token{cte for}, it writes code: the
+compiler replaces \token{expand t} with \token{t.0, t.1, t.2}, as many times as there
+are fields. It must therefore know \textit{how many} values there are. It does not
+need to know the values.
+
+\lstinputlisting[style=coloredverbatim, caption={Averages of three temperatures, \textit{examples/comptime/expand.yr}}, label=lst:comptime:expand]{examples/comptime/expand.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+12
+12
+10
+11
+\end{lstlisting}
+
+\subsection{The type gives the length}
+
+\token{ofDay} receives a tuple, and passes its fields to \token{average}. Its M-YIL
+shows the call that the compiler wrote on line~8:
+
+\begin{lstlisting}[style=myilVerb, caption=M-YIL of \token{ofDay}, label=lst:comptime:expand_yil]
+frame : expand::ofDay (day(#7m): (i32, i32, i32))-> i32 return {
+    expand::average (day(#7m).0, day(#7m).1, day(#7m).2)
+}
+\end{lstlisting}
+
+There is no \token{expand} left, only a call with three arguments. The compiler does
+not know the temperatures, which \token{ofDay} receives when the program runs. But the
+type \token{(i32, i32, i32)} says that there are three, and that is enough to write
+the call. An array works in the same way: the type \token{[i32; 3]} contains the
+length, and the arguments are \token{day[0us]}, \token{day[1us]} and
+\token{day[2us]}.
+
+\subsection{The type does not give the length}
+
+The type of a slice, \token{[i32]} or \token{[c8]}, does not say how many elements it
+has. With a slice as a parameter, the compiler cannot write the call:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A slice of unknown length]
+use std::io;
+
+fn show(text: [c8]) {
+    println(@\hb{expand text}@); // error
+}
+
+fn main() {
+    show("abc");
+    show("Hello");
+}
+\end{lstlisting}
+
+Line~8 would need \token{println(text[0], text[1], text[2])}, and line~9 a call with
+five arguments. But \token{show} is compiled once, for all its calls, so line~4 can
+only become one call. It is refused with
+\errmsg{E4257}{unknown length of expansion for type [c8]}, and it would still be
+refused if line~8 were the only call.
+
+\subsection{Slices whose length is known}
+
+A slice can be expanded when the expression itself shows its length. \token{"abc"} has
+three characters, and \token{println(expand "abc")} is
+\token{println('a', 'b', 'c')}.
+
+Line~16 of Listing~\ref{lst:comptime:expand} expands a part of a slice.
+\token{week[i .. i + 3us]} starts at a place that changes on each turn, but it always
+has three elements. The compiler writes one call, which serves for the three turns of
+the loop. In its M-YIL, simplified here, \token{part} stands for the slice
+\token{week[i .. i + 3us]}:
+
+\begin{lstlisting}[style=myilVerb, caption=M-YIL of the call on line~16{,} simplified]
+expand::average (part [0us], part [1us], part [2us])
+\end{lstlisting}
+
+The length is known while compiling, and the position when the program runs. The
+program still checks that the part is inside \token{week}, and panics when it is not.
+
+\subsection{Going through a known string}
+
+\token{cte for} refuses a slice, even one whose length is known. \token{expand} gives
+it a tuple instead:
+
+\lstinputlisting[style=coloredverbatim, caption={Spelling a word, \textit{examples/comptime/spell.yr}}, label=lst:comptime:spell]{examples/comptime/spell.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Y.M.I.R.
+\end{lstlisting}
+
+\token{S} is a template parameter, and not an ordinary one as \token{text} was above.
+\token{spell} is compiled for the string \token{"YMIR"}, so its length is known. Line~4
+is then read in two steps:
+
+\begin{enumerate}
+\item \token{(expand S,)} becomes the tuple \token{('Y', 'M', 'I', 'R')}. The
+  parentheses and the comma make the tuple, and \token{expand} fills it;
+\item \token{cte for} makes one copy of its block for each field of that tuple.
+\end{enumerate}
+
+\begin{lstlisting}[style=myilVerb, caption=M-YIL of \token{spell} for \textit{YMIR}]
+frame : [weak] spell::spell!{"YMIR"s8}::spell ()-> void {
+    cte for {
+        {
+            let c(#t): c8 = 'Y'c8;
+            std::io::print!{c8, [c8]}::print (c(#t), "."s8);
+        };
+        {
+            let c(#8j): c8 = 'M'c8;
+            std::io::print!{c8, [c8]}::print (c(#8j), "."s8);
+        };
+        {
+            let c(#bq): c8 = 'I'c8;
+            std::io::print!{c8, [c8]}::print (c(#bq), "."s8);
+        };
+        {
+            let c(#ex): c8 = 'R'c8;
+            std::io::print!{c8, [c8]}::print (c(#ex), "."s8);
+        }
+    };
+    std::io::println ();
+}
+\end{lstlisting}
+
+\subsection{What can be expanded}
+
+Table~\ref{tab:comptime:expand} sums up the cases. The question is always the same:
+can the compiler count the values?
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Value} & \ymirth{Expanded?} \\
+    \midrule
+    a tuple, an array & yes, the type gives the length \\
+    a known string, as \token{"abc"} or \token{S} & yes, its characters are counted \\
+    a part of known length, as \token{s[i .. i + 3us]} & yes, the bounds give the length \\
+    a slice received as a parameter & no, E4257 \\
+    a number, a character, a Boolean & left as it is, a single value \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:comptime:expand} What \token{expand} accepts.}
+\end{table}
+
+The last two lines explain the \token{cte if} of Listing~\ref{lst:generics:row}. When a
+single argument is left in a variadic function, \token{rest} is that argument, and not
+a tuple. \token{expand rest} is then harmless for a number, which is left as it is,
+but refused for a string, which is a slice received as a parameter.

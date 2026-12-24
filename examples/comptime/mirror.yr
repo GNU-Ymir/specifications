@@ -1,0 +1,20 @@
+use std::io;
+
+fn last {T} (t: T) {
+    println("ends with ", t.($ - 1));
+}
+
+fn isMirror {T} (t: T)-> bool {
+    cte for i in 0u32 .. T::arity / 2u32 {
+        if t.i != t.($ - 1u32 - i) { return false; }
+    }
+    true
+}
+
+fn main() {
+    last(("Ann", 31, 'F'));
+    last((12, 15));
+
+    println(isMirror((1, "two", 3, "two", 1)));
+    println(isMirror((1, "two", 3, "three", 1)));
+}

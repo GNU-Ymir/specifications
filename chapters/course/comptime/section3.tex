@@ -1,0 +1,128 @@
+\ymirsectionbreak%
+\section{Checks that stop the compilation}
+\label{sec:comptime:assert}
+
+A theatre has 45 seats, in 10 rows. The program that draws its plan computes the
+length of a row:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A rule that is not written]
+use std::io;
+
+def SEATS = 45;
+def ROWS  = 10;
+
+fn main() {
+    println(SEATS / ROWS, " seats in each row");
+}
+\end{lstlisting}
+
+It compiles, and prints \texttt{4 seats in each row}. Ten rows of four make 40
+seats, and five have disappeared. The division is correct only if \token{SEATS} is
+a multiple of \token{ROWS}, and the program does not say so. \token{cte assert},
+met in Section~\ref{sec:comptime:known}, can say it. A second argument, which is
+optional, gives the message to show:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=The same rule{,} checked by the compiler]
+use std::io;
+
+def SEATS = 45;
+def ROWS  = 10;
+
+fn main() {
+    @\hb{cte assert(SEATS \% ROWS == 0, "the rows must be full")}@; // error
+    println(SEATS / ROWS, " seats in each row");
+}
+\end{lstlisting}
+
+The error is E4031, \textit{cte assertion failed "the rows must be full"}, and
+there is no program until one of the two numbers is corrected. With 50 seats, the
+check passes, and leaves nothing behind: the program only prints
+\texttt{5 seats in each row}. The next person who changes \token{SEATS} may never
+have read \token{main}, but the compiler checks the rule again each time.
+
+\notebox{A plain \token{assert} does not suit this rule. It is a check for the
+  running program, and here the answer is known before it runs. With 50 seats, the
+  compiler refuses it with \errmsg{E4269}{useless runtime assertion for a test
+    that is always \errhole{}}.}
+
+\subsection{A text that must follow a format}
+
+The condition of a \token{cte assert} can call a function, and the function can
+read a text. Web pages write a colour as a \token{\#} followed by six digits, two
+for the red, two for the green and two for the blue. The digits are hexadecimal:
+they go from \token{0} to \token{9}, then from \token{a} to \token{f}, which are
+worth 10 to~15. In \token{"\#ff8000"}, an orange, the red is \texttt{ff}, which is
+$15 \times 16 + 15 = 255$, the green is \texttt{80}, which is
+$8 \times 16 + 0 = 128$, and the blue is 0.
+
+Three ordinary functions are enough to read one:
+
+\lstinputlisting[style=coloredverbatim, lastline=33, caption={Reading a colour, \textit{examples/comptime/color.yr}}, label=lst:comptime:color]{examples/comptime/color.yr}
+
+\begin{itemize}
+\item \token{digit}, line~15, gives the value of one digit, or \token{-1} for a
+  character that is not one;
+\item \token{isColor}, line~23, says whether a text is a colour: seven characters,
+  a \token{\#}, then only digits;
+\item \token{part}, line~31, gives the value of the two digits that start at
+  \token{i}. It trusts its text, and must be called after \token{isColor}.
+\end{itemize}
+
+What remains is to build a \token{Color} from a text, and to refuse a text that is
+not a colour. When the text is written in the source, the compiler can do both.
+
+\lstinputlisting[style=coloredverbatim, firstline=35, caption={Colours checked while compiling, \textit{examples/comptime/color.yr}}, label=lst:comptime:color_check]{examples/comptime/color.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+255 128 0
+\end{lstlisting}
+
+The text is given between braces, line~41, because it is a template parameter
+(Section~\ref{sec:generics:values}). For this call, the compiler makes the version
+of \token{color} where \token{S} is \token{"\#ff8000"}:
+
+\begin{itemize}
+\item on line~36, it runs \token{isColor("\#ff8000")}. The answer is \token{true},
+  and the check passes;
+\item on line~37, it runs \token{part} three times, and finds 255, 128 and~0.
+\end{itemize}
+
+The version that enters the program contains only \token{Color(255, 128, 0)}. No
+text is read when it runs. The record itself is built at that moment, since a
+record cannot be a known value (Table~\ref{tab:comptime:types}).
+
+An ordinary parameter would not do. In
+\token{fn color(text: [c8])-> Color}, the value of \token{text} arrives when the
+program runs, and \token{cte assert(isColor(text))} is refused with E4256, even if
+every call of the program gives a text written in the source.
+
+\subsection{Reading the error}
+
+In the following call, the letter \texttt{o} has taken the place of a zero:
+\token{color!\{"\#ff8o00"\}()}. The program does not compile.
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true]
+|\textcolor{termred}{Error}|[E4236] : undefined template call for |\textcolor{termyellow}{\{color::color \{S: [c8]\}, color\}}| with {|\textcolor{termyellow}{"\#ff8o00"s8}|}
+ --> color.yr:(41,23)
+41  |\lstglyph{┃}|     let orange = |\textcolor{termyellow}{color}||\textcolor{termyellow}{!}|{"#ff8o00"} ();
+    |\lstglyph{╋}|                  -----^  |\textcolor{termred}{error: }|template specialization for |\textcolor{termyellow}{color::color \{S: [c8]\}}| fails with |\textcolor{termyellow}{\{S=> "\#ff8o00"s8\}}|
+ --> color.yr:(36,9)
+36  |\lstglyph{┃}|     cte |\textcolor{termyellow}{assert}|(isColor(S), "a color is written #rrggbb");
+    |\lstglyph{╋}|         ------  |\textcolor{termred}{error: }|cte assertion failed |\textcolor{termyellow}{"a color is written \#rrggbb"s8}|
+    |\lstglyph{┃}|
+    = when validating |\textcolor{termyellow}{color::color!\{"\#ff8o00"s8\}::color}| -- (color.yr:(35,4))
+    = when validating |\textcolor{termyellow}{color::main}| -- (color.yr:(40,4))
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}|
+\end{lstlisting}
+
+The first line speaks of the call. A template whose code is refused counts as a
+template that does not accept these arguments, hence \textit{undefined template
+  call}. The reason is further down, under line~36: the message of the
+\token{cte assert}. This is why a message is worth writing. Without it, the
+compiler would only say \textit{cte assertion failed}, and the author of the call
+would have to read \token{isColor} to learn what a colour looks like.
+
+\tipbox{\token{isColor} is still an ordinary function. It can be tested as any
+  other (Section~\ref{sec:modules:tests}), and called when the program runs. A
+  colour typed by the user is not known while compiling, and no \token{cte assert}
+  can check it, but \token{if isColor(typed)} can.}

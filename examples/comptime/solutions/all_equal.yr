@@ -1,0 +1,13 @@
+use std::io;
+
+fn allEqual {T} (t: T)-> bool {
+    cte for i in 1u32 .. T::arity {
+        if t.i != t.0 { return false; }
+    }
+    true
+}
+
+fn main() {
+    println(allEqual((3, 3, 3)));
+    println(allEqual(("a", "a", "b")));
+}

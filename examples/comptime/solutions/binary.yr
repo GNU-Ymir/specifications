@@ -1,0 +1,25 @@
+use std::io;
+
+fn isBinary(text: [c8])-> bool {
+    for c in text {
+        if c != '0' && c != '1' { return false; }
+    }
+    text.len > 0us
+}
+
+fn value(text: [c8])-> i32 {
+    let mut res = 0;
+    for c in text {
+        res = res * 2 + (if c == '1' { 1 } else { 0 });
+    }
+    res
+}
+
+fn bin {S: [c8]} ()-> i32 {
+    cte assert(isBinary(S), "only 0 and 1 are allowed");
+    cte value(S)
+}
+
+fn main() {
+    println(bin!{"1011"} ());
+}

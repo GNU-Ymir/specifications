@@ -37,7 +37,7 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 19 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
 | I    | 20 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
 | I    | 21 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | drafted 2026-12-23      |
-| I    | 22 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | placeholder             |
+| I    | 22 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | drafted 2026-12-24      |
 | I    | 23 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | drafted 2026-12-24      |
 | I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
 | I    | 25 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
@@ -516,9 +516,13 @@ synchronization, threads against coroutines. Counterpart: none yet.
 functions, templates of the std (=to=, =max=, =PriorityQueue=), a priority queue. Functions as template parameters are left to /Advanced
 functions/, =__pragma= tests to /Reflection/, fixed parameters (={N: i32 = 3}=) to Part II.
 
-** TODO Compile-time execution
-=chapters/course/comptime.tex=, =chap:comptime=. Placeholder page, added 2026-12-23.
-To cover: =cte=, =cte assert=, =cte if=, =cte for=.
+** START Compile-time execution
+=chapters/course/comptime.tex=, =chap:comptime=. Drafted 2026-12-24.
+Known values, functions run by the compiler, =cte assert= on constants and string
+parameters, =cte if= around code and methods, =cte for=, =expand= and known lengths,
+what the compiler cannot run
+(checked with brokkr 1.21.0), a text with holes. The fields of a record are left to
+/Reflection/, =#if= to /Conditional compilation/.
 
 ** START Advanced functions
 =chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Drafted 2026-12-24.

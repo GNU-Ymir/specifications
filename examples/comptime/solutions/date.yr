@@ -1,0 +1,26 @@
+use std::io;
+
+fn isLeap(year: i32)-> bool {
+    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+}
+
+fn daysIn(month: i32, year: i32)-> i32 {
+    match month {
+        2              => { if isLeap(year) { 29 } else { 28 } }
+        4 | 6 | 9 | 11 => { 30 }
+        _              => { 31 }
+    }
+}
+
+fn isDate(day: i32, month: i32, year: i32)-> bool {
+    month >= 1 && month <= 12 && day >= 1 && day <= daysIn(month, year)
+}
+
+fn date {D: i32, M: i32, Y: i32} ()-> (i32, i32, i32) {
+    cte assert(isDate(D, M, Y), "this day does not exist");
+    (D, M, Y)
+}
+
+fn main() {
+    println(date!{29, 2, 2024} ());
+}

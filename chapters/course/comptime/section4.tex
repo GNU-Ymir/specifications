@@ -1,0 +1,90 @@
+\ymirsectionbreak%
+\section{Choosing the code}
+\label{sec:comptime:if}
+
+A program under development prints more messages than its users should read. A
+usual answer is to give each message a level, and to print only those up to a
+level chosen for the whole program:
+
+\begin{lstlisting}[style=coloredverbatim, caption=Messages chosen when the program runs]
+use std::io;
+
+def LEVEL = 1;
+
+fn trace(level: i32, text: [c8]) {
+    if level <= LEVEL {
+        println("[", level, "] ", text);
+    }
+}
+\end{lstlisting}
+
+The call \token{trace(2, "nothing to do")} prints nothing, but it is still in the
+program, which makes the call and compares the two numbers each time. Yet both
+numbers are written in the source: the compiler could compare them once, and leave
+the message out.
+
+Section~\ref{sec:generics:cte_if} used \token{cte if} to choose a block from a
+type. Its condition can be any Boolean that is known: here, a comparison between a
+template parameter and a constant.
+
+\lstinputlisting[style=coloredverbatim, caption={Messages that disappear, \textit{examples/comptime/trace.yr}}, label=lst:comptime:trace]{examples/comptime/trace.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[1] the program starts
+[1] the program ends
+\end{lstlisting}
+
+The level has moved between braces, so that it is known. The compiler makes one
+version of \token{trace} for each level that is used, and keeps a single block in
+each:
+
+\begin{itemize}
+\item for level 1, lines 14 and~16, the condition is true. The version contains
+  the \token{println} of line~7, and no test;
+\item for level 2, line~15, the condition is false. The version contains only the
+  block of line~9, which does nothing.
+\end{itemize}
+
+To see the message of line~15, change \token{LEVEL} to 2 on line~3, and compile
+again.
+
+A condition can also call a function, which the compiler runs
+(Section~\ref{sec:comptime:for} has an example), and \token{else cte if} asks
+another question when the first answer is no.
+
+\cautionbox{A parameter must be used in every version, not only in one of them.
+  Without lines 8 and~9, the version for level 2 would never use \token{text}, and
+  the compiler would refuse it. \token{let \_ = text;} uses it without doing
+  anything.}
+
+\subsection{\texttt{if} or \texttt{cte if}}
+
+On line~6, a plain \token{if} is refused. In the version for level 1, the compiler
+says that the \textit{conditional test is always evaluated to true}, and in the
+version for level 2, \textit{to false}. A test whose answer never changes is
+usually a mistake, and \token{cte if} says that it is intended.
+
+There is thus never a choice to make between the two. When the condition is known
+while compiling, write \token{cte if}. When it depends on what happens as the
+program runs, write \token{if}.
+
+\subsection{Fields and methods}
+
+\token{cte if} can also surround declarations, in the body of a class or a
+record. The following class counts up to a maximum, \token{MAX}, and 0 means that
+there is none. The method \token{left} says how many remain before the maximum.
+For a counter without one, the question has no answer, and the subtraction would
+give a negative number.
+
+\lstinputlisting[style=coloredverbatim, caption={A method that some versions do not have, \textit{examples/comptime/counter.yr}}, label=lst:comptime:counter]{examples/comptime/counter.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1 taken, 2 left
+1 visit
+\end{lstlisting}
+
+Lines 16 to~20 declare \token{left} only when there is a maximum.
+\token{Counter!\{3\}} has the method, and line~26 calls it. \token{Counter!\{0\}}
+does not: \token{visits.left()} would be refused with E4019, \textit{has no field
+  named left}, as if the method had never been written. The mistake is found while
+compiling, where a method that returned \token{-1} would have let it pass.

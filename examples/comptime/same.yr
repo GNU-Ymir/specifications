@@ -1,0 +1,16 @@
+use std::io;
+
+fn differences {T} (a: T, b: T)-> i32 {
+    let mut n = 0;
+    cte for i in 0u32 .. T::arity {
+        if a.i != b.i {
+            println("field ", i, ": ", a.i, " and ", b.i);
+            n += 1;
+        }
+    }
+    n
+}
+
+fn main() {
+    println(differences(("Ann", 31, 'F'), ("Ann", 32, 'M')));
+}

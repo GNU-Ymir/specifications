@@ -1,0 +1,43 @@
+use std::io;
+
+record Color {
+    pub let red: i32;
+    pub let green: i32;
+    pub let blue: i32;
+
+    pub self (red: i32, green: i32, blue: i32)
+        with red = red
+        , green = green
+        , blue = blue
+    {}
+}
+
+fn digit(c: c8)-> i32 {
+    let digits = "0123456789abcdef";
+    for i in 0us .. digits.len {
+        if digits[i] == c { return cast!i32(i); }
+    }
+    return -1;
+}
+
+fn isColor(text: [c8])-> bool {
+    if text.len != 7us || text[0] != '#' { return false; }
+    for c in text[1 .. $] {
+        if digit(c) == -1 { return false; }
+    }
+    true
+}
+
+fn part(text: [c8], i: usize)-> i32 {
+    digit(text[i]) * 16 + digit(text[i + 1us])
+}
+
+fn color {S: [c8]} ()-> Color {
+    cte assert(isColor(S), "a color is written #rrggbb");
+    Color(cte part(S, 1us), cte part(S, 3us), cte part(S, 5us))
+}
+
+fn main() {
+    let orange = color!{"#ff8000"} ();
+    println(orange.red, " ", orange.green, " ", orange.blue);
+}

@@ -1,0 +1,19 @@
+use std::io;
+
+fn cube(n: i32)-> i32 {
+    n * n * n
+}
+
+fn main() {
+    let side = 3;
+    println(cte cube(side));
+
+    cte if cube(side) > 20 {
+        println("big");
+    }
+
+    let sizes = [1, 2, 3];
+    cte for s in sizes {
+        println(cube(s));
+    }
+}

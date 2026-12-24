@@ -1,14 +1,25 @@
 \chapter{Compile-time execution}
 \label{chap:comptime}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+A program is run by its user, after the compiler has finished its work. Part of
+that work can be the program's own: the compiler is able to run Ymir functions,
+and to keep only their result. The user never waits for them, and a mistake they
+find never reaches the user.
 
-The compiler can run a part of the program itself, before the program exists.
-This chapter will show how to ask for it, and what it is good for:
+The previous chapter met this with \token{cte if}, which chose a block from a
+type. This chapter starts from ordinary functions, and has the compiler call
+them. It then uses their answers to check the program, to choose its code, and to
+repeat it. It also shows what the compiler cannot run, and ends with a function
+that reads a text with holes, and refuses to compile when a value is missing.
 
-\begin{itemize}
-\item values computed while compiling, with \token{cte};
-\item checks that stop the compilation, with \token{cte assert};
-\item code chosen or repeated while compiling, with \token{cte if} and \token{cte for}.
-\end{itemize}
+\minitoc%
+
+\input{chapters/course/comptime/section1}
+\input{chapters/course/comptime/section2}
+\input{chapters/course/comptime/section3}
+\input{chapters/course/comptime/section4}
+\input{chapters/course/comptime/section5}
+\input{chapters/course/comptime/section9}
+\input{chapters/course/comptime/section6}
+\input{chapters/course/comptime/section7}
+\input{chapters/course/comptime/section8}

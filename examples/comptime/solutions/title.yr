@@ -1,0 +1,13 @@
+use std::io;
+
+fn title {S: [c8]} () {
+    println(S);
+    cte for _ in 0us .. S.len {
+        print("=");
+    }
+    println();
+}
+
+fn main() {
+    title!{"Results"} ();
+}

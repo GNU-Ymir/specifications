@@ -1,0 +1,74 @@
+\ymirsectionbreak%
+\section{Running a function while compiling}
+\label{sec:comptime:run}
+
+\token{cte} in front of an expression asks the compiler for its value.
+
+\lstinputlisting[style=coloredverbatim, caption={A function called at run time, and while compiling, \textit{examples/comptime/primes.yr}}, label=lst:comptime:primes]{examples/comptime/primes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+false
+false
+1060
+\end{lstlisting}
+
+\token{isPrime} is an ordinary function. Nothing in its declaration says where it
+will run, and the same function serves both ways:
+
+\begin{itemize}
+\item line~14 calls it when the program runs;
+\item line~15 has the compiler call it. The program contains \token{false}, as if
+  it had been written there.
+\end{itemize}
+
+To get the answer of line~15, the compiler executes the body of \token{isPrime}
+as the program would, with its loop, its \token{return} and its mutable variable
+\token{d}. This may look like a contradiction: in Section~\ref{sec:comptime:known},
+\token{cte assert(height == 4)} was refused because the variable \token{height}
+was mutable. The difference is who runs the code that changes the variable:
+
+\begin{itemize}
+\item \token{height} is a variable of \token{main}, which runs with the program.
+  While compiling, it has no value yet.
+\item \token{d} is a variable of \token{isPrime}, which the compiler itself is
+  running. It creates \token{d}, changes it, and knows its value at every step.
+\end{itemize}
+
+A function run by the compiler can therefore use mutable variables freely. Only
+the arguments of the call must be known, as \token{91} is here.
+
+Lines 17 to~23 give \token{cte} a whole block. The sum of the prime numbers under
+100 is computed once, by the compiler, and the program only prints 1060.
+
+\notebox{Without \token{cte}, a call stays a call. The compiler does not run
+  \token{isPrime} on its own, and \token{if isPrime(97)} is accepted as a test
+  made at run time, though its answer never changes.}
+
+\subsection{Where a known value is required}
+
+Some places of a program accept only known values. A function can now fill them.
+
+\lstinputlisting[style=coloredverbatim, caption={Computed values where a known one is required, \textit{examples/comptime/places.yr}}, label=lst:comptime:places]{examples/comptime/places.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+N is 256
+[0, 0, 0, 0, 0, 0, 0, 0]
+\end{lstlisting}
+
+The arguments of a template, line~16, are always computed by the compiler, and
+\token{cte} is not needed. The length of an array, line~18, must ask for it: with
+\token{[0; power(2, 3)]}, the compiler answers that the length is unknown, and
+suggests a slice with \token{copy}, whose length can wait for the program to run.
+
+The members of an enumeration are not such a place. With
+\token{enum Weight | KILO = power(10, 3);}, the call is not replaced by its
+result: the program makes it each time \token{Weight::KILO} is used
+(Section~\ref{sec:enums:data}).
+
+\cautionbox{The compiler gives up on a function that runs for too long, since it
+  cannot tell whether it would ever end. It allows 256 calls inside each other,
+  and 100\,000 steps in total. A step is the evaluation of one value, not one
+  iteration: a loop as short as \token{while i < n \{ i += 1; \}} takes several
+  steps each time around, and is refused for an \token{n} of 10\,000. These
+  limits do not apply to the same function called at run time.
+  Section~\ref{sec:comptime:limits} comes back to the error.}

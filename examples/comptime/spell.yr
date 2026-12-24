@@ -1,0 +1,12 @@
+use std::io;
+
+fn spell {S: [c8]} () {
+    cte for c in (expand S,) {
+        print(c, ".");
+    }
+    println();
+}
+
+fn main() {
+    spell!{"YMIR"} ();
+}
