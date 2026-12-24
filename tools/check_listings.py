@@ -60,6 +60,7 @@ DECL_START = re.compile(
     r"^\s*(?:@\w+\s+)*"
     r"(?:pub|prv|prot)?\s*"
     r"(?:fn|class|record|entity|enum|trait|mod|macro|def|static|lazy|extern|use|in|import|__test|aka)\b"
+    r"|^\s*impl\b.*\bfor\b"
 )
 # An attribute may sit alone on the line above the declaration it applies to.
 ATTR_ONLY = re.compile(r"^\s*@\w+\s*$")
