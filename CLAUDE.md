@@ -89,7 +89,7 @@ a failing listing.
   collections mutability modules comprehensions records classes enums unions patterns
   operators exceptions entities generators layout async concurrency
   generics comptime advanced_functions reflection tagging
-  metaprogramming versions
+  metaprogramming
   testing interop stdlib contracts cost sorting data_structures problem_solving
   graphs heuristics design design_patterns parsing formats parallelism networks
   distributed notation scalars flow compound memory global

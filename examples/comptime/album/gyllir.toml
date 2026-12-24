@@ -1,0 +1,17 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+description = "Prints an album of photos"
+license = "proprietary"
+name = "album"
+version = "0.1.0"
+
+[compiler]
+bin = "brokkr"
+
+[targets.album]
+type = "executable"
+package-root = "main"
+
+[targets.album-demo]
+type = "executable"
+package-root = "main"
+version = { DEMO = true, PAGES = 3 }

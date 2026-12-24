@@ -1,0 +1,16 @@
+use std::io;
+
+#if LANGUAGE
+def LANGUAGE = __pragma!version_value(LANGUAGE);
+#else
+def LANGUAGE = "en";
+#end
+
+fn greeting()-> [c8] {
+    cte assert(LANGUAGE == "en" || LANGUAGE == "fr", "LANGUAGE is en or fr");
+    cte if LANGUAGE == "fr" { "Bonjour" } else { "Hello" }
+}
+
+fn main() {
+    println(greeting());
+}

@@ -1,0 +1,23 @@
+use std::io;
+
+#if LEVEL
+use std::conv;
+
+def LEVEL = cte __pragma!version_value(LEVEL).to!{i32}();
+#else
+def LEVEL = 1;
+#end
+
+fn trace {L: i32} (text: [c8]) {
+    cte if L <= LEVEL {
+        println("[", L, "] ", text);
+    } else {
+        let _ = text;
+    }
+}
+
+fn main() {
+    trace!{1} ("the program starts");
+    trace!{2} ("nothing to do");
+    trace!{1} ("the program ends");
+}

@@ -1,0 +1,19 @@
+in main;
+
+use std::io;
+
+#if PAGES
+use std::conv;
+
+def PAGES = cte __pragma!version_value(PAGES).to!{i32}();
+#else
+def PAGES = 200;
+#end
+
+fn main() {
+    println("Album ", __pragma!version_value(PACKAGE_VERSION));
+    println(PAGES, " pages at most");
+#if DEMO
+    println("This is a demo.");
+#end
+}

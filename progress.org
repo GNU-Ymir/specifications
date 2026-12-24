@@ -43,48 +43,47 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
 | I    | 25 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
 | I    | 26 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | placeholder             |
-| I    | 27 | Conditional compilation                    | =chapters/course/versions=       | =chap:versions=       | placeholder             |
-| I    | 28 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
-| I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
-| I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
-| I    | 31 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | placeholder             |
-| II   | 32 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | introduction only       |
-| II   | 33 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | introduction only       |
-| II   | 34 | Data structures                            | =chapters/programming/data_structures= | =chap:data_structures= | introduction only       |
-| II   | 35 | Recursion and problem solving              | =chapters/programming/problem_solving= | =chap:problem_solving= | introduction only       |
-| II   | 36 | Graphs                                     | =chapters/programming/graphs=    | =chap:graphs=         | introduction only       |
-| II   | 37 | Hard problems                              | =chapters/programming/heuristics= | =chap:heuristics=     | introduction only       |
-| II   | 38 | Design principles                          | =chapters/programming/design=    | =chap:design=         | introduction only       |
-| II   | 39 | Design patterns                            | =chapters/programming/design_patterns= | =chap:design_patterns= | introduction only       |
-| II   | 40 | Text and languages                         | =chapters/programming/parsing=   | =chap:parsing=        | introduction only       |
-| II   | 41 | Files and data formats                     | =chapters/programming/formats=   | =chap:formats=        | introduction only       |
-| II   | 42 | Concurrent designs                         | =chapters/programming/parallelism= | =chap:parallelism=    | introduction only       |
-| II   | 43 | Networks                                   | =chapters/programming/networks=  | =chap:networks=       | introduction only       |
-| II   | 44 | Distributed programs                       | =chapters/programming/distributed= | =chap:distributed=    | introduction only       |
-| III  | 45 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
-| III  | 46 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
-| III  | 47 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
-| III  | 48 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
-| III  | 49 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
-| III  | 50 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
-| III  | 51 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
-| III  | 52 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
-| III  | 53 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
-| III  | 54 | Records and entities                       | =chapters/spec/structures=       | =chap:structures=     | placeholder             |
-| III  | 55 | Custom types                               | =chapters/spec/custom_types=     | =chap:custom_types=   | placeholder             |
-| III  | 56 | Memory layout and execution                | =chapters/spec/representation=   | =chap:representation= | placeholder             |
-| III  | 57 | Asynchronous programming                   | =chapters/spec/coroutines=       | =chap:coroutines=     | placeholder             |
-| III  | 58 | Concurrency                                | =chapters/spec/threads=          | =chap:threads=        | placeholder             |
-| III  | 59 | Templates                                  | =chapters/spec/templates=        | =chap:templates=      | placeholder             |
-| III  | 60 | Compile-time execution                     | =chapters/spec/cte=              | =chap:cte=            | placeholder             |
-| III  | 61 | Conditional compilation and pragmas        | =chapters/spec/conditional_compilation= | =chap:conditional_compilation= | placeholder             |
-| III  | 62 | Tags                                       | =chapters/spec/tags=             | =chap:tags=           | placeholder             |
-| III  | 63 | Macros                                     | =chapters/spec/macros=           | =chap:macros=         | placeholder             |
-| III  | 64 | Attributes                                 | =chapters/spec/attributes=       | =chap:attributes=     | placeholder             |
-| III  | 65 | Contracts                                  | =chapters/spec/obligations=      | =chap:obligations=    | placeholder             |
-| III  | 66 | Documentation                              | =chapters/spec/documentation=    | =chap:documentation=  | placeholder             |
-| III  | 67 | Types and values                           | =chapters/spec/type_and_values=  | =chap:type_and_values= | placeholder             |
-| III  | 68 | Standard library and runtime               | =chapters/spec/std_and_core_runtime= | =chap:std_and_core_runtime= | placeholder             |
+| I    | 27 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
+| I    | 28 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
+| I    | 29 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
+| I    | 30 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | placeholder             |
+| II   | 31 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | introduction only       |
+| II   | 32 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | introduction only       |
+| II   | 33 | Data structures                            | =chapters/programming/data_structures= | =chap:data_structures= | introduction only       |
+| II   | 34 | Recursion and problem solving              | =chapters/programming/problem_solving= | =chap:problem_solving= | introduction only       |
+| II   | 35 | Graphs                                     | =chapters/programming/graphs=    | =chap:graphs=         | introduction only       |
+| II   | 36 | Hard problems                              | =chapters/programming/heuristics= | =chap:heuristics=     | introduction only       |
+| II   | 37 | Design principles                          | =chapters/programming/design=    | =chap:design=         | introduction only       |
+| II   | 38 | Design patterns                            | =chapters/programming/design_patterns= | =chap:design_patterns= | introduction only       |
+| II   | 39 | Text and languages                         | =chapters/programming/parsing=   | =chap:parsing=        | introduction only       |
+| II   | 40 | Files and data formats                     | =chapters/programming/formats=   | =chap:formats=        | introduction only       |
+| II   | 41 | Concurrent designs                         | =chapters/programming/parallelism= | =chap:parallelism=    | introduction only       |
+| II   | 42 | Networks                                   | =chapters/programming/networks=  | =chap:networks=       | introduction only       |
+| II   | 43 | Distributed programs                       | =chapters/programming/distributed= | =chap:distributed=    | introduction only       |
+| III  | 44 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
+| III  | 45 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
+| III  | 46 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
+| III  | 47 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
+| III  | 48 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
+| III  | 49 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
+| III  | 50 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
+| III  | 51 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
+| III  | 52 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
+| III  | 53 | Records and entities                       | =chapters/spec/structures=       | =chap:structures=     | placeholder             |
+| III  | 54 | Custom types                               | =chapters/spec/custom_types=     | =chap:custom_types=   | placeholder             |
+| III  | 55 | Memory layout and execution                | =chapters/spec/representation=   | =chap:representation= | placeholder             |
+| III  | 56 | Asynchronous programming                   | =chapters/spec/coroutines=       | =chap:coroutines=     | placeholder             |
+| III  | 57 | Concurrency                                | =chapters/spec/threads=          | =chap:threads=        | placeholder             |
+| III  | 58 | Templates                                  | =chapters/spec/templates=        | =chap:templates=      | placeholder             |
+| III  | 59 | Compile-time execution                     | =chapters/spec/cte=              | =chap:cte=            | placeholder             |
+| III  | 60 | Conditional compilation and pragmas        | =chapters/spec/conditional_compilation= | =chap:conditional_compilation= | placeholder             |
+| III  | 61 | Tags                                       | =chapters/spec/tags=             | =chap:tags=           | placeholder             |
+| III  | 62 | Macros                                     | =chapters/spec/macros=           | =chap:macros=         | placeholder             |
+| III  | 63 | Attributes                                 | =chapters/spec/attributes=       | =chap:attributes=     | placeholder             |
+| III  | 64 | Contracts                                  | =chapters/spec/obligations=      | =chap:obligations=    | placeholder             |
+| III  | 65 | Documentation                              | =chapters/spec/documentation=    | =chap:documentation=  | placeholder             |
+| III  | 66 | Types and values                           | =chapters/spec/type_and_values=  | =chap:type_and_values= | placeholder             |
+| III  | 67 | Standard library and runtime               | =chapters/spec/std_and_core_runtime= | =chap:std_and_core_runtime= | placeholder             |
 |------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
 
 Each specification chapter answers the course chapter on the same subject, but
@@ -539,7 +538,11 @@ Known values, functions run by the compiler, =cte assert= on constants and strin
 parameters, =cte if= around code and methods, =cte for=, =expand= and known lengths,
 what the compiler cannot run
 (checked with brokkr 1.21.0), a text with holes. The fields of a record are left to
-/Reflection/, =#if= to /Conditional compilation/.
+/Reflection/.
+*** START Conditional compilation
+=section10.tex=, =sec:comptime:versions=. A chapter of its own until 2026-12-24, drafted the same day.
+=#if= and its conditions, =-fversion=, the versions of the compiler, valued versions,
+Gyllir targets and =PACKAGE_VERSION=, =#if= against =cte if= (brokkr 1.22.0, gyllir 1.23.0).
 
 ** START Advanced functions
 =chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Drafted 2026-12-24.
@@ -559,10 +562,6 @@ To cover: =tag= declarations, =#[...]=, reading them by reflection.
 ** TODO Macros
 =chapters/course/metaprogramming.tex=, =chap:metaprogramming=. Placeholder page, added 2026-12-23.
 To cover: =macro=, its rules, calls, macros against templates.
-
-** TODO Conditional compilation
-=chapters/course/versions.tex=, =chap:versions=. Placeholder page, added 2026-12-23.
-To cover: =#if=, =--fversion=, valued versions, Gyllir.
 
 ** TODO Testing in depth
 =chapters/course/testing.tex=, =chap:testing=. Placeholder page, added 2026-12-23.

@@ -134,6 +134,11 @@ equal. The fields have the same type, and there can be any number of them.
 \token{show}, in Listing~\ref{lst:comptime:show}, gives the same message whether a
 value is missing or there is one too many. Give a message for each case.
 
+\exercise{8}
+Write a program that prints \texttt{Hello}, or \texttt{Bonjour} when it is compiled
+with \token{-fversion=LANGUAGE=fr}. \token{-fversion=LANGUAGE=en} is accepted too, and
+any other language must stop the compilation with a message.
+
 \vfill%
 \pagebreak
 
@@ -224,3 +229,12 @@ Two assertions replace the one of \token{show}. The rest of the program does not
 change.
 
 \lstinputlisting[style=coloredverbatim, firstline=23, lastline=31, caption={Solution for exercise 7, \textit{examples/comptime/solutions/show\_messages.yr}}]{examples/comptime/solutions/show_messages.yr}
+
+\exercise{8}
+The directives only choose where the constant comes from. The check and the choice
+need its value, and are left to \token{cte assert} and \token{cte if}.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/comptime/solutions/greeting.yr}}]{examples/comptime/solutions/greeting.yr}
+
+With \token{-fversion=LANGUAGE=fr}, the program prints \texttt{Bonjour}. With
+\token{-fversion=LANGUAGE=de}, line~10 stops the compilation with E4031.

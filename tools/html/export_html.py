@@ -45,7 +45,7 @@ C_KEYWORDS = {
     2: "char double float int long short signed unsigned void",
 }
 TOML_KEYWORDS = {
-    1: "dependencies std",
+    1: "dependencies std targets",
     2: "authors compiler description libraries license name type url version",
 }
 KEYWORD_CLASS = {1: "kw", 2: "ty", 3: "mem"}

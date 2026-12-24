@@ -118,16 +118,15 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 19 | Asynchronous programming | **drafted** | `async` functions, lambdas and methods, `async-> T`, `await` and `await;`, `run`, `poll` and wakers, awaiting a class with a `poll` method; std 4.2's async files, TCP and the IO reactor | waiting without blocking: an echo server |
 | 20 | Concurrency | **drafted** | threads: `spawn`, `future`, `.value`, `.finished`, `await` on a future; shared data: `atomic` blocks, `@thread` globals, synchronization; threads against coroutines | work done in parallel |
 | 21 | Templates | **drafted** 2026-12-23 | `{T}` functions and explicit types, `impl` / `of` / `over`, overloaded templates, `template!{}{}` as a condition (`fn if`) and in a body (`cte if`), records and classes with parameters, value parameters, traits with parameters or implemented for `[T]`, variadic functions, templates of the std (`to` and `Into`, `sqrt`, `PriorityQueue`, `println`); a priority queue | code written once for many types, checked at the call |
-| 22 | Compile-time execution | **drafted** 2026-12-24 | known values, functions run by the compiler (`cte f()`, `cte { }`), `cte assert` with a message and on string parameters, `cte if` on constants and around methods, `cte for` over ranges, arrays and tuples, `t.i`, what the compiler cannot run (E4256, E4364 to E4366); a text with holes | mistakes found before the program runs |
+| 22 | Compile-time execution | **drafted** 2026-12-24 | known values, functions run by the compiler (`cte f()`, `cte { }`), `cte assert` with a message and on string parameters, `cte if` on constants and around methods, `cte for` over ranges, arrays and tuples, `t.i`, what the compiler cannot run (E4256, E4364 to E4366); conditional compilation, a chapter of its own until 2026-12-24 (`#if`, `-fversion`, valued versions, Gyllir targets, `PACKAGE_VERSION`); a text with holes | mistakes found before the program runs |
 | 23 | Advanced functions | **drafted** 2026-12-24 | function values (`&` on methods and templates, `&?`), higher-order functions, functions as template parameters, composition, callbacks, pure functions and memoization, `reduce` in place of a loop, streams with `std::algorithm::iteration`; a log reader. Lambdas and closures are in *Functions* | a program as functions put together |
 | 24 | Reflection | *missing*, placeholder 2026-12-23 | `typeof`, `typeid`, `typeinfo`, `field_infos`, the `__pragma` family | |
 | 25 | Tags | *missing*, placeholder 2026-12-23 | `tag` declarations, `#[...]`, reading them by reflection | |
 | 26 | Macros | *missing*, placeholder 2026-12-23 | `macro`, its rules, calls, macros against templates | |
-| 27 | Conditional compilation | *missing*, placeholder 2026-12-23 | `#if`, `--fversion`, valued versions, Gyllir | |
-| 28 | Testing in depth | *missing*, placeholder 2026-12-23 | `__mock`, `@parameters`, tests over intervals, `@cases`, `@limit`, coverage | |
-| 29 | Calling C | *missing*, placeholder 2026-12-23 | `extern (C)`, pointers, `null`, `unsafe`, linking | |
-| 30 | The standard library | *missing*, placeholder 2026-12-23 | a visit of `std`, module by module | |
-| 31 | Contract programming | *missing*, placeholder 2026-12-23 | `requires`, `ensures`, `invariant`; integer overflow revisited; last for now, since it needs compile-time execution | promises the compiler reads |
+| 27 | Testing in depth | *missing*, placeholder 2026-12-23 | `__mock`, `@parameters`, tests over intervals, `@cases`, `@limit`, coverage | |
+| 28 | Calling C | *missing*, placeholder 2026-12-23 | `extern (C)`, pointers, `null`, `unsafe`, linking | |
+| 29 | The standard library | *missing*, placeholder 2026-12-23 | a visit of `std`, module by module | |
+| 30 | Contract programming | *missing*, placeholder 2026-12-23 | `requires`, `ensures`, `invariant`; integer overflow revisited; last for now, since it needs compile-time execution | promises the compiler reads |
 
 Two ordering notes from the first version of this plan still hold:
 

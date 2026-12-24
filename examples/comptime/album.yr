@@ -1,0 +1,25 @@
+use std::io;
+
+#if DEMO
+def PAGES = 3;
+#else
+def PAGES = 200;
+#end
+
+fn system()-> [c8] {
+#if Linux
+    "Linux"
+#else if OSX
+    "macOS"
+#else
+    "another system"
+#end
+}
+
+fn main() {
+    println("Album for ", system());
+    println(PAGES, " pages at most");
+#if DEMO
+    println("This is a demo.");
+#end
+}

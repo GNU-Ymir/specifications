@@ -1,0 +1,189 @@
+\ymirsectionbreak%
+\section{Conditional compilation}
+\label{sec:comptime:versions}
+
+Alice has written a program that prints albums of photos. She wants to give a
+demonstration of it, limited to three pages, and to sell the full program. She
+could keep two copies of the source, but each correction would have to be made
+twice. \textit{Conditional compilation} keeps a single source, and lets the
+command that compiles it choose which lines are used.
+
+The choice is made with \textit{versions}. A version is a name, such as
+\token{DEMO}, that is set or not when the compiler is called. In the source,
+\token{\#if} keeps the lines that follow it when the version is set. It has
+nothing to do with the version number of a program, such as 0.1.0.
+
+\lstinputlisting[style=coloredverbatim, caption={One source for two programs, \textit{examples/comptime/album.yr}}, label=lst:comptime:album]{examples/comptime/album.yr}
+
+\token{\#if}, \token{\#else if}, \token{\#else} and \token{\#end} are
+\textit{directives}. Each stands alone on its line, and \token{\#end} closes the
+last \token{\#if} that was opened. There are no braces, because a directive does
+not hold a block of the program, but lines of the file. It can therefore
+surround anything: declarations on line~3, the value of a function on line~10, a
+statement on line~22.
+
+A condition combines the names of versions with \token{\&} (and), \token{|} (or),
+\token{!} (not) and parentheses, as in \token{\#if DEMO \& !(Linux | OSX)}. The
+operators are single characters, not \token{\&\&} and \token{||}.
+
+\subsection{Setting a version with \texttt{brokkr}}
+
+The option \token{-fversion=} sets a version. It can be given several times, once
+for each version.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr album.yr -o album
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./album
+Album for Linux
+200 pages at most
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr album.yr -o album-demo -fversion=DEMO
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./album-demo
+Album for Linux
+3 pages at most
+This is a demo.
+\end{lstlisting}
+
+The executable \textit{album-demo} does not contain the number 200, and
+\textit{album} does not contain the text of line~23. Nobody can turn one into the
+other by changing a setting.
+
+\token{Linux} was not set by Alice. The compiler sets some versions by itself,
+from the machine the program is made for and from its own options.
+Table~\ref{tab:comptime:versions} lists the most useful ones.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Version} & \ymirth{Set when} \\
+    \midrule
+    \token{Linux}, \token{OSX} & the program is made for Linux, for macOS \\
+    \token{Posix} & it is made for either of the two \\
+    \token{WASI}, \token{WebAssembly} & it is made for WebAssembly \\
+    \token{X86\_64}, \token{AArch64} & the processor is of this family \\
+    \ymirtablerule
+    \token{DEBUG} & the option \token{-g} is given \\
+    \token{UNITTEST} & the unit tests are compiled \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:comptime:versions} Versions set by the compiler.}
+\end{table}
+
+\cautionbox{A version that nobody sets is not an error: it is only false. With
+  \token{-fversion=DMEO}, the compiler says nothing, and builds the full program.
+  Upper and lower case, however, make no difference: \token{demo} and
+  \token{DEMO} are the same version.}
+
+\subsection{A version with a value}
+
+In Listing~\ref{lst:comptime:trace}, the source had to be edited to change
+\token{LEVEL}. A version can carry a value, given after a second \token{=}, and the
+level can then come from the command.
+
+\lstinputlisting[style=coloredverbatim, lastline=9, caption={A level chosen by the command, \textit{examples/comptime/level.yr}}, label=lst:comptime:level]{examples/comptime/level.yr}
+
+The rest of the program is that of Listing~\ref{lst:comptime:trace}.
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr level.yr -o level -fversion=LEVEL=2
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ./level
+[1] the program starts
+[2] nothing to do
+[1] the program ends
+\end{lstlisting}
+
+\begin{itemize}
+\item \token{\#if LEVEL}, line~3, only asks whether the version is set, whatever its
+  value. Without the option, line~8 gives the level 1.
+\item \token{\_\_pragma!version\_value(LEVEL)}, line~6, is the value. It is always a
+  string, here \token{"2"}, and the compiler knows it.
+\item \token{cte} has the compiler convert the string into a number. With
+  \token{-fversion=LEVEL=high}, the conversion fails, and the program does not
+  compile (E4364, Section~\ref{sec:comptime:limits}).
+\end{itemize}
+
+With \token{-fversion=LEVEL}, the version is set but has nothing to read, and line~6
+is refused with \errmsg{E4370}{version \errhole{} has no value}.
+
+\subsection{Setting a version with Gyllir}
+
+In a project, the options are not typed: the manifest holds them, and everyone who
+builds the project gets the same programs. Alice wants two, and declares two
+\textit{targets}. A target is one thing that the project produces, and each one
+has a table of its own, \token{[targets.} followed by its name.
+
+\lstinputlisting[style=tomlVerb, caption={Two programs from one project, \textit{examples/comptime/album/gyllir.toml}}, label=lst:comptime:album_toml]{examples/comptime/album/gyllir.toml}
+
+Both targets start from the same file, \textit{src/main.yr}, named by
+\token{package-root}. Only the second sets versions, with the entry
+\token{version} of its table:
+
+\begin{itemize}
+\item \token{DEMO = true} sets a version without a value, as
+  \token{-fversion=DEMO} does. \token{false} would leave it unset;
+\item \token{PAGES = 3} gives a value, as \token{-fversion=PAGES=3} does. The value
+  is an integer or a string.
+\end{itemize}
+
+When no version has a value, a list of names is enough:
+\token{version = ["DEMO", "QUIET"]}.
+
+\cautionbox{The two entries named \token{version} are not related. At the top of the
+  manifest, it is the version number of the project. In the table of a target, it
+  holds the versions to set for the compiler.}
+
+The source reads \token{PAGES} as Listing~\ref{lst:comptime:level} read
+\token{LEVEL}:
+
+\lstinputlisting[style=coloredverbatim, caption={The source of the two programs, \textit{examples/comptime/album/src/main.yr}}, label=lst:comptime:album_main]{examples/comptime/album/src/main.yr}
+
+\textit{gyllir build} produces the two executables. \textit{gyllir run} needs the
+name of the one to run:
+
+\begin{lstlisting}[style=bashVerb, escapechar=@+]
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+/album$ gyllir run album-demo
+  @+\textit{(the lines of the build)}@+
+  @+\color{black!30!applegreen}{Executing}@+ project album-demo v0.1.0
+
+Album 0.1.0
+3 pages at most
+This is a demo.
+\end{lstlisting}
+
+The number 0.1.0 comes from line~15, and no table of the manifest sets it: Gyllir
+always sets a version named \token{PACKAGE\_VERSION}, whose value is the version
+number of the project. A program can thus print it without a copy in the source,
+which would sooner or later be out of date.
+
+\token{DEBUG} follows the kind of build (Section~\ref{sec:modules:gyllir}): it is set
+by \token{gyllir build}, and not by \token{gyllir build --release}. Lines under
+\token{\#if DEBUG} never reach the users.
+
+\tipbox{A project with a single program needs no table \token{targets}. The entry
+  \token{flags}, at the top of the manifest, gives options to the compiler, and
+  \token{flags = ["-fversion=DEMO"]} sets a version.}
+
+\subsection{\texttt{\#if} or \texttt{cte if}}
+
+\token{\#if} acts before the program is understood, when the compiler has only
+read words. This gives it its strength, since it can surround any lines, and its
+limits:
+
+\begin{itemize}
+\item it knows versions, and nothing else. \token{\#if LEVEL > 1} is refused, with
+  \errmsg{E1028}{unexpected \errhole{} in version condition; a directive ends at the
+    end of its line}. The values, the types and the constants are for \token{cte if},
+  as in \token{cte if L <= LEVEL};
+\item the lines it drops are not checked. They can call a function that does not
+  exist, and the mistake appears on the day the version is set. A program with
+  several versions must be compiled, and tested, with each of them.
+\end{itemize}
+
+A \token{cte if} can also ask whether a version is set, with
+\token{\_\_pragma!has\_version(DEMO)}, which is a Boolean known while compiling. It
+can then be combined with other conditions, or stored in a constant.
+
+The fewer the directives, the easier the program is to read. The best place for
+them is around a few constants, at the top of a file, as in
+Listing~\ref{lst:comptime:album_main}: the rest of the program uses \token{PAGES},
+and does not need to know which version it belongs to.

@@ -113,7 +113,7 @@ Part I    basics  types  control  functions  collections  mutability  modules
           comprehensions  records  classes  enums  unions  patterns  operators
           exceptions  entities  generators  layout  async  concurrency
           generics  comptime  advanced_functions  reflection  tagging
-          metaprogramming  versions
+          metaprogramming
           testing  interop  stdlib  contracts
 Part II   cost  sorting  data_structures  problem_solving  graphs  heuristics
           design  design_patterns  parsing  formats  parallelism  networks
