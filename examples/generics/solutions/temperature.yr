@@ -1,0 +1,29 @@
+use std::{conv, io};
+
+@data
+record Fahrenheit {
+    let degrees: f64;
+}
+
+@data
+record Celsius {
+    let degrees: f64;
+
+    impl Into!{Fahrenheit} {
+        pub over into(self, _: Tag!{Fahrenheit})-> Fahrenheit {
+            Fahrenheit(self.degrees * 1.8 + 32.0)
+        }
+    }
+
+    impl Into!{[c8]} {
+        pub over into(self, _: Tag!{[c8]})-> [c8] {
+            self.degrees.to![c8]() ~ " C"
+        }
+    }
+}
+
+fn main() {
+    let oven = Celsius(180.0);
+    println(oven.to![c8]());
+    println(oven.to!{Fahrenheit} ().degrees, " F");
+}

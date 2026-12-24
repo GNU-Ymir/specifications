@@ -1,0 +1,28 @@
+use std::{conv, io, traits};
+
+fn json {T} (x: T)-> [c8] {
+    cte if isString!{T} {
+        "\"" ~ x ~ "\""
+    } else cte if template!{T} {U of [V], V} {
+        let mut text: [c8] = "";
+        for i, v in x {
+            if i > 0us {
+                text ~= ", ";
+            }
+            text ~= json(v);
+        }
+        "[" ~ text ~ "]"
+    } else cte if isIntegral!{T} || isFloating!{T} || template!{T} {U of bool} {
+        x.to![c8]()
+    } else {
+        cte assert(false, "json does not know this type");
+    }
+}
+
+fn main() {
+    println(json(12));
+    println(json("bread"));
+    println(json(copy [3, 1, 2]));
+    println(json(copy [copy ["a", "b"], copy ["c"]]));
+    println(json(true));
+}

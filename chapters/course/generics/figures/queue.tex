@@ -1,0 +1,30 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[item/.style={rectangle, draw=black!60, inner sep=4pt,
+        minimum height=7mm, minimum width=18mm, font=\ttfamily\footnotesize,
+        fill=ymirfigvalue},
+      new/.style={item, fill=ymirfighit}]
+      \node[memnote, anchor=east] at (-1.4, 0) {before};
+      \node[item] (b) at (0, 0) {Bob, 5};
+      \node[item] (a) at (2.4, 0) {Ann, 2};
+      \node[item] (d) at (7.2, 0) {Dan, 1};
+      \node[new] (c) at (4.8, -1.5) {Cid, 2};
+      \node[memnote, anchor=east] at (-1.4, -3) {after};
+      \node[item] (b2) at (0, -3) {Bob, 5};
+      \node[item] (a2) at (2.4, -3) {Ann, 2};
+      \node[new] (c2) at (4.8, -3) {Cid, 2};
+      \node[item] (d2) at (7.2, -3) {Dan, 1};
+      \node[memnote, above=1mm of b] {5 >= 2, go on};
+      \node[memnote, above=1mm of a] {2 >= 2, go on};
+      \node[memnote, above=1mm of d] {1 >= 2 is false, stop};
+      \draw[cfflow] (b) -- (b2);
+      \draw[cfflow] (a) -- (a2);
+      \draw[cfflow] (c) -- (c2);
+      \draw[cfflow] (d) -- (d2);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:generics:queue} \token{push} with Cid, whose urgency is 2. The
+    loop goes past Bob and Ann, and stops at Dan: Cid enters between the two
+    parts.}
+\end{figure}

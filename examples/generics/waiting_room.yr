@@ -25,10 +25,6 @@ class Queue {T impl Ranked} {
         self._items = self._items[1us .. $];
         first?
     }
-
-    pub fn len(self)-> usize {
-        self._items.len
-    }
 }
 
 @data
@@ -43,9 +39,15 @@ record Patient {
     }
 }
 
-impl Ranked for i32 {
-    pub over rank(self)-> i32 {
-        self
+@data
+record Document {
+    let title: [c8];
+    let pages: i32;
+
+    impl Ranked {
+        pub over rank(self)-> i32 {
+            -self.pages
+        }
     }
 }
 
@@ -53,15 +55,17 @@ fn main() {
     let dmut room = copy Queue!{Patient} ();
     room:.push(Patient("Ann", 2));
     room:.push(Patient("Bob", 5));
+    room:.push(Patient("Dan", 1));
     room:.push(Patient("Cid", 2));
-    println(room.len(), " patients are waiting");
     while let Ok(p) = room:.pop() {
         println(p.name, ", urgency ", p.urgency);
     }
 
-    let dmut scores = copy Queue!{i32} ();
-    for s in [12, 40, 7] {
-        scores:.push(s);
+    let dmut printer = copy Queue!{Document} ();
+    printer:.push(Document("a thesis", 210));
+    printer:.push(Document("a letter", 1));
+    printer:.push(Document("a report", 12));
+    while let Ok(d) = printer:.pop() {
+        println(d.title, ", ", d.pages, " page(s)");
     }
-    println("best score: ", scores:.pop());
 }

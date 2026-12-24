@@ -1,0 +1,58 @@
+use std::io;
+
+trait Source {T} {
+    pub fn next(mut self)-> T?;
+}
+
+class Countdown {
+    let mut _n: i32;
+
+    pub self (from: i32)
+        with _n = from
+    {}
+
+    impl Source!{i32} {
+        pub over next(mut self)-> i32? {
+            if self._n == 0 {
+                return none;
+            }
+            self._n -= 1;
+            (self._n + 1)?
+        }
+    }
+}
+
+class Limit {S impl Source!{T}, T} {
+    let dmut _source: S;
+    let mut _left: i32;
+
+    pub self (dmut source: S, count: i32)
+        with _source = alias source
+        , _left = count
+    {}
+
+    impl Source!{T} {
+        pub over next(mut self)-> T? {
+            if self._left == 0 {
+                return none;
+            }
+            self._left -= 1;
+            self._source:.next()
+        }
+    }
+}
+
+fn collect {S impl Source!{T}, T} (dmut source: S)-> [T] {
+    let mut all: [T] = [];
+    while let Ok(x) = source:.next() {
+        all ~= [x];
+    }
+    all
+}
+
+fn main() {
+    let dmut launch = copy Countdown(10);
+    let dmut start  = copy Limit(alias launch, 3);
+    println(collect(alias start));
+    println(collect(alias launch));
+}

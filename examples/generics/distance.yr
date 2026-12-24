@@ -1,0 +1,15 @@
+use std::{io, math};
+use std::algorithm::comparison;
+
+fn distance(x: f64, y: f64)-> f64 {
+    sqrt(x * x + y * y)
+}
+
+fn main() {
+    let school = distance(3.0, 4.0);
+    let beach  = distance(6.0, 8.0);
+    let forest = distance(1.5, 2.0);
+
+    println("farthest: ", max(school, beach, forest));
+    println("nearest: ", min(school, beach, forest));
+}

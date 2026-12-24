@@ -10,6 +10,12 @@ impl Describe for i32 {
     }
 }
 
+impl {T impl Describe} Describe for [T] {
+    pub over name(self)-> [c8] {
+        if self.len == 0us { "empty list" } else { "list of " ~ self[0].name() }
+    }
+}
+
 impl {T impl Describe} Describe for T? {
     pub over name(self)-> [c8] {
         match self {
@@ -19,8 +25,14 @@ impl {T impl Describe} Describe for T? {
     }
 }
 
+fn introduce {T impl Describe} (x: T) {
+    println("this is: ", x.name());
+}
+
 fn main() {
     let some: i32?  = 3?;
     let empty: i32? = none;
-    println(some.name(), ", ", empty.name());
+    introduce(some);
+    introduce(empty);
+    introduce(copy [some, empty]);
 }

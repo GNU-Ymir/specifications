@@ -1,25 +1,27 @@
 use std::io;
 
-record Box {T} {
+record Reading {T} {
+    pub let place: [c8];
     pub let value: T;
 
-    pub self (value: T)
-        with value = value
+    pub self (place: [c8], value: T)
+        with place = place
+        , value = value
     {}
 }
 
-fn same {T} (a: Box!{T}, b: Box!{T})-> bool {
-    a.value == b.value
+fn warmer {T} (a: Reading!{T}, b: Reading!{T})-> bool {
+    a.value > b.value
 }
 
-fn make {T} ()-> T {
-    T::init
+fn zeros {N: usize} ()-> [i32; N] {
+    [0; N]
 }
 
 fn main() {
-    let a = Box(3);
-    let b = Box(4);
-    println(same(a, b));
-    let zero = make!{i32} ();
-    println(zero);
+    let paris = Reading("Paris", 21.0);
+    let oslo  = Reading("Oslo", 14.5);
+    println(warmer(paris, oslo));
+    let week: [i32; 7us] = zeros!{7us} ();
+    println(week);
 }

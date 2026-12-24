@@ -2,66 +2,62 @@
 \section{Templates of the standard library}
 \label{sec:generics:std}
 
-The standard library is written in Ymir, and most of it is templates. The
-program below uses a few of them, and this chapter has presented nearly all that they are
-made of.
+The function \token{biggest} that opened this chapter did not have to be written:
+the standard library has it, under the name \token{max}.
+Figure~\ref{fig:generics:documentation} shows its page in the documentation, made by
+\textit{gyllir doc} (Section~\ref{sec:modules:gyllir}).
 
-\lstinputlisting[style=coloredverbatim, caption={Some templates of the standard library, \textit{examples/generics/standard.yr}}, label=lst:generics:standard]{examples/generics/standard.yr}
+\input{chapters/course/generics/figures/documentation}
+
+The line in green is the \textit{prototype} of the function: its declaration,
+without its body. It gives the template parameters between braces, the parameters
+between parentheses, and the type of the result. The three dots after \token{U} say
+that \token{max} is variadic. It takes a first value, then one or more others, as
+the two examples of the page do.
+
+Most of the library is made of templates, and a prototype is usually enough to know
+how to call one. Table~\ref{tab:generics:prototype} lists what to look for.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{The prototype has\dots} & \ymirth{The call\dots} & \ymirth{Section} \\
+    \midrule
+    a parameter found in the arguments & does not write it &
+    \ref{sec:generics:functions} \\
+    a parameter found nowhere else & writes it, after a \token{!} &
+    \ref{sec:generics:explicit} \\
+    \token{impl}, \token{of} or \token{over} & gives a type that fits &
+    \ref{sec:generics:constraints} \\
+    a condition, \token{fn if} & gives a type that passes it &
+    \ref{sec:generics:question} \\
+    three dots & gives as many arguments as it needs &
+    \ref{sec:generics:variadic} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:generics:prototype} What the prototype of a template says
+    about its calls.}
+\end{table}
+
+This section reads a few prototypes, from the simplest to the one that seems
+to accept everything, \token{println}.
+
+\subsection{Comparing and computing}
+
+Three places are given by their position on a map, in kilometers from home. The
+program looks for the farthest and the nearest.
+
+\lstinputlisting[style=coloredverbatim, caption={The farthest and the nearest, \textit{examples/generics/distance.yr}}, label=lst:generics:distance]{examples/generics/distance.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-42
-255
-0xff
-25 m
-8 1.5
-Ok(7) 2
+farthest: 10
+nearest: 2.5
 \end{lstlisting}
 
-\subsection{One name for every conversion}
-
-\token{to}, from \token{std::conv}, converts a value into another type
-(Section~\ref{sec:exceptions:throwing}). Two types take part in a conversion. The
-argument gives the first, and nothing gives the second, which the call must
-write: \token{to!i32()} or \token{to![c8]()}.
-
-Behind the name, there are more than thirty templates, that divide the work with
-the means of Section~\ref{sec:generics:question}. Here is the first line of the
-one that reads an integer in a string:
-
-%% format: skip -- the prototype alone
-%% check: skip -- the prototype alone
-\begin{lstlisting}[style=coloredverbatim]
-pub fn if (isSigned!{T} && isChar!{U}) to {T, F of [U], U} (str: F)-> T
-\end{lstlisting}
-
-\token{T} is the type to make, and \token{F} that of the string, a slice whose
-elements must be characters. Other versions take a value as well. On line~21, the
-\token{"x"} asks for the hexadecimal form of the number. A number in its place,
-such as \token{7}, gives the base.
-
-A record is converted into a string as \token{println} writes it, and line~22 would
-give \texttt{standard::Meters(25)}. To choose another text, or to convert a record
-into something else than a string, a type implements a trait that \token{to} looks
-for:
-
-%% format: skip -- the prototype alone
-%% check: skip -- the prototype alone
-\begin{lstlisting}[style=coloredverbatim]
-pub fn to {U, T impl Into!{U}} (x: T)-> U
-\end{lstlisting}
-
-\token{Into} is a trait with a parameter, the type to make. Line~12 implements it
-for \token{Meters} and \token{[c8]}, and \token{to![c8]()} on line~22 calls
-\token{into}. The second parameter of \token{into}, a \token{Tag}, has no
-use in the body. It only carries the type in the prototype, so that one record
-can be converted into several types. Another trait, \token{TryInto}, is for the
-conversions that can throw a \token{CastFailure}.
-
-\subsection{Functions on numbers}
-
-\token{max} and \token{min}, from \token{std::algorithm::comparison}, are variadic,
-and compare any values that have a \token{<}. Most functions of
-\token{std::math} exist for the floating point types only:
+Line~13 gives three values to \token{max}, which comes from
+\token{std::algorithm::comparison}, as does \token{min}. \token{sqrt}, the square
+root, comes from \token{std::math}, and has this prototype:
 
 %% format: skip -- the prototype alone
 %% check: skip -- the prototype alone
@@ -69,27 +65,178 @@ and compare any values that have a \token{<}. Most functions of
 pub fn if isFloating!{T} sqrt {T} (x: T)-> T
 \end{lstlisting}
 
-\token{sqrt(2)} is therefore refused, with the note \textit{the test of the
-  template specialization failed}, and \token{sqrt(2.0)} is not.
+It has a condition: \token{sqrt} exists for the floating point types only.
+\token{sqrt(2)} is refused, with the note \textit{the test of the template
+  specialization failed}, and \token{sqrt(2.0)} is accepted. The documentation
+writes the condition on a line of its own, below the prototype.
 
-\subsection{Collections}
+A prototype does not say everything. \token{max} compares its arguments with
+\token{<}, and nothing in its prototype asks for it. For a type that has no
+\token{<}, the error is found in the body, and is read as in
+Section~\ref{sec:generics:constraints}.
 
-The slices and the maps are part of the language, and the module
-\token{std::collection} adds classes with parameters. \token{PriorityQueue}, on
-line~26, gives the smallest of its values first, whatever the order in which they
-came. It asks nothing of its parameter on its first line, but it uses \token{<}:
-a \token{PriorityQueue!\{bool\}} is refused, with the kind of error that
-Section~\ref{sec:generics:constraints} explained how to read.
+\subsection{Converting a value}
 
-\subsection{How println is made}
+\token{to}, from \token{std::conv}, makes a number from a string, or a string from a
+number (Section~\ref{sec:exceptions:throwing}).
 
-\token{println} is variadic. It prints its first argument, then each of the
-others, then ends the line. Each is printed with \token{print}, a name shared by
-many functions: one for \token{\{T of [U], U\}}, one for arrays, one for options,
-one for tuples, and one with a condition, for the classes and the records. That
-is how a slice of pairs is printed without anyone having written a function for
-it. The one for slices prints the brackets, and calls \token{print} on each
-element, and the one for tuples does the rest. To go through its arguments,
-\token{println} uses a \token{cte for}, which copies its block once for each field, as
-the \token{for} of Section~\ref{sec:collections:tuples} does.
-Chapter~\ref{chap:comptime} presents it.
+\lstinputlisting[style=coloredverbatim, caption={The same number in several forms, \textit{examples/generics/convert.yr}}, label=lst:generics:convert]{examples/generics/convert.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+43
+42
+42
+room 42
+0x2a
+101010
+\end{lstlisting}
+
+A conversion has two types. The argument gives the one to start from, and nothing
+gives the one to reach, so every call writes it. Some calls also write a value, as
+the \token{"x"} of line~6. The library has some thirty functions named \token{to},
+and these two read an integer in a string:
+
+%% format: skip -- the prototypes alone
+%% check: skip -- the prototypes alone
+\begin{lstlisting}[style=coloredverbatim]
+pub fn if (isSigned!{T} && isChar!{U}) to {T, F of [U], U} (str: F)-> T
+    throws CastFailure
+
+pub fn if (isSigned!{T} && isChar!{U}) to {T, "x", F of [U], U} (str: F)-> T
+    throws CastFailure
+\end{lstlisting}
+
+In both, \token{T} is the type to reach, an integer with a sign. \token{F} is the type
+of the argument, a slice of \token{U}, and the condition says that \token{U} is a
+character. A string may not contain a number, hence the \token{throws}, and the
+\token{??} of lines 4, 6 and~7.
+
+The second function has the value \token{"x"} where a parameter would have a name. It
+is for the calls that write this very value, and it reads a number in base
+16, which starts with \texttt{0x}. A number between the braces, as on lines 7
+and~11, gives the base itself.
+
+\subsection{Converting a type of the program}
+
+None of these functions knows the records of a program. Two others are made for
+them, and this is the first:
+
+%% format: skip -- the prototype alone
+%% check: skip -- the prototype alone
+\begin{lstlisting}[style=coloredverbatim]
+pub fn to {U, T impl Into!{U}} (x: T)-> U
+\end{lstlisting}
+
+It accepts any type \token{T} that implements the trait \token{Into} for the type to
+reach. \token{Into} has a parameter, as \token{Source} in
+Section~\ref{sec:generics:traits}, and a record can implement it several times,
+once for each type it converts to:
+
+\lstinputlisting[style=coloredverbatim, caption={A length and its conversions, \textit{examples/generics/meters.yr}}, label=lst:generics:meters]{examples/generics/meters.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+height: 25 m
+12.5
+meters::Meters(25)
+\end{lstlisting}
+
+The two methods \token{into}, lines 11 and~17, differ by the type they return, which
+is not enough to choose between them. The second parameter is there for that. A
+\token{Tag!\{f64\}} is an empty record, whose only content is its type. \token{to}
+makes it, so that the program never has to, and the method leaves it without a name.
+
+The last line of the output shows that \token{println} does not use
+\token{Into}. It writes a record in its own way, and the text of line~12 must be asked
+for with \token{to![c8]()}.
+
+\tipbox{When a type does not implement \token{Into}, the error of \token{to} lists
+  every version of the function, over dozens of lines. The first ones are enough:
+  they say \textit{does not implement trait Into}, followed by the type that is
+  missing.}
+
+The other function asks for \token{TryInto}, the trait of the conversions that can
+fail. Its method is \token{tryInto}, and it can throw a \token{CastFailure}.
+
+\subsection{Keeping values in order}
+
+The module \token{std::collection} contains classes with parameters. One of them,
+\token{PriorityQueue \{T\}}, always gives the smallest of its values first, whatever
+the order in which they came. The next program uses it for a list of things to do,
+sorted by the day of the month.
+
+\lstinputlisting[style=coloredverbatim, caption={Tasks in the order of their dates, \textit{examples/generics/tasks.yr}}, label=lst:generics:tasks]{examples/generics/tasks.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+12: call Ann
+24: buy a gift
+30: pay the rent
+\end{lstlisting}
+
+The queue compares its values with \token{<}, which a record receives from
+\token{opCmp} (Section~\ref{sec:operators:compare}). Line~13 decides that the
+smallest task is the one with the earliest day. \token{pop} returns an option, and
+the loop of line~23 ends when nothing is left.
+
+As \token{max}, the class does not announce what it needs. Without \token{opCmp},
+the compiler refuses line~18, and shows a line of the library:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Tasks that cannot be compared]
+use std::{collection, io};
+
+record Task {
+    pub let name: [c8];
+
+    pub self (name: [c8])
+        with name = name
+    {}
+}
+
+fn main() {
+    let dmut tasks = copy @\hb{PriorityQueue!\{Task\}}@ (); // error
+    tasks:.push(Task("call Ann"));
+    println(tasks.len);
+}
+\end{lstlisting}
+
+The place in the library is a comparison, \token{value < self.\_values[p]}, and the
+reason below it is \textit{undefined operator <}, then \textit{has no method named
+  opCmp}. The library is right, and the record is what must change.
+
+\subsection{How println prints everything}
+
+\token{println} prints a slice of pairs, though nobody wrote a function for slices
+of pairs. The next program does the same on a small scale, with a function
+\token{show} that knows two types, and two ways to assemble them.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that shows nested values, \textit{examples/generics/show.yr}}, label=lst:generics:show]{examples/generics/show.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[(1, 'a'), (2, 'b')]
+([1, 2], [(3, 'c')])
+\end{lstlisting}
+
+The version for slices, line~11, prints the brackets and the commas, and leaves each
+element to \token{show}. It does not know which version will answer. On line~29, the
+elements are pairs, and the version of line~20 answers. It prints the parentheses,
+and leaves its two values to \token{show} again, as Figure~\ref{fig:generics:show}
+shows. The calls end at an integer or a character, which have an ordinary function.
+
+\input{chapters/course/generics/figures/show}
+
+Line~31 nests the types the other way round, slices in a pair, and needs nothing
+more. Four functions are enough for any mix of the two, at any depth.
+
+In the library, \token{show} is called \token{print}. It has ordinary functions for the
+numbers, the characters, the Booleans and the strings, and templates for the rest:
+slices, arrays, maps, options, tuples of any arity, and one with a condition for the
+records and the classes. \token{println} adds little to them:
+
+%% format: skip -- the prototype alone
+%% check: skip -- the prototype alone
+\begin{lstlisting}[style=coloredverbatim]
+pub fn println {F, T...} (a: F, b: T)
+\end{lstlisting}
+
+It is variadic, calls \token{print} on each of its arguments, and ends the line. To
+go through the arguments, it uses a \token{cte for}, a loop that the compiler unrolls,
+which Chapter~\ref{chap:comptime} presents.

@@ -1,0 +1,12 @@
+use std::{conv, io};
+
+fn main() {
+    let count = "42".to!i32() ?? 0;
+    println(count + 1);
+    println("0x2a".to!{i32, "x"} () ?? 0);
+    println("101010".to!{i32, 2} () ?? 0);
+
+    println("room " ~ count.to![c8]());
+    println(count.to!{[c8], "x"} ());
+    println(count.to!{[c8], 2} ());
+}

@@ -1,0 +1,30 @@
+use std::io;
+
+class Recent {T, N: usize} {
+    let mut _values: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, value: T) {
+        self._values ~= [value];
+        if self._values.len > N {
+            self._values = self._values[1us .. $];
+        }
+    }
+
+    pub fn values(self)-> [T] {
+        self._values
+    }
+}
+
+fn main() {
+    let dmut pages = copy Recent!{[c8], 3us} ();
+    for page in copy ["home", "news", "sport", "weather"] {
+        pages:.push(page);
+    }
+    println(pages.values());
+
+    let dmut degrees = copy Recent!{f64, 2us} ();
+    degrees:.push(18.5);
+    println(degrees.values());
+}

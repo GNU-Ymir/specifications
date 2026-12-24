@@ -1,0 +1,33 @@
+use std::io;
+
+fn show(x: i32) {
+    print(x);
+}
+
+fn show(x: c8) {
+    print("'", x, "'");
+}
+
+fn show {T of [U], U} (x: T) {
+    print("[");
+    for i in 0us .. x.len {
+        if i > 0us { print(", "); }
+        show(x[i]);
+    }
+    print("]");
+}
+
+fn show {T of (A, B), A, B} (x: T) {
+    print("(");
+    show(x.0);
+    print(", ");
+    show(x.1);
+    print(")");
+}
+
+fn main() {
+    show(copy [(1, 'a'), (2, 'b')]);
+    println();
+    show((copy [1, 2], copy [(3, 'c')]));
+    println();
+}

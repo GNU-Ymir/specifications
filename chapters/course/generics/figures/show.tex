@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[call/.style={rectangle, draw=black!60, inner sep=4pt,
+        minimum height=7mm, font=\ttfamily\footnotesize, fill=ymirfigvalue},
+      base/.style={call, fill=ymirfighit}]
+      \node[call] (s) at (0, 0) {[(1, 'a'), (2, 'b')]};
+      \node[call] (p) at (-3, -1.7) {(1, 'a')};
+      \node[call] (q) at (3, -1.7) {(2, 'b')};
+      \node[base] (a) at (-4.4, -3.4) {1};
+      \node[base] (b) at (-1.6, -3.4) {'a'};
+      \node[base] (c) at (1.6, -3.4) {2};
+      \node[base] (d) at (4.4, -3.4) {'b'};
+      \foreach \from/\to in {s/p, s/q, p/a, p/b, q/c, q/d}
+        \draw[cfflow, rounded corners=3pt] (\from.south) -- ++(0, -0.45) -| (\to.north);
+      \node[memnote, anchor=west] at (5.6, 0) {the version for slices};
+      \node[memnote, anchor=west] at (5.6, -1.7) {the version for pairs};
+      \node[memnote, anchor=west] at (5.6, -3.4) {the ordinary functions};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:generics:show} The calls of \token{show} made by line~29 of
+    Listing~\ref{lst:generics:show}. Each box is an argument, and each row is
+    handled by the functions named on its right.}
+\end{figure}

@@ -1,0 +1,26 @@
+use std::{collection, io};
+
+record Task {
+    pub let name: [c8];
+    pub let day: i32;
+
+    pub self (name: [c8], day: i32)
+        with name = name
+        , day = day
+    {}
+
+    pub fn opCmp(self, other: Task)-> i32 {
+        self.day - other.day
+    }
+}
+
+fn main() {
+    let dmut tasks = copy PriorityQueue!{Task} ();
+    tasks:.push(Task("pay the rent", 30));
+    tasks:.push(Task("call Ann", 12));
+    tasks:.push(Task("buy a gift", 24));
+
+    while let Ok(task) = tasks:.pop() {
+        println(task.day, ": ", task.name);
+    }
+}

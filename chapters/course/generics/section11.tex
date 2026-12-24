@@ -3,8 +3,9 @@
 \section*{Exercises}
 \markright{\MakeUppercase{Exercises}}%
 \exercise{1}
-What does the following program print? Say which function each call runs, then
-check your answers by compiling and running it.
+What does the following program print? Say which function each call runs, and why
+it is chosen before the others, then check your answers by compiling and running
+it.
 
 \begin{lstlisting}[style=coloredverbatim]
 use std::io;
@@ -14,21 +15,26 @@ fn kind {T} (_: T)-> [c8] {
 }
 
 fn kind {T of [U], U} (_: T)-> [c8] {
-    "a slice"
+    "a list"
 }
 
-fn kind {T of (A, B), A, B} (_: T)-> [c8] {
+fn kind {T of [U], U of [V], V} (_: T)-> [c8] {
+    "a list of lists"
+}
+
+fn kind {A, B} (_: (A, B))-> [c8] {
     "a pair"
 }
 
 fn kind(_: f64)-> [c8] {
-    "a float"
+    "a price"
 }
 
 fn main() {
     println(kind(1.5));
     println(kind(1));
-    println(kind("text"));
+    println(kind("bread"));
+    println(kind(copy ["bread", "milk"]));
     println(kind((1, 2)));
     println(kind((1, 2, 3)));
     println(kind(copy [(1, 2)]));
@@ -36,74 +42,123 @@ fn main() {
 \end{lstlisting}
 
 \exercise{2}
-Write a function \token{contains} that says whether a slice of any type holds a
-given value. What does it need from the type of the elements? Call it on
-integers, on a string, and with the dot of
-Section~\ref{sec:functions:ucs}.
+Here are the prototypes of five functions. The condition of \token{digits} comes
+from \token{std::traits}.
+
+%% format: skip -- prototypes alone
+%% check: skip -- prototypes alone
+\begin{lstlisting}[style=coloredverbatim]
+fn pick {T} (a: T, b: T)-> T
+fn if isIntegral!{T} digits {T} (x: T)-> i32
+fn last {T} (values: [T])-> T?
+fn fill {T, N: usize} (value: T)-> [T; N]
+fn show {T...} (args: T)
+\end{lstlisting}
+
+Which of these calls are accepted? For those, give the template parameters and the
+type of the result. For the others, say what is wrong.
+
+\begin{enumerate}
+\item \token{pick('a', 'b')}
+\item \token{pick(1, 2.5)}
+\item \token{digits(1.5)}
+\item \token{last("abc")}
+\item \token{last([1, 2])}
+\item \token{fill('-')}
+\item \token{fill!\{c8, 3us\} ('-')}
+\item \token{show("total", 12)}
+\item \token{show()}
+\end{enumerate}
 
 \exercise{3}
-The following program should say whether two boxes hold the same value, then print
-0. It contains three errors. Find them, correct them, and compile the program to
-test your corrections.
+The following program compares the temperatures of two cities, then prepares a week
+of readings, all at 0. It contains three errors. Find them, correct them, and
+compile the program to test your corrections.
 
 \begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
 use std::io;
 
-record Box {T} {
+record Reading {T} {
+    pub let place: [c8];
     pub let value: T;
 
-    pub self (value: T)
-        with value = value
+    pub self (place: [c8], value: T)
+        with place = place
+        , value = value
     {}
 }
 
-fn same {T} (a: Box, b: Box)-> bool {
-    a.value == b.value
+fn warmer {T} (a: Reading, b: Reading)-> bool {
+    a.value > b.value
 }
 
-fn make {T} ()-> T {
-    T::init
+fn zeros {N: usize} ()-> [i32; N] {
+    [0; N]
 }
 
 fn main() {
-    let a = Box(3);
-    let b = Box(4.0);
-    println(same(a, b));
-    let zero: i32 = make();
-    println(zero);
+    let paris = Reading("Paris", 21);
+    let oslo  = Reading("Oslo", 14.5);
+    println(warmer(paris, oslo));
+    let week: [i32; 7us] = zeros();
+    println(week);
 }
 \end{lstlisting}
 
 \exercise{4}
-Write a class \token{FixedStack \{T, N: usize\}}, a stack that holds at most
-\token{N} values. Its method \token{push} returns \token{false}, and changes
-nothing, when the stack is full.
+Write a function \token{find} that looks for a value in a slice of any type, and
+returns its index, or nothing if the slice does not contain it. Call it on
+integers, on a string with the dot of Section~\ref{sec:functions:ucs}, and on a
+slice of strings. What does it need from the type of the elements, and what
+happens if that is missing?
 
 \exercise{5}
-Add to the record \token{Pair} of Listing~\ref{lst:generics:pair} a method
-\token{mapFirst} that receives a function, and returns a new pair, where the
-function has been applied to the first value. The function may return another type
-than the one it receives.
+A browser remembers the last pages that were visited, and a thermometer its last
+measures. Write a class \token{Recent \{T, N: usize\}} that keeps the last
+\token{N} values it was given. Its method \token{push} adds a value, and forgets
+the oldest one when there are too many. Its method \token{values} returns those
+that are left. Could \token{N} be a parameter of the constructor instead?
 
 \exercise{6}
-Write a variadic function \token{biggest}, which returns the biggest of its
-arguments, however many there are.
+JSON is a text format that programs use to exchange data. A number or a Boolean is
+written as in Ymir, a string between double quotes, and a list between brackets,
+with commas. Write a single function \token{json} that returns the JSON text of an
+integer, a floating point number, a Boolean, a string, or a list of any of these,
+lists included. A type it does not know must be refused with a clear message.
+(\textit{Hint: a double quote inside a string is written \tokennolst{\textbackslash{}"},
+and a string is a slice too.})
 
 \exercise{7}
-Implement the trait \token{Describe} of Listing~\ref{lst:generics:describe_list}
-for the options whose value is describable. An option without a value is called
-\texttt{nothing}, and one that holds an integer \texttt{maybe integer}.
+A JSON list can mix types, as \texttt{["Ann", 31, true]} does, but a slice cannot.
+With the function \token{json} of Exercise~6, write a variadic function
+\token{jsonList} that returns the list of its arguments:
+\token{jsonList("Ann", 31, true)} gives the text above. Test it with a string as
+its last argument, and with a string alone.
 
 \exercise{8}
+Implement the trait \token{Describe} of Listing~\ref{lst:generics:describe_list}
+for the options whose value can be described. An option without a value is called
+\texttt{nothing}, and one that holds an integer \texttt{maybe integer}. What does
+the program then say of a list of options?
+
+\exercise{9}
+Write a record \token{Celsius} that holds a temperature, and that \token{to} converts
+to a string, as in \texttt{180.000000 C}, and to another record,
+\token{Fahrenheit}. A temperature in degrees Fahrenheit is the one in degrees
+Celsius multiplied by 1.8, plus 32.
+
+\exercise{10}
 In the waiting room of Listing~\ref{lst:generics:waiting_room}, when two patients
 are as urgent as each other, the older one must now go first. Write this rule
 without changing \token{Queue}.
 
-\exercise{9}
-Write a function \token{depth} that takes no argument, only a type, and returns
-how many slices are nested in it: 0 for \token{i32}, 1 for \token{[i32]}, 2 for
-\token{[[i32]]}. (\textit{Hint: the model of a \token{cte if} gives a name to the
-type of the elements.}) What does it return for a string?
+\exercise{11}
+Write a class \token{Limit} that takes a source (Listing~\ref{lst:generics:source})
+and a number, and gives the values of the source, but no more than that number of
+them. \token{Limit} must be a source itself, so that \token{collect} accepts it
+without a change. Use it to print the first three numbers of a countdown from 10,
+then what remains of the countdown. (\textit{Hint: the parameters of the class are
+those of \token{collect}, and its field is \token{dmut}.})
 
 \vfill%
 \pagebreak
@@ -114,92 +169,142 @@ type of the elements.}) What does it return for a string?
 \markright{\MakeUppercase{Solutions}}%
 \exercise{1}
 \begin{lstlisting}[style=bashVerb]
-a float
+a price
 anything
-a slice
+a list
+a list of lists
 a pair
 anything
-a slice
+a list
 \end{lstlisting}
 
 The first call goes to the ordinary function, which comes before any template. No
-function is written for an integer, nor for a tuple of three values, and both go
-to the template that accepts anything. A string is a slice of characters, and a
-slice of pairs is a slice first: the model is compared with the whole type.
+function is written for an integer, nor for a tuple of three values, and both are
+left to the template that accepts anything. A string is a slice of characters,
+where \token{T} and \token{U} are found, for a score of 2. In a slice of strings,
+the third function finds \token{V} as well, and wins with 3. The last argument is a
+slice of pairs, which is a slice first: a model is compared with the whole type,
+and the elements are not slices.
 
 \exercise{2}
-The elements must be comparable with \token{==}. The function can be written with
-the type of the elements as its only template parameter.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/generics/solutions/contains.yr}}]{examples/generics/solutions/contains.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-true
-false
-true
-\end{lstlisting}
+\begin{enumerate}
+\item Accepted. \token{T} is \token{c8}, and so is the result.
+\item Refused. The first argument makes \token{T} an \token{i32}, and 2.5 is an
+  \token{f64}.
+\item Refused. \token{T} is \token{f64}, which fails the condition.
+\item Accepted. A string is an \token{[c8]}, so \token{T} is \token{c8}, and the
+  result a \token{c8?}.
+\item Refused. The argument is an array, and not a slice. \token{last(copy [1, 2])}
+  is accepted.
+\item Refused. \token{T} is \token{c8}, but nothing gives \token{N}.
+\item Accepted. The call gives both parameters, and the result is a
+  \token{[c8; 3]}.
+\item Accepted. \token{T} is \token{([c8], i32)}. The function returns nothing.
+\item Refused. A variadic function wants at least one argument.
+\end{enumerate}
 
 \exercise{3}
-\token{Box} is not a type without its parameter: line~11 must say
-\token{Box!\{T\}}, twice. The two boxes then have the same \token{T}, and line~21
-makes a box of a floating point number, where \token{a} holds an integer. Last,
-nothing on line~23 tells \token{make} which type to use, not even the type of
-\token{zero}: the call must give it.
+\begin{itemize}
+\item \token{Reading} is not a type without its parameter. Line~13 must say
+  \token{Reading!\{T\}}, twice.
+\item The two readings then have the same \token{T}. Line~22 makes a reading of an
+  integer, and line~23 one of a floating point number: 21 becomes 21.0.
+\item Nothing on line~25 tells \token{zeros} how many values to make, not even the
+  type of \token{week}. The call must give the length, with its \token{us}.
+\end{itemize}
 
-\lstinputlisting[style=coloredverbatim, firstline=11, caption={Solution for exercise 3, \textit{examples/generics/solutions/errors.yr}}]{examples/generics/solutions/errors.yr}
+\lstinputlisting[style=coloredverbatim, firstline=13, firstnumber=13, caption={Solution for exercise 3, \textit{examples/generics/solutions/errors.yr}}]{examples/generics/solutions/errors.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-false
-0
+true
+[0, 0, 0, 0, 0, 0, 0]
 \end{lstlisting}
 
 \exercise{4}
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/generics/solutions/fixed\_stack.yr}}]{examples/generics/solutions/fixed_stack.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/generics/solutions/find.yr}}]{examples/generics/solutions/find.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-true true false
-2
+Ok(2)
+Ok(2)
+Err()
 \end{lstlisting}
 
-\token{N} is not in the type of any field here, and a field \token{\_max}, given
-to the constructor, would work as well, and accept a number read from the
-keyboard. The template has one advantage: a stack of 2 and a stack of 3 are two
-types, and one cannot be taken for the other.
+The elements must be comparable with \token{==}. The declaration does not say it, so
+for a type that is not, the error is in the body, on line~5, and has to be read as
+in Section~\ref{sec:generics:constraints}.
 
 \exercise{5}
-The type that the function returns is a parameter of the method, \token{C}. The
-new pair is a \token{Pair!\{C, B\}}.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/generics/solutions/map\_pair.yr}}]{examples/generics/solutions/map_pair.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/generics/solutions/recent.yr}}]{examples/generics/solutions/recent.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-1.5 three
+[news, sport, weather]
+[18.5]
 \end{lstlisting}
+
+\token{N} could be a parameter of the constructor, kept in a field, since no type of
+the class depends on it. The class would then accept a number read from a file. With
+the template, the number is part of the type: a function that asks for a
+\token{\&Recent!\{f64, 2us\}} cannot receive the last three measures by mistake.
 
 \exercise{6}
-The biggest of one argument is that argument. The biggest of several is the first,
-or the biggest of the others.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/generics/solutions/biggest\_of.yr}}]{examples/generics/solutions/biggest_of.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/generics/solutions/json.yr}}]{examples/generics/solutions/json.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-9
-b
+12
+"bread"
+[3, 1, 2]
+[["a", "b"], ["c"]]
+true
 \end{lstlisting}
+
+The order of the questions matters. A string is also a slice, and with line~6 first,
+\token{"bread"} would become a list of characters. Line~12 calls \token{json} on each
+element, whatever its type, which is enough for lists of any depth. Several functions
+named \token{json} would be correct too. A real JSON text needs one more thing: a
+double quote inside a string must be written \tokennolst{\textbackslash{}"} in the result.
 
 \exercise{7}
-\lstinputlisting[style=coloredverbatim, firstline=13, caption={Solution for exercise 7, \textit{examples/generics/solutions/describe\_option.yr}}]{examples/generics/solutions/describe_option.yr}
+\lstinputlisting[style=coloredverbatim, firstline=22, firstnumber=22, caption={Solution for exercise 7, \textit{examples/generics/solutions/json\_list.yr}}]{examples/generics/solutions/json_list.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-maybe integer, nothing
+["Ann", 31, true]
+["Bob", [12, 15], "absent"]
+["alone"]
 \end{lstlisting}
 
+\token{items} follows the plan of Listing~\ref{lst:generics:row}: the first argument,
+then a shorter list. \token{jsonList} adds the brackets, which must be written once
+and not at each step. Both ask whether a single argument is left, because it is not
+in a tuple, and a string cannot be expanded.
+
 \exercise{8}
+\lstinputlisting[style=coloredverbatim, firstline=19, firstnumber=19, caption={Solution for exercise 8, \textit{examples/generics/solutions/describe\_option.yr}}]{examples/generics/solutions/describe_option.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+this is: maybe integer
+this is: nothing
+this is: list of maybe integer
+\end{lstlisting}
+
+Nothing was written for a list of options. An \token{i32?} now implements
+\token{Describe}, and the implementation for lists accepts every type that does.
+
+\exercise{9}
+The record implements \token{Into} twice, once for each type it converts to.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/generics/solutions/temperature.yr}}]{examples/generics/solutions/temperature.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+180.000000 C
+356 F
+\end{lstlisting}
+
+\exercise{10}
 The rule belongs to the type of the values. A visitor has an age as well, and its
 rank counts the urgency first: multiplied by 1000, one more degree of urgency
 weighs more than any age.
 
-\lstinputlisting[style=coloredverbatim, firstline=30, caption={Solution for exercise 8, \textit{examples/generics/solutions/elders.yr}}]{examples/generics/solutions/elders.yr}
+\lstinputlisting[style=coloredverbatim, firstline=30, firstnumber=30, caption={Solution for exercise 10, \textit{examples/generics/solutions/elders.yr}}]{examples/generics/solutions/elders.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 Bob
@@ -207,16 +312,17 @@ Cid
 Ann
 \end{lstlisting}
 
-\exercise{9}
-The depth of a slice is one more than that of its elements, whose type is
-\token{V}. The depth of any other type is 0.
-
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/generics/solutions/depth.yr}}]{examples/generics/solutions/depth.yr}
+\exercise{11}
+\lstinputlisting[style=coloredverbatim, firstline=25, firstnumber=25, caption={Solution for exercise 11, \textit{examples/generics/solutions/limit.yr}}]{examples/generics/solutions/limit.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-0 1 2
-1
+[10, 9, 8]
+[7, 6, 5, 4, 3, 2, 1]
 \end{lstlisting}
 
-A string is a slice of characters, and its depth is 1. The function has no value
-to look at: everything it returns comes from the type.
+\token{S} is the type of the source, and \token{T} that of its values, which the
+compiler finds in the \token{impl} of \token{S}. The class implements
+\token{Source!\{T\}} with the same \token{T}: whatever it is given, it is a source of
+the same values. \token{collect} accepts it for that reason, and so would another
+\token{Limit}. The countdown is shared, not copied, and goes on from 7 when it is
+used again.

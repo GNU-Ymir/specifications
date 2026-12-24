@@ -1,0 +1,29 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[page/.style={anchor=west, font=\sffamily\footnotesize,
+        inner sep=1.5pt, minimum height=5mm},
+      head/.style={page, font=\sffamily\scriptsize\bfseries, text=black!55},
+      code/.style={page, font=\ttfamily\footnotesize},
+      hit/.style={code, fill=ymirfighit}]
+      \node[page, font=\ttfamily\bfseries] (name) at (0, 0) {max \mdseries\{T, U...\}};
+      \node[page] (from) at (0, -0.55) {Declared in \texttt{std::algorithm::comparison}};
+      \node[code] (attr) at (0, -1.35) {@inline};
+      \node[hit] (proto) at (0, -1.9) {pub fn max \{T, U...\} (a: T, b: U)-> T};
+      \node[head] (rethead) at (0, -2.75) {RETURNS};
+      \node[page] (ret) at (0, -3.2) {the maximal value between a and b};
+      \node[head] (exhead) at (0, -4) {EXAMPLE};
+      \node[code] (ex1) at (0, -4.45) {assert(max(1, 2) == 2);};
+      \node[code] (ex2) at (0, -4.95) {assert(max(9, 3, 1, 4, 8) == 9);};
+      \node[memframe, fit=(name)(proto)(ex2)] (doc) {};
+      \coordinate (notes) at ([xshift=14mm]doc.east);
+      \foreach \row/\text in {proto/{the prototype}, ret/{what the function returns},
+          ex1/{calls to imitate}} {
+        \node[memnote, anchor=west] (n\row) at (notes |- \row) {\text};
+        \draw[cfflow] (n\row.west) -- (doc.east |- \row);
+      }
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:generics:documentation} The page of \token{max} in the
+    documentation of the standard library, as \textit{gyllir doc} writes it.}
+\end{figure}

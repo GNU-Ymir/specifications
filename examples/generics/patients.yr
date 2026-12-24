@@ -1,0 +1,27 @@
+use std::{collection, io};
+
+record Patient {
+    pub let name: [c8];
+    pub let urgency: i32;
+
+    pub self (name: [c8], urgency: i32)
+        with name = name
+        , urgency = urgency
+    {}
+
+    pub fn opCmp(self, other: Patient)-> i32 {
+        other.urgency - self.urgency
+    }
+}
+
+fn main() {
+    let dmut room = copy PriorityQueue!{Patient} ();
+    room:.push(Patient("Ann", 2));
+    room:.push(Patient("Bob", 5));
+    room:.push(Patient("Dan", 1));
+    room:.push(Patient("Cid", 2));
+
+    while let Ok(p) = room:.pop() {
+        println(p.name, ", urgency ", p.urgency);
+    }
+}

@@ -1,0 +1,16 @@
+use std::io;
+
+fn find {T} (values: [T], wanted: T)-> usize? {
+    for i, v in values {
+        if v == wanted {
+            return i?;
+        }
+    }
+    none
+}
+
+fn main() {
+    println(find(copy [12, 7, 30], 30));
+    println("hello".find('l'));
+    println(find(copy ["Ann", "Bob"], "Cid"));
+}
