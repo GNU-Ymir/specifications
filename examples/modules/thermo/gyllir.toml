@@ -5,3 +5,6 @@ license = "proprietary"
 name = "thermo"
 type = "library"
 version = "1.0.0"
+
+[compiler]
+bin = "brokkr"

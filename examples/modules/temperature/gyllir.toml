@@ -5,3 +5,6 @@ license = "proprietary"
 name = "temperature"
 type = "executable"
 version = "0.1.0"
+
+[compiler]
+bin = "brokkr"

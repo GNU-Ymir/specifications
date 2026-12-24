@@ -6,6 +6,9 @@ name = "forecast"
 type = "executable"
 version = "0.1.0"
 
+[compiler]
+bin = "brokkr"
+
 [dependencies.thermo]
 version = ">=1.0.0"
 url = "git:https://git.example.com/alice/thermo.git"

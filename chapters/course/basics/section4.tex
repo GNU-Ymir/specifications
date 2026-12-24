@@ -22,7 +22,6 @@ Author name [Alice Doe <alice-doe@mail.com>]:
 Description [A minimal Ymir app]:
 License [proprietary]:
 Type (executable/library) [executable]:
-Registry [local:/home/alice/.local/gyllir/my-project]:
 \end{lstlisting}
 
 The project now holds a file and two directories:
@@ -53,12 +52,19 @@ and then runs it.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+@+\textcolor{green!60!black}{/my-project}@+$ gyllir run
-  @+\color{black!30!applegreen}{Compiling}@+ my-project v0.1.0
+  @+\color{black!30!applegreen}{Resolving}@+ compiler brokkr @+\ymirversion@+ to /home/alice/my-project/.deps/compiler
+  @+\color{black!30!applegreen}{Compiling}@+ my-project of my-project v0.1.0
+  @+\color{black!30!applegreen}{Compiling}@+ target my-project for my-project v0.1.0
   @+\color{black!30!applegreen}{Compiling}@+ 1 modules in thread 1 (among 1 changed files of 1)
+  @+\color{black!30!applegreen}{Compiling}@+ object file my-project.a from YIL bytecodes
   @+\color{black!30!applegreen}{Produced}@+ executable file my-project
   @+\color{black!30!applegreen}{Executing}@+ project my-project v0.1.0
 
 Hello World!
 \end{lstlisting}
+
+\textit{gyllir.toml} also names the compiler of the project, which the first line
+finds. The first time, Gyllir downloads it, and prints a few more lines
+(Section~\ref{sec:modules:gyllir}).
 
 \ymirsectionbreak%

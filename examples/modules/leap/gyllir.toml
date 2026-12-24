@@ -5,3 +5,6 @@ license = "proprietary"
 name = "leap"
 type = "executable"
 version = "0.1.0"
+
+[compiler]
+bin = "brokkr"
