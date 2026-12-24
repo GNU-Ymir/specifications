@@ -1,0 +1,48 @@
+\section{The type of a value}
+\label{sec:reflection:typeof}
+
+\token{typeof} gives the type of an expression.
+Section~\ref{sec:collections:tuples} used it to name the types of the fields of a
+tuple, and left the explanation for later.
+
+\lstinputlisting[style=coloredverbatim, caption={Questions about types, \textit{examples/reflection/types.yr}}, label=lst:reflection:types]{examples/reflection/types.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+f64, 8 bytes
+([c8], i32, f64), 40 bytes
+12.5
+i32
+next is called
+2
+\end{lstlisting}
+
+\token{typeof(price)} is a type, and is written wherever a type is expected. On
+line~14, it declares a variable: \token{total} has the type of \token{price},
+whatever that is. If the prices become integers one day, the declaration
+follows.
+
+A type is not a value, and cannot be printed. Two colons after it ask for one of
+its properties, as \token{i32::max} does. Lines 11 and~12 ask for two that every
+type has:
+
+\begin{itemize}
+\item \token{::typeid} is the name of the type, a string;
+\item \token{::size} is the number of bytes that a value takes
+  (Section~\ref{sec:layout:sizes}).
+\end{itemize}
+
+\subsection{The expression is not evaluated}
+
+On line~18, the text \texttt{next is called} is not printed. The compiler reads
+\token{next(1)} to find its type, \token{i32}, and leaves the call out of the
+program. Line~19 makes the call, and the text appears.
+
+All the answers of this section are known while compiling. They cost nothing
+when the program runs, and can be given to \token{cte if} or \token{cte assert}
+(Chapter~\ref{chap:comptime}).
+
+\cautionbox{\token{::typeid} is made to be read by a person. To choose the code from
+  a type, compare the type itself, with \token{template!}
+  (Section~\ref{sec:generics:question}). The name of a record contains that of its
+  module, and a test on the string \token{"shop::Book"} is false from the day the
+  record moves to another file. Nothing says so.}

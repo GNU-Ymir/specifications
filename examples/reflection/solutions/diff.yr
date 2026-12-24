@@ -1,0 +1,21 @@
+use std::io;
+
+@data
+record Settings {
+    let width: i32    = 80;
+    let title: [c8]   = "untitled";
+    let numbers: bool = true;
+}
+
+fn diff {record R} (a: R, b: R) {
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        let before = __pragma!field(a, NAME);
+        let after  = __pragma!field(b, NAME);
+        if before != after { println(NAME, ": ", before, " became ", after); }
+    }
+}
+
+fn main() {
+    diff(Settings(), Settings(width-> 100, numbers-> false));
+}

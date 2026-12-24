@@ -1,0 +1,28 @@
+use std::io;
+
+@data
+record Scattered {
+    let a: bool;
+    let b: i64;
+    let c: bool;
+}
+
+@data
+record Grouped {
+    let b: i64;
+    let a: bool;
+    let c: bool;
+}
+
+fn unused {record R} ()-> usize {
+    let mut used = 0us;
+    cte for i in 0us .. R::field_infos.len {
+        used += R::field_infos[i].size;
+    }
+    R::size - used
+}
+
+fn main() {
+    println(unused!{Scattered} (), " of ", Scattered::size, " bytes");
+    println(unused!{Grouped} (), " of ", Grouped::size, " bytes");
+}

@@ -1,0 +1,38 @@
+use std::io;
+
+class Player {
+    let mut _volume: i32 = 5;
+
+    pub self () {}
+
+    pub fn mute(mut self) {
+        self._volume = 0;
+        println("volume 0");
+    }
+
+    pub fn volume(mut self, level: i32) {
+        self._volume = level;
+        println("volume ", self._volume);
+    }
+}
+
+fn run {class C} (dmut object: C, command: [c8], number: i32) {
+    cte for i in 0us .. __pragma!method_infos(C).len {
+        def NAME = __pragma!method_infos(C)[i].name;
+        if command == NAME {
+            cte if __pragma!method_infos(C)[i].arity == 0us {
+                __pragma!method(alias object, NAME)();
+            } else {
+                __pragma!method(alias object, NAME)(number);
+            }
+            return {};
+        }
+    }
+    println("unknown command ", command);
+}
+
+fn main() {
+    let dmut player = copy Player();
+    run(alias player, "volume", 8);
+    run(alias player, "mute", 0);
+}

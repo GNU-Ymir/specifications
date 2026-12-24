@@ -1,0 +1,59 @@
+\ymirsectionbreak%
+\section{Asking whether code compiles}
+\label{sec:reflection:compile}
+
+Some questions have no name of their own. Does a value have a method \token{name}?
+Can two values be added? \token{\_\_pragma!compile} answers all of them at once. It
+receives a block, and says whether the compiler would accept it.
+
+\lstinputlisting[style=coloredverbatim, caption={A method that may not exist, \textit{examples/reflection/introduce.yr}}, label=lst:reflection:introduce]{examples/reflection/introduce.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+this is Rex
+this is introduce::Stone(1.500000)
+this is 12
+\end{lstlisting}
+
+The block of line~18 is never run, and prints nothing. The compiler tries it with
+the type of \token{x}, and the answer is a \token{bool} that \token{cte if} can use.
+For a \token{Dog}, the block is correct. For a \token{Stone} or an integer, it holds
+an error, which is not reported: it only makes the answer \token{false}.
+
+For operators, \token{\_\_pragma!operator("+", T, T)} is shorter. It says whether two
+values of type \token{T} can be added, and is often the condition of a function
+(Section~\ref{sec:generics:question}):
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn if __pragma!operator("+", T, T) double {T} (x: T)-> T {
+    x + x
+}
+
+fn main() {
+    println(double(4), " ", double(1.5));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+8 3
+\end{lstlisting}
+
+\token{double("a")} is refused at the call, with the note \textit{the test of the
+  template specialization failed}.
+
+\cautionbox{Any error makes the answer \token{false}, a typing mistake included. If
+  line~18 of Listing~\ref{lst:reflection:introduce} said \token{x.nmae()}, the program
+  would compile, and Rex would be introduced as a stone is. Keep the block as short as
+  possible, and test the function with a type for which the answer must be
+  \token{true}.}
+
+\subsection{A question or a trait}
+
+A trait could do the same work: \token{Dog} would implement \token{Named}, and
+\token{introduce} would ask \token{template!\{T\} \{U impl Named\}}. This is the better
+choice for types that belong to the program. With a trait, the author of
+\token{Dog} says that the method is there for this purpose, and the compiler checks
+its signature. \token{\_\_pragma!compile} only sees that a method has the right name.
+It is for the rest: types written by others, and requirements that no trait
+describes.

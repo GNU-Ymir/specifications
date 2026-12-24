@@ -1,0 +1,24 @@
+use std::io;
+
+@data
+record Settings {
+    let width: i32    = 80;
+    let title: [c8]   = "untitled";
+    let numbers: bool = true;
+}
+
+fn save {record R} (r: R) {
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        let value = __pragma!field(r, NAME);
+        cte if template!{typeof(value)} {U of bool} {
+            println(NAME, "=", if value { "yes" } else { "no" });
+        } else {
+            println(NAME, "=", value);
+        }
+    }
+}
+
+fn main() {
+    save(Settings(width-> 100, title-> "Emma", numbers-> false));
+}

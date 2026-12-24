@@ -1,0 +1,32 @@
+\ymirsectionbreak%
+\section{The class of an object}
+\label{sec:reflection:runtime}
+
+The type of a variable is not always the class of the object it refers to. A slice
+of animals contains dogs and cats, and the compiler only knows that they are animals
+(Section~\ref{sec:classes:inheritance}). The object itself knows more.
+
+\lstinputlisting[style=coloredverbatim, caption={Counting the objects of each class, \textit{examples/reflection/zoo.yr}}, label=lst:reflection:zoo]{examples/reflection/zoo.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+&(zoo::Animal)
+zoo::Cat: 1
+zoo::Dog: 2
+\end{lstlisting}
+
+\token{typeof}, line~32, gives the type written in the source, \token{\&Animal}, for a
+dog as for a cat. \token{a.\_\_typeinfo\_\_}, line~22, is read in the object while the
+program runs, and describes the class it was created with.
+
+A \token{match} also tells a dog from a cat (Section~\ref{sec:classes:inheritance}),
+but it must name the classes. \token{census} names none, and counts the animals of a
+class written after it.
+
+\cautionbox{\token{a.\_\_typeinfo\_\_ == Dog::typeinfo} is true for a \token{Dog}, and for
+  an object of any class that inherits from it, as the pattern \token{\_: \&Dog} is. To
+  ask for a dog and nothing else, compare the two \token{name}.}
+
+This is the only answer of the chapter that waits for the program to run, and it
+can do less. It can be printed, compared, or stored. It cannot choose a field
+or a type, which must be known while compiling. In \token{census}, \token{a} remains
+an \token{\&Animal} from the first line to the last.

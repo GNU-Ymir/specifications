@@ -1,0 +1,80 @@
+use std::{conv, io};
+use std::algorithm::iteration;
+
+@data
+record Settings {
+    // Number of characters in a line.
+    let mut width: i32 = 80;
+
+    // Text at the top of each page.
+    let mut title: [c8] = "untitled";
+
+    // Whether the pages are numbered, yes or no.
+    let mut numbers: bool = true;
+}
+
+fn parse {T} (text: [c8])-> T? {
+    cte if template!{T} {U of [c8]} {
+        text?
+    } else cte if template!{T} {U of bool} {
+        match text {
+            "yes" => true?
+            "no"  => false?
+            _     => none
+        }
+    } else {
+        text.to!{T} ()?
+    }
+}
+
+fn set {record R} (ref mut r: R, key: [c8], text: [c8]) {
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        if key == NAME {
+            if let Ok(value) = parse!{__pragma!field_type(R, NAME)} (text) {
+                __pragma!field(r, NAME) = value;
+            } else {
+                println(key, ": '", text, "' is not a correct value");
+            }
+            return {};
+        }
+    }
+    println("no setting is named ", key);
+}
+
+fn load {record R} (lines: [[c8]])-> R {
+    let mut result = R();
+    for line in lines {
+        let parts = line.split('=').collect();
+        if parts.len == 2us {
+            set(ref result, parts[0], parts[1]);
+        } else {
+            println("not a setting: ", line);
+        }
+    }
+    result
+}
+
+fn help {record R} () {
+    let default = R();
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        print(
+            NAME,
+            " (",
+            __pragma!field(default, NAME),
+            "): ",
+            __pragma!field_doc(R, NAME),
+        );
+    }
+}
+
+fn main() {
+    help!{Settings} ();
+    println();
+
+    let settings = load!{Settings} (
+        copy ["width=100", "numbers=maybe", "titel=Emma", "numbers=no"],
+    );
+    println(settings.width, " ", settings.title, " ", settings.numbers);
+}

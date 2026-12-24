@@ -1,14 +1,27 @@
 \chapter{Reflection}
 \label{chap:reflection}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+A record with three fields is easy to print: three calls of \token{println}, one
+per field. The next record needs three others, with other names, and each new
+field must be added in two places. The compiler, however, already knows the name
+and the type of every field. \textit{Reflection} is the means for a program to ask
+for them, and to write its code from the answers.
 
-A program can ask the compiler about its own types and functions, and write code
-that adapts to the answers. This chapter will cover:
+This chapter starts with the type of a value, then opens records, functions and
+classes to see what they are made of. It ends with a function that fills any
+record from a text, and that has never heard of the record it fills. Everything
+relies on the previous chapters: a template receives the type, and
+\token{cte if} and \token{cte for} adapt the code to it.
 
-\begin{itemize}
-\item the type of an expression, \token{typeof}, and the name and size of a type;
-\item the fields, methods and parameters of a type or a function, read with \token{\_\_pragma};
-\item a function that prints any record, field by field.
-\end{itemize}
+\minitoc%
+
+\input{chapters/course/reflection/section1}
+\input{chapters/course/reflection/section2}
+\input{chapters/course/reflection/section3}
+\input{chapters/course/reflection/section4}
+\input{chapters/course/reflection/section5}
+\input{chapters/course/reflection/section6}
+\input{chapters/course/reflection/section7}
+\input{chapters/course/reflection/section8}
+\input{chapters/course/reflection/section9}
+\input{chapters/course/reflection/section10}

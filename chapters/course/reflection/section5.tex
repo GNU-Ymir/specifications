@@ -1,0 +1,70 @@
+\ymirsectionbreak%
+\section{The parameters of a function}
+\label{sec:reflection:functions}
+
+A program receives its commands as text: the arguments of the command line, a line
+typed by the user. To call \token{area(3, 4)} from the words \token{"3"} and
+\token{"4"}, each word must first be converted to the type of a parameter. These
+types are written in the declaration of \token{area}, and reflection can read them
+there.
+
+\lstinputlisting[style=coloredverbatim, caption={Calling a function with words, \textit{examples/reflection/call.yr}}, label=lst:reflection:call]{examples/reflection/call.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+call::area(width: i32, height: i32)-> i32
+12
+call::total(count: i32, price: f64)-> f64
+4.5
+\end{lstlisting}
+
+\token{\{fn F\}}, on lines 11 and~21, is a template parameter that accepts any
+function, whatever its signature. Section~\ref{sec:advanced_functions:higher} wrote
+\token{\{F: fn (i32)-> i32\}}, which accepts a single signature. The call gives the
+function with \token{\&}, line~36. Table~\ref{tab:reflection:functions} lists the
+questions that can be asked about it.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{p{0.4\linewidth}p{0.5\linewidth}}
+    \toprule
+    \ymirth{Question} & \ymirth{Answer} \\
+    \midrule
+    \token{\_\_pragma!return\_type(F)} & the type of the result \\
+    \token{\_\_pragma!parameter\_type(F, i)} & the type of parameter number \token{i} \\
+    \ymirtablerule
+    \token{\_\_pragma!parameter\_infos(F)} & an array, one element per parameter:
+    \token{name}, \token{isMutable}, \token{isRef}, \token{isLazy},
+    \token{isNamed}, \token{hasDefault} \\
+    \ymirtablerule
+    \token{\_\_pragma!function\_infos(F)} & a single record: \token{name}, \token{arity},
+    \token{kind} (\token{"fn"}, \token{"yield"} or \token{"async"}),
+    \token{isThrowing}, \token{isMethod}, \dots{} \\
+    \ymirtablerule
+    \token{\_\_pragma!is\_function(F)} & \token{true} if \token{F} is a function \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:reflection:functions} Questions about a function.}
+\end{table}
+
+\token{signature} uses the first four to write the declaration of a function again.
+\token{call} uses them to do something:
+
+\begin{itemize}
+\item its result, line~21, has the type of the result of \token{F}. For
+  \token{area}, \token{call} returns an \token{i32}, and for \token{total}, an
+  \token{f64};
+\item lines 24 to~27 refuse a function that does not have two parameters
+  (Section~\ref{sec:comptime:assert});
+\item lines 28 and~29 convert the words. In the version for \token{total}, the first
+  becomes an \token{i32}, and the second an \token{f64}.
+\end{itemize}
+
+A word that is not a number still fails when the program runs, with a
+\token{CastFailure}, since the words come from outside. The number of parameters and
+their types, on the other hand, are settled before.
+
+\cautionbox{A signature belongs to one function. A name with several overloads has
+  several, and is refused with \errmsg{E4357}{\errhole{} is an overload set, \_\_pragma
+    \errhole{} reflects over a single function}. A template has none until its
+  parameters are chosen (E4358): \token{biggest} is refused, and
+  \token{biggest!\{i32\}} accepted.}

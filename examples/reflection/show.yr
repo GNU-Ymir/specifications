@@ -1,0 +1,33 @@
+use std::io;
+
+@data
+record Point {
+    let x: i32;
+    let y: i32;
+}
+
+@data
+record Line {
+    let from: Point;
+    let to: Point;
+    let color: [c8];
+}
+
+fn show {T} (value: T, depth: usize) {
+    cte if template!{T} {record R} {
+        println(T::typeid);
+        cte for i in 0us .. T::field_infos.len {
+            def NAME = T::field_infos[i].name;
+            for _ in 0us .. depth + 1us { print("    "); }
+            print(NAME, ": ");
+            show(__pragma!field(value, NAME), depth + 1us);
+        }
+    } else {
+        let _ = depth;
+        println(value);
+    }
+}
+
+fn main() {
+    show(Line(Point(1, 2), Point(3, 4), "red"), 0us);
+}

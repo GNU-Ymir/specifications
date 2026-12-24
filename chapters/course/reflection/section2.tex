@@ -1,0 +1,103 @@
+\ymirsectionbreak%
+\section{The fields of a record}
+\label{sec:reflection:fields}
+
+\token{field\_infos} is another property of a type. For a record, it is an array
+with one element per field, in the order of their declaration.
+
+\lstinputlisting[style=coloredverbatim, caption={The fields of a book, \textit{examples/reflection/book.yr}}, label=lst:reflection:book]{examples/reflection/book.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+title at 0, 24 bytes
+pages at 24, 4 bytes
+price at 32, 8 bytes
+Emma
+title = Emma, of type [c8]
+pages = 474, of type i32
+price = 9.5, of type f64
+\end{lstlisting}
+
+The loop of line~11 is an ordinary one, over an array of small records. Each has
+the \token{name} of a field, its \token{size}, and its \token{offset}, the distance
+in bytes from the start of the record to the field. The four bytes between the end
+of \token{pages} and the start of \token{price} are padding
+(Section~\ref{sec:layout:alignment}).
+
+This describes the type \token{Book}, and no book in particular. The next step is
+to read a field of a value when only its name is known.
+
+\subsection{Reading a field by its name}
+
+\token{\_\_pragma!} followed by a name is a question to the compiler. Each question
+has its name, and Chapter~\ref{chap:comptime} met \token{version\_value}. On
+line~16, \token{\_\_pragma!field(emma, "title")} is \token{emma.title}: the compiler
+replaces the one with the other. The first argument is a value, and the second the
+name of a field.
+
+The replacement is done while compiling, so the name must be known at that moment,
+and must be the name of a field.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=Two names that the compiler refuses]
+use std::io;
+
+@data
+record Book {
+    let title: [c8];
+    let pages: i32;
+}
+
+fn main() {
+    let emma = Book("Emma", 474);
+    println(|\hb{\_\_pragma!field(emma, "price")}|); // error
+    for f in Book::field_infos {
+        println(__pragma!field(emma, |\hb{f.name}|)); // error
+    }
+}
+\end{lstlisting}
+
+Line~11 is refused with \errmsg{E4019}{class \errhole{} has no field named
+  \errhole{}}, as \token{emma.price} would be. Line~13 is refused with
+\errmsg{E4256}{value of type \errhole{} is needed but unknown at compilation time}:
+\token{f} changes while the program runs.
+
+\subsection{Going through the fields}
+
+A second reason makes line~13 impossible. The title is a string, and the number of
+pages an integer. The same line of a \token{for} cannot be a string on its first
+turn and an integer on the next. A \token{cte for} has no such limit, since it
+makes one copy of its block per turn, each with its own types
+(Section~\ref{sec:comptime:for}).
+
+This is what lines 18 to~22 of Listing~\ref{lst:reflection:book} do:
+
+\begin{itemize}
+\item \token{i} is a known number, from 0 to the last field;
+\item line~19 calls \token{NAME} the name of field number \token{i}. A \token{def}
+  is known while compiling;
+\item line~20 reads the field that has this name.
+\end{itemize}
+
+Figure~\ref{fig:reflection:copies} shows the three copies. Nothing is searched when
+the program runs, and the result is the program that one would have written by
+hand.
+
+\input{chapters/course/reflection/figures/copies}
+
+These lines are the heart of the chapter: a \token{cte for} over the numbers of the
+fields, a \token{def} for the name, and \token{\_\_pragma!field} for the value. The
+programs that follow repeat them.
+
+\tipbox{When there is no value at hand, \token{\_\_pragma!field\_type(Book, "pages")} is
+  the type of the field, here \token{i32}. It is written where a type is expected, as
+  \token{typeof} is.}
+
+\subsection{Private fields and parents}
+
+Reflection opens nothing that was closed. \token{field\_infos} lists only the fields
+that the code around it could write by name. In a method of a record, it includes the
+private fields. Outside, it does not, and a function that goes through the fields
+never meets them.
+
+For a class, the list holds the fields that the class declares, without those of its
+parent. \token{\_\_pragma!super(\&Dog)} is the parent of \token{Dog}, as a type, and
+\token{\_\_pragma!has\_super(\&Dog)} says whether there is one.

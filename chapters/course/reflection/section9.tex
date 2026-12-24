@@ -1,0 +1,52 @@
+\ymirsectionbreak%
+\section{When to use it}
+\label{sec:reflection:when}
+
+Table~\ref{tab:reflection:when} gathers the questions of the chapter. All are answered
+while compiling, except the last.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{To know\dots} & \ymirth{Write} \\
+    \midrule
+    the type of an expression & \token{typeof(x)} \\
+    the name of a type, its size & \token{T::typeid}, \token{T::size} \\
+    \ymirtablerule
+    the fields of a type & \token{T::field\_infos} \\
+    the value of a field, its type & \token{\_\_pragma!field(x, NAME)}, \\
+    & \token{\_\_pragma!field\_type(T, NAME)} \\
+    \ymirtablerule
+    the methods of a type & \token{\_\_pragma!method\_infos(T)} \\
+    the method that has a name & \token{\_\_pragma!method(x, NAME)} \\
+    \ymirtablerule
+    the signature of a function & Table~\ref{tab:reflection:functions} \\
+    the comment above a declaration & \token{\_\_pragma!doc(F)} \\
+    whether a block compiles & \token{\_\_pragma!compile(\{ ... \})} \\
+    \ymirtablerule
+    the class of an object & \token{x.\_\_typeinfo\_\_} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:reflection:when} The questions of the chapter.}
+\end{table}
+
+Reflection suits work that is the same for every type and that depends only on names
+and types: printing, comparing, saving to a file, reading a command. In each case,
+the function would otherwise be written again for every record.
+
+It does not suit work that depends on what a field means. A \token{balance} and an
+\token{age} are two integers, and nothing in their types says that only one of them
+can be negative. That knowledge goes in a method, or in a trait that each type
+implements in its own way (Section~\ref{sec:generics:traits}).
+
+There are two prices to pay:
+
+\begin{itemize}
+\item the names become a part of what the program does. Renaming a method of
+  \token{Player} changes a command, and renaming a field changes the file that is
+  saved. Without reflection, such a name could be changed freely;
+\item the code is harder to read, and so are its errors, which appear in the middle
+  of a template. A record of two fields that is printed once deserves two
+  \token{println}, and not a \token{cte for}.
+\end{itemize}

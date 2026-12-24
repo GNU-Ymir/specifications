@@ -1,0 +1,35 @@
+\ymirsectionbreak%
+\section{The place of a line}
+\label{sec:reflection:place}
+
+The compiler knows where each line is. Four questions, without arguments, give
+the place where they are written: \token{\_\_pragma!file()}, \token{\_\_pragma!line()},
+\token{\_\_pragma!function()} and \token{\_\_pragma!module()}. They make messages that
+lead to their origin:
+
+\begin{lstlisting}[style=coloredverbatim, caption=Messages that say where they come from, label=lst:reflection:place]
+use std::io;
+
+fn report(ok: bool, line: u64) {
+    if !ok { println("line ", line, ": wrong result"); }
+}
+
+fn double(n: i32)-> i32 {
+    println("in ", __pragma!function());
+    n + n
+}
+
+fn main() {
+    report(double(2) == 4, __pragma!line());
+    report(double(3) == 5, __pragma!line());
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+in place::double
+in place::double
+line 14: wrong result
+\end{lstlisting}
+
+The line is asked for in \token{main}, and passed to \token{report}. Inside
+\token{report}, \token{\_\_pragma!line()} would be 4 for every call.

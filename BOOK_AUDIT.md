@@ -920,7 +920,8 @@ outside the type, …) are placed chapter by chapter in `BOOK_PLAN.md`,
   documented.
 - **Compile-time reflection** — `field_infos`, `typeinfo`, `typeid`, `size`,
   and the `NativeTypeAttribute` set (`epsilon`, `mant_dig`, `max_10_exp`, …).
-  Partially used in property tables, never explained.
+  Taught by Part I *Reflection* since 2026-12-24, with the `__pragma` family;
+  Part III still only uses them in property tables.
 
 - **1.18 additions** (2026-12-14) — none taught yet:
   - options that keep their errors, `(T throws A, B)?`, rethrown by `try o`;

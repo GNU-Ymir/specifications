@@ -1,0 +1,24 @@
+use std::io;
+
+@data
+record Order {
+    let bread: i32;
+    let milk: i32;
+    let note: [c8];
+}
+
+fn count {record R} (r: R)-> i32 {
+    let mut sum = 0;
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        cte if template!{__pragma!field_type(R, NAME)} {U of i32} {
+            sum += __pragma!field(r, NAME);
+        }
+    }
+    sum
+}
+
+fn main() {
+    let order = Order(2, 3, "before noon");
+    println(count(order), " articles, ", __pragma!field(order, "note"));
+}

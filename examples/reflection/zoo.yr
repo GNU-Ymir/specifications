@@ -1,0 +1,34 @@
+use std::io;
+
+class Animal {
+    pub self () {}
+}
+
+class Dog over Animal {
+    pub self ()
+        with super()
+    {}
+}
+
+class Cat over Animal {
+    pub self ()
+        with super()
+    {}
+}
+
+fn census(animals: [&Animal]) {
+    let dmut counts: [[c8] => i32] = copy [];
+    for a in animals {
+        let name = a.__typeinfo__.name;
+        counts[name] = (counts[name] ?? 0) + 1;
+    }
+    for name, n in counts {
+        println(name, ": ", n);
+    }
+}
+
+fn main() {
+    let zoo: [&Animal] = copy [copy Dog(), copy Cat(), copy Dog()];
+    println(typeof(zoo[0])::typeid);
+    census(zoo);
+}

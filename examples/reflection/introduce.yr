@@ -1,0 +1,29 @@
+use std::io;
+
+@data
+record Dog {
+    let age: i32;
+
+    pub fn name(self)-> [c8] {
+        "Rex"
+    }
+}
+
+@data
+record Stone {
+    let weight: f64;
+}
+
+fn introduce {T} (x: T) {
+    cte if __pragma!compile({ println(x.name()); }) {
+        println("this is ", x.name());
+    } else {
+        println("this is ", x);
+    }
+}
+
+fn main() {
+    introduce(Dog(3));
+    introduce(Stone(1.5));
+    introduce(12);
+}

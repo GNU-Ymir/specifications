@@ -1,0 +1,257 @@
+\ymirsectionbreak%
+\section{Putting it together: a settings file}
+\label{sec:reflection:settings}
+
+Many programs read their settings from a file that the user edits, with one setting
+per line, as \texttt{width=100}. Reading it is always the same work: find the
+setting, convert the text, report the mistakes. Only the list of the settings
+changes from one program to the next, and a record is such a list.
+
+\lstinputlisting[style=coloredverbatim, caption={Settings read from a text, \textit{examples/reflection/settings.yr}}, label=lst:reflection:settings]{examples/reflection/settings.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+width (80): Number of characters in a line.
+title (untitled): Text at the top of each page.
+numbers (true): Whether the pages are numbered, yes or no.
+
+numbers: 'maybe' is not a correct value
+no setting is named titel
+100 untitled false
+\end{lstlisting}
+
+The lines are written in \token{main} to keep the program short. They could come from
+a file.
+
+\subsection{How it works}
+
+\begin{itemize}
+\item \token{Settings}, line~5, says everything there is to say about the settings:
+  their names, their types, their default values and their meaning. A line that is
+  absent from the file leaves its field at the default value.
+\item \token{load}, line~45, starts from a record with the default values, line~46,
+  and goes through the lines. The type of the record cannot be found in the
+  arguments, so the call gives it, on line~76.
+\item \token{set}, line~30, compares the key with the name of each field, as
+  \token{run} did with commands in Listing~\ref{lst:reflection:commands}. The record is
+  a value, and \token{ref mut} lets the function change that of the caller
+  (Section~\ref{sec:mutability:references}).
+\item Line~34 converts the text to the type of the field, which
+  \token{\_\_pragma!field\_type} gives. On line~35, \token{\_\_pragma!field} is on the
+  left of \token{=}: it stands for the field itself, and can be changed as the field
+  can.
+\item \token{parse}, line~16, chooses the conversion from the type. A string is kept as
+  it is, a Boolean is written \texttt{yes} or \texttt{no}, and the rest is left to
+  \token{to}. A text that is not correct gives \token{none}.
+\item \token{help}, line~58, prints the names, the default values and the comments.
+\end{itemize}
+
+A new setting is one line in the record. It is then read, checked and documented, and
+no function has to change. A new program writes its own record, and keeps lines 16
+to~70 as they are.
+
+\cautionbox{The functions expect three things from the record: each field has a default
+  value, is \token{mut}, and is of a type that \token{parse} can convert. The compiler
+  checks all three, since a field that fails one of them stops the compilation. The
+  error is inside \token{set} or \token{load}, however, and does not name the field. A
+  \token{cte assert} with a message, as in Section~\ref{sec:comptime:assert}, would say
+  it better.}
+
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does this program print? Check your answer by running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+@data
+record Pair {
+    let first: i32;
+    let second: [c8];
+}
+
+fn twice(n: i32)-> i32 {
+    println("twice");
+    n * 2
+}
+
+fn main() {
+    let p = Pair(1, "a");
+    println(typeof(twice(3))::typeid);
+    println(typeof(p.second)::typeid);
+    println(Pair::field_infos.len);
+    println(__pragma!field(p, "first"));
+    println(__pragma!compile({ p.first + p.second }));
+    println(__pragma!compile({ twice(p.first) }));
+}
+\end{lstlisting}
+
+\exercise{2}
+Write a function \token{diff} that receives two records of the same type, and prints
+the fields that differ, with both values. Use it to show what a user has changed in
+the default settings.
+
+\exercise{3}
+The following program should add the fields of an order that are integers, and print
+\texttt{5 articles, before noon}. It contains four errors. Find them, and correct
+them. The compiler does not show them all at once.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+@data
+record Order {
+    let bread: i32;
+    let milk: i32;
+    let note: [c8];
+}
+
+fn count {record R} (r: R)-> i32 {
+    let mut sum = 0;
+    for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        if template!{__pragma!field_type(R, i)} {U of i32} {
+            sum += __pragma!field(r, NAME);
+        }
+    }
+    sum
+}
+
+fn main() {
+    let order = Order(2, 3, "before noon");
+    println(count(order), " articles, ", __pragma!field(order, "remark"));
+}
+\end{lstlisting}
+
+\exercise{4}
+A CSV file, which every spreadsheet can open, has one line per row, with commas
+between the values. The first line holds the names of the columns. Write a function
+\token{csv} that prints a slice of records in this form, whatever the record.
+
+\exercise{5}
+Write a function \token{save} that prints a record in the form that \token{load} reads
+in Listing~\ref{lst:reflection:settings}. Mind the Booleans.
+
+\exercise{6}
+Write a template \token{unused} that gives the number of bytes of padding in a record,
+as in \token{unused!\{Book\}()}. Compare two records that have the same fields, one
+\token{i64} and two \token{bool}, in a different order.
+
+\exercise{7}
+Write a template \token{traced} that calls a function, and prints its name, the name
+and the value of each argument, and the result.
+\token{traced!\{\&area\}(3, 4)} prints \texttt{area(width = 3, height = 4) returns 12},
+with the name of the module in front of \texttt{area}, and returns 12. It must accept
+functions of any number of parameters, from one.
+
+\exercise{8}
+The player of Listing~\ref{lst:reflection:commands} receives a method
+\token{volume(mut self, level: i32)}. Write a version of \token{run} that takes a
+number after the command, and gives it to the methods that have a parameter. The others
+ignore it.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\begin{lstlisting}[style=bashVerb]
+i32
+[c8]
+2
+1
+false
+true
+\end{lstlisting}
+
+\token{twice} is written twice in \token{main}, and never called: neither
+\token{typeof} nor \token{\_\_pragma!compile} runs what it receives. An integer cannot be
+added to a string, hence \token{false}.
+
+\exercise{2}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/reflection/solutions/diff.yr}}]{examples/reflection/solutions/diff.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+width: 80 became 100
+numbers: true became false
+\end{lstlisting}
+
+\exercise{3}
+\begin{itemize}
+\item the \token{for} of line~12 must be a \token{cte for}, for \token{i} to be known;
+\item \token{field\_type}, line~14, takes the name of the field of a record, and not
+  its number;
+\item the \token{if} of line~14 has an answer that never changes in each copy, and
+  must be a \token{cte if};
+\item the field read on line~23 is named \token{note}.
+\end{itemize}
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/reflection/solutions/errors.yr}}]{examples/reflection/solutions/errors.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5 articles, before noon
+\end{lstlisting}
+
+\exercise{4}
+The commas are chosen while compiling, and the loop over the rows is an ordinary one:
+their number is not known, but their type is.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/reflection/solutions/csv.yr}}]{examples/reflection/solutions/csv.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+title,pages,price
+Emma,474,9.5
+Dracula,418,8
+\end{lstlisting}
+
+\exercise{5}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/reflection/solutions/save.yr}}]{examples/reflection/solutions/save.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+width=100
+title=Emma
+numbers=no
+\end{lstlisting}
+
+A title that contains a \texttt{=} would be saved, and then refused by \token{load}.
+
+\exercise{6}
+The padding is what remains of the size of the record once the sizes of its fields are
+taken away.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/reflection/solutions/unused.yr}}]{examples/reflection/solutions/unused.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+14 of 24 bytes
+6 of 16 bytes
+\end{lstlisting}
+
+\exercise{7}
+The \token{cte if} puts a single argument in a tuple, as in
+Listing~\ref{lst:comptime:show}. The names come from \token{parameter\_infos}, and the
+values from the arguments, under the same number.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/reflection/solutions/traced.yr}}]{examples/reflection/solutions/traced.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+traced::area(width = 3, height = 4) returns 12
+traced::half(n = 5) returns 2.5
+12 2.5
+\end{lstlisting}
+
+\exercise{8}
+The \token{arity} is known in each copy, and a \token{cte if} chooses the call. An
+ordinary \token{if} would not do, since both calls would be compiled for every method,
+and one of them is always wrong.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/reflection/solutions/volume.yr}}]{examples/reflection/solutions/volume.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+volume 8
+volume 0
+\end{lstlisting}

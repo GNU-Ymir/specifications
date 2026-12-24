@@ -1,0 +1,27 @@
+use std::io;
+
+fn area(width: i32, height: i32)-> i32 {
+    width * height
+}
+
+fn half(n: f64)-> f64 {
+    n / 2.0
+}
+
+fn traced {fn F, T...} (args: T)-> __pragma!return_type(F) {
+    let values = cte if (T,)::arity == 1us { (args,) } else { args };
+    print(__pragma!function_infos(F).name, "(");
+    cte for i, x in values {
+        cte if i > 0us { print(", "); }
+        print(__pragma!parameter_infos(F)[i].name, " = ", x);
+    }
+    let result = F(expand values);
+    println(") returns ", result);
+    result
+}
+
+fn main() {
+    let a = traced!{&area} (3, 4);
+    let h = traced!{&half} (5.0);
+    println(a, " ", h);
+}

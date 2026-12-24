@@ -1,0 +1,41 @@
+use std::{conv, io};
+
+fn area(width: i32, height: i32)-> i32 {
+    width * height
+}
+
+fn total(count: i32, price: f64)-> f64 {
+    cast!f64(count) * price
+}
+
+fn signature {fn F} () {
+    print(__pragma!function_infos(F).name, "(");
+    cte for i in 0us .. __pragma!parameter_infos(F).len {
+        cte if i > 0us { print(", "); }
+        print(__pragma!parameter_infos(F)[i].name, ": ");
+        print(__pragma!parameter_type(F, i)::typeid);
+    }
+    println(")-> ", __pragma!return_type(F)::typeid);
+}
+
+fn call {fn F} (first: [c8], second: [c8])-> __pragma!return_type(F)
+    throws CastFailure
+{
+    cte assert(
+        __pragma!function_infos(F).arity == 2us,
+        "two parameters are needed",
+    );
+    let a = first.to!{__pragma!parameter_type(F, 0us)} ();
+    let b = second.to!{__pragma!parameter_type(F, 1us)} ();
+    F(a, b)
+}
+
+fn main()
+    throws CastFailure
+{
+    signature!{&area} ();
+    println(call!{&area} ("3", "4"));
+
+    signature!{&total} ();
+    println(call!{&total} ("3", "1.5"));
+}

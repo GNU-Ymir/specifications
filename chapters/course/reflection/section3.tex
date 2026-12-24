@@ -1,0 +1,48 @@
+\ymirsectionbreak%
+\section{A function for any record}
+\label{sec:reflection:any}
+
+The loop of the previous section names \token{Book}. In a template, it can name a
+parameter, and serve every record. The next function prints a value of any type. A
+record is printed field by field, one per line, and a field that is a record is
+printed in the same way.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that shows anything, \textit{examples/reflection/show.yr}}, label=lst:reflection:show]{examples/reflection/show.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+show::Line
+    from: show::Point
+        x: 1
+        y: 2
+    to: show::Point
+        x: 3
+        y: 4
+    color: red
+\end{lstlisting}
+
+\begin{itemize}
+\item Line~17 asks whether \token{T} is a record. If not, line~27 prints the value,
+  and this is where the recursion ends.
+\item Lines 19 to~24 go through the fields. The names \token{Point} and \token{Line}
+  do not appear in the function.
+\item On line~23, \token{show} calls itself with the field. This is not the same
+  function: in the first copy, the field is a \token{Point}, and the call is to the
+  version of \token{show} for a \token{Point}. The compiler makes the versions it
+  meets, here for \token{Line}, \token{Point}, \token{i32} and \token{[c8]}.
+\item \token{depth} is the number of steps to the right. Line~26 uses it in the
+  versions that would not (Section~\ref{sec:comptime:if}).
+\end{itemize}
+
+A field added to \token{Line} is printed without touching \token{show}. That is the
+gain: the list of the fields is written once, in the record.
+
+\token{println} works in the same way. A record that does not say how it is printed
+(Section~\ref{sec:records:traits}) appears as its name and the values of its public
+fields, and no part of the compiler is reserved for it: the standard library goes
+through \token{field\_infos}.
+
+\notebox{A function that only accepts records declares it:
+  \token{fn save \{record R\} (value: R)}. Called with an integer, it is refused with
+  the note \textit{i32 is not a record type}, which is about the call. With
+  \token{\{T\}} and no test, the error is inside the function, on
+  \token{T::field\_infos}: \textit{type i32 has no fields}.}

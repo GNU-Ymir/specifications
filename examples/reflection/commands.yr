@@ -1,0 +1,53 @@
+use std::io;
+
+class Player {
+    let mut _track: i32    = 1;
+    let mut _playing: bool = false;
+
+    pub self () {}
+
+    // Starts the music.
+    pub fn play(mut self) {
+        self._playing = true;
+        println("playing track ", self._track);
+    }
+
+    // Goes to the following track.
+    pub fn next(mut self) {
+        self._track += 1;
+        if self._playing { println("playing track ", self._track); }
+    }
+
+    // Stops the music.
+    pub fn stop(mut self) {
+        self._playing = false;
+        println("silence");
+    }
+}
+
+fn help {class C} () {
+    cte for i in 0us .. __pragma!method_infos(C).len {
+        def NAME = __pragma!method_infos(C)[i].name;
+        print("  ", NAME, ": ", __pragma!method_doc(C, NAME));
+    }
+}
+
+fn run {class C} (dmut object: C, command: [c8]) {
+    cte for i in 0us .. __pragma!method_infos(C).len {
+        def NAME = __pragma!method_infos(C)[i].name;
+        if command == NAME {
+            __pragma!method(alias object, NAME)();
+            return {};
+        }
+    }
+
+    println("unknown command ", command, ", try:");
+    help!{C} ();
+}
+
+fn main() {
+    let dmut player = copy Player();
+    for command in ["play", "next", "dance", "stop"] {
+        run(alias player, command);
+    }
+}

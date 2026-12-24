@@ -40,7 +40,7 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 21 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | drafted 2026-12-23      |
 | I    | 22 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | drafted 2026-12-24      |
 | I    | 23 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | drafted 2026-12-24      |
-| I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
+| I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | drafted 2026-12-24      |
 | I    | 25 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
 | I    | 26 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | placeholder             |
 | I    | 27 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
@@ -551,9 +551,13 @@ and as template parameters, composition, callbacks, pure functions and memoizati
 =reduce= in place of a loop, streams with =std::algorithm::iteration=, a log reader.
 Lambdas and closures are taught by =sec:functions:lambdas=; =@unsafe= goes to /Calling C/.
 
-** TODO Reflection
-=chapters/course/reflection.tex=, =chap:reflection=. Placeholder page, added 2026-12-23.
-To cover: =typeof=, =typeid=, =typeinfo=, =field_infos=, the =__pragma= family.
+** START Reflection
+=chapters/course/reflection.tex=, =chap:reflection=. Drafted 2026-12-24 (brokkr 1.22.0).
+=typeof= and =typeid=, the fields of a record (=field_infos=, =__pragma!field=,
+=field_type=), a function that shows any value, =__pragma!compile= and =operator=,
+signatures and ={fn F}=, methods as commands and their comments (=method_infos=, =method=,
+=method_doc=), =__typeinfo__=, the place of a line, settings read into any record. Left out:
+=msg=, =vtable=, =unproxied=, =has_pointers=, =root_super= and =core::reflect=; the tag pragmas are left to /Tags/.
 
 ** TODO Tags
 =chapters/course/tagging.tex=, =chap:tagging=. Placeholder page, added 2026-12-23.

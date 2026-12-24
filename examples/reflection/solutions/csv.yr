@@ -1,0 +1,28 @@
+use std::io;
+
+@data
+record Book {
+    let title: [c8];
+    let pages: i32;
+    let price: f64;
+}
+
+fn csv {record R} (rows: [R]) {
+    cte for i in 0us .. R::field_infos.len {
+        cte if i > 0us { print(","); }
+        print(R::field_infos[i].name);
+    }
+    println();
+
+    for row in rows {
+        cte for i in 0us .. R::field_infos.len {
+            cte if i > 0us { print(","); }
+            print(__pragma!field(row, R::field_infos[i].name));
+        }
+        println();
+    }
+}
+
+fn main() {
+    csv(copy [Book("Emma", 474, 9.5), Book("Dracula", 418, 8.0)]);
+}

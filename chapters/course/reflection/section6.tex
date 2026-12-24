@@ -1,0 +1,72 @@
+\ymirsectionbreak%
+\section{Methods and their comments}
+\label{sec:reflection:methods}
+
+A music player obeys commands: \texttt{play}, \texttt{next}, \texttt{stop}. Each is a
+method of a class. Between the text and the methods, a \token{match} would list every
+command a second time, and the help shown to the user a third time. The class is
+enough.
+
+\lstinputlisting[style=coloredverbatim, caption={A class that obeys commands, \textit{examples/reflection/commands.yr}}, label=lst:reflection:commands]{examples/reflection/commands.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+playing track 1
+playing track 2
+unknown command dance, try:
+  play: Starts the music.
+  next: Goes to the following track.
+  stop: Stops the music.
+silence
+\end{lstlisting}
+
+\token{method\_infos}, line~36, lists the methods of a class as \token{field\_infos}
+lists its fields. Constructors and the methods of the parent are not in the list.
+Each element is the same record as the answer of \token{function\_infos}.
+
+On line~39, \token{\_\_pragma!method(alias object, "play")()} is
+\token{object:.play()}. The method changes the object, hence the \token{alias}
+(Section~\ref{sec:classes:classes}). For a method declared with \token{self}, without
+\token{mut}, the object is given alone: \token{\_\_pragma!method(object, "track")()}.
+
+\subsection{A name known when the program runs}
+
+\token{command} comes from the user, and Section~\ref{sec:reflection:fields} said that
+a name must be known while compiling. There is no contradiction: \token{NAME} is the
+known one, and \token{command} is only compared with it, on line~38. The three copies
+of the block form a chain of tests:
+
+%% check: skip -- what a cte for becomes
+\begin{lstlisting}[style=coloredverbatim]
+if command == "play" {
+    object:.play();
+    return {};
+}
+if command == "next" {
+    object:.next();
+    return {};
+}
+if command == "stop" {
+    object:.stop();
+    return {};
+}
+\end{lstlisting}
+
+This is how a text chooses a piece of code: every possible name is in the
+program, and the text selects one of them. The user can only reach the methods that
+were listed.
+
+\cautionbox{Every public method becomes a command, and must be callable as line~39
+  calls it. With a method that has a parameter, the program no longer compiles. The
+  \token{arity} of each element allows it to be skipped with a \token{cte if}, or to be
+  called differently, which is Exercise~8.}
+
+\subsection{Reading the comments}
+
+The help is made from the comments of the source. On line~31,
+\token{\_\_pragma!method\_doc(C, NAME)} is the comment written above a method, as a
+string that ends with a new line, hence the \token{print}. The string is empty when
+there is no comment. \token{\_\_pragma!field\_doc} does the same for a field, and
+\token{\_\_pragma!doc} for a function or a type.
+
+A help written apart is soon out of date. This one is next to the code that it
+describes, and disappears with it.

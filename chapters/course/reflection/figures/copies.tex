@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[code/.style={rectangle, draw=black!60, inner sep=5pt,
+        minimum height=8mm, font=\ttfamily\footnotesize, fill=ymirfigvalue},
+      loop/.style={code, fill=ymirfighit}]
+      \node[loop] (l) at (0, 0) {\_\_pragma!field(emma, NAME)};
+      \node[code] (a) at (-4.6, -2.2) {emma.title};
+      \node[code] (b) at (0, -2.2) {emma.pages};
+      \node[code] (c) at (4.6, -2.2) {emma.price};
+      \draw[cfflow, rounded corners=3pt] (l.south) -- ++(0, -0.5) -| (a.north);
+      \draw[cfflow] (l.south) -- (b.north);
+      \draw[cfflow, rounded corners=3pt] (l.south) -- ++(0, -0.5) -| (c.north);
+      \node[memnote] at (-4.6, -3.0) {\texttt{i} is 0, a \texttt{[c8]}};
+      \node[memnote] at (0, -3.0) {\texttt{i} is 1, an \texttt{i32}};
+      \node[memnote] at (4.6, -3.0) {\texttt{i} is 2, an \texttt{f64}};
+      \node[memnote, anchor=east] at (-3.4, 0) {in the source};
+      \node[memnote, anchor=east] at (-6.0, -2.2) {in the program};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:reflection:copies} Line~20 of
+    Listing~\ref{lst:reflection:book}, and what it becomes in each copy made by the
+    \token{cte for}.}
+\end{figure}
