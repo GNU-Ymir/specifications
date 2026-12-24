@@ -1,0 +1,48 @@
+use std::io;
+
+class Stack {T} {
+    let mut _values: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, value: T) {
+        self._values ~= [value];
+    }
+
+    pub fn pop(mut self)-> T? {
+        if self._values.len == 0us {
+            return none;
+        }
+        let last = self._values[$ - 1us];
+        self._values = self._values[0us .. $ - 1us];
+        last?
+    }
+
+    pub fn len(self)-> usize {
+        self._values.len
+    }
+
+    pub fn isHigher {U} (self, other: &Stack!{U})-> bool {
+        self._values.len > other.len()
+    }
+}
+
+fn pour {T} (dmut from: &Stack!{T}, dmut to: &Stack!{T}) {
+    while let Ok(value) = from:.pop() {
+        to:.push(value);
+    }
+}
+
+fn main() {
+    let dmut left  = copy Stack!{i32} ();
+    let dmut right = copy Stack!{i32} ();
+    left:.push(1);
+    left:.push(2);
+    left:.push(3);
+    pour(alias left, alias right);
+    println(left.len(), " ", right.len(), " ", right:.pop());
+
+    let dmut words = copy Stack!{[c8]} ();
+    words:.push("hello");
+    println(right.isHigher(words));
+}

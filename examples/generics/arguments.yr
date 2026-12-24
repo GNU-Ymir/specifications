@@ -1,0 +1,11 @@
+use std::io;
+
+fn show {T...} (args: T) {
+    println((T,)::arity, " argument(s): ", args);
+}
+
+fn main() {
+    show(1, 'a', "text");
+    show(2.5, true);
+    show("alone");
+}

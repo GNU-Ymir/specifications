@@ -1,0 +1,14 @@
+use std::io;
+
+fn bill {N: usize} (counts: [i32; N], prices: [i32; N])-> i32 {
+    let mut sum = 0;
+    for i in 0us .. N {
+        sum += counts[i] * prices[i];
+    }
+    sum
+}
+
+fn main() {
+    println(bill([2, 1], [3, 5]));
+    println(bill([2, 1, 4], [3, 5, 1]));
+}

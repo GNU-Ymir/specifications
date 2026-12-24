@@ -1,0 +1,16 @@
+use std::io;
+
+def SIZE = 3us;
+
+fn squares {N: usize} ()-> [usize; N] {
+    let dmut result = [0us; N];
+    for i in 0us .. N {
+        result[i] = i * i;
+    }
+    result
+}
+
+fn main() {
+    println(squares!{5us} ());
+    println(squares!{SIZE * 2us} ());
+}

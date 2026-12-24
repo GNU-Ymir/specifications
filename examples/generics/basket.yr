@@ -1,0 +1,42 @@
+use std::io;
+
+trait Priced {
+    pub fn price(self)-> i32;
+}
+
+@data
+record Book {
+    let title: [c8];
+    let cost: i32;
+
+    impl Priced {
+        pub over price(self)-> i32 {
+            self.cost
+        }
+    }
+}
+
+class Basket {T impl Priced} {
+    let mut _items: [T] = [];
+
+    pub self () {}
+
+    pub fn add(mut self, item: T) {
+        self._items ~= [item];
+    }
+
+    pub fn total(self)-> i32 {
+        let mut sum = 0;
+        for item in self._items {
+            sum += item.price();
+        }
+        sum
+    }
+}
+
+fn main() {
+    let dmut basket = copy Basket!{Book} ();
+    basket:.add(Book("Dune", 12));
+    basket:.add(Book("Emma", 8));
+    println(basket.total());
+}

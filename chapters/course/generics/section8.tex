@@ -2,53 +2,144 @@
 \section{Any number of arguments}
 \label{sec:generics:variadic}
 
-\token{println} takes one argument, or five, of any types. A template parameter
-followed by \token{...} stands for any number of types, and a parameter of that
-type takes as many arguments.
+A function has a fixed number of parameters. To add two numbers, or three, or
+four, a program can overload a function:
 
-\lstinputlisting[style=coloredverbatim, caption={Functions with any number of arguments, \textit{examples/generics/sum.yr}}, label=lst:generics:sum]{examples/generics/sum.yr}
+\begin{lstlisting}[style=coloredverbatim, caption=The same function for two{,} three and four arguments]
+fn sum(a: i32, b: i32)-> i32 {
+    a + b
+}
+
+fn sum(a: i32, b: i32, c: i32)-> i32 {
+    a + b + c
+}
+
+fn sum(a: i32, b: i32, c: i32, d: i32)-> i32 {
+    a + b + c + d
+}
+\end{lstlisting}
+
+A sum of five numbers needs a fourth function. This time, what changes from one to
+the other is the number of parameters. \token{println} does not have this limit: it
+takes one argument, or five, of any types. A template can do the same, and is then
+called \textit{variadic}.
+
+\subsection{Several arguments in one parameter}
+
+\lstinputlisting[style=coloredverbatim, caption={A function that shows its arguments, \textit{examples/generics/arguments.yr}}, label=lst:generics:arguments]{examples/generics/arguments.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 argument(s): (1, a, text)
+2 argument(s): (2.5, true)
+1 argument(s): alone
+\end{lstlisting}
+
+The three dots after \token{T}, on line~3, say that \token{T} stands for one type
+or more, and \token{args} takes as many arguments. In the body, they arrive
+together, as a tuple (Section~\ref{sec:collections:tuples}). On line~8, \token{T}
+is \token{(i32, c8, [c8])}, and \token{args} is \token{(1, 'a', "text")}. As with
+any template, the compiler makes one version of \token{show} for each list of
+types.
+
+A single argument is not put in a tuple. On line~10, \token{T} is \token{[c8]},
+and \token{args} is the string itself, printed without parentheses. A string has
+no arity, so \token{T::arity} would be refused there. Line~4 writes
+\token{(T,)::arity} instead: \token{(T,)} is a tuple type in every case,
+\token{(i32, c8, [c8])} on line~8 and \token{([c8],)} on line~10.
+
+A call without any argument, \token{show()}, is refused. A function that must
+accept it needs an ordinary version without parameters next to the template, and
+\token{println} has one.
+
+\subsection{The first and the rest}
+
+\token{sum} must add its arguments, however many they are. The first one can have a
+parameter of its own, and the others go together in a second one:
+
+\lstinputlisting[style=coloredverbatim, caption={A sum of any number of arguments, \textit{examples/generics/sum.yr}}, label=lst:generics:sum]{examples/generics/sum.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 10
 0.75
-3 1
 \end{lstlisting}
 
-A template with such a parameter is called \textit{variadic}. In the body, the
-arguments arrive together, as a tuple (Section~\ref{sec:collections:tuples}).
-\token{count}, line~11, only needs the arity of that tuple, the number of its fields,
-which its type gives with \token{::arity}.
-
-\cautionbox{A single argument is not put in a tuple. In \token{count(1)}, \token{T}
-  is \token{i32}, which has no \token{arity}. Line~12 writes \token{(T,)}, which is
-  a tuple type in both cases.}
-
-\subsection{The first and the rest}
-
-A \token{for} goes through the fields of a tuple
-(Section~\ref{sec:collections:tuples}), but \token{rest} is not always one: in
-\token{sum(0.5, 0.25)}, it is a single \token{f64}, and the loop would be refused.
-Recursion works in every case. \token{sum} is written twice:
+This is a recursion (Section~\ref{sec:functions:recursion}), in two functions:
 
 \begin{itemize}
+\item with several arguments, line~7, \token{first} takes the first one and
+  \token{rest} all the others. The sum is \token{first}, plus the sum of the rest;
 \item with a single argument, line~3, the sum is that argument. This is the base
-  case (Section~\ref{sec:functions:recursion});
-\item with more, line~7, \token{first} takes the first one, and \token{rest} all
-  the others. The sum is \token{first}, plus the sum of the rest.
+  case.
 \end{itemize}
 
-\token{expand rest}, line~8, turns the tuple back into separate arguments
-(Section~\ref{sec:collections:expand}). Without it, \token{sum} would receive the
-tuple as one argument. Each call has one argument less than the one before, and
-the last one goes to the function of line~3, as Figure~\ref{fig:generics:sum} shows.
+\token{rest} is a tuple, and \token{sum} wants separate arguments. \token{expand},
+line~8, turns the first into the second (Section~\ref{sec:collections:expand}).
+Each call has one argument less than the one before, and the last one goes to the
+function of line~3, as Figure~\ref{fig:generics:sum} shows.
 
 \input{chapters/course/generics/figures/sum}
 
-These are not the calls of one function that calls itself, but of four functions,
-since each number of arguments is another version. The recursion happens while
-compiling, when the compiler makes them all.
+An ordinary recursion is one function that calls itself. Here, four functions
+call one another, since each list of types is another version. The compiler makes
+them all, and must therefore reach an end while compiling. Without the base case,
+it does not:
 
-If the function of line~3 is forgotten, the last call has nowhere to go: the
-compiler says \textit{2 parameters are expected, but 1 is provided}, inside a
-version of \token{sum} that no line of the program calls directly. A variadic
-function that fails this way most often lacks its base case.
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A sum without its base case]
+use std::io;
+
+fn sum {T, R...} (first: T, rest: R)-> T {
+    first + @\hb{sum(expand rest)}@ // error
+}
+
+fn main() {
+    println(sum(1, 2, 3));
+}
+\end{lstlisting}
+
+The note is \textit{2 parameters are expected, but 1 is provided}. The call of
+line~8 has three arguments, and is correct. The faulty one is \token{sum(3)}, which
+no line of the program contains: line~4 makes it, in the version for two integers.
+When a variadic function is refused for a call that nobody wrote, look for its base
+case first.
+
+\subsection{Arguments of different types}
+
+The numbers of a sum have the same type, and a slice could hold them. The next
+program could not use one. It prints the rows of a table, with a semicolon between
+the columns, in a form that a spreadsheet can open. A row mixes strings, integers and
+floating point numbers.
+
+\lstinputlisting[style=coloredverbatim, caption={The rows of a table, \textit{examples/generics/row.yr}}, label=lst:generics:row]{examples/generics/row.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+article;count;price
+bread;3;1.5
+total;4.5
+\end{lstlisting}
+
+The plan is that of \token{sum}: line~8 prints the first column, and the rest of
+the row is a shorter row. On line~18, \token{first} is a \token{[c8]}, then an
+\token{i32}, and the last call, on line~3, receives an \token{f64}.
+
+The \token{cte if} of line~9 is new. When one argument is left, \token{rest} is
+that argument, and not a tuple. \token{sum} could ignore it, because \token{expand}
+leaves a number as it is. The row of line~17 ends with a string, which is a slice.
+\token{expand} accepts a slice only when the compiler knows its length, to know how
+many arguments it gives (Section~\ref{sec:comptime:expand}). Here \token{rest} is a
+parameter, its length is not known, and the compiler answers \textit{unknown length
+  of expansion for type [c8]}. The question of line~9 separates the two cases, with
+the \token{(R,)::arity} of the first program: a lone argument is passed as it is,
+and a tuple is expanded.
+
+\cautionbox{Test a variadic function with a string as its last argument, or its
+  only one. A function tried on numbers alone can hide this mistake for a long
+  time.}
+
+\subsection{Variadic function or slice}
+
+A variadic function has a price: one version for each list of types, a
+recursion to follow, and a number of arguments fixed when the program is written.
+When the values are all of one type, a slice is simpler, and its length can wait
+for the program to run. Write a variadic function when the types differ, as in a
+row, or when the call must read as a plain list of arguments, as in
+\token{sum(1, 2, 3, 4)}.

@@ -1,0 +1,15 @@
+use std::io;
+
+fn if (N > 0us) cheapest {N: usize} (prices: [i32; N])-> i32 {
+    let mut best = prices[0];
+    for p in prices {
+        if p < best {
+            best = p;
+        }
+    }
+    best
+}
+
+fn main() {
+    println(cheapest([3, 5, 1]));
+}

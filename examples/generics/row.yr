@@ -1,0 +1,20 @@
+use std::io;
+
+fn row {T} (only: T) {
+    println(only);
+}
+
+fn row {T, R...} (first: T, rest: R) {
+    print(first, ";");
+    cte if (R,)::arity == 1us {
+        row(rest);
+    } else {
+        row(expand rest);
+    }
+}
+
+fn main() {
+    row("article", "count", "price");
+    row("bread", 3, 1.5);
+    row("total", 4.5);
+}

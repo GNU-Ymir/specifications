@@ -2,16 +2,33 @@
 \section{Traits and templates}
 \label{sec:generics:traits}
 
-A trait says what a type can do, and a template works on every type that can do
-it. The two were made for each other, and each can also be written with the
-means of the other: a trait can be implemented by a template, and a trait can
-have parameters.
+The trait \token{Describe} of Section~\ref{sec:records:traits} gives a name to a
+value. A type of the language can implement it, and a slice is such a type. To
+describe a list of integers and a list of Booleans, a program can write:
 
-\subsection{One implementation for many types}
+\begin{lstlisting}[style=coloredverbatim, caption=The same implementation twice]
+trait Describe {
+    pub fn name(self)-> [c8];
+}
 
-Section~\ref{sec:records:traits} implemented the trait \token{Describe} for one type
-at a time. A list of describable things can be described as well, whatever the
-things are.
+impl Describe for [i32] {
+    pub over name(self)-> [c8] {
+        "list of integer"
+    }
+}
+
+impl Describe for [bool] {
+    pub over name(self)-> [c8] {
+        "list of boolean"
+    }
+}
+\end{lstlisting}
+
+A list of characters needs a third one, and a list of lists of integers a fourth.
+What is copied this time is neither a function nor a type, but the \token{impl}
+that links a type to a trait. It can have template parameters as well.
+
+\subsection{One implementation for every list}
 
 \lstinputlisting[style=coloredverbatim, caption={A trait implemented for every list, \textit{examples/generics/describe\_list.yr}}, label=lst:generics:describe_list]{examples/generics/describe_list.yr}
 \vspace{-10pt}%
@@ -21,61 +38,152 @@ this is: list of boolean
 this is: list of list of integer
 \end{lstlisting}
 
-Line~19 reads: for every type \token{T} that implements \token{Describe}, the type
-\token{[T]} implements it too. The body may then call \token{name} on an element,
-line~21.
+The parameters follow the word \token{impl}. Line~19 reads: for every type
+\token{T} that implements \token{Describe}, the type \token{[T]} implements it too.
+The requirement on \token{T} is what allows line~21 to call \token{name} on the
+first element.
 
-The last call goes further than the program seems to say. A list of integers is
-describable, because an integer is; so a list of lists of integers is, because a
-list of integers is. One implementation covers lists of any depth. A list of
-characters is refused, since nothing implements \token{Describe} for \token{c8}.
+The last call, line~32, describes a list of lists, which no line of the program
+mentions. The compiler finds its implementation in three steps:
+
+\begin{itemize}
+\item \token{i32} implements \token{Describe}, on line~7;
+\item therefore \token{[i32]} implements it, by line~19, with \token{i32} for
+  \token{T};
+\item therefore \token{[[i32]]} implements it, by line~19 again, with
+  \token{[i32]} for \token{T}.
+\end{itemize}
+
+One implementation covers lists of any depth.
+
+\subsection{An exception for one type}
+
+The same steps say what is refused. Nothing implements \token{Describe} for
+\token{c8}, so a string, which is a list of characters, has no name:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A list of things that have no name]
+use std::io;
+
+trait Describe {
+    pub fn name(self)-> [c8];
+}
+
+impl {T impl Describe} Describe for [T] {
+    pub over name(self)-> [c8] {
+        if self.len == 0us { "empty list" } else { "list of " ~ self[0].name() }
+    }
+}
+
+fn introduce {T impl Describe} (x: T) {
+    println("this is: ", x.name());
+}
+
+fn main() {
+    introduce(@\hb{"hello"}@); // error
+}
+\end{lstlisting}
+
+The note is \textit{[c8] does not implement trait Describe}. An implementation for
+\token{c8} would correct the error, but the string would then be a ``list of
+character'', and a reader expects a text. The string can have an implementation of
+its own, next to the one for lists:
+
+%% check: skip -- goes with the declarations of the listing above
+\begin{lstlisting}[style=coloredverbatim, caption=An implementation for strings only]
+impl Describe for [c8] {
+    pub over name(self)-> [c8] {
+        "text"
+    }
+}
+\end{lstlisting}
+
+\token{introduce("hello")} now prints \texttt{this is: text}, and a list of strings
+is a \texttt{list of text}. If \token{c8} implemented \token{Describe} too, both
+implementations would fit a string. The one whose type is written in full would
+still be chosen, as an ordinary function is chosen before a template
+(Section~\ref{sec:generics:overloading}).
 
 \subsection{A trait with a parameter}
 
-Some abilities involve another type. A \textit{source} gives values one after the
-other, until it has none left: but values of which type? It depends on the source,
-and the trait takes it as a parameter.
+A \textit{source} gives values one after the other, until it has none left. A
+countdown is a source, and so is a text read letter by letter. A trait can say what
+they have in common, a method \token{next}, but what does \token{next} return? If
+the trait says \token{i32?}, the text cannot implement it, and if it says
+\token{c8?}, the countdown cannot. The trait leaves the type open, and takes it as a
+parameter.
 
-\lstinputlisting[style=coloredverbatim, caption={A trait with a parameter, \textit{examples/generics/source.yr}}, label=lst:generics:source]{examples/generics/source.yr}
+\lstinputlisting[style=coloredverbatim, lastline=42, caption={A trait with a parameter, and two sources, \textit{examples/generics/source.yr}}, label=lst:generics:source]{examples/generics/source.yr}
+
+\token{Source} alone is not a trait that a type can implement, just as \token{Stack}
+alone is not a type. Each class chooses the parameter in its \token{impl}:
+\token{Countdown} is a \token{Source!\{i32\}}, line~14, and \token{Letters} a
+\token{Source!\{c8\}}, line~32. The choice fixes the signature of the method.
+\token{Letters} must return a \token{c8?} on line~33, and any other type is
+refused.
+
+\subsection{A function for every source}
+
+The rest of the program is a function that empties a source, and puts all its
+values in a slice.
+
+\lstinputlisting[style=coloredverbatim, firstline=44, caption={A function for every source, \textit{examples/generics/source.yr}}, label=lst:generics:collect]{examples/generics/source.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 [3, 2, 1]
 abc
 \end{lstlisting}
 
-\token{Countdown} is a source of integers, \token{impl Source!\{i32\}}, line~14, and
-\token{Letters} a source of characters, line~32. The function \token{collect},
-line~44, asks for a type \token{S} that is a source of some \token{T}, and puts all
-that it gives in a slice. The call gives \token{S} only, and the compiler finds
-\token{T} by looking at what \token{S} implements: \token{i32} on line~53,
-\token{c8} on line~54. The parameter is \token{dmut}, since taking a value changes
-the source.
+\token{collect} has two parameters: \token{S} is the type of the source, and
+\token{T} that of its values. \token{\{S impl Source!\{T\}, T\}} reads ``any type
+\token{S} that is a source of some \token{T}''. The argument gives \token{S} only.
+The compiler then finds \token{T} in the \token{impl} of that type: on line~53,
+\token{S} is \token{\&Countdown}, which implements \token{Source!\{i32\}}, so
+\token{T} is \token{i32}, and the result an \token{[i32]}. On line~54, \token{T} is
+\token{c8}, and the result is a string.
+
+\token{T} must be in the list even though no call gives it. Without it, the
+compiler takes \token{T} for the name of a type, does not find it, and says
+\textit{undefined symbol T}. The parameter \token{source} is \token{dmut}, since
+taking a value changes the source.
 
 \subsection{Template, trait or parent class}
 
 Three tools now write code for several types. Table~\ref{tab:generics:tools}
-compares them.
+says when each of them is enough.
 
 \begin{table}[h]
   \centering
-  \begin{tabular}{p{0.26\linewidth}p{0.64\linewidth}}
+  \begin{tabular}{p{0.24\linewidth}p{0.42\linewidth}p{0.22\linewidth}}
     \toprule
-    \ymirth{Write} & \ymirth{When} \\
+    \ymirth{Write} & \ymirth{When} & \ymirth{Example} \\
     \midrule
-    A template alone & the code does the same thing with any value, without
-    looking inside: a stack, a pair \\
+    A template alone & the code does not look inside the values & \token{Stack},
+    \token{Pair} \\
     \ymirtablerule
     A template that asks for a trait & the code needs something from the values,
-    which unrelated types can give, each in its own way \\
+    which unrelated types can give & \token{Basket}, \token{collect} \\
     \ymirtablerule
-    A parent class & values of different types must live together, in one slice
-    for instance, and the choice is made while the program runs \\
+    A parent class & values of different types live together, and the method to run
+    is chosen while the program runs & the \token{Shape} below \\
     \bottomrule
   \end{tabular}
   \caption{\label{tab:generics:tools} Three ways to write code for several types.}
 \end{table}
 
-The last line is the one that decides. A template makes one version per type, so
-a \token{Stack!\{T\}} holds values of a single type. A drawing made of circles and
-squares needs a parent class, or a union, and
-Section~\ref{sec:classes:traits} compares the first with a trait in detail.
+The first two choose the types while compiling, and a \token{Stack!\{T\}} has a
+single \token{T}. A trait does not help to mix squares and rectangles in it, since
+a trait is not a type. A parent class is one, and it can be that \token{T}. The
+next program takes the \token{Stack} of Listing~\ref{lst:generics:stack}, and
+stacks shapes:
+
+\lstinputlisting[style=coloredverbatim, firstline=22, caption={A stack of different shapes, \textit{examples/generics/drawing.yr}}, label=lst:generics:drawing]{examples/generics/drawing.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+10
+9
+\end{lstlisting}
+
+On line~58, \token{T} is \token{\&Shape}, and the stack accepts every child of
+\token{Shape}. The two tools share the work: the template gives the stack, for any
+type, and the parent class gives a type that covers several others.
+Section~\ref{sec:classes:traits} compares a parent class with a trait in detail.

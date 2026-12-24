@@ -2,68 +2,155 @@
 \section{Values as parameters}
 \label{sec:generics:values}
 
-The type of an array holds a number: \token{[i32; 3]} is not \token{[i32; 4]}
-(Section~\ref{sec:collections:arrays}). A template that works on arrays of any
-length therefore needs a parameter that is a number, not a type. Such a parameter
-is declared like a variable, with a colon and its type.
+The bill of a customer is computed from two arrays: how many of each article, and
+the price of each. An array has its length in its type
+(Section~\ref{sec:collections:arrays}), so a function for two articles does not
+accept three:
 
-\lstinputlisting[style=coloredverbatim, caption={A length as a parameter, \textit{examples/generics/vector.yr}}, label=lst:generics:vector]{examples/generics/vector.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-----------
-32
-----------
+\begin{lstlisting}[style=coloredverbatim, caption=The same function for two lengths]
+fn bill(counts: [i32; 2], prices: [i32; 2])-> i32 {
+    counts[0] * prices[0] + counts[1] * prices[1]
+}
+
+fn bill(counts: [i32; 3], prices: [i32; 3])-> i32 {
+    counts[0] * prices[0] + counts[1] * prices[1] + counts[2] * prices[2]
+}
 \end{lstlisting}
 
-\token{\{T, N: usize\}}, on line~3, takes a type and a length. \token{N} is then a
-constant of the record, in the type of the field on line~4, and in the loop of
-line~12. On line~27, the array \token{[1, 2, 3]} gives both parameters, \token{i32}
-and 3. A length is a \token{usize}, which is why \token{N} is one.
+What changes from one to the other is not a type this time, but a number. A
+template can have a number as a parameter too.
 
-The function \token{line}, on line~19, has no argument that gives \token{N}, and
-the call writes it, \token{line!\{10us\}}. The value must be known while compiling,
-since a version of the function is made for it: a literal, or a \token{def}, but
-not a number read from the keyboard. For a function such as this one, an ordinary
-parameter would serve better, and accept any number. A value belongs between the
-braces when a type depends on it.
+\subsection{An array of any length}
 
-\subsection{Mistakes that no longer run}
+A parameter that is a value is declared like a variable, with a colon and its
+type.
 
-The method \token{dot} multiplies two vectors element by element, and adds the
-results. It makes sense for two vectors of the same length only. Its parameter,
-line~10, says so: \token{other} is a \token{Vector!\{T, N\}}, with the \token{T}
-and the \token{N} of the vector itself.
+\lstinputlisting[style=coloredverbatim, caption={A bill of any length, \textit{examples/generics/bill.yr}}, label=lst:generics:bill]{examples/generics/bill.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+11
+15
+\end{lstlisting}
 
-\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=Two vectors of different lengths]
+\token{\{N: usize\}}, on line~3, is a parameter that holds a \token{usize}, the
+type of every length. It serves in the types of the two arrays, and in the body,
+where line~5 uses it as any constant. The calls do not give it: on line~12, the
+compiler reads 2 in the type of \token{[2, 1]}, and on line~13, it reads 3. As
+with types, it makes one version of the function for each.
+
+\subsection{Lengths that must agree}
+
+A bill makes no sense if there is not one price for each article. \token{bill} has
+no line that checks it, because its declaration already says it: the two arrays have the same \token{N}.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=One price too many]
 use std::io;
 
-record Vector {T, N: usize} {
-    pub let values: [T; N];
-
-    pub self (values: [T; N])
-        with values = values
-    {}
-
-    pub fn dot(self, other: Vector!{T, N})-> T {
-        let mut sum = self.values[0] * other.values[0];
-        for i in 1us .. N {
-            sum += self.values[i] * other.values[i];
-        }
-        sum
+fn bill {N: usize} (counts: [i32; N], prices: [i32; N])-> i32 {
+    let mut sum = 0;
+    for i in 0us .. N {
+        sum += counts[i] * prices[i];
     }
+    sum
 }
 
 fn main() {
-    let a = Vector([1, 2, 3]);
-    let c = Vector([1, 2]);
-    println(a.dot(@\hb{c}@)); // error
+    println(bill([2, 1], @\hb{[3, 5, 1]}@)); // error
 }
 \end{lstlisting}
 
-The note is \textit{incompatible types \dots Vector!\{i32, 3us\} \dots and \dots
-  Vector!\{i32, 2us\}}. With slices in place of arrays, the lengths would be
-compared by an \token{assert} while the program runs, on the day someone mixes
-them up. Here, the program with the mistake does not exist.
+The first array sets \token{N} to 2, and the second does not fit. The note says
+\textit{incompatible types [i32 ; 2us] and mut [mut i32 ; 3us]}. With slices, the
+function would need an \token{assert}, and the mistake would wait for the day the
+program runs with the wrong lists.
 
-The price is that the length can no longer change, nor come from a file. A class
-such as \token{Stack}, which grows, holds a slice.
+In return, the lengths must be known while compiling. A list read from a
+file, or one that grows, is a slice, and \token{bill} refuses slices: nothing in
+the type \token{[i32]} gives \token{N}.
+
+\subsection{Giving the value in the call}
+
+When no argument contains the value, the call writes it between braces, as it
+would write a type.
+
+\lstinputlisting[style=coloredverbatim, caption={An array whose length is chosen by the call, \textit{examples/generics/squares.yr}}, label=lst:generics:squares]{examples/generics/squares.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[0, 1, 4, 9, 16]
+[0, 1, 4, 9, 16, 25]
+\end{lstlisting}
+
+The \token{us} is required: \token{squares!\{5\}} gives an \token{i32} where a
+\token{usize} is expected, and is refused. The value can also be computed, as on
+line~15, provided that the compiler can do it. \token{SIZE} is a \token{def}, so
+it can. A number typed by the user comes too late, when the version of the function
+should already exist:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A length read from the keyboard]
+use std::io;
+
+fn squares {N: usize} ()-> [usize; N] {
+    let dmut result = [0us; N];
+    for i in 0us .. N {
+        result[i] = i * i;
+    }
+    result
+}
+
+fn main() {
+    let size = read!usize();
+    println(squares!{@\hb{size}@} ()); // error
+}
+\end{lstlisting}
+
+The note under the error is \textit{value of type usize is needed but unknown at
+  compilation time}.
+
+\tipbox{Put a value between the braces when a type depends on it, as the result of
+  \token{squares} does. Otherwise, an ordinary parameter is simpler, and accepts
+  any number.}
+
+\subsection{A record that carries its size}
+
+Records and classes take values as well. A grid has a width and a height, and
+turning it exchanges its rows and its columns.
+
+\lstinputlisting[style=coloredverbatim, caption={A grid that knows its size, \textit{examples/generics/grid.yr}}, label=lst:generics:grid]{examples/generics/grid.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[[1, 2, 3], [4, 5, 6]]
+[[1, 4], [2, 5], [3, 6]]
+\end{lstlisting}
+
+The field of line~4 is an array of \token{H} rows, each an array of \token{W}
+integers. On line~22, the constructor receives two rows of three, and
+\token{grid} is a \token{Grid!\{3us, 2us\}}. The method \token{turn} returns a
+\token{Grid!\{H, W\}}, line~10, with the two numbers exchanged, as \token{swap}
+exchanged the types of a \token{Pair}. The result is a \token{Grid!\{2us, 3us\}}.
+
+These are two different types. A function that asks for a \token{Grid!\{3us, 2us\}}
+refuses the turned grid, and one that works on every grid has two parameters of
+its own, \token{fn show \{W: usize, H: usize\} (grid: Grid!\{W, H\})}.
+
+\subsection{A condition on the value}
+
+The cheapest article of a list is found by starting from the first, which an empty
+list does not have. The length is a parameter, so the condition of
+Section~\ref{sec:generics:question} can test it.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that refuses an empty array, \textit{examples/generics/cheapest.yr}}, label=lst:generics:cheapest]{examples/generics/cheapest.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1
+\end{lstlisting}
+
+A type is questioned with \token{template!}, but a value is simply compared:
+\token{N > 0us}, line~3. For an array of length 0, the function does not exist, and
+the call is refused with the note \textit{the test of the template specialization
+  failed}. Line~4 can read \token{prices[0]} without a check.
+
+A parameter can hold other values than a length. The \token{\{op: [c8]\}} of
+Section~\ref{sec:operators:arith} is one, a string, and \token{cte if op == "+"}
+compares it in the same way. Whatever its type, the value must be known while
+compiling, and not every type allows it: Section~\ref{sec:comptime:types} lists those
+that do.

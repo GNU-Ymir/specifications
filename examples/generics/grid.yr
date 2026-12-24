@@ -1,0 +1,25 @@
+use std::io;
+
+record Grid {W: usize, H: usize} {
+    pub let cells: [[i32; W]; H];
+
+    pub self (cells: [[i32; W]; H])
+        with cells = cells
+    {}
+
+    pub fn turn(self)-> Grid!{H, W} {
+        let dmut cells = [[0; H]; W];
+        for y in 0us .. H {
+            for x in 0us .. W {
+                cells[x][y] = self.cells[y][x];
+            }
+        }
+        Grid!{H, W} (cells)
+    }
+}
+
+fn main() {
+    let grid = Grid([[1, 2, 3], [4, 5, 6]]);
+    println(grid.cells);
+    println(grid.turn().cells);
+}

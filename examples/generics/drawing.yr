@@ -1,0 +1,64 @@
+use std::io;
+
+class Stack {T} {
+    let mut _values: [T] = [];
+
+    pub self () {}
+
+    pub fn push(mut self, value: T) {
+        self._values ~= [value];
+    }
+
+    pub fn pop(mut self)-> T? {
+        if self._values.len == 0us {
+            return none;
+        }
+        let last = self._values[$ - 1us];
+        self._values = self._values[0us .. $ - 1us];
+        last?
+    }
+}
+
+@abstract
+class Shape {
+    prot self () {}
+
+    pub fn area(self)-> i32;
+}
+
+class Square over Shape {
+    let _side: i32;
+
+    pub self (side: i32)
+        with super()
+        , _side = side
+    {}
+
+    pub over area(self)-> i32 {
+        self._side * self._side
+    }
+}
+
+class Rectangle over Shape {
+    let _width: i32;
+    let _height: i32;
+
+    pub self (width: i32, height: i32)
+        with super()
+        , _width = width
+        , _height = height
+    {}
+
+    pub over area(self)-> i32 {
+        self._width * self._height
+    }
+}
+
+fn main() {
+    let dmut drawing = copy Stack!{&Shape} ();
+    drawing:.push(copy Square(3));
+    drawing:.push(copy Rectangle(2, 5));
+    while let Ok(shape) = drawing:.pop() {
+        println(shape.area());
+    }
+}
