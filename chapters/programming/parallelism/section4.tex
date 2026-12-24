@@ -1,0 +1,11 @@
+\ymirsectionbreak%
+\section{Pipelines}
+\label{sec:parallelism:pipelines}
+
+This section will give each stage of a treatment to a thread of its own:
+
+\begin{itemize}
+\item reading, transforming and writing at the same time;
+\item the slowest stage sets the pace;
+\item keeping the order of the results.
+\end{itemize}

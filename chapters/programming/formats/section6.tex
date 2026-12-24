@@ -1,0 +1,12 @@
+\ymirsectionbreak%
+\section{Putting it together: a key-value store}
+\label{sec:formats:store}
+
+The chapter will end with a small database, which Chapter~\ref{chap:distributed}
+will use again:
+
+\begin{itemize}
+\item a journal on the disk, and a map in memory that tells where each value is;
+\item starting again after a crash, and ignoring a damaged end;
+\item compacting the journal.
+\end{itemize}

@@ -1,0 +1,13 @@
+\ymirsectionbreak%
+\section{A reliable stream: TCP}
+\label{sec:networks:tcp}
+
+This section will open connections, with \token{TcpListener} and
+\token{TcpStream}:
+
+\begin{itemize}
+\item the connection, its opening and its end;
+\item a stream of bytes and not of messages: a read that returns half a message,
+  or two;
+\item how lost packets are sent again, in broad terms.
+\end{itemize}

@@ -1,0 +1,12 @@
+\ymirsectionbreak%
+\section{Writing without losing anything}
+\label{sec:formats:safe}
+
+This section will consider what happens when a program stops halfway:
+
+\begin{itemize}
+\item what the system keeps in memory before it reaches the disk;
+\item writing beside the file, then replacing it with \token{rename};
+\item a journal, to which records are only ever added;
+\item two programs that write the same file.
+\end{itemize}

@@ -1,0 +1,12 @@
+\ymirsectionbreak%
+\section{Pools of workers}
+\label{sec:parallelism:pools}
+
+This section will share a fixed number of threads between many pieces of work:
+
+\begin{itemize}
+\item the price of a thread, and why not to start one per piece;
+\item a pool written by hand, with a queue of work;
+\item \token{TaskPool}, from \token{std::concurrency}, whose idle workers take
+  the work of the others.
+\end{itemize}

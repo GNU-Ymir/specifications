@@ -15,6 +15,10 @@ drafted on 2026-09-29 in pull request #17 and merged on 2026-12-04; chapters 7
 to 14 are still to write. On 2026-12-04 the plan was revised for Ymir 1.16 (the book
 still documents 1.8): see "Ymir 1.16", below.
 
+On 2026-12-24 a part on programming in general became Part II, and the
+specification Part III. The sections written before that date, and the record of
+what they decided, still call the specification Part II.
+
 ## Why the book was split
 
 The book used to say three different things about what it is.
@@ -43,7 +47,7 @@ Part II — Language specification  light gray, consulted rather than read
 ```
 
 Part II followed the order of Part I, chapter for chapter, until 2026-09-26,
-when the rule was dropped (see "Part II — Language specification").
+when the rule was dropped (see "Part III — Language specification").
 
 | Part | # | Chapter | Was | Pairs with |
 |---|---|---|---|---|
@@ -114,7 +118,7 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 19 | Asynchronous programming | **drafted** | `async` functions, lambdas and methods, `async-> T`, `await` and `await;`, `run`, `poll` and wakers, awaiting a class with a `poll` method; std 4.2's async files, TCP and the IO reactor | waiting without blocking: an echo server |
 | 20 | Concurrency | **drafted** | threads: `spawn`, `future`, `.value`, `.finished`, `await` on a future; shared data: `atomic` blocks, `@thread` globals, synchronization; threads against coroutines | work done in parallel |
 | 21 | Templates | **drafted** 2026-12-23 | `{T}` functions and explicit types, `impl` / `of` / `over`, overloaded templates, `template!{}{}` as a condition (`fn if`) and in a body (`cte if`), records and classes with parameters, value parameters, traits with parameters or implemented for `[T]`, variadic functions, templates of the std (`to` and `Into`, `sqrt`, `PriorityQueue`, `println`); a priority queue | code written once for many types, checked at the call |
-| 22 | Compile-time execution | *missing*, placeholder 2026-12-23 | `cte`, `cte assert`, `cte if`, `cte for` | |
+| 22 | Compile-time execution | **drafted** 2026-12-24 | known values, functions run by the compiler (`cte f()`, `cte { }`), `cte assert` with a message and on string parameters, `cte if` on constants and around methods, `cte for` over ranges, arrays and tuples, `t.i`, what the compiler cannot run (E4256, E4364 to E4366); a text with holes | mistakes found before the program runs |
 | 23 | Advanced functions | **drafted** 2026-12-24 | function values (`&` on methods and templates, `&?`), higher-order functions, functions as template parameters, composition, callbacks, pure functions and memoization, `reduce` in place of a loop, streams with `std::algorithm::iteration`; a log reader. Lambdas and closures are in *Functions* | a program as functions put together |
 | 24 | Reflection | *missing*, placeholder 2026-12-23 | `typeof`, `typeid`, `typeinfo`, `field_infos`, the `__pragma` family | |
 | 25 | Tags | *missing*, placeholder 2026-12-23 | `tag` declarations, `#[...]`, reading them by reflection | |
@@ -183,7 +187,7 @@ the calculator of the old chapter, with *Open hierarchies and sealed unions* of
 that holds the union has no size (E4172), even through an option. Labels and
 example files moved to the `enums` and `unions` topics.
 
-## Part II — Language specification
+## Part III — Language specification
 
 Judged on template uniformity and completeness, not on how it reads
 (`BOOK_REVIEW.md`, "What is left" item 2). Each chapter pairs with a Part I
@@ -429,54 +433,54 @@ test directories of each feature in `test_resources/`: `async/`, `tag/`,
 `pattern_match/` (`let ... else`: `test39.yr`). The error pages are in
 `docs/errors/`.
 
-## Proposed: a part on programming in general
+## Part II — Programming
 
-Proposed by the author on 2026-09-26. **Idea only**: no chapter is written, no
-directory or label exists, and nothing below is scheduled.
-
-The book would have three parts instead of two:
+Proposed by the author on 2026-09-26, decided and laid out on 2026-12-24. The
+book has three parts, and the specification, Part II until then, is Part III:
 
 ```
-Part I   — Learning Ymir               white, course, read in order
-Part II  — Programming                 course, not tied to Ymir
-Part III — Language specification      light gray, consulted (today's Part II)
+Part I   — Learning Ymir               course, chapters/course/
+Part II  — Programming                 course, chapters/programming/
+Part III — Language specification      consulted, chapters/spec/
 ```
 
-The new Part II teaches programming beyond the language itself: material a
-reader needs whatever language they write in, with Ymir as the language of the
-examples and exercises. The first candidate is a chapter on **algorithms**,
-for example:
+It teaches what a reader needs whatever language they write in, with Ymir and
+its standard library for the examples. Each chapter has its introduction and one
+file per section; a section only says what it will cover. Exercises and their
+solutions come with the text.
 
-- sorting (insertion, merge, quick sort), and why their costs differ;
-- searching, including binary search on a sorted collection;
-- graphs: representation, traversal (breadth-first, depth-first), shortest
-  paths;
-- the travelling salesman problem (TSP): an exact search, why it does not scale,
-  and heuristics that give a good tour quickly;
-- enough complexity analysis to compare all of the above.
+| Chapter | Topic | Program at the end |
+|---|---|---|
+| The cost of a program | `cost` | finding duplicates, three ways |
+| Searching and sorting | `sorting` | a race between sorts |
+| Data structures | `data_structures` | an autocomplete |
+| Recursion and problem solving | `problem_solving` | a sudoku solver, a text diff |
+| Graphs | `graphs` | a route planner |
+| Hard problems | `heuristics` | the travelling salesman |
+| Design principles | `design` | a messy program put in order |
+| Design patterns | `design_patterns` | an editor with undo |
+| Text and languages | `parsing` | a small interpreter |
+| Files and data formats | `formats` | a key-value store on disk |
+| Concurrent designs | `parallelism` | a parallel word count |
+| Networks | `networks` | a chat |
+| Distributed programs | `distributed` | the key-value store, on several machines |
 
-Other chapters in the same spirit could follow (data structures, dynamic
-programming, testing, …); which ones is part of the decision.
-
-### What it would take
-
-- **Prerequisites.** Algorithms on collections need Part I ch. 4 (functions),
-  5 (collections) and 6 (mutation in place); graphs are more natural with
-  ch. 9 (custom types). The new part therefore comes after Part I in full, or at
-  least after ch. 9, and cannot be written before those chapters exist.
-- **Renaming "Part II".** Every mention of the specification as Part II would
-  become Part III: `chapters/preamble.tex`, `chapters/course/basics/structure.tex`
-  (which describes the parts and their page colours), the `\part` headings in
-  `main.tex`, `README.md`, `CLAUDE.md`, `progress.org` and these `BOOK_*` files.
-  Labels are not affected: they name topics, not parts.
-- **Layout.** A third directory under `chapters/` (for example
-  `chapters/programming/`), and label topics distinct from those of the other
-  two parts (`BOOK_STYLE.md` § Labels).
-- **Page colour.** Part I is white and the specification light gray; the new
-  part needs a colour of its own, or shares Part I's, since it is also a course
-  read in order, with exercises.
-- **Pairing.** Each specification chapter pairs with a Part I chapter. The new
-  part has no specification counterpart, and does not change that rule.
+- **Order.** Costs come first, since every algorithm is judged by them. Graphs
+  need the queues and heaps of *Data structures*. *Distributed programs* closes
+  the part: it uses the store of *Files and data formats*.
+- **Against Part I.** *Design patterns* refers to the patterns Part I shows
+  (smart constructor, wrapper type, template method, observer, strategy, state
+  machine, composite) and presents the others. *Concurrent designs* assumes the
+  tools of *Concurrency*, and is about arranging a program around them.
+- **Written by hand, then the standard library.** `std::algorithm`,
+  `std::collection`, `std::syntax`, `std::config` and `std::net` each follow a
+  small version of what they do. The standard library has no HTTP module:
+  *Networks* writes a minimal server.
+- **Left out**: operating systems, databases and SQL, cryptography, graphics,
+  machine learning.
+- **Pages.** White, without thumb tabs, like Part I: both are courses.
+- **To write first**: `cost`, `sorting`, `data_structures`, `graphs`, which
+  depend only on drafted chapters of Part I.
 
 ## Proposed: a chapter on debugging with GDB
 
@@ -556,10 +560,6 @@ explaining it. Candidate content:
   chapter pairs with two Part I chapters.
 - **Does `chap:structures` mean *Custom types*, or a separate chapter on
   records?** Referenced from the scalar and compound type chapters.
-- **Should the book gain a part on programming in general** (algorithms first),
-  moving the specification to Part III? See "Proposed: a part on programming in
-  general". To decide: which chapters, where the part starts relative to Part I,
-  and its page colour.
 - **Should Part I gain a chapter on debugging with GDB**, and where: right
   after ch. 7 or after ch. 12? See "Proposed: a chapter on debugging with GDB".
 - **Should Part I gain a chapter on building without Gyllir** (object files,

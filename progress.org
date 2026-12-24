@@ -11,7 +11,8 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
   =BOOK_REVIEW.md=, and the house style is in =BOOK_STYLE.md=. This file only
   tracks progress.
 - Chapter directories are named after the chapter's label topic, under
-  =chapters/course/= (Part I) and =chapters/spec/= (Part II).
+  =chapters/course/= (Part I), =chapters/programming/= (Part II) and
+  =chapters/spec/= (Part III).
 
 |------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
 | Part |  # | Chapter                                    | Source                           | Label                 | State                   |
@@ -47,45 +48,61 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
 | I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
 | I    | 31 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | placeholder             |
-| II   | 32 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
-| II   | 33 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
-| II   | 34 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
-| II   | 35 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
-| II   | 36 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
-| II   | 37 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
-| II   | 38 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
-| II   | 39 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
-| II   | 40 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
-| II   | 41 | Records and entities                       | =chapters/spec/structures=       | =chap:structures=     | placeholder             |
-| II   | 42 | Custom types                               | =chapters/spec/custom_types=     | =chap:custom_types=   | placeholder             |
-| II   | 43 | Memory layout and execution                | =chapters/spec/representation=   | =chap:representation= | placeholder             |
-| II   | 44 | Asynchronous programming                   | =chapters/spec/coroutines=       | =chap:coroutines=     | placeholder             |
-| II   | 45 | Concurrency                                | =chapters/spec/threads=          | =chap:threads=        | placeholder             |
-| II   | 46 | Templates                                  | =chapters/spec/templates=        | =chap:templates=      | placeholder             |
-| II   | 47 | Compile-time execution                     | =chapters/spec/cte=              | =chap:cte=            | placeholder             |
-| II   | 48 | Conditional compilation and pragmas        | =chapters/spec/conditional_compilation= | =chap:conditional_compilation= | placeholder             |
-| II   | 49 | Tags                                       | =chapters/spec/tags=             | =chap:tags=           | placeholder             |
-| II   | 50 | Macros                                     | =chapters/spec/macros=           | =chap:macros=         | placeholder             |
-| II   | 51 | Attributes                                 | =chapters/spec/attributes=       | =chap:attributes=     | placeholder             |
-| II   | 52 | Contracts                                  | =chapters/spec/obligations=      | =chap:obligations=    | placeholder             |
-| II   | 53 | Documentation                              | =chapters/spec/documentation=    | =chap:documentation=  | placeholder             |
-| II   | 54 | Types and values                           | =chapters/spec/type_and_values=  | =chap:type_and_values= | placeholder             |
-| II   | 55 | Standard library and runtime               | =chapters/spec/std_and_core_runtime= | =chap:std_and_core_runtime= | placeholder             |
+| II   | 32 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | introduction only       |
+| II   | 33 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | introduction only       |
+| II   | 34 | Data structures                            | =chapters/programming/data_structures= | =chap:data_structures= | introduction only       |
+| II   | 35 | Recursion and problem solving              | =chapters/programming/problem_solving= | =chap:problem_solving= | introduction only       |
+| II   | 36 | Graphs                                     | =chapters/programming/graphs=    | =chap:graphs=         | introduction only       |
+| II   | 37 | Hard problems                              | =chapters/programming/heuristics= | =chap:heuristics=     | introduction only       |
+| II   | 38 | Design principles                          | =chapters/programming/design=    | =chap:design=         | introduction only       |
+| II   | 39 | Design patterns                            | =chapters/programming/design_patterns= | =chap:design_patterns= | introduction only       |
+| II   | 40 | Text and languages                         | =chapters/programming/parsing=   | =chap:parsing=        | introduction only       |
+| II   | 41 | Files and data formats                     | =chapters/programming/formats=   | =chap:formats=        | introduction only       |
+| II   | 42 | Concurrent designs                         | =chapters/programming/parallelism= | =chap:parallelism=    | introduction only       |
+| II   | 43 | Networks                                   | =chapters/programming/networks=  | =chap:networks=       | introduction only       |
+| II   | 44 | Distributed programs                       | =chapters/programming/distributed= | =chap:distributed=    | introduction only       |
+| III  | 45 | Notation                                   | =chapters/spec/notation=         | =chap:notation=       | not reviewed            |
+| III  | 46 | Native scalar types                        | =chapters/spec/scalars=          | =chap:scalars=        | reviewed                |
+| III  | 47 | Native compound types                      | =chapters/spec/compound=         | =chap:compound=       | reviewed                |
+| III  | 48 | Control flows                              | =chapters/spec/flow=             | =chap:flow=           | rewritten, not reviewed |
+| III  | 49 | Variables and memory management            | =chapters/spec/memory=           | =chap:memory=         | not reviewed            |
+| III  | 50 | Global constructions                       | =chapters/spec/global=           | =chap:global=         | reviewed                |
+| III  | 51 | Comprehensions                             | =chapters/spec/compr=            | =chap:compr=          | not reviewed            |
+| III  | 52 | Error handling                             | =chapters/spec/error=            | =chap:error=          | not reviewed            |
+| III  | 53 | Laziness                                   | =chapters/spec/lazy=             | =chap:lazy=           | not reviewed            |
+| III  | 54 | Records and entities                       | =chapters/spec/structures=       | =chap:structures=     | placeholder             |
+| III  | 55 | Custom types                               | =chapters/spec/custom_types=     | =chap:custom_types=   | placeholder             |
+| III  | 56 | Memory layout and execution                | =chapters/spec/representation=   | =chap:representation= | placeholder             |
+| III  | 57 | Asynchronous programming                   | =chapters/spec/coroutines=       | =chap:coroutines=     | placeholder             |
+| III  | 58 | Concurrency                                | =chapters/spec/threads=          | =chap:threads=        | placeholder             |
+| III  | 59 | Templates                                  | =chapters/spec/templates=        | =chap:templates=      | placeholder             |
+| III  | 60 | Compile-time execution                     | =chapters/spec/cte=              | =chap:cte=            | placeholder             |
+| III  | 61 | Conditional compilation and pragmas        | =chapters/spec/conditional_compilation= | =chap:conditional_compilation= | placeholder             |
+| III  | 62 | Tags                                       | =chapters/spec/tags=             | =chap:tags=           | placeholder             |
+| III  | 63 | Macros                                     | =chapters/spec/macros=           | =chap:macros=         | placeholder             |
+| III  | 64 | Attributes                                 | =chapters/spec/attributes=       | =chap:attributes=     | placeholder             |
+| III  | 65 | Contracts                                  | =chapters/spec/obligations=      | =chap:obligations=    | placeholder             |
+| III  | 66 | Documentation                              | =chapters/spec/documentation=    | =chap:documentation=  | placeholder             |
+| III  | 67 | Types and values                           | =chapters/spec/type_and_values=  | =chap:type_and_values= | placeholder             |
+| III  | 68 | Standard library and runtime               | =chapters/spec/std_and_core_runtime= | =chap:std_and_core_runtime= | placeholder             |
 |------+----+--------------------------------------------+----------------------------------+-----------------------+-------------------------|
 
 Each specification chapter answers the course chapter on the same subject, but
-Part II is ordered by the language rather than by the course: /Control flows/
-comes after /Native compound types/. Part II has only placeholders for
+Part III is ordered by the language rather than by the course: /Control flows/
+comes after /Native compound types/. Part III has only placeholders for
 Part I chapters 9 to 14, 16 and 18 to 21 (=BOOK_PLAN.md=). LaTeX numbers chapters across
-the whole book, so Part II starts at 33. Its first chapter, /Notation/, answers
+the whole book, so Part III starts at 45. Its first chapter, /Notation/, answers
 no course chapter: it holds the conventions every other chapter of the part
 uses.
 
 * START Global :1_2:
 ** TODO TOC
+** START A part on programming in general
+Part II since 2026-12-24, the specification becoming Part III. Structure and
+introductions landed; the sections are placeholders (=BOOK_PLAN.md=).
 ** DONE Split the book in two parts
 CLOSED: [2026-08-09 Sun]
-Part I (white) is the course, and Part II (grey) is the specification. The
+Part I (white) is the course, and Part III (grey) is the specification. The
 split came with the move to topic labels (=kind:topic:name=, see
 =BOOK_STYLE.md=).
 ** DONE Title
@@ -96,14 +113,14 @@ PDF title is "The Ymir Book".
 two parts.
 ** DONE Rename chapter directories by topic
 CLOSED: [2026-09-26 Sat]
-=chapters/course/= holds Part I and =chapters/spec/= Part II, one directory per
+=chapters/course/= holds Part I and =chapters/spec/= Part III, one directory per
 chapter, named after its label topic.
 ** DONE Reorder the advanced chapters
 CLOSED: [2026-09-26 Sat]
 Comprehensions, error handling and laziness left the early chapters, and four
 chapters were added to the plan: memory layout, asynchronous programming and
 concurrency after laziness (=BOOK_PLAN.md=, "Advanced control flow moved out of
-the early chapters"). Part II was split to match; Part I is still to write.
+the early chapters"). Part III was split to match; Part I is still to write.
 ** DONE Compiler error codes
 CLOSED: [2026-09-27 Sun]
 A separate document, =error_codes.pdf= (=make error-codes=), with one page per
@@ -123,14 +140,14 @@ CLOSED: [2026-12-14 Mon]
 § 1.14).
 ** TODO YIL without =-fdump-ymir=
 =brokkr= writes no textual YIL. Memory layout (§ YIL language included) and
-Part II § Modules still show =gyc -fdump-ymir=.
+Part III § Modules still show =gyc -fdump-ymir=.
 ** TODO Teach the 1.18 additions
 Options that keep their errors and =try o=, =Ok= and =Err= as keywords, postfix
 =.await=, =.try=, =.copy=, =.dcopy=, the canonical =throws= list
 (=BOOK_AUDIT.md= § 3.2).
 ** TODO Indentation sweep of listings
 Approved, not applied (=BOOK_REVIEW.md=, "What is left" item 1).
-** TODO Decide whether Part II chapters get exercises
+** TODO Decide whether Part III chapters get exercises
 =BOOK_REVIEW.md= asks for exercises in old chapters 3 to 7, but
 =structure.tex= promises exercises only for Part I chapters.
 
@@ -218,7 +235,7 @@ CLOSED: [2026-04-04 Sat 09:26]
 =section5.tex=
 **** DONE Char/String type
 CLOSED: [2026-04-04 Sat 09:26]
-=section6.tex=. It overlaps with Part II Characters (=spec/scalars/section3.tex=):
+=section6.tex=. It overlaps with Part III Characters (=spec/scalars/section3.tex=):
 both define an "Escape characters" table.
 **** DONE Exercise
 =section8.tex=, seven exercises with solutions.
@@ -237,7 +254,7 @@ Editorial pass done (=BOOK_REVIEW.md=).
 
 
 ** DONE Control flow
-=chapters/course/control.tex=, =chap:control=. Counterpart: Part II Control
+=chapters/course/control.tex=, =chap:control=. Counterpart: Part III Control
 flows. Every listing was compiled and run with =ymirc=; the transcripts are its
 output.
 
@@ -267,7 +284,7 @@ CLOSED: [2026-09-27 Sun]
 Editorial pass done (=BOOK_REVIEW.md=).
 
 ** START Functions
-=chapters/course/functions.tex=, =chap:functions=. Counterpart: Part II Global
+=chapters/course/functions.tex=, =chap:functions=. Counterpart: Part III Global
 constructions § Functions. Every listing was compiled and run with =ymirc=; the
 transcripts are its output. The complete programs are files of
 =examples/functions/=, read with =\lstinputlisting= and published as a zip with
@@ -296,7 +313,7 @@ CLOSED: [2026-09-27 Sun]
 No editorial pass yet.
 
 ** START Compound types and collections
-=chapters/course/collections.tex=, =chap:collections=. Counterpart: Part II
+=chapters/course/collections.tex=, =chap:collections=. Counterpart: Part III
 Native compound types, which has no map section yet. Every listing was compiled
 and run with =ymirc=; the transcripts are its output. The complete programs are
 files of =examples/collections/=.
@@ -328,7 +345,7 @@ No editorial pass yet.
 ** START Memory, mutability and references
 =chapters/course/mutability.tex=, merged from PR #17 on 2026-12-04.
 =copy= / =alias= / =dcopy=, =mut= / =dmut= levels, references, =ref= and =mut=
-iterators. Counterpart: Part II Variables and memory management.
+iterators. Counterpart: Part III Variables and memory management.
 Checked against =ymirc= 1.16 on 2026-12-04: its listing broken by E4329 and its
 quote of E4247 are fixed; the 1.11 material is still to add (=BOOK_PLAN.md=,
 order of work).
@@ -348,14 +365,14 @@ E4329, and the help a missing =alias= or =ref= now prints.
 ** TODO Program structure
 Modules, packages, visibility, global variables, unit tests, shipping with
 Gyllir. From here on, exercises can be Gyllir projects checked by unit tests.
-Counterpart: Part II Global constructions.
+Counterpart: Part III Global constructions.
 *** TODO List of content
 *** TODO Basic version
 *** TODO Exercises
 
 ** TODO Comprehensions
 List comprehension, filters, nested =for=, =ref= / =mut= iterators, map
-comprehension. Counterpart: Part II Comprehensions.
+comprehension. Counterpart: Part III Comprehensions.
 *** TODO List of content
 *** TODO Basic version
 *** TODO Exercises
@@ -369,7 +386,7 @@ value, a field that keeps its contract); contracts (invariants, preconditions wi
 options); first design patterns (smart constructors, wrapper types); a till
 receipt. Split from /Structures and custom
 types/ on 2026-12-05, with /Types that keep their promises/ of the dissolved
-/Designing with types/. Counterpart: Part II Custom types (missing).
+/Designing with types/. Counterpart: Part III Custom types (missing).
 *** DONE List of content
 *** DONE Basic version
 *** DONE Exercises
@@ -414,7 +431,7 @@ Six, four of them programs in =examples/unions/solutions/=.
 
 ** START Error handling
 =chapters/course/exceptions.tex=, =chap:exceptions=. Exceptions, =throws=,
-=catch=, scope guards, options revisited. Counterpart: Part II Error handling.
+=catch=, scope guards, options revisited. Counterpart: Part III Error handling.
 *** DONE List of content
 
 |----------+--------------------------------+------------------------------------------------------------------------|
@@ -481,7 +498,7 @@ Four, one of them a program in =examples/entities/solutions/=.
 
 ** TODO Laziness and generators
 =lazy= values, parameters and globals, how they are built as closures, =yield=
-functions. Counterpart: Part II Laziness.
+functions. Counterpart: Part III Laziness.
 *** TODO List of content
 *** TODO Basic version
 *** TODO Exercises
@@ -514,7 +531,7 @@ synchronization, threads against coroutines. Counterpart: none yet.
 ={T}= functions, =impl= / =of= / =over=, overloading, =template!{}{}= in =fn if= and
 =cte if=, records and classes with parameters, value parameters, traits, variadic
 functions, templates of the std (=to=, =max=, =PriorityQueue=), a priority queue. Functions as template parameters are left to /Advanced
-functions/, =__pragma= tests to /Reflection/, fixed parameters (={N: i32 = 3}=) to Part II.
+functions/, =__pragma= tests to /Reflection/, fixed parameters (={N: i32 = 3}=) to Part III.
 
 ** START Compile-time execution
 =chapters/course/comptime.tex=, =chap:comptime=. Drafted 2026-12-24.
@@ -565,7 +582,233 @@ To cover: a visit of =std=, module by module.
 overflow, which cites it. Last of Part I for now: it needs compile-time
 execution. Counterpart: none yet.
 
-* Part II: Language specification
+* Part II: Programming
+
+Programming beyond the language, with Ymir and its standard library (=BOOK_PLAN.md=,
+"A part on programming in general"). Added 2026-12-24: every chapter has its
+introduction, and a placeholder for each section that says what it will cover.
+Exercises and their solutions come with the text. No specification counterpart.
+
+** START The cost of a program
+=chapters/programming/cost.tex=, =chap:cost=.
+*** TODO Counting steps
+=section1.tex=, =sec:cost:counting=.
+*** TODO How a cost grows
+=section2.tex=, =sec:cost:growth=.
+*** TODO Best, worst and average case
+=section3.tex=, =sec:cost:cases=.
+*** TODO The cost in memory
+=section4.tex=, =sec:cost:space=.
+*** TODO Measuring with a clock
+=section5.tex=, =sec:cost:measuring=.
+*** TODO Putting it together: finding duplicates
+=section6.tex=, =sec:cost:duplicates=.
+
+** START Searching and sorting
+=chapters/programming/sorting.tex=, =chap:sorting=.
+*** TODO Searching a list
+=section1.tex=, =sec:sorting:linear=.
+*** TODO Searching a sorted list
+=section2.tex=, =sec:sorting:binary=.
+*** TODO Two simple sorts
+=section3.tex=, =sec:sorting:simple=.
+*** TODO Merge sort
+=section4.tex=, =sec:sorting:merge=.
+*** TODO Quick sort
+=section5.tex=, =sec:sorting:quick=.
+*** TODO Choosing an order
+=section6.tex=, =sec:sorting:choosing=.
+*** TODO Putting it together: a race between sorts
+=section7.tex=, =sec:sorting:race=.
+
+** START Data structures
+=chapters/programming/data_structures.tex=, =chap:data_structures=.
+*** TODO Growing arrays
+=section1.tex=, =sec:data_structures:arrays=.
+*** TODO Linked lists
+=section2.tex=, =sec:data_structures:lists=.
+*** TODO Stacks and queues
+=section3.tex=, =sec:data_structures:queues=.
+*** TODO Hash tables
+=section4.tex=, =sec:data_structures:hash=.
+*** TODO Search trees
+=section5.tex=, =sec:data_structures:trees=.
+*** TODO Heaps and priority queues
+=section6.tex=, =sec:data_structures:heaps=.
+*** TODO Choosing a structure
+=section7.tex=, =sec:data_structures:choosing=.
+*** TODO Putting it together: an autocomplete
+=section8.tex=, =sec:data_structures:autocomplete=.
+
+** START Recursion and problem solving
+=chapters/programming/problem_solving.tex=, =chap:problem_solving=.
+*** TODO Thinking recursively
+=section1.tex=, =sec:problem_solving:recursion=.
+*** TODO Divide and conquer
+=section2.tex=, =sec:problem_solving:divide=.
+*** TODO Backtracking
+=section3.tex=, =sec:problem_solving:backtracking=.
+*** TODO Greedy algorithms
+=section4.tex=, =sec:problem_solving:greedy=.
+*** TODO Dynamic programming
+=section5.tex=, =sec:problem_solving:dynamic=.
+*** TODO Putting it together: a sudoku solver
+=section6.tex=, =sec:problem_solving:sudoku=.
+*** TODO Putting it together: comparing two texts
+=section7.tex=, =sec:problem_solving:diff=.
+
+** START Graphs
+=chapters/programming/graphs.tex=, =chap:graphs=.
+*** TODO Representing a graph
+=section1.tex=, =sec:graphs:representation=.
+*** TODO Visiting level by level
+=section2.tex=, =sec:graphs:breadth=.
+*** TODO Visiting in depth
+=section3.tex=, =sec:graphs:depth=.
+*** TODO Putting tasks in order
+=section4.tex=, =sec:graphs:ordering=.
+*** TODO The shortest path
+=section5.tex=, =sec:graphs:shortest=.
+*** TODO Connecting everything
+=section6.tex=, =sec:graphs:spanning=.
+*** TODO Putting it together: a route planner
+=section7.tex=, =sec:graphs:routes=.
+
+** START Hard problems
+=chapters/programming/heuristics.tex=, =chap:heuristics=.
+*** TODO When trying everything is too much
+=section1.tex=, =sec:heuristics:explosion=.
+*** TODO Problems easy to check and hard to solve
+=section2.tex=, =sec:heuristics:classes=.
+*** TODO Exact answers, sooner
+=section3.tex=, =sec:heuristics:pruning=.
+*** TODO Good answers, quickly
+=section4.tex=, =sec:heuristics:approximate=.
+*** TODO Help from chance
+=section5.tex=, =sec:heuristics:random=.
+*** TODO Putting it together: the travelling salesman
+=section6.tex=, =sec:heuristics:salesman=.
+
+** START Design principles
+=chapters/programming/design.tex=, =chap:design=.
+*** TODO Programs that change
+=section1.tex=, =sec:design:change=.
+*** TODO Things that belong together
+=section2.tex=, =sec:design:modules=.
+*** TODO Who depends on whom
+=section3.tex=, =sec:design:dependencies=.
+*** TODO Making mistakes impossible
+=section4.tex=, =sec:design:states=.
+*** TODO Code that can be tested
+=section5.tex=, =sec:design:testable=.
+*** TODO Improving without breaking
+=section6.tex=, =sec:design:refactoring=.
+*** TODO Putting it together: a program put in order
+=section7.tex=, =sec:design:cleanup=.
+
+** START Design patterns
+=chapters/programming/design_patterns.tex=, =chap:design_patterns=.
+*** TODO What a pattern is
+=section1.tex=, =sec:design_patterns:what=.
+*** TODO Creating objects
+=section2.tex=, =sec:design_patterns:creation=.
+*** TODO Wrapping objects
+=section3.tex=, =sec:design_patterns:wrapping=.
+*** TODO Actions as values
+=section4.tex=, =sec:design_patterns:commands=.
+*** TODO Adding operations to a hierarchy
+=section5.tex=, =sec:design_patterns:visitor=.
+*** TODO Parts that do not know each other
+=section6.tex=, =sec:design_patterns:events=.
+*** TODO Putting it together: an editor with undo
+=section7.tex=, =sec:design_patterns:editor=.
+
+** START Text and languages
+=chapters/programming/parsing.tex=, =chap:parsing=.
+*** TODO Recognizing a pattern
+=section1.tex=, =sec:parsing:patterns=.
+*** TODO Machines that read
+=section2.tex=, =sec:parsing:automata=.
+*** TODO Cutting text into words
+=section3.tex=, =sec:parsing:lexers=.
+*** TODO Grammars
+=section4.tex=, =sec:parsing:grammars=.
+*** TODO Parsers
+=section5.tex=, =sec:parsing:parsers=.
+*** TODO Running a tree
+=section6.tex=, =sec:parsing:evaluation=.
+*** TODO Putting it together: a small language
+=section7.tex=, =sec:parsing:interpreter=.
+
+** START Files and data formats
+=chapters/programming/formats.tex=, =chap:formats=.
+*** TODO Bytes, numbers and text
+=section1.tex=, =sec:formats:bytes=.
+*** TODO Text formats
+=section2.tex=, =sec:formats:textual=.
+*** TODO Binary formats
+=section3.tex=, =sec:formats:binary=.
+*** TODO Detecting damage and saving room
+=section4.tex=, =sec:formats:integrity=.
+*** TODO Writing without losing anything
+=section5.tex=, =sec:formats:safe=.
+*** TODO Putting it together: a key-value store
+=section6.tex=, =sec:formats:store=.
+
+** START Concurrent designs
+=chapters/programming/parallelism.tex=, =chap:parallelism=.
+*** TODO What can be split
+=section1.tex=, =sec:parallelism:splitting=.
+*** TODO Pools of workers
+=section2.tex=, =sec:parallelism:pools=.
+*** TODO Producers and consumers
+=section3.tex=, =sec:parallelism:queues=.
+*** TODO Pipelines
+=section4.tex=, =sec:parallelism:pipelines=.
+*** TODO Map and reduce
+=section5.tex=, =sec:parallelism:reduce=.
+*** TODO When everything stops
+=section6.tex=, =sec:parallelism:deadlocks=.
+*** TODO Putting it together: counting words
+=section7.tex=, =sec:parallelism:wordcount=.
+
+** START Networks
+=chapters/programming/networks.tex=, =chap:networks=.
+*** TODO From one machine to another
+=section1.tex=, =sec:networks:layers=.
+*** TODO Names and addresses
+=section2.tex=, =sec:networks:names=.
+*** TODO Messages without guarantee: UDP
+=section3.tex=, =sec:networks:udp=.
+*** TODO A reliable stream: TCP
+=section4.tex=, =sec:networks:tcp=.
+*** TODO Designing a protocol
+=section5.tex=, =sec:networks:protocols=.
+*** TODO Serving many clients
+=section6.tex=, =sec:networks:servers=.
+*** TODO The protocol of the web
+=section7.tex=, =sec:networks:http=.
+*** TODO Putting it together: a chat
+=section8.tex=, =sec:networks:chat=.
+
+** START Distributed programs
+=chapters/programming/distributed.tex=, =chap:distributed=.
+*** TODO What can go wrong
+=section1.tex=, =sec:distributed:failures=.
+*** TODO Trying again
+=section2.tex=, =sec:distributed:retries=.
+*** TODO What happened first
+=section3.tex=, =sec:distributed:time=.
+*** TODO Sharing the data out
+=section4.tex=, =sec:distributed:sharding=.
+*** TODO Keeping several copies
+=section5.tex=, =sec:distributed:replication=.
+*** TODO Agreeing
+=section6.tex=, =sec:distributed:consensus=.
+*** TODO Putting it together: a store on several machines
+=section7.tex=, =sec:distributed:cluster=.
+
+* Part III: Language specification
 
 ** START Notation
 =chapters/spec/notation.tex=, =chap:notation=. Written 2026-09-26, from the
@@ -688,7 +931,7 @@ disposable variables (=section2.tex=, after the parameter variable grammar).
 **** DONE Pattern variable declaration
 **** DONE Memory movement without variables
 **** TODO Resolve the pending references into this chapter
-Part II Control flows and Native compound types refer to
+Part III Control flows and Native compound types refer to
 =sec:mutable_parameter= and =sec:mut_ret_param=. The material may already be
 here: =section3.tex= "Mutability of a parameter variable", =section4.tex=
 mutable reference parameters, =section6.tex= "Mutable return value".
@@ -750,7 +993,7 @@ Iterators follow the rules of =for= loops, mutable ones included
 =[f (x) for x in r if p (x)]= (=for_loops/lst_compr/test24.yr=).
 **** TODO Map comprehension
 =[x => f (x) for x in r]= (=for_loops/map_compr/=). Needs maps to be specified
-first: Part I teaches them (Compound types and collections), but Part II Native
+first: Part I teaches them (Compound types and collections), but Part III Native
 compound types has no map section yet.
 
 *** TODO Review

@@ -67,7 +67,7 @@ a failing listing.
   §2.1 records the conflicts fixed so far. Two rules shape every listing: an
   unused variable or `use` is refused without `-g` (a warning with it), so listings read what they declare
   (printing it, usually); and `assert` on a condition the compiler already knows
-  is an error, so such checks are written `cte assert` (Part II) or printed
+  is an error, so such checks are written `cte assert` (Part III) or printed
   (Part I).
 - §2.3 lists failures that are not defects (narrative fragments, module
   examples, `stale-stdlib`).
@@ -76,7 +76,8 @@ a failing listing.
 
 ## Conventions
 
-- Structure: `chapters/course/` holds Part I and `chapters/spec/` Part II, one
+- Structure: `chapters/course/` holds Part I, `chapters/programming/` Part II
+  (programming in general, drafts) and `chapters/spec/` Part III, one
   directory per chapter, named after the chapter's label topic.
   `chapters/spec/flow.tex` holds the `\chapter`, intro, `\minitoc`, and
   `\input`s of `chapters/spec/flow/sectionM.tex`. Section files are not always
@@ -89,7 +90,9 @@ a failing listing.
   operators exceptions entities generators layout async concurrency
   generics comptime advanced_functions reflection tagging
   metaprogramming versions
-  testing interop stdlib contracts notation scalars flow compound memory global
+  testing interop stdlib contracts cost sorting data_structures problem_solving
+  graphs heuristics design design_patterns parsing formats parallelism networks
+  distributed notation scalars flow compound memory global
   compr error lazy structures custom_types representation coroutines threads templates cte
   conditional_compilation tags macros attributes obligations documentation type_and_values std_and_core_runtime
   codes`), e.g.
@@ -104,7 +107,7 @@ a failing listing.
   - `lyilVerb`, `myilVerb`: YIL, the compiler's intermediate language
   - `bashVerb`: shell transcripts and program output
   - `tomlVerb`: Gyllir manifests (`gyllir.toml`)
-  - `grammarVerb`: Part II grammar productions (not checked)
+  - `grammarVerb`: Part III grammar productions (not checked)
 
   The style name is case-sensitive: `coloredVerbatim` does not exist.
 - Examples: from Part I chapter 4 on, every complete program of the course is
@@ -137,9 +140,9 @@ a failing listing.
 ## Housekeeping notes
 
 - `progress.org` tracks what is written, chapter by chapter. `BOOK_PLAN.md`
-  explains the two-part structure and the chapter order. Update `progress.org`
+  explains the three-part structure and the chapter order. Update `progress.org`
   when a section lands, and re-export `progress.html` from it.
 - `main.tex` gives the chapter order. A new chapter gets a directory named after
-  its label topic, under `course/` or `spec/`.
+  its label topic, under `course/`, `programming/` or `spec/`.
 - Build output goes to `.build/` and `main.pdf`, both git-ignored.
 - Commit messages use a `[book]`, `[tools]`, … scope prefix.

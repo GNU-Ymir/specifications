@@ -150,7 +150,9 @@ chapters/
   preamble.tex        introduction to the book
   course/             Part I, one chapter per label topic (basics, types, control,
                       functions, collections, mutability)
-  spec/               Part II (notation, scalars, flow, compound, memory, global,
+  programming/        Part II, one chapter per label topic (cost, sorting, graphs,
+                      networks, ...), drafts for now
+  spec/               Part III (notation, scalars, flow, compound, memory, global,
                       compr, error, lazy)
     flow.tex          chapter title, intro text, and \input of its sections
     flow/sectionM.tex
@@ -162,7 +164,7 @@ Dockerfile            release build environment (see above); VERSION is the next
 icons/                Ymir, Gyllir, Midgard and Brokkr icons (64 × 64 SVG), names in runes
 frames/, test/        draft of hand-drawn listing frames, not used by the book yet
 BOOK_AUDIT.md         audit of the sources: applied fixes, open decisions, roadmap
-BOOK_PLAN.md          structure of the book: the two parts, chapter order, open decisions
+BOOK_PLAN.md          structure of the book: the three parts, chapter order, open decisions
 BOOK_REVIEW.md        editorial review: contradictions found and fixed
 BOOK_STYLE.md         house style: markup, labels, register
 progress.org          what is written, chapter by chapter (progress.html is its export)
@@ -179,7 +181,10 @@ Part I, Learning Ymir:
 5. Compound types and collections
 6. Memory, mutability and references
 
-Part II, Language specification:
+Part II, Programming: thirteen chapters on algorithms, design, concurrency and
+networks, whose sections are placeholders; see `progress.org`.
+
+Part III, Language specification:
 
 7. Notation
 8. Native scalar types
@@ -191,7 +196,7 @@ Part II, Language specification:
 14. Error handling
 15. Laziness
 
-Chapters 7 to 14 of Part I are planned, and so are their missing Part II
+Chapters 7 to 14 of Part I are planned, and so are their missing Part III
 counterparts; see `BOOK_PLAN.md` and `progress.org`.
 
 ## Contributing

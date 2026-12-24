@@ -1,0 +1,12 @@
+\ymirsectionbreak%
+\section{Producers and consumers}
+\label{sec:parallelism:queues}
+
+This section will place a queue between those who make work and those who do it:
+
+\begin{itemize}
+\item a queue shared by several threads, with the mailboxes of
+  Chapter~\ref{chap:concurrency};
+\item a queue that fills faster than it empties, and slowing the producer down;
+\item telling the consumers that there is nothing left.
+\end{itemize}

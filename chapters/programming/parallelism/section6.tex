@@ -1,0 +1,12 @@
+\ymirsectionbreak%
+\section{When everything stops}
+\label{sec:parallelism:deadlocks}
+
+This section will present the faults that no test finds reliably:
+
+\begin{itemize}
+\item two threads that each wait for the other;
+\item always taking locks in the same order, or having only one;
+\item the thread that never gets its turn;
+\item designs with nothing to share, and actors.
+\end{itemize}

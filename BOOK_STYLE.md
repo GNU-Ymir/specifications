@@ -58,7 +58,7 @@ commands themselves and the `my*` aliases are gone.
 | `myilVerb` / `lyilVerb` | compiler-generated intermediate representations | M-YIL / L-YIL |
 | `bashVerb` | a terminal session, and program output | Terminal |
 | `tomlVerb` | a Gyllir manifest, `gyllir.toml` | TOML |
-| `grammarVerb` | a grammar production, in Part II | Grammar |
+| `grammarVerb` | a grammar production, in Part III | Grammar |
 
 There used to be another, `coloredverbatimCorrect`, used by the two listings that carry
 a green correction highlight. It was a copy of `coloredverbatim` that had
@@ -68,7 +68,7 @@ since. The correction highlight comes from `escapechar` at the call site, not
 from the style, so both listings now use `coloredverbatim` and the fork is gone.
 
 `grammarVerb` quotes terminals (`'if'`) and colours them; the notation is
-defined once for all of Part II, in the *Notation* chapter
+defined once for all of Part III, in the *Notation* chapter
 (`sec:notation:grammar`).
 It sets no line numbers and does not break lines, so a production must fit the
 measure, about 70 characters, and wraps by hand onto an aligned continuation
@@ -106,7 +106,7 @@ thresholds (`\ymirlstkeepwhole`, `\ymirlstkeephead`, `\ymirlstkeeptail`) instead
 
 `kind:topic:name`, where *kind* is one of `chap`, `sec`, `fig`, `tab`, `lst` and
 *topic* names the chapter, and is also the name of its directory under
-`chapters/course/` or `chapters/spec/`:
+`chapters/course/`, `chapters/programming/` or `chapters/spec/`:
 
 ```
 Part I    basics  types  control  functions  collections  mutability  modules
@@ -115,7 +115,10 @@ Part I    basics  types  control  functions  collections  mutability  modules
           generics  comptime  advanced_functions  reflection  tagging
           metaprogramming  versions
           testing  interop  stdlib  contracts
-Part II   notation  scalars  flow  compound  memory  global  compr  error  lazy
+Part II   cost  sorting  data_structures  problem_solving  graphs  heuristics
+          design  design_patterns  parsing  formats  parallelism  networks
+          distributed
+Part III  notation  scalars  flow  compound  memory  global  compr  error  lazy
           structures  custom_types  representation  coroutines  threads  templates
           cte  conditional_compilation  tags  macros  attributes  obligations
           documentation  type_and_values  std_and_core_runtime
@@ -127,7 +130,7 @@ The error-code appendix (`chapters/appendix/`, built apart as
 `sec:codes:e4193`.
 
 A topic names one chapter only, so a Part I chapter needs a topic distinct from
-its Part II counterpart's.
+its Part III counterpart's.
 
 Chapter labels are the topic alone: `\label{chap:scalars}`.
 
@@ -170,7 +173,7 @@ grepping for `Chapter~\ref{sec:` after any move.
   width (`\ymirsecnumwidth`), so that titles line up; Exercises and Solutions
   align on the same column. The first section of a chapter and a section that
   opens a page have no hairline: there is no section above them to separate.
-- A section file begins (Part I) or ends (Part II) with `\ymirsectionbreak`,
+- A section file begins (Parts I and II) or ends (Part III) with `\ymirsectionbreak`,
   never a hand-written `\vfill\pagebreak`. It starts a new page only when less
   than `\ymirsecbreakroom` (a third of the page) is left. The break before
   Solutions stays a `\vfill\pagebreak` followed by `\forceevenpage`.
@@ -200,9 +203,9 @@ The constructions the pass removed, and that new prose should avoid:
 *46 occurrences of "is/are/can be used to" became verbs; 9 remain, all of them
 places where the passive is the accurate voice.*
 
-## Part II section templates
+## Part III section templates
 
-Part II is judged on uniformity, not on how it reads, so each chapter runs its
+Part III is judged on uniformity, not on how it reads, so each chapter runs its
 types through the same subsections in the same order.
 
 - **Chapter 3** (scalars): Literals, Properties, Casting, Unary operators,
@@ -248,7 +251,7 @@ Set once in `special_header.tex`; nothing in `chapters/` should override it.
   `ymirfigalt` (what it warns about); strokes and text use the code colours
   (`ymirstring`, `ymirtype`, ...). Labels are sans by default; code values in a
   figure are `\texttt`.
-- **Part II** is marked by a thumb tab on the outer edge of each page, one
+- **Part III** is marked by a thumb tab on the outer edge of each page, one
   step lower per chapter (`\ymirthumbtabs` in `main.tex`), not by a page
   colour, which cost ink on paper and contrast on screen.
 - **Exercises** open with `\exercise{n}`, a run-in head, not a subsection.

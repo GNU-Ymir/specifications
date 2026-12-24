@@ -1,0 +1,13 @@
+\ymirsectionbreak%
+\section{Putting it together: a store on several machines}
+\label{sec:distributed:cluster}
+
+The part will end with the key-value store of Section~\ref{sec:formats:store},
+run by several programs:
+
+\begin{itemize}
+\item the protocol between clients and servers, and between servers;
+\item a copy of the journal on each server;
+\item stopping a server in the middle of the work, and checking that nothing is
+  lost.
+\end{itemize}
