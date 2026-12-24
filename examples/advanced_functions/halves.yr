@@ -1,0 +1,17 @@
+use std::{conv, io};
+
+fn half(text: [c8])-> i32
+    throws CastFailure
+{
+    text.to!i32() / 2
+}
+
+fn showAll(texts: [[c8]], f: dg ([c8])-> i32?) {
+    for t in texts {
+        println(t, " -> ", f(t) ?? 0);
+    }
+}
+
+fn main() {
+    showAll(copy ["8", "eight", "30"], &?half);
+}

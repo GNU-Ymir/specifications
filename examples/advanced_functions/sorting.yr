@@ -1,0 +1,25 @@
+use std::io;
+use std::algorithm::sorting;
+
+@data
+record City {
+    let name: [c8];
+    let people: i32;
+}
+
+fn show(cities: [City]) {
+    for c in cities {
+        print(c.name, " ");
+    }
+    println();
+}
+
+fn main() {
+    let cities = copy [
+        City("Rennes", 227),
+        City("Brest", 139),
+        City("Nantes", 325),
+    ];
+    show(sort(copy cities, |a, b| => a.people > b.people));
+    show(sort(copy cities, |a, b| => a.name < b.name));
+}

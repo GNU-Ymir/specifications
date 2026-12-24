@@ -1,0 +1,34 @@
+\ymirsectionbreak%
+\section{Functions made from functions}
+\label{sec:advanced_functions:compose}
+
+\token{adder} built a function from a number (Listing~\ref{lst:functions:adder}).
+A function can be built from other functions too, and with templates, whatever
+their types.
+
+\lstinputlisting[style=coloredverbatim, caption={Composing and completing functions, \textit{examples/advanced\_functions/compose.yr}}, label=lst:advanced_functions:compose]{examples/advanced_functions/compose.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+32 1024
+small big
+\end{lstlisting}
+
+\token{partial}, line~7, takes a function of two parameters and its first argument,
+and returns a function that only waits for the second. This is called a
+\textit{partial application}. On line~20, \token{powerOfTwo} is \token{power}, with
+the base decided once and for all.
+
+\token{compose}, line~3, takes two functions, and returns the one that applies the
+first, then the second. The types say how they fit together: \token{f} goes from
+\token{A} to \token{B}, \token{g} from \token{B} to \token{C}, and the result from
+\token{A} to \token{C}. If the first returns something else than what the second
+expects, no \token{B} is found, and the call is refused. The compiler finds the
+three types in the arguments, so that the calls write none of them.
+
+Both functions return a closure, which copies \token{f}, \token{g} or \token{a}: a
+delegate is a value, and is enclosed like any other.
+
+\tipbox{When the pieces are used only once, a lambda is easier to read:
+  \token{|n: i32| => size(power(2, n))} says the same as line~23. \token{compose}
+  and \token{partial} are for a program that receives the pieces, and does not know
+  them in advance.}

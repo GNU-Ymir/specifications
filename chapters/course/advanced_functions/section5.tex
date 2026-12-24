@@ -1,0 +1,85 @@
+\ymirsectionbreak%
+\section{Pure functions}
+\label{sec:advanced_functions:pure}
+
+A function is \textit{pure} when two things are true: its result depends on its
+arguments only, and calling it changes nothing outside of it.
+Table~\ref{tab:advanced_functions:pure} gives some examples.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Function} & \ymirth{Pure?} & \ymirth{Why} \\
+    \midrule
+    \token{power(2, 10)} & yes & always 1024 \\
+    \ymirtablerule
+    \token{sqrt(2.0)} & yes & \\
+    \ymirtablerule
+    \token{counter.total()} & no & depends on what was added before \\
+    \ymirtablerule
+    \token{read!i32()} & no & depends on the user \\
+    \ymirtablerule
+    \token{println("hello")} & no & writes on the screen \\
+    \ymirtablerule
+    \token{sort(values)} & no & changes the slice \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:advanced_functions:pure} Pure functions, and others.}
+\end{table}
+
+What a pure function does inside does not matter. A loop, a variable that changes
+or a slice that grows are fine, as long as they are its own, and gone when it
+returns. A pure function can also throw, if it always does for the same arguments.
+
+\subsection{What it brings}
+
+A call of a pure function can be replaced by its result. Everything else follows:
+
+\begin{itemize}
+\item \textit{It is read alone.} Nothing that happened before the call can explain
+  its result.
+\item \textit{It is easy to test.} There is nothing to prepare, and
+  \token{assert(power(2, 10) == 1024)} is a complete test
+  (Section~\ref{sec:modules:tests}).
+\item \textit{It can run anywhere, at any time.} Two threads that call it cannot
+  disturb each other (Chapter~\ref{chap:concurrency}).
+\item \textit{Its results can be kept}, and given again without computing them.
+\end{itemize}
+
+A program made of pure functions only would do nothing, since it could not print
+its result. The usual advice is to separate them. The functions that compute are
+pure, and a few others, around them, read the inputs and write the outputs.
+
+\notebox{Ymir has no way to declare that a function is pure, and does not check it.
+  It is a property that the programmer gives to the function, and that its
+  documentation can promise.}
+
+\subsection{Remembering results}
+
+Keeping the results of a function is called \textit{memoization}. The next class
+does it for any function of one parameter.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that remembers, \textit{examples/advanced\_functions/memo.yr}}, label=lst:advanced_functions:memo]{examples/advanced_functions/memo.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+counting for 360
+24
+24
+counting for 97
+2
+\end{lstlisting}
+
+\token{get} looks for the argument in a map, line~12, and calls the function only
+if it is not there. The message of \token{countDivisors} shows it: the second 24
+was not computed. That message also makes the function impure, and the example
+shows the price: it is printed once, for two calls.
+
+This is the reason why the function must be pure. \token{Memo} replaces a call by
+a result it knows, which is right only if the call would do nothing else, and give
+the same result. Around a function that reads a temperature, it would give the
+first temperature for ever.
+
+The class cannot make the difference, and compiles with any function. It also
+keeps every result, and exchanges time for memory: it is of use when the function
+is slow, and called several times with the same arguments.

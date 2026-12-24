@@ -1,0 +1,60 @@
+\section{Where function values come from}
+\label{sec:advanced_functions:sources}
+
+A function value has one of two types. \token{fn(i32)-> i32} is a function and
+nothing else. \token{dg(i32)-> i32}, a delegate, is a function with the values it
+needs to run. A \token{dg} accepts both, and is the type to give to a parameter.
+So far, the values were functions of the program, lambdas and closures. There are
+other sources.
+
+\lstinputlisting[style=coloredverbatim, caption={Methods and templates as values, \textit{examples/advanced\_functions/sources.yr}}, label=lst:advanced_functions:sources]{examples/advanced_functions/sources.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+6
+16
+8
+\end{lstlisting}
+
+\subsection{A method of an object}
+
+\token{\&counter.total}, on line~31, is the method \token{total} of the object
+\token{counter}. A method needs its object, and the value carries it along: its
+type is \token{dg()-> i32}, without a parameter for the object. It is refused
+where a \token{fn()-> i32} is expected, with the note \textit{incompatible types fn ()-> i32 and dg ()-> i32}.
+
+The delegate refers to the object, and does not copy it. The counter changes on
+line~33, and the second call of \token{current} sees it.
+
+\token{\&counter:.add}, on line~29, is a method that changes its object. It is
+written with \token{:.}, as its call would be, and the object must be mutable.
+\token{each} calls it three times without knowing that a counter exists.
+
+\subsection{A version of a template}
+
+A template is not a function yet (Section~\ref{sec:generics:functions}), and
+\token{\&double} alone has no type. Line~36 chooses the version,
+\token{\&double!\{i32\}}, which is a function like any other.
+
+An overloaded name has the same problem, since \token{\&} takes no argument that
+would choose between the functions. A lambda does it with a call: if two functions
+are named \token{area}, \token{|x| => area(x)} is the one with a single parameter.
+
+\subsection{A function that throws}
+
+The type of a function value does not say what the function throws. \token{\&}
+refuses a function that can throw, with \errmsg{E4076}{cannot create a function
+  pointer from the throwing function \errhole{}}. The operator \token{\&?} accepts
+it, and changes what it returns.
+
+\lstinputlisting[style=coloredverbatim, caption={A throwing function as a value, \textit{examples/advanced\_functions/halves.yr}}, label=lst:advanced_functions:halves]{examples/advanced_functions/halves.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+8 -> 4
+eight -> 0
+30 -> 15
+\end{lstlisting}
+
+\token{\&?half}, line~16, returns an option: the result of \token{half}, or the
+exception that it threw. It does for a value what \token{half(t)?} does for a call
+(Section~\ref{sec:exceptions:options}). \token{showAll} expects a function that may
+have no answer, and chooses what to print then, with \token{??} on line~11.

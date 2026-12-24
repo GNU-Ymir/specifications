@@ -1,0 +1,70 @@
+\ymirsectionbreak%
+\section{Functions that receive functions}
+\label{sec:advanced_functions:higher}
+
+A function that receives another is said to be of the \textit{second degree}, or
+\textit{higher-order}. It writes the part of a work that never changes, and leaves
+a hole for the part that does. Sorting is the classic example. Going through the
+values and moving them is always the same, and only the comparison depends on
+what is being sorted.
+
+\lstinputlisting[style=coloredverbatim, caption={One sort, two orders, \textit{examples/advanced\_functions/sorting.yr}}, label=lst:advanced_functions:sorting]{examples/advanced_functions/sorting.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Nantes Rennes Brest
+Brest Nantes Rennes
+\end{lstlisting}
+
+\token{sort}, from \token{std::algorithm::sorting}, asks its second argument
+whether \token{a} comes before \token{b}. Line~23 sorts by population, the largest
+first, and line~24 by name. \token{sort} changes the slice it receives, which is
+why the program gives it a copy.
+
+The advantage is not only that the sort is written once. A reader of line~23 sees
+the question, and nothing of the loops that answer it.
+
+\subsection{A function as a template parameter}
+
+A template takes types and values (Section~\ref{sec:generics:values}). It takes
+functions as well, since a function of the program is known while compiling. The
+parameter is declared with the type of the function.
+
+\lstinputlisting[style=coloredverbatim, caption={A function given to a template, \textit{examples/advanced\_functions/sum\_of.yr}}, label=lst:advanced_functions:sum_of]{examples/advanced_functions/sum_of.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+14
+9
+\end{lstlisting}
+
+On line~7, \token{F} is a function from \token{i32} to \token{i32}, and line~10
+calls it. The call gives it between the braces, by its name with \token{\&} on
+line~17, or as a lambda on line~18. The compiler makes one version of
+\token{sumOf} per function, as it does per type, and each calls its function
+directly.
+
+A closure is refused there. The values it encloses exist only while the program
+runs, and a version is made before. Table~\ref{tab:advanced_functions:ways}
+compares the two ways.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    & \ymirth{Parameter} \token{f: dg(i32)-> i32} & \ymirth{Template parameter} \token{F} \\
+    \midrule
+    Accepts & functions, lambdas, closures & functions, lambdas \\
+    \ymirtablerule
+    Chosen & while the program runs & while compiling \\
+    \ymirtablerule
+    Can be kept in a field & yes & no \\
+    \ymirtablerule
+    Each call & goes through the delegate & is a direct call \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:advanced_functions:ways} Two ways to receive a function.}
+\end{table}
+
+A parameter of type \token{dg} is the one to start with. The template is for a
+short function called a great many times, where the direct call can be felt. The
+functions of the standard library often exist in both forms, \token{values.map(f)}
+and \token{values.map!\{F\}()}.

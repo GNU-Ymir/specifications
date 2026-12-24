@@ -1,0 +1,81 @@
+\ymirsectionbreak%
+\section{Without variables that change}
+\label{sec:advanced_functions:immutable}
+
+The programs of this course often start with a variable at 0, and a loop that
+changes it. The same work can be described without any change. In Ymir, variables
+are constant by default, and it suffices to never write \token{mut}.
+
+\subsection{Recursion in place of a loop}
+
+A sum can be said in one sentence: it is 0 for an empty slice, and otherwise the
+first value, plus the sum of the others.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn total(values: [i32])-> i32 {
+    if values.len == 0us { 0 } else { values[0] + total(values[1us .. $]) }
+}
+
+fn main() {
+    println(total(copy [100, -30, 50]));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+120
+\end{lstlisting}
+
+Nothing changes in this function, but each call has its own \token{values}. The
+definition is short and clearly right, with one weakness: there is a call per
+value, and a slice of a few hundred thousand values is too deep for the stack
+(Section~\ref{sec:functions:infinite_recursion}).
+
+\subsection{Reducing a slice}
+
+Most loops that build a result have the same shape: a value to start with, and a
+way to combine what is known with the next element. \token{reduce}, from
+\token{std::algorithm::iteration}, is that loop, written once.
+\token{values.reduce(0, |sum: i32, v: i32| => sum + v)} is the sum again, without a
+call per value left on the stack.
+
+What is built can be anything, and a number is only the simplest case. The next
+program goes through the operations of a bank account.
+
+\lstinputlisting[style=coloredverbatim, caption={An account that never changes, \textit{examples/advanced\_functions/account.yr}}, label=lst:advanced_functions:account]{examples/advanced_functions/account.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+120 1
+0 0
+\end{lstlisting}
+
+\token{apply}, line~10, does not modify the account: it returns another one, as it
+is after the operation. \token{reduce}, line~21, starts with an empty account, and
+gives to each call the account returned by the one before. The withdrawal of 90 is
+refused, since the balance was 70, and counted.
+
+\token{start} still is what it was, as line~23 shows. A change creates a value
+instead of destroying one, and the program can keep the old account, compare the
+two, or go back. The rule of the account, meanwhile, is a pure function, which a
+test calls without any bank around it.
+
+\token{fold} is \token{reduce} without a starting value. It starts with the first
+element, and returns an option, since a slice may be empty:
+\token{values.fold(|a, b| => a + b)} is \token{Ok(120)} here.
+
+\subsection{When a loop is better}
+
+A loop with a variable is not a fault. It is the better choice when:
+
+\begin{itemize}
+\item several results are computed at once, and \token{reduce} would have to carry
+  them all in a tuple;
+\item the loop must stop in the middle, for a reason that depends on what was
+  computed;
+\item each step changes a little of something large. Returning a new slice of a
+  million elements to modify one of them is a million copies.
+\end{itemize}
+
+A good compromise is a pure function with a loop inside. From the outside, nothing
+changes, and the inside is a few lines, which are read together.

@@ -1,0 +1,26 @@
+use std::io;
+use std::algorithm::iteration;
+
+yield numbers()-> i32 {
+    let mut i = 1;
+    loop {
+        yield i;
+        i += 1;
+    }
+}
+
+fn square(x: i32)-> i32 {
+    println("  square of ", x);
+    x * x
+}
+
+fn main() {
+    let squares = numbers()
+        .map(&square)
+        .filter(|x: i32| => x % 2 == 0)
+        .take(2us);
+    println("nothing is computed yet");
+    for s in squares {
+        println(s);
+    }
+}

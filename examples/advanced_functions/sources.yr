@@ -1,0 +1,38 @@
+use std::io;
+
+class Counter {
+    let mut _total: i32 = 0;
+
+    pub self () {}
+
+    pub fn add(mut self, n: i32) {
+        self._total += n;
+    }
+
+    pub fn total(self)-> i32 {
+        self._total
+    }
+}
+
+fn double {T} (x: T)-> T {
+    x + x
+}
+
+fn each(values: [i32], f: dg (i32)-> void) {
+    for v in values {
+        f(v);
+    }
+}
+
+fn main() {
+    let dmut counter = copy Counter();
+    each(copy [1, 2, 3], &counter:.add);
+
+    let current = &counter.total;
+    println(current());
+    counter:.add(10);
+    println(current());
+
+    let twice = &double!{i32};
+    println(twice(4));
+}

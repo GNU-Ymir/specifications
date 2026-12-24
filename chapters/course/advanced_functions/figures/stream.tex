@@ -1,0 +1,30 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[val/.style={rectangle, draw=black!60, inner sep=4pt,
+        minimum width=12mm, minimum height=6mm, font=\ttfamily\footnotesize,
+        fill=ymirfigvalue},
+      given/.style={val, fill=ymirfighit}]
+      \foreach \px/\name in {0/numbers, 3.4/map, 6.8/filter, 10.2/take}
+        \node[font=\ttfamily\footnotesize] at (\px, 0.9) {\name};
+      \foreach \num/\sq/\py in {1/1/0, 2/4/-0.95, 3/9/-1.9, 4/16/-2.85} {
+        \node[val] (n\num) at (0, \py) {\num};
+        \node[val] (m\num) at (3.4, \py) {\sq};
+        \draw[cfflow] (n\num) -- (m\num);
+      }
+      \foreach \num/\sq/\py in {2/4/-0.95, 4/16/-2.85} {
+        \node[val] (f\num) at (6.8, \py) {\sq};
+        \node[given] (t\num) at (10.2, \py) {\sq};
+        \draw[cfflow] (m\num) -- (f\num);
+        \draw[cfflow] (f\num) -- (t\num);
+      }
+      \node[memnote] (r1) at (6.8, 0) {odd, refused};
+      \node[memnote] (r3) at (6.8, -1.9) {odd, refused};
+      \draw[cfflow] (m1) -- (r1);
+      \draw[cfflow] (m3) -- (r3);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:advanced_functions:stream} The values of
+    Listing~\ref{lst:advanced_functions:stream}, one line after the other. Each goes as
+    far as it can before the next one starts, and 5 never does.}
+\end{figure}

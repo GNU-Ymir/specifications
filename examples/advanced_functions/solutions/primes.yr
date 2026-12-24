@@ -1,0 +1,21 @@
+use std::io;
+use std::algorithm::iteration;
+
+yield numbers(from: i32)-> i32 {
+    let mut i = from;
+    loop {
+        yield i;
+        i += 1;
+    }
+}
+
+fn isPrime(n: i32)-> bool {
+    for d in 2 .. n {
+        if n % d == 0 { return false; }
+    }
+    n > 1
+}
+
+fn main() {
+    println(numbers(100).filter(&isPrime).take(5us).collect());
+}

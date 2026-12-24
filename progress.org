@@ -37,8 +37,8 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 19 | Asynchronous programming                   | =chapters/course/async=          | =chap:async=          | drafted                 |
 | I    | 20 | Concurrency                                | =chapters/course/concurrency=    | =chap:concurrency=    | drafted                 |
 | I    | 21 | Templates                                  | =chapters/course/generics=       | =chap:generics=       | drafted 2026-12-23      |
-| I    | 22 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | placeholder             |
-| I    | 23 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | placeholder             |
+| I    | 22 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | placeholder             |
+| I    | 23 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | drafted 2026-12-24      |
 | I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | placeholder             |
 | I    | 25 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
 | I    | 26 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | placeholder             |
@@ -516,18 +516,16 @@ synchronization, threads against coroutines. Counterpart: none yet.
 functions, templates of the std (=to=, =max=, =PriorityQueue=), a priority queue. Functions as template parameters are left to /Advanced
 functions/, =__pragma= tests to /Reflection/, fixed parameters (={N: i32 = 3}=) to Part II.
 
-** TODO Advanced functions
-=chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Placeholder page, added 2026-12-23.
-Absorbed /Functional programming/ on 2026-12-23, and moved after /Templates/.
-To cover: function values (=fn=, =dg=, =&= on methods, =&?=), higher-order
-functions, functions as template parameters, composition and partial application,
-callbacks, chains of calls with the uniform call syntax, streaming with
-=std::algorithm::iteration=, pure functions, purely functional style, =@inline=.
-Lambdas and closures are taught by =sec:functions:lambdas=; =@unsafe= goes to /Calling C/.
-
 ** TODO Compile-time execution
 =chapters/course/comptime.tex=, =chap:comptime=. Placeholder page, added 2026-12-23.
 To cover: =cte=, =cte assert=, =cte if=, =cte for=.
+
+** START Advanced functions
+=chapters/course/advanced_functions.tex=, =chap:advanced_functions=. Drafted 2026-12-24.
+Function values (=&= on methods and templates, =&?=), functions of the second degree
+and as template parameters, composition, callbacks, pure functions and memoization,
+=reduce= in place of a loop, streams with =std::algorithm::iteration=, a log reader.
+Lambdas and closures are taught by =sec:functions:lambdas=; =@unsafe= goes to /Calling C/.
 
 ** TODO Reflection
 =chapters/course/reflection.tex=, =chap:reflection=. Placeholder page, added 2026-12-23.

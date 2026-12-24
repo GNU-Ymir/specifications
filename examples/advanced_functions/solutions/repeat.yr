@@ -1,0 +1,18 @@
+use std::io;
+
+fn repeat {T} (f: dg (T)-> T, n: i32)-> dg (T)-> T {
+    copy |x: T| => {
+        let mut result = x;
+        for _ in 0 .. n {
+            result = f(result);
+        }
+        result
+    }
+}
+
+fn main() {
+    let addTen = repeat(|x: i32| => x + 1, 10);
+    println(addTen(5));
+    let shout = repeat(|s: [c8]| => s ~ "!", 3);
+    println(shout("hello"));
+}

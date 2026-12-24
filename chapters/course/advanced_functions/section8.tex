@@ -1,0 +1,44 @@
+\ymirsectionbreak%
+\section{Putting it together: reading a log}
+\label{sec:advanced_functions:log}
+
+A server writes what happens to it, one line per event: a level, the name of a
+service, and a message. After a bad night, two questions are asked. What went
+wrong, and in which service most often?
+
+\lstinputlisting[style=coloredverbatim, caption={Reading a log, \textit{examples/advanced\_functions/log.yr}}, label=lst:advanced_functions:log]{examples/advanced_functions/log.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5 entries
+db: connection lost
+web: page not found
+db: disk is full
+db 2
+web 1
+\end{lstlisting}
+
+\subsection{How it works}
+
+\begin{itemize}
+\item \token{parse}, line~11, turns a line into an entry, or into \token{none} if the
+  line is not one. \token{split} is a stream as well, of the words of the line.
+\item Line~41 applies it to every line, and \token{filterMap} drops the
+  \texttt{???}. \token{entries} is collected into a slice, since the program needs
+  its length and its values.
+\item \token{isLevel}, line~21, makes the function that \token{filter} needs, a
+  closure that keeps the level. Line~44 reads almost as the question does.
+\item \token{count}, line~25, returns the map it receives with one more event for a
+  service. It has a variable that changes, \token{result}, which is its own copy:
+  from the outside, the function is pure.
+\item Line~50 goes from the errors to the names of their services, and reduces the
+  names to a map, from an empty one.
+\end{itemize}
+
+The functions at the top compute, and print nothing. All that is printed is
+printed by \token{main}. Another question is another chain on the same
+\token{entries}, and none of the functions has to change: Exercise~10 asks two.
+
+\token{count} copies the map for each error, which is of no importance for three
+errors, and would be for a million. This is the case of
+Section~\ref{sec:advanced_functions:immutable} where a loop is better, and it would
+replace line~50 without touching the rest.

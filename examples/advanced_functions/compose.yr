@@ -1,0 +1,25 @@
+use std::io;
+
+fn compose {A, B, C} (f: dg (A)-> B, g: dg (B)-> C)-> dg (A)-> C {
+    copy |x: A| => g(f(x))
+}
+
+fn partial {A, B, C} (f: dg (A, B)-> C, a: A)-> dg (B)-> C {
+    copy |b: B| => f(a, b)
+}
+
+fn power(base: i32, n: i32)-> i32 {
+    if n == 0 { 1 } else { base * power(base, n - 1) }
+}
+
+fn size(n: i32)-> [c8] {
+    if n > 100 { "big" } else { "small" }
+}
+
+fn main() {
+    let powerOfTwo = partial(&power, 2);
+    println(powerOfTwo(5), " ", powerOfTwo(10));
+
+    let judge = compose(powerOfTwo, &size);
+    println(judge(5), " ", judge(10));
+}

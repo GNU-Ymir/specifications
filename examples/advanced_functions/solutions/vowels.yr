@@ -1,0 +1,14 @@
+use std::io;
+use std::algorithm::searching;
+
+fn isVowel(c: c8)-> bool {
+    c in ['a', 'e', 'i', 'o', 'u', 'y']
+}
+
+fn vowels(text: [c8])-> usize {
+    text.count(&isVowel)
+}
+
+fn main() {
+    println(vowels("functional"));
+}

@@ -1,0 +1,38 @@
+\ymirsectionbreak%
+\section{Callbacks}
+\label{sec:advanced_functions:callbacks}
+
+\token{sort} calls the function it receives at once, and forgets it. Another object
+can keep the function, and call it later, when something happens. Such a function
+is a \textit{callback}: the program does not call it, it asks to be called back.
+Graphical interfaces, servers and games are made of them.
+
+\lstinputlisting[style=coloredverbatim, caption={A button and what it triggers, \textit{examples/advanced\_functions/button.yr}}, label=lst:advanced_functions:button]{examples/advanced_functions/button.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+nothing happened yet
+clicked on save
+clicked on save
+[save, save]
+\end{lstlisting}
+
+A button keeps a slice of delegates, line~5. \token{onClick} adds one to it, and
+\token{click} calls them all, in the order in which they were added. The button
+knows nothing of what they do, and that is the point: a new reaction to a click is
+a new call of \token{onClick}, and the class does not change.
+
+The first callback, line~39, is a lambda. The second, line~40, is a method of an
+object, as in Section~\ref{sec:advanced_functions:sources}, and is what lets a
+callback leave a trace. A closure could not: its copies are constants
+(Section~\ref{sec:functions:lambdas}). A callback that has something to remember is
+therefore a method, and the object remembers.
+
+\cautionbox{A callback keeps what it refers to. As long as the button exists, so
+  does the history, even if no variable names it any more
+  (Section~\ref{sec:mutability:life}). An object that lives as long as the program,
+  and to which callbacks are added without end, takes more and more memory.}
+
+The alarm of Listing~\ref{lst:classes:warning} held a single function, chosen when
+it was built. It was a strategy, a way to do its work. The callbacks of a button
+are the work of others, of which it only gives the signal. The code is almost the
+same.

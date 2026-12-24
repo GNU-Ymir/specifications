@@ -1,0 +1,13 @@
+use std::io;
+
+fn combine {A, B, C} (a: [A], b: [B], f: dg (A, B)-> C)-> [C] {
+    let len = if a.len < b.len { a.len } else { b.len };
+    copy [f(a[i], b[i]) for i in 0us .. len]
+}
+
+fn main() {
+    let prices = copy [2.5, 4.0, 1.5];
+    let counts = copy [2, 1, 4];
+    println(combine(prices, counts, |p, n| => p * cast!f64(n)));
+    println(combine(counts, copy [10, 20], |a, b| => a + b));
+}

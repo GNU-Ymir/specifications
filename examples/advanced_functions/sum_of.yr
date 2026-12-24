@@ -1,0 +1,19 @@
+use std::io;
+
+fn square(x: i32)-> i32 {
+    x * x
+}
+
+fn sumOf {F: fn (i32)-> i32} (values: [i32])-> i32 {
+    let mut total = 0;
+    for v in values {
+        total += F(v);
+    }
+    total
+}
+
+fn main() {
+    let values = copy [1, 2, 3];
+    println(sumOf!{&square} (values));
+    println(values.sumOf!{|x| => x + 1} ());
+}

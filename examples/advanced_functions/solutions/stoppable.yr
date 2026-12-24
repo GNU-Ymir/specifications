@@ -1,0 +1,33 @@
+use std::io;
+
+class Button {
+    let _label: [c8];
+    let mut _handlers: [dg ([c8])-> bool] = [];
+
+    pub self (label: [c8])
+        with _label = label
+    {}
+
+    pub fn onClick(mut self, handler: dg ([c8])-> bool) {
+        self._handlers ~= [handler];
+    }
+
+    pub fn click(self) {
+        for handler in self._handlers {
+            if !handler(self._label) { break; }
+        }
+    }
+}
+
+fn main() {
+    let dmut delete = copy Button("delete");
+    delete:.onClick(|label| => {
+        println("asking about ", label);
+        false
+    });
+    delete:.onClick(|label| => {
+        println("doing ", label);
+        true
+    });
+    delete.click();
+}

@@ -1,0 +1,36 @@
+use std::io;
+
+class Memo {T, U} {
+    let _f: dg (T)-> U;
+    let dmut _known: [T => U] = copy [];
+
+    pub self (f: dg (T)-> U)
+        with _f = f
+    {}
+
+    pub fn get(mut self, x: T)-> U {
+        if let Ok(known) = self._known[x] {
+            return known;
+        }
+
+        let result = self._f(x);
+        self._known[x] = result;
+        result
+    }
+}
+
+fn countDivisors(n: i32)-> i32 {
+    println("counting for ", n);
+    let mut count = 0;
+    for i in 1 ... n {
+        if n % i == 0 { count += 1; }
+    }
+    count
+}
+
+fn main() {
+    let dmut divisors = copy Memo!{i32, i32} (&countDivisors);
+    println(divisors:.get(360));
+    println(divisors:.get(360));
+    println(divisors:.get(97));
+}

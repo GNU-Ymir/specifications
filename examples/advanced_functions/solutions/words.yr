@@ -1,0 +1,7 @@
+use std::io;
+use std::algorithm::iteration;
+
+fn main() {
+    let words: [[c8]] = copy ["a", "stream", "of", "words", "is", "lazy"];
+    println(words.filter(|w| => w.len > 3us).map(|w| => w.len).sum());
+}

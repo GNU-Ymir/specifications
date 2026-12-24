@@ -1,0 +1,220 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does the following program print? Follow the values one at a time, then check
+your answer by compiling and running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+use std::algorithm::iteration;
+
+fn show(x: i32)-> i32 {
+    println("show ", x);
+    x
+}
+
+fn main() {
+    let stream = (copy [5, 8, 2, 9]).map(&show).takeWhile(|x: i32| => x > 3);
+    println("start");
+    println(stream.sum());
+}
+\end{lstlisting}
+
+\exercise{2}
+The following program should print 12 twice. It contains three errors, which all
+come from the kind of function that is given. Find them, correct them, and compile
+the program to test your corrections.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::{conv, io};
+
+fn apply(f: fn (i32)-> i32, x: i32)-> i32 {
+    f(x)
+}
+
+fn parse(text: [c8])-> i32
+    throws CastFailure
+{
+    text.to!i32()
+}
+
+fn main() {
+    let factor = 3;
+    println(apply(|x| => x * factor, 4));
+    let safe = &parse;
+    println(safe("12") ?? 0);
+}
+\end{lstlisting}
+
+\exercise{3}
+Which of these functions are pure? Say why the others are not.
+\begin{enumerate}
+\item a function that returns the longest of two strings;
+\item a function that returns the current time;
+\item a function that sorts a copy of its parameter, and returns the copy;
+\item a function that adds a string to a slice it receives as a \token{dmut}
+  parameter;
+\item a function that adds up the values of a slice with a loop and a \token{mut}
+  variable.
+\end{enumerate}
+
+\exercise{4}
+Write a function \token{repeat} that receives a function \token{f} and a number
+\token{n}, and returns the function that applies \token{f} \token{n} times. It
+must work for a function on any type, as long as it returns the type it receives.
+
+\exercise{5}
+Write a function \token{combine} that goes through two slices at the same time, and
+returns the slice of the results of a function called on the first elements of
+both, then on the second ones, and so on. It stops at the end of the shorter slice.
+Use it to compute the price of each line of an invoice, from the prices and the
+quantities.
+
+\exercise{6}
+With a chain, and without any loop, compute the total number of letters in the words
+of a slice that have more than three letters.
+
+\exercise{7}
+Change the class \token{Button} of Listing~\ref{lst:advanced_functions:button} so that
+a callback can stop the others: each returns a Boolean, and the ones that follow
+are not called if it is \token{false}. Use it for a button that asks for a
+confirmation before deleting a file.
+
+\exercise{8}
+With a chain that starts with all the integers from 100, print the first five prime
+numbers above 100.
+
+\exercise{9}
+Write a function \token{history} that receives a number and a slice of functions,
+and returns all the values the number goes through when the functions are applied
+one after the other, the first value included. (\textit{Hint: \token{reduce} can
+build a slice, and \token{\$ - 1us} is the index of the last element.}) What would
+a program need to add an ``undo'' to a calculator?
+
+\exercise{10}
+Add two questions to the program of Listing~\ref{lst:advanced_functions:log}, without
+changing its functions: the number of entries of the service \texttt{web}, and the
+first entry that is not at the level \texttt{INFO}.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\begin{lstlisting}[style=bashVerb]
+start
+show 5
+show 8
+show 2
+13
+\end{lstlisting}
+
+Nothing is shown before \texttt{start}, since \token{sum} is what asks for the
+values. \token{takeWhile} must see 2 to know that it stops there, so 2 is shown but
+not added, and 9 is never reached.
+
+\exercise{2}
+The lambda of line~15 reads \token{factor}, and must be a closure, with
+\token{copy}. The parameter of \token{apply}, line~3, then has to be a \token{dg},
+since a \token{fn} has no room for the copy. Last, \token{parse} throws, and line~16
+needs \token{\&?}, which gives the option that line~17 expects.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/advanced\_functions/solutions/errors.yr}}]{examples/advanced_functions/solutions/errors.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+12
+12
+\end{lstlisting}
+
+\exercise{3}
+The first, the third and the fifth are pure. The third changes a slice, but one
+that nobody else has, and the fifth changes a variable that disappears with the
+call. The second depends on something else than its arguments. The fourth changes a
+value that belongs to its caller.
+
+\exercise{4}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/advanced\_functions/solutions/repeat.yr}}]{examples/advanced_functions/solutions/repeat.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+15
+hello!!!
+\end{lstlisting}
+
+The closure returned by \token{repeat} contains a loop, with a variable. It is
+created anew in each call, and \token{addTen} is as pure as the function it
+repeats.
+
+\exercise{5}
+The three types are independent, since a price and a quantity have no reason to be
+of the same type.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/advanced\_functions/solutions/combine.yr}}]{examples/advanced_functions/solutions/combine.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[5, 4, 6]
+[12, 21]
+\end{lstlisting}
+
+\exercise{6}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/advanced\_functions/solutions/words.yr}}]{examples/advanced_functions/solutions/words.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+15
+\end{lstlisting}
+
+\exercise{7}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/advanced\_functions/solutions/stoppable.yr}}]{examples/advanced_functions/solutions/stoppable.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+asking about delete
+\end{lstlisting}
+
+The answer of the user is always no in this program. A real one would read it.
+
+\exercise{8}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/advanced\_functions/solutions/primes.yr}}]{examples/advanced_functions/solutions/primes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[101, 103, 107, 109, 113]
+\end{lstlisting}
+
+The chain says nothing of where to stop looking, only of how many values are
+wanted.
+
+\exercise{9}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/advanced\_functions/solutions/undo.yr}}]{examples/advanced_functions/solutions/undo.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[10, 15, 30, 29]
+\end{lstlisting}
+
+A calculator that keeps this slice only has to drop its last value to undo an
+operation. No function has to be undone, and none could be: nothing says, from
+29, which function gave it.
+
+\exercise{10}
+The following lines go at the end of \token{main}.
+
+%% format: skip -- the end of the main of Listing lst:advanced_functions:log
+%% check: skip -- the end of the main of Listing lst:advanced_functions:log
+\begin{lstlisting}[style=coloredverbatim]
+println(entries.filter(|e: Entry| => e.service == "web").collect().len);
+
+let serious = entries.filter(|e: Entry| => e.level != "INFO").take(1us);
+for e in serious {
+    println(e.level, " ", e.message);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3
+ERROR connection lost
+\end{lstlisting}
+
+\token{take(1us)} stops the search at the first answer, and the loop runs once, or
+not at all if every entry is at the level \texttt{INFO}.

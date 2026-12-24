@@ -1,20 +1,25 @@
 \chapter{Advanced functions}
 \label{chap:advanced_functions}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+Section~\ref{sec:functions:lambdas} gave a function to another one, wrote
+lambdas, and returned closures. That was one tool among others. This chapter
+makes it the main one, and writes programs whose parts are functions that are
+put together: chosen, combined, kept for later, and chained.
 
-Section~\ref{sec:functions:lambdas} passed functions as arguments, wrote lambdas,
-and made closures. This chapter will go further, until a program can be written
-as a chain of functions, each giving its result to the next, rather than as steps
-that change variables:
+This way of writing programs is called \textit{functional programming}. Some
+languages allow nothing else. Ymir does not ask for a choice, and the last
+sections of the chapter say when a chain of functions is clearer than a loop, and
+when it is not. The chapter ends with a program that reads the log of a server,
+and in which no variable changes from one step to the next.
 
-\begin{itemize}
-\item the two types of function values, \token{fn} and \token{dg}, and how to make one from a method, or from a function that throws;
-\item functions that receive functions, given as values or to a template;
-\item building a function out of others;
-\item callbacks, functions handed over to be called later;
-\item chains of calls written with a dot, and streams of values computed only when asked for (Chapter~\ref{chap:generators});
-\item pure functions, whose result depends only on their arguments, and why they are easy to test;
-\item programs without mutable variables, and when a plain loop is the better choice.
-\end{itemize}
+\minitoc%
+
+\input{chapters/course/advanced_functions/section1}
+\input{chapters/course/advanced_functions/section2}
+\input{chapters/course/advanced_functions/section3}
+\input{chapters/course/advanced_functions/section4}
+\input{chapters/course/advanced_functions/section5}
+\input{chapters/course/advanced_functions/section6}
+\input{chapters/course/advanced_functions/section7}
+\input{chapters/course/advanced_functions/section8}
+\input{chapters/course/advanced_functions/section9}

@@ -1,0 +1,46 @@
+use std::io;
+
+class Button {
+    let _label: [c8];
+    let mut _handlers: [dg ([c8])-> void] = [];
+
+    pub self (label: [c8])
+        with _label = label
+    {}
+
+    pub fn onClick(mut self, handler: dg ([c8])-> void) {
+        self._handlers ~= [handler];
+    }
+
+    pub fn click(self) {
+        for handler in self._handlers {
+            handler(self._label);
+        }
+    }
+}
+
+class History {
+    let mut _names: [[c8]] = [];
+
+    pub self () {}
+
+    pub fn add(mut self, name: [c8]) {
+        self._names ~= [name];
+    }
+
+    pub fn names(self)-> [[c8]] {
+        self._names
+    }
+}
+
+fn main() {
+    let dmut history = copy History();
+    let dmut save    = copy Button("save");
+    save:.onClick(|label| => println("clicked on ", label));
+    save:.onClick(&history:.add);
+
+    println("nothing happened yet");
+    save.click();
+    save.click();
+    println(history.names());
+}

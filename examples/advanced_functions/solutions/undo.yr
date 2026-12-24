@@ -1,0 +1,18 @@
+use std::io;
+use std::algorithm::iteration;
+
+fn history(start: i32, steps: [dg (i32)-> i32])-> [i32] {
+    steps.reduce(
+        copy [start],
+        |known: [i32], step: dg (i32)-> i32| => known ~ [step(known[$ - 1us])],
+    )
+}
+
+fn main() {
+    let steps: [dg (i32)-> i32] = copy [
+        |x| => x + 5,
+        |x| => x * 2,
+        |x| => x - 1,
+    ];
+    println(history(10, steps));
+}

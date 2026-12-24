@@ -1,0 +1,24 @@
+use std::io;
+use std::algorithm::iteration;
+
+@data
+record Account {
+    let balance: i32;
+    let refused: i32;
+}
+
+fn apply(account: Account, amount: i32)-> Account {
+    if account.balance + amount < 0 {
+        Account(account.balance, account.refused + 1)
+    } else {
+        Account(account.balance + amount, account.refused)
+    }
+}
+
+fn main() {
+    let amounts = copy [100, -30, -90, 50];
+    let start   = Account(0, 0);
+    let end     = amounts.reduce(start, &apply);
+    println(end.balance, " ", end.refused);
+    println(start.balance, " ", start.refused);
+}

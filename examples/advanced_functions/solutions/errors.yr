@@ -1,0 +1,18 @@
+use std::{conv, io};
+
+fn apply(f: dg (i32)-> i32, x: i32)-> i32 {
+    f(x)
+}
+
+fn parse(text: [c8])-> i32
+    throws CastFailure
+{
+    text.to!i32()
+}
+
+fn main() {
+    let factor = 3;
+    println(apply(copy |x| => x * factor, 4));
+    let safe = &?parse;
+    println(safe("12") ?? 0);
+}

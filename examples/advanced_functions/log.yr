@@ -1,0 +1,54 @@
+use std::io;
+use std::algorithm::iteration;
+
+@data
+record Entry {
+    let level: [c8];
+    let service: [c8];
+    let message: [c8];
+}
+
+fn parse(line: [c8])-> Entry? {
+    let parts = line.split(' ').collect();
+    if parts.len < 3us {
+        return none;
+    }
+
+    let start = parts[0].len + parts[1].len + 2us;
+    Entry(parts[0], parts[1], line[start .. $])?
+}
+
+fn isLevel(level: [c8])-> dg (Entry)-> bool {
+    copy |e: Entry| => e.level == level
+}
+
+fn count(known: [[c8] => i32], name: [c8])-> [[c8] => i32] {
+    let dmut result = copy known;
+    result[name] = (known[name] ?? 0) + 1;
+    result
+}
+
+fn main() {
+    let lines: [[c8]] = copy [
+        "INFO web started",
+        "ERROR db connection lost",
+        "WARN web slow answer",
+        "???",
+        "ERROR web page not found",
+        "ERROR db disk is full",
+    ];
+
+    let entries = lines.filterMap(|l: [c8]| => parse(l)).collect();
+    println(entries.len, " entries");
+
+    let errors = entries.filter(isLevel("ERROR")).collect();
+    for e in errors {
+        println(e.service, ": ", e.message);
+    }
+
+    let empty: [[c8] => i32] = copy [];
+    let perService = errors.map(|e: Entry| => e.service).reduce(empty, &count);
+    for name, n in perService {
+        println(name, " ", n);
+    }
+}

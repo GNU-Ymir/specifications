@@ -1,0 +1,89 @@
+\ymirsectionbreak%
+\section{Chains and streams}
+\label{sec:advanced_functions:streams}
+
+A function that takes a list and returns another can be followed by a second one,
+and by a third. With the dot of Section~\ref{sec:functions:ucs}, the calls are read
+in the order in which they happen, and a program becomes a list of steps. The
+module \token{std::algorithm::iteration} has the usual ones, listed in
+Table~\ref{tab:advanced_functions:steps}.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Step} & \ymirth{Gives} \\
+    \midrule
+    \token{map(f)} & \token{f(x)} for each value \\
+    \ymirtablerule
+    \token{filter(f)} & the values for which \token{f} is \token{true} \\
+    \ymirtablerule
+    \token{filterMap(f)} & the results of \token{f} that are not \token{none}, taken out of their option \\
+    \ymirtablerule
+    \token{take(n)}, \token{drop(n)} & the \token{n} first values, or all the others \\
+    \ymirtablerule
+    \token{takeWhile(f)} & the values before the first that \token{f} refuses \\
+    \midrule
+    \token{collect()} & a slice with all the values \\
+    \ymirtablerule
+    \token{reduce(start, f)}, \token{fold(f)} & a single value, made of all of them \\
+    \ymirtablerule
+    \token{sum()} & their sum \\
+    \ymirtablerule
+    \token{each(f)} & nothing, but calls \token{f} on each \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:advanced_functions:steps} The steps of a chain, then the
+    functions that end it.}
+\end{table}
+
+A step does not return a slice. It returns a generator, and generators compute
+their values when they are asked for (Section~\ref{sec:generators:chains}). The
+chain is thus a \textit{stream}, through which the values go one at a time.
+
+\lstinputlisting[style=coloredverbatim, caption={A stream without an end, \textit{examples/advanced\_functions/stream.yr}}, label=lst:advanced_functions:stream]{examples/advanced_functions/stream.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+nothing is computed yet
+  square of 1
+  square of 2
+4
+  square of 3
+  square of 4
+16
+\end{lstlisting}
+
+Lines 18 to~21 describe the work, and do none of it. The loop of line~23 asks for
+a first value. \token{take} asks \token{filter}, which asks \token{map}, which asks
+\token{numbers}. The square of 1 is odd, and \token{filter} asks again: the square
+of 2 passes, and is printed before 3 is even known.
+Figure~\ref{fig:advanced_functions:stream} follows the four numbers.
+
+\input{chapters/course/advanced_functions/figures/stream}
+
+This is why the program ends. \token{numbers} never stops, but nobody asks for a
+fifth value: \token{take} has given its two, and says that there are no more. A
+chain of functions that return slices would first compute all the squares, and
+never get to the filter.
+
+\subsection{Three things to know}
+
+\begin{itemize}
+\item \textit{A stream is used once.} Its values are not kept anywhere, and a second
+  loop over \token{squares} would find nothing. When the values are needed twice,
+  \token{collect} puts them in a slice.
+\item \textit{Nothing happens without an end.} A chain that stops at \token{map} is
+  a description, and its functions are never called.
+\item \textit{The import is needed.} Without
+  \token{use std::algorithm::iteration;}, the compiler finds another \token{map}, a
+  module of its own runtime, and the message does not mention the import:
+  \textit{call operator is not defined for value mod core::types::map}.
+\end{itemize}
+
+\subsection{A chain or a comprehension}
+
+A comprehension can do the work of \token{map} and \token{filter}, and often in
+fewer words: \token{copy [x * x for x in values if x > 0]}. It is the better choice
+for one filter and one transformation. A chain is better when there are more
+steps, when the steps are functions that have a name, or when it ends with
+something else than a collection.
