@@ -1021,6 +1021,7 @@ def main():
     out, work = Path(args.out).resolve(), Path(args.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     EMOJI.update(emoji_table())
+    TEXT_SYMBOLS.update(ymirversion=args.ymir_version, gyllirversion=args.gyllir_version)
     versions = (f"\\newcommand{{\\ymirversion}}{{{args.ymir_version}}}\n"
                 f"\\newcommand{{\\gyllirversion}}{{{args.gyllir_version}}}\n")
 
