@@ -38,6 +38,29 @@ Here, \token{run} has nothing else to do, and simply waits. The point of
 suspending appears when several asyncs share a thread, in
 Section~\ref{sec:async:pool}.
 
+\subsection{Await after a dot}
+\label{sec:async:postfix}
+
+Like \token{copy} (Section~\ref{sec:mutability:postfix}), \token{await} can be
+written after its operand, with a dot and no parentheses:
+\token{boil(400).await} is \token{await boil(400)}. This form is useful when
+something is done with the result at once.
+
+%% check: skip -- /brew/ is the async of examples/async/brew.yr
+\begin{lstlisting}[style=coloredverbatim]
+async letters(cups: i32)-> usize {
+    let first  = (await brew(cups)).len;
+    let second = brew(cups).await.len;
+    first + second
+}
+\end{lstlisting}
+
+Both lines await \token{brew}, then take the length of the string it gives. The
+parentheses of the first are needed: \token{await brew(cups).len} would await
+the length, and not the async. The second is read from left to right: call,
+wait, take the length. This chapter writes \token{await} in front when nothing
+follows the call.
+
 \subsection{Where await is allowed}
 
 \token{await} is only written inside an async: a plain function has no way to

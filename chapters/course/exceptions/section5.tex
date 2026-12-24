@@ -86,7 +86,10 @@ line~30, as for a call that throws. The loop of line~47 catches them, and the
 second pair stops at its \token{Negative}.
 
 \token{try} can also be written before the option, \token{try parse(a)}, with
-the same meaning; after it, it reads in the order of a chain of calls. It needs
+the same meaning; after it, it reads in the order of a chain of calls. The two
+forms follow the rule of \token{copy} (Section~\ref{sec:mutability:postfix}):
+to index the value of an option \token{o}, one writes \token{o.try[0]} or
+\token{(try o)[0]}. \token{try} needs
 an option that keeps its errors: on a plain \token{i32?}, whose errors have no
 known class, it is refused with \errmsg{E4409}{cannot rethrow the error of
   (i32)?, its errors are not typed}.

@@ -147,6 +147,38 @@ Neither \token{copy} nor \token{dcopy} applies to a tuple, which is refused with
 slice whose elements are tuples holding slices either. Such a value is copied
 field by field.
 
+\subsection{Writing the keyword after the value}
+\label{sec:mutability:postfix}
+
+\token{copy} and \token{dcopy} can also be written after the value, with a dot:
+\token{prices.copy} is \token{copy prices}. In front, the keyword applies to
+everything the value is followed by, its indices, fields and calls; after a
+dot, it applies to what is on its left, and what follows applies to the copy.
+
+\begin{lstlisting}[style=coloredverbatim]
+let grid     = [[1, 2], [3, 4]].dcopy;
+let dmut row = grid[0].copy;
+row[0] = 9;
+println(row, " ", grid);
+println((copy grid[1]).len, " ", grid[1].copy.len);
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[9, 2] [[1, 2], [3, 4]]
+2 2
+\end{lstlisting}
+
+\token{grid[0].copy} is \token{copy grid[0]}, the copy of one row. The last line
+takes the length of a copy in both forms: the keyword in front needs
+parentheses, and the one after the dot does not, so a chain is read from left to
+right, as with the uniform call syntax (Section~\ref{sec:functions:ucs}). The
+likeness stops there. \token{copy} is a keyword and not a function, so it is
+written without parentheses, and \token{prices.copy()} is refused with
+\errmsg{E2027}{a postfix copy is a keyword, not a member, it cannot be called}.
+
+Two other keywords have this second form, \token{try} and \token{await}, which
+Chapters~\ref{chap:exceptions} and~\ref{chap:async} present.
+
 \subsection{Who makes the copy}
 
 A function that changes a slice can be written in two ways. The first changes

@@ -142,8 +142,8 @@ CLOSED: [2026-12-14 Mon]
 =brokkr= writes no textual YIL. Memory layout (§ YIL language included) and
 Part III § Modules still show =gyc -fdump-ymir=.
 ** TODO Teach the 1.18 additions
-Options that keep their errors and =try o=, =Ok= and =Err= as keywords, postfix
-=.await=, =.try=, =.copy=, =.dcopy=, the canonical =throws= list
+Options that keep their errors and =try o=, =Ok= and =Err= as keywords, the
+canonical =throws= list (postfix keywords: done)
 (=BOOK_AUDIT.md= § 3.2).
 ** TODO Indentation sweep of listings
 Approved, not applied (=BOOK_REVIEW.md=, "What is left" item 1).
@@ -949,7 +949,7 @@ No editorial pass yet (=BOOK_REVIEW.md=, "What is left" item 2).
 | File     | Section              | Content                                                                                  |
 |----------+----------------------+------------------------------------------------------------------------------------------|
 | section1 | Modules              | file modules, packages, local modules, protection, imports                               |
-| section2 | Functions            | parameters, calls, uniform call syntax, optional parameters, bodies, early exits, =main= |
+| section2 | Functions            | parameters, calls, uniform call syntax, postfix keywords, optional parameters, bodies, early exits, =main= |
 | section3 | Unit tests           | =__test=, =-funittest=                                                                   |
 | section4 | Global name aliases  | type aliases, value aliases                                                              |
 | section5 | Global variables     |                                                                                          |

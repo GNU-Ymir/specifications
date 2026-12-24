@@ -156,6 +156,35 @@ b(#3) = _Y4main3addFi32i32Zi32(YI_2(#2), 125);
   usage is map reduce in the form \token{([1, 2, 3]).map!\{|x| => x + 1\}().reduce!\{|x, y| => x + y\}().}
 }
 
+\subsubsection*{Postfix keywords}
+\label{sec:global:postfix_keywords}
+
+The keywords \token{await}, \token{try}, \token{copy} and \token{dcopy} can be
+written before their operand, or after it, following the token \token{.}. Both
+forms have the same semantics, and differ by the operand they select. A prefix
+keyword applies to the whole chain of calls, indices and member accesses on its
+right, and a postfix keyword to the chain on its left. No other keyword has a
+postfix form.
+
+\begin{lstlisting}[style=coloredverbatim]
+let a = copy [copy [1, 2], copy [3, 4]];
+
+let b = a[0].copy; // copy a[0]
+let c = a.dcopy[1].len; // (dcopy a)[1].len
+println(b, " ", c); // [1, 2] 2
+\end{lstlisting}
+
+A unary operator placed before the chain applies to its result:
+\token{-o.try[0]} is \token{-((try o)[0])}.
+
+A postfix keyword is not a \textit{UCS} call. It takes neither arguments nor
+template arguments, and following it directly by \token{(} or \token{!} raises
+the error \errmsg{E2027}{a postfix \errhole{} is a keyword, not a member, it cannot
+  be called}. To call the value it produces, the chain is put between
+parentheses, \token{(f.await)()}. The keyword follows the token \token{.} only:
+after \token{:.}, the compiler raises \errmsg{E2026}{a postfix \errhole{}
+  follows a ., not a :.}.
+
 \subsubsection*{Optional parameters}
 
 A parameter within a function can have a default value, making it optional to

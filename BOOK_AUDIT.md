@@ -932,8 +932,10 @@ outside the type, …) are placed chapter by chapter in `BOOK_PLAN.md`,
   - `Ok` and `Err` are keywords (E2028, E2029). The keyword list of
     Fundamental types misses them, and `try`, `mock`, `under`; it still has
     `__version`, which the compiler dropped.
-  - postfix `.await`, `.try`, `.copy`, `.dcopy` (E2026, E2027). `.try` is
-    taught by Error handling § Options that keep their errors.
+  - ~~postfix `.await`, `.try`, `.copy`, `.dcopy` (E2026, E2027)~~: taught by
+    Mutability § Copies, Error handling § Options that keep their errors and
+    Async § Async functions; the full rule is in Part III, Global constructions § Functions
+    (2026-12-24).
   - ~~a `throws` list in canonical form, each class once and none under
     another of the list (E4411)~~: taught by Error handling § Exceptions of
     your own, with the families of exceptions (2026-12-14).
