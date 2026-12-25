@@ -1,0 +1,21 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      state/.style={cfstep, fill=ymirfigaddr, minimum width=30mm, minimum height=8mm, align=center},
+      num/.style={memcell, minimum width=36mm, font=\ttfamily\scriptsize}]
+      \node[memcell, minimum width=14mm] (seed) at (0, 0) {2026};
+      \node[memnote, above=0.5mm of seed] {seed};
+      \foreach \i/\b/\n in {1/10583478199052185109/6, 2/5232962402658359512/5, 3/14988153452874227418/1} {
+        \node[state] (s\i) at (4.6*\i-1.2, 0) {state \i, 32 bytes};
+        \node[num] (b\i) at (4.6*\i-1.2, -1.5) {\b};
+        \node[memcell, fill=ymirfighit] (n\i) at (4.6*\i-1.2, -3.0) {\n};
+        \draw[cfflow] (s\i) -- (b\i);
+        \draw[cfflow] (b\i) -- node[memnote, right] {\texttt{\% 6 + 1}} (n\i);}
+      \draw[cfflow] (seed) -- (s1);
+      \draw[cfflow] (s1) -- node[memnote, above] {mix} (s2);
+      \draw[cfflow] (s2) -- node[memnote, above] {mix} (s3);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:random} A generator with the seed 2026, and the first three rolls of Listing~\ref{lst:stdlib:dice}. The number of 64 bits is brought back between 1 and 6 by a remainder.}
+\end{figure}

@@ -1,0 +1,17 @@
+use std::io;
+use std::algorithm::{comparison, iteration, searching, sorting};
+
+fn main() {
+    let marks = copy [12, 7, 15, 9, 15, 11];
+
+    println("someone below 8: ", marks.any(|m| => m < 8));
+    println("everyone passes: ", marks.all(|m| => m >= 10));
+    println("passed: ", marks.count(|m| => m >= 10));
+    println("first 15 at: ", marks.find(15));
+
+    let dmut sorted = copy marks;
+    sort(alias sorted);
+    println(sorted, " ", sorted.findSorted(9));
+    println("best: ", sorted.reverse().take(3us).collect());
+    println("in bounds: ", clamp(23, 0, 20));
+}

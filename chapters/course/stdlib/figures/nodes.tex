@@ -1,0 +1,21 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=22mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr}]
+      \foreach \i/\k/\l/\r/\v in {0/1430/-/-/Lyon, 1/915/-/-/Nantes, 2/1105/1/0/Lille} {
+        \node[cell] (k\i) at (2.2*\i, 0) {\k};
+        \node[adr] (l\i) at (2.2*\i, -0.9) {\l};
+        \node[adr] (r\i) at (2.2*\i, -1.8) {\r};
+        \node[cell] (v\i) at (2.2*\i, -2.7) {\v};
+        \node[memnote, above=0.5mm of k\i] {\i};}
+      \node[cell, fill=ymirfighit] at (k2) {1105};
+      \foreach \n/\t in {k/keys, l/left, r/right, v/values} \node[cflab, left=2mm of \n0] {\texttt{\t}};
+      \node[adr, minimum width=10mm] (rt) at (7.6, 0) {2};
+      \node[memnote, above=0.5mm of rt] {\texttt{root}};
+      \draw[cfflow] (rt) -- (k2);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:nodes} The tree of Figure~\ref{fig:stdlib:tree} in memory. An arrow of the tree is the index of a column, and a dash means that there is nothing on this side.}
+\end{figure}

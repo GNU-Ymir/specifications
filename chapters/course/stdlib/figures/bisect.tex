@@ -1,0 +1,22 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=10mm, font=\ttfamily\footnotesize},
+      gone/.style={cell, fill=white, draw=black!25, text=black!35}]
+      \foreach \v [count=\i from 0] in {7,9,11,12,15,15} {
+        \node[cell] (a\i) at (\i, 0) {\v};
+        \node[memnote, above=0.5mm of a\i] {\i};}
+      \node[cell, fill=ymirfighit] at (a2) {11};
+      \foreach \v [count=\i from 0] in {7,9,11,12,15,15} \node[gone] (b\i) at (\i, -1.1) {\v};
+      \node[cell, fill=ymirfighit] at (b0) {7};
+      \node[cell] at (b1) {9};
+      \foreach \v [count=\i from 0] in {7,9,11,12,15,15} \node[gone] (c\i) at (\i, -2.2) {\v};
+      \node[cell, fill=ymirfighit] at (c1) {9};
+      \node[cflab, anchor=west] at (5.9, 0) {11 is too large: nothing after it};
+      \node[cflab, anchor=west] at (5.9, -1.1) {7 is too small: nothing before it};
+      \node[cflab, anchor=west] at (5.9, -2.2) {found, at the index 1};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:bisect} The call \token{sorted.findSorted(9)}. In green, the value that is compared, in the middle of what remains.}
+\end{figure}

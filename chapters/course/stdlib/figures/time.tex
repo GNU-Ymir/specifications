@@ -1,0 +1,21 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      point/.style={circle, draw=black!60, fill=ymirfighit, inner sep=2pt}]
+      \draw[thick, black!50, -Stealth] (-1.2, 0) -- (12.4, 0);
+      \node[point] (s) at (0, 0) {};
+      \node[point] (m) at (7.6, 0) {};
+      \node[point] (e) at (10.8, 0) {};
+      \node[cflab, below=1.5mm of s] {\texttt{start}};
+      \node[memnote, below=6mm of s] {25 February, 18:30};
+      \node[cflab, below=1.5mm of e] {\texttt{end}};
+      \node[memnote, below=6mm of e] {1 March, 20:30};
+      \draw[black!60, |-|] (0, 0.5) -- node[memnote, above] {\texttt{days(4u64)}} (7.55, 0.5);
+      \draw[black!60, |-|] (7.65, 0.5) -- node[memnote, above] {\texttt{hours(2u64)}} (10.8, 0.5);
+      \draw[black!60, |-|] (0, 1.4) -- node[memnote, above] {\texttt{end - start}} (10.8, 1.4);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:time} Points and lengths. The dates are points on the line, and the durations are the
+    distances between them.}
+\end{figure}

@@ -1,0 +1,70 @@
+\ymirsectionbreak%
+\section{Logs}
+\label{sec:stdlib:logs}
+
+To understand what a program does, everyone starts by adding \token{println} in the middle of the code, and removes them afterwards.
+A week later the problem is back, and the lines are gone. A \textit{log} is made of messages that stay in the program, and that can be silenced.
+
+\lstinputlisting[style=coloredverbatim, caption={Two connections, \textit{examples/stdlib/journal.yr}}, label=lst:stdlib:journal]{examples/stdlib/journal.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textbf{2026-12-25 17:45:27.125}~ [~\textcolor{termyellow}{\textbf{WARN}}~]  | ~\textbf{app::db}~: db1 does not answer
+~\textbf{2026-12-25 17:45:27.125}~ [~\textcolor{termgreen}{\textbf{INFO}}~]  | ~\textbf{app::db}~: connected to db2
+true
+~\textbf{2026-12-25 17:45:27.125}~ [~\textcolor{teal}{\textbf{DEBUG}}~] | ~\textbf{app::db}~: trying db2
+~\textbf{2026-12-25 17:45:27.125}~ [~\textcolor{termgreen}{\textbf{INFO}}~]  | ~\textbf{app::db}~: connected to db2
+true
+\end{lstlisting}
+
+Each message has a \textit{level}: \token{trace}, \token{debug}, \token{info}, \token{warn} or \token{error}, from the smallest detail to the most
+serious. Those below the minimum are not written. The minimum is \token{INFO} at the start, and line~5 says nothing during the first two
+calls. After line~19, it speaks.
+
+\subsection{Names}
+
+A \token{Logger} has a name, and the names form a tree, as modules do. A level given to a name
+is also that of the names below it: \token{setLevel("app", Level::DEBUG)} concerns \token{app::db} too. A problem in the database can be examined closely, while the rest of the program stays quiet. Without a name,
+\token{setLevel(Level::DEBUG)} concerns everything.
+
+When several levels apply to a name, the longest one wins. Figure~\ref{fig:stdlib:levels} shows the result of two calls:
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{io, log};
+
+fn main() {
+    setLevel("app", Level::DEBUG);
+    setLevel("app::web", Level::ERROR);
+
+    println(isEnabled("app::db", Level::DEBUG)); // true
+    println(isEnabled("app::web::cache", Level::WARN)); // false
+}
+\end{lstlisting}
+
+\input{chapters/course/stdlib/figures/levels}
+
+The names are only compared when a message arrives. Nothing has to be declared, and a level can be set for a logger that does not exist yet.
+
+\subsection{Where the messages go}
+
+A logger does not write. If the level is high enough, it makes the text of the message, and adds the time, the level and its own name. It gives the whole to objects called \textit{sinks}, and each one does what it wants with it.
+
+\input{chapters/course/stdlib/figures/log}
+
+The first sink writes on the standard error, with colours when it is a terminal. The program can add others:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A log in a file as well]
+use std::{fs, log};
+
+fn main()
+    throws FsError
+{
+    addSink(copy FileSink(Path("/tmp/app.log")));
+    Logger("app").info("started");
+}
+\end{lstlisting}
+
+\token{setSink} replaces them all. With a \token{StringSink}, the messages go to a text, and a test can check that a warning was given. A class that
+inherits from \token{LogSink} and defines \token{emit} is a sink too, which could count the errors or send them by mail.
+
+\tipbox{A log is read by someone who has a problem, often at night. \textit{connection to db1 refused after 3 attempts} helps them, and
+  \textit{error!} does not. And never write a password in it: logs are copied everywhere.}

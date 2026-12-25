@@ -1,0 +1,11 @@
+use std::io;
+use std::syntax;
+use std::syntax::regex;
+
+fn main()
+    throws SyntaxError
+{
+    let date = copy Regex("(?<day>\\d{2})/(?<month>\\d{2})/(?<year>\\d{4})");
+    let text = "Opened on 03/11/2025, closed on 24/12/2026.";
+    println(date.replaceAll(text, "${year}-${month}-${day}"));
+}

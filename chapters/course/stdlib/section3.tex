@@ -1,0 +1,122 @@
+\ymirsectionbreak%
+\section{Collections}
+\label{sec:stdlib:collections}
+
+Slices and maps are part of the language, and are enough for most programs. The module \token{std::collection} helps
+to use them, and adds four classes for the cases where they are too slow, or in the wrong order.
+
+\subsection{Adding and removing in a slice}
+
+The operator \tokennolst{\textasciitilde=} adds at the end of a slice. The functions that remove are in
+\token{std::collection::slice}:
+
+\begin{lstlisting}[style=coloredverbatim, caption=Operations on a slice, label=lst:stdlib:slice]
+use std::io;
+use std::collection::slice;
+
+fn main() {
+    let dmut values = copy [4, 8, 15, 16];
+
+    println(pop(ref values), " ", values); // Ok(16) [4, 8, 15]
+    insert(ref values, 1us, 5);
+    println(values); // [4, 5, 8, 15]
+    println(removeAt(ref values, 0us)); // 4
+    println(values); // [5, 8, 15]
+}
+\end{lstlisting}
+
+The \token{ref} is needed, because these functions change the length of the slice, which is in the variable and not in the heap
+(Section~\ref{sec:mutability:references}).
+
+\token{pop} takes the last value, and touches no other. \token{removeAt} closes the gap, and moves one place to the left all
+the values that follow. With ten values nobody will notice. With a million, and a removal at the front at each turn of a
+loop, the program seems to have stopped. \token{insert} has the same cost, in the other direction.
+
+\input{chapters/course/stdlib/figures/remove}
+
+When the order does not matter, \token{swapRemove} puts the last value in the gap, and moves nothing else.
+
+\subsection{A queue}
+
+A printer prints the documents in the order in which they came. They enter at one end and leave at the other. This is a
+\textit{queue}, and \token{Ring} is made for it.
+
+\lstinputlisting[style=coloredverbatim, caption={The queue of a printer, \textit{examples/stdlib/printer.yr}}, label=lst:stdlib:printer]{examples/stdlib/printer.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+printing urgent, 2 left
+printing letter, 1 left
+printing photo, 0 left
+\end{lstlisting}
+
+\token{push} adds at the back, and \token{pop} takes at the front. \token{pushFront} and \token{popBack} do the opposite, so a document can also jump
+the queue. None of the four moves the other values. The class owes its name to the way it does this, shown in
+Figure~\ref{fig:stdlib:ring}: the first value can be anywhere in the slice, and the place that follows the last cell
+is the first one.
+
+\input{chapters/course/stdlib/figures/ring}
+
+The slice has 16 cells at the start. When it is full, the class reserves another one, twice as large, and copies the values into
+it, the front first. A \token{pop} reserves nothing. A queue that never holds more than ten values, even if a million go through it, thus
+keeps the same 16 cells from beginning to end.
+
+\subsection{Values in order}
+
+A map finds a key at once, and keeps its keys in no useful order. The \token{OrderedMap} keeps them sorted. It is a little slower, and it
+can answer a question that a map cannot: what comes just after this key?
+
+\lstinputlisting[style=coloredverbatim, caption={A timetable, \textit{examples/stdlib/timetable.yr}}, label=lst:stdlib:timetable]{examples/stdlib/timetable.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+915 Nantes
+1105 Lille
+1430 Lyon
+after 10:00: Ok((1105, Lille))
+before 9:00: Err()
+\end{lstlisting}
+
+\token{ceil} looks for the smallest key that is not below the one given, and \token{floor} for the largest that is not above it. There is no
+train at ten o'clock, and no need to try 1001, 1002, and so on until one is found. The keys are in a \textit{tree}, and each
+comparison eliminates one side of it (Figure~\ref{fig:stdlib:tree}).
+
+\input{chapters/course/stdlib/figures/tree}
+
+The tree is made of slices too. A pair does not have a block of its own: it is a column in several slices, and the arrows are
+indices. A last slice, not drawn, has the height of each column in the tree.
+
+\input{chapters/course/stdlib/figures/nodes}
+
+1430 came first, so it was once at the top. It could have stayed there. But if the trains were added from the first to the last,
+each key would go to the right of the previous one, and the tree would be a line, no faster than a loop. After each insertion, the class
+compares the heights of the two sides, and turns the tree when one is deeper than the other by more than one level. This is why 1105 is
+now the root. With a million keys, a search makes fewer than thirty comparisons, whatever the order in which they came.
+
+\token{OrderedSet} is the same thing for keys without values. The fourth class, \token{PriorityQueue}, always gives its smallest value
+first. Section~\ref{sec:generics:std} used it for a list of tasks.
+
+\subsection{Which one}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{The program\dots} & \ymirth{Collection} & \ymirth{Type} \\
+    \midrule
+    goes through values, or takes the last & a slice & \token{[T]} \\
+    \ymirtablerule
+    finds a value by its key & a map & \token{[K => V]} \\
+    \ymirtablerule
+    asks if it has already seen a value & a set & \token{[K => ()]} \\
+    \ymirtablerule
+    takes the oldest first & a queue & \token{Ring!\{T\}} \\
+    \ymirtablerule
+    takes the smallest first & a priority queue & \token{PriorityQueue!\{T\}} \\
+    \ymirtablerule
+    needs the keys in order, or the nearest one & an ordered map & \token{OrderedMap!\{K, V\}} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:stdlib:collections} Choosing a collection.}
+\end{table}
+
+When in doubt, take a slice or a map, as in the first two lines of Table~\ref{tab:stdlib:collections}. Chapter~\ref{chap:data_structures}
+builds the others by hand, and Chapter~\ref{chap:cost} explains how to compare them.

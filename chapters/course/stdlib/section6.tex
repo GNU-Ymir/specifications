@@ -1,0 +1,97 @@
+\ymirsectionbreak%
+\section{Time}
+\label{sec:stdlib:time}
+
+\textit{Half past six}, \textit{two hours} and \textit{25 February} are three different things, and the library has a type
+for each one:
+
+\begin{itemize}
+\item an \token{Instant} is a point in time, the same for everybody on Earth. It counts the seconds since the beginning of 1970;
+\item a \token{Duration} is a length of time;
+\item a \token{DateTime} is an instant as people read it, with a year, a month, an hour and a time zone.
+\end{itemize}
+
+The first two are in \token{std::time}, the last in \token{std::time::date}.
+
+\input{chapters/course/stdlib/figures/time}
+
+The operators follow the picture. A point plus a length is a point, and the difference between two points is a length. Adding two
+dates means nothing, and does not compile.
+
+\lstinputlisting[style=coloredverbatim, caption={A deadline, \textit{examples/stdlib/deadline.yr}}, label=lst:stdlib:deadline]{examples/stdlib/deadline.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2026-03-01T20:30:00Z
+Sunday 01 March, 20:30
+98 hours
+true
+\end{lstlisting}
+
+February had 28 days that year, and the program did not have to know it. \token{hours}, \token{minutes}, \token{seconds}
+and \token{millis} make the other durations.
+
+\subsection{One instant, many dates}
+
+When it is 18:30 in Greenwich, a clock in Tokyo shows half past three, on the next day. The moment is the same, and only the way to write it
+changes. An \token{Instant} has no zone. It contains two integers, the seconds since 1970 and the microseconds. A \token{Duration} has the same two, and a sign.
+A \token{DateTime} needs 72 bytes, as it has a field for the year, the month, the day, the hour and so on, and its distance from Greenwich in seconds.
+
+\input{chapters/course/stdlib/figures/zones}
+
+\begin{lstlisting}[style=coloredverbatim, caption=The same moment in two places]
+use std::{conv, io};
+use std::time::date;
+
+fn main()
+    throws CastFailure
+{
+    let start = "2026-02-25T18:30:00Z".to!{DateTime} ();
+    let oslo  = "2026-02-25T19:30:00+01:00".to!{DateTime} ();
+
+    println(start == oslo); // true
+    println(DateTime::zoned(start.instant(), 9i64 * 3600i64).format());
+    // 2026-02-26T03:30:00+09:00
+}
+\end{lstlisting}
+
+\token{DateTime(instant)} takes the zone of the computer. A program used in several countries should keep instants, or dates in the zone of Greenwich, and choose a zone
+only when it prints.
+
+\subsection{Reading and writing a date}
+
+\token{format} without an argument uses the format ISO 8601, line~11. It starts with the year, so the alphabetical order of these texts
+is the order of time when they share a zone. The final \texttt{Z} is the zone of Greenwich. Files and programs should exchange dates in this
+form, as nobody can tell whether 03/04 is in March or in April.
+
+For a human reader, line~12 describes the text piece by piece: \tokennolst{\%A} is the day of the week, \tokennolst{\%d} the day,
+\tokennolst{\%B} the month, \tokennolst{\%Y} the year, \tokennolst{\%H} and \tokennolst{\%M} the time. \token{DateFormat} has names for the usual
+descriptions, such as \token{DateFormat::DATE\_ONLY}.
+
+In the other direction, \token{to!\{DateTime\}} reads a text, and throws a \token{CastFailure} when it is not a date.
+
+\cautionbox{\token{days(1u64)} is 24 hours, and not \textit{tomorrow at the same time}. In a country that changes its clocks, one night of the year
+  has 23 hours, and another one 25.}
+
+\subsection{Measuring}
+
+The difference between two instants measures how long something took:
+
+\lstinputlisting[style=coloredverbatim, caption={A stopwatch, \textit{examples/stdlib/stopwatch.yr}}, label=lst:stdlib:stopwatch]{examples/stdlib/stopwatch.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+29999994 in 37 ms
+\end{lstlisting}
+
+The time changes at each run, and with each machine. One measure proves little, and Section~\ref{sec:cost:measuring} comes back to it.
+\token{Instant::now} reads the clock of the system. If someone sets the clock during the measure, the result is wrong.
+
+A \token{Duration} has two families of methods. For 3 days and 2 hours, \token{hours} is 2, what a clock would show after the days, and
+\token{allHours} is 74, the whole duration in hours.
+
+\warningbox{\token{allMillis} and \token{allMicros} are made for short durations, such as the one of the stopwatch, and leave
+  out the whole weeks: for 10 days, they only count 3. A \token{Duration} keeps its seconds in a \token{u64}, and the
+  largest ones, multiplied by a million, would overflow. Below a week, this cannot happen. For a longer duration, use
+  \token{allSeconds}, which counts everything.}
+
+\notebox{\token{sleep(millis(500u64))} stops the thread for half a second. In an async, use
+  \token{await delay(millis(500u64))}, which lets the others work (Chapter~\ref{chap:async}).}

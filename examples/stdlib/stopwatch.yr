@@ -1,0 +1,12 @@
+use std::{io, time};
+
+fn main() {
+    let start   = Instant::now();
+    let mut sum = 0u64;
+    for i in 0u64 .. 10_000_000u64 {
+        sum += i % 7u64;
+    }
+
+    let elapsed = Instant::now() - start;
+    println(sum, " in ", elapsed.allMillis, " ms");
+}

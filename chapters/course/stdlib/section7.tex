@@ -1,0 +1,92 @@
+\ymirsectionbreak%
+\section{Files and directories}
+\label{sec:stdlib:files}
+
+What a program keeps in its variables disappears with it. A file remains. The module \token{std::fs} works with
+files, and with the directories that contain them.
+
+\lstinputlisting[style=coloredverbatim, caption={Life of a file, \textit{examples/stdlib/notes.yr}}, label=lst:stdlib:notes]{examples/stdlib/notes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+bread
+olive oil
+shopping.txt txt shopping
+true true true
+false
+\end{lstlisting}
+
+\subsection{Paths}
+
+The place of a file is not a text, but a \token{Path}. A text would do, until the day when two pieces are put together with one
+\texttt{/} too many, or none. \token{push} adds a piece correctly, and does not change the path: it returns a new one.
+\token{file}, \token{extension} and \token{parent} take it apart. None of them searches for a \texttt{/}, since the path is
+already cut into its parts.
+
+\input{chapters/course/stdlib/figures/path}
+
+A path is only a name. Creating one creates no file, and \token{exists} says whether there is something there. \token{toStr} gives the text.
+
+\subsection{A whole file at once}
+
+\token{readFile} and \token{writeFile} open the file, do the work, and close it. \token{writeFile} \textit{replaces} the content, unless it is told
+\token{append-> true}, as on line~10. The old content disappears first, when the file is opened. If the program is killed before the end of the
+writing, neither the old nor the new content is there. For a file that matters, write the new content under another name, then call
+\token{rename}, which puts it in place in a single step.
+
+The rest of the module has the same simplicity: \token{createDir}, \token{copyFile}, \token{rename}, \token{removeFile}, \token{fileSize},
+\token{fileDate}. \token{tempDirectory} makes an empty directory with a name that no other program has, which is the right place for the files
+of a test.
+
+\warningbox{\token{removeDir} with \token{recursive-> true} removes a directory with all that it contains. There is no bin and no question. Print the path
+  before writing this line for the first time.}
+
+\subsection{A file piece by piece}
+
+A file of ten gigabytes does not fit in memory. The entity \token{File} keeps it open, and remembers the place where the reading
+stopped:
+
+\lstinputlisting[style=coloredverbatim, caption={A file read line by line, \textit{examples/stdlib/lines.yr}}, label=lst:stdlib:lines]{examples/stdlib/lines.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1: first
+2: second
+3: third
+\end{lstlisting}
+
+\input{chapters/course/stdlib/figures/cursor}
+
+\token{readUntil} returns the text up to the end of the line, \tokennolst{"\textbackslash n"} included. An empty line is therefore never an empty text, and the
+test of line~13 can only be true at the end of the file.
+
+Nothing closes the file, because \token{File} is an entity: its destructor does it at the end of \token{main}, even after an exception
+(Section~\ref{sec:entities:files}). \token{File::open} needs a file that exists, and \token{File::create} makes a new one. Both only read,
+unless they are given \token{write-> true}.
+
+\subsection{Going through a directory}
+
+\token{readDir} gives the content of a directory, and \token{walkDir} also goes down into the directories that it finds.
+
+\lstinputlisting[style=coloredverbatim, caption={The files of a directory, \textit{examples/stdlib/sizes.yr}}, label=lst:stdlib:sizes]{examples/stdlib/sizes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./sizes garden
+garden/soup.txt 5B
+garden/plans/spring.txt 5B
+garden/flowers.txt 11B
+3 files
+\end{lstlisting}
+
+\input{chapters/course/stdlib/figures/walk}
+
+Line~11 prints the files only, so the directory \textit{plans}, second in the figure, does not appear. With \token{contentFirst-> true}, a directory comes after
+what it contains. This is the right order to remove them, since only an empty directory can be removed.
+
+Within a directory, the entries come in the order of the disk, which is no order at all. A program that needs one must sort them.
+
+\subsection{Everything can fail}
+
+The file does not exist, the disk is full, the directory belongs to someone else. Nearly all these functions throw an \token{FsError},
+whose field \token{code} gives the reason, and \token{msg} the path (Section~\ref{sec:exceptions:catch}).
+
+It is tempting to ask first, with \token{if exists(path)}. This does not replace the \token{catch}. Between the question and the reading, another program can remove the file.
+\token{exists} is for choosing what to do, as in \textit{read the settings if there are any}, and the exception is for what goes wrong.

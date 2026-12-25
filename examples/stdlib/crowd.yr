@@ -1,0 +1,21 @@
+use std::{format, io, rand};
+
+fn main() {
+    let dmut crowd            = copy Random(2026u64);
+    let mut counts: [mut i32] = copy [0; 9us];
+    for _ in 0 .. 1000 {
+        let height = crowd:.normal(170.0, 10.0);
+        if height >= 125.0 && height < 215.0 {
+            counts[cast!usize(cast!u64((height - 125.0) / 10.0))] += 1;
+        }
+    }
+
+    for i, count in counts {
+        print(format("{:>4} {:>4} ", 130us + 10us * i, count));
+        for _ in 0 .. count / 10 {
+            print("#");
+        }
+
+        println();
+    }
+}

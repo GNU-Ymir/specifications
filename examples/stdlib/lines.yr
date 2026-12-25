@@ -1,0 +1,23 @@
+use std::{fs, io};
+
+fn main()
+    throws FsError
+{
+    let path = Path("/tmp/ymir_lines.txt");
+    writeFile(path, "first\nsecond\nthird");
+
+    let mut file   = File::open(path);
+    let mut number = 1;
+    loop {
+        let line = file:.readUntil("\n");
+        if line.len == 0us {
+            break;
+        }
+
+        print(number, ": ", line);
+        number += 1;
+    }
+
+    println();
+    removeFile(path);
+}

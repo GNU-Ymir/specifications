@@ -1,0 +1,25 @@
+use std::{env, fs, io};
+use std::archive::zip;
+
+fn main()
+    throws FsError, ZipError
+{
+    let args = env::args();
+    let root = Path(if args.len > 1us { args[1] } else { "." });
+
+    let dmut archive = copy ZipWriter();
+    for entry in walkDir(root) {
+        if entry.kind == FsEntryKind::FILE {
+            let name = entry.path.removePrefix(root).toStr();
+            archive:.add(
+                name,
+                readFile(entry.path),
+                modified-> fileDate(entry.path),
+            );
+            println("added ", name);
+        }
+    }
+
+    let mut file = File::create(Path("backup.zip"), write-> true);
+    file:.writeBytes(archive.finish());
+}

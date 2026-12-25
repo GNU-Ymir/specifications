@@ -1,0 +1,15 @@
+use std::{collection, io};
+
+fn main() {
+    let dmut trains = copy OrderedMap!{i32, [c8]} ();
+    trains[1430] = "Lyon";
+    trains[915] = "Nantes";
+    trains[1105] = "Lille";
+
+    for hour, city in trains {
+        println(hour, " ", city);
+    }
+
+    println("after 10:00: ", trains.ceil(1000));
+    println("before 9:00: ", trains.floor(900));
+}

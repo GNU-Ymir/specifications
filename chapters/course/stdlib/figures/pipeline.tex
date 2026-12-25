@@ -1,0 +1,28 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      box/.style={cfstep, minimum width=30mm, minimum height=8mm, align=center},
+      data/.style={box, fill=ymirfigaddr}]
+      \node[box, fill=white] (g) at (0, 0) {garden/};
+      \node[box] (f) at (4.4, 0) {fingerprints};
+      \node[data] (n) at (8.8, 0) {now};
+      \node[box, fill=white] (j) at (0, -2.0) {snapshot.json};
+      \node[box] (l) at (4.4, -2.0) {load};
+      \node[data] (b) at (8.8, -2.0) {before};
+      \node[box, fill=ymirfighit] (c) at (13.0, -1.0) {compare};
+      \node[cfterm] (o) at (13.0, -2.6) {the terminal};
+      \node[box] (s) at (4.4, 1.6) {save};
+      \draw[cfflow] (g) -- (f);
+      \draw[cfflow] (f) -- (n);
+      \draw[cfflow] (j) -- (l);
+      \draw[cfflow] (l) -- (b);
+      \draw[cfflow, rounded corners=3pt] (n.east) -| ([xshift=-4mm]c.north);
+      \draw[cfflow, rounded corners=3pt] (b.east) -- (10.9, -2.0) |- (c.west);
+      \draw[cfflow] (c) -- (o);
+      \draw[cfflow, rounded corners=3pt] (n.north) |- (s.east);
+      \draw[cfflow, rounded corners=3pt] (s.west) -- (-2.2, 1.6) |- (j.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:pipeline} The functions of \textit{snapshot}, and what goes from one to the next. What is saved today is what is loaded tomorrow.}
+\end{figure}

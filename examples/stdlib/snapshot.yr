@@ -1,0 +1,121 @@
+use std::{collection, conv, digest, encoding, env, fs, io, log, syntax};
+use std::config;
+use std::config::args;
+use std::time;
+use std::time::date;
+
+def STATE = "snapshot.json";
+
+fn fingerprints(root: Path)-> &OrderedMap!{[c8], [c8]}
+    throws FsError
+{
+    let log         = Logger("snapshot::walk");
+    let dmut result = copy OrderedMap!{[c8], [c8]} ();
+    for entry in walkDir(root) {
+        if entry.kind != FsEntryKind::FILE || entry.path.file() == STATE {
+            continue;
+        }
+
+        {
+            let content = readFile(entry.path);
+            result[entry.path.removePrefix(root).toStr()] = hex::encode(sha256(
+                content,
+            ));
+        } catch {
+            FsError(msg-> file) => {
+                log.warn("cannot read ", file, ", skipped");
+            }
+        }
+    }
+
+    result
+}
+
+fn load(file: Path)-> &Config
+    throws FsError, SyntaxError
+{
+    if exists(file) {
+        json::parse(readFile(file))
+    } else {
+        copy Dict()
+    }
+}
+
+fn save(file: Path, files: &OrderedMap!{[c8], [c8]})
+    throws FsError
+{
+    let dmut hashes = copy Dict();
+    for name, hash in files {
+        hashes[name] = copy Str(hash);
+    }
+
+    let dmut state = copy Dict();
+    state["taken"] = copy Str(DateTime(Instant::now()).format());
+    state["files"] = hashes;
+    writeFile(file, json::dump(state));
+}
+
+fn compare(before: &Config, now: &OrderedMap!{[c8], [c8]}) {
+    let old = before.entries("files");
+    for name, hash in now {
+        match old[name] {
+            Ok(known) => {
+                if known.str() != hash? {
+                    println("changed  ", name);
+                }
+            }
+            _ => {
+                println("new      ", name);
+            }
+        }
+    }
+
+    for name, _ in old {
+        if name !in now {
+            println("removed  ", name);
+        }
+    }
+}
+
+fn main() {
+    let dmut parser = copy ArgumentParser();
+    parser:.position!{[c8]} (
+        "directory",
+        default-> ".",
+        comments-> "the directory to watch",
+    );
+    parser:.flag("verbose", short-> "v", comments-> "say what is being done");
+    parser:.defaultHelp();
+
+    {
+        let options = parser.parse(env::args());
+        if options.boolean("verbose") ?? false {
+            setLevel(Level::DEBUG);
+        }
+
+        let log   = Logger("snapshot");
+        let root  = Path(options.str("directory") ?? ".");
+        let state = root.push(STATE);
+
+        let before = load(state);
+        log.debug("previous snapshot: ", before.str("taken") ?? "none");
+
+        let now = fingerprints(root);
+        compare(before, now);
+        save(state, now);
+        log.debug(now.len, " files in ", state);
+    } catch {
+        _: &HelpRequestError => {
+            println(parser.getHelp(usage-> "snapshot"));
+        }
+        err: &CommandLineError => {
+            eprintln(parser.explain(err, usage-> "snapshot"));
+        }
+        err: &FsError => {
+            eprintln("cannot use ", err.msg);
+        }
+        err: &SyntaxError => {
+            eprintln(STATE, " is damaged: ", err.msg);
+        }
+    }
+}

@@ -1,0 +1,87 @@
+\ymirsectionbreak%
+\section{Regular expressions}
+\label{sec:stdlib:regex}
+
+Section~\ref{sec:interop:dates} searched for dates in a text with the regular expressions of the C library. The module
+\token{std::syntax::regex} has its own, written in Ymir, without \token{null} and without a final zero.
+
+\lstinputlisting[style=coloredverbatim, caption={Addresses in a text, \textit{examples/stdlib/contacts.yr}}, label=lst:stdlib:contacts]{examples/stdlib/contacts.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+ann at example.com, offset 5
+bob at example.org, offset 27
+Ann: <ann>, Bob: <bob> (since 2024)
+true
+\end{lstlisting}
+
+The pattern of line~9 reads from left to right: some letters, an \texttt{@}, then letters and points. Table~\ref{tab:stdlib:regex} has the pieces it is
+made of.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \ymirth{Pattern} & \ymirth{Stands for} \\
+    \midrule
+    \texttt{abc} & the text \texttt{abc} \\
+    \ymirtablerule
+    \texttt{.} & any character except the end of a line \\
+    \ymirtablerule
+    \texttt{[abc]}, \texttt{[a-z]}, \texttt{[\textasciicircum abc]} & one character of the list, of the interval, or out of the list \\
+    \ymirtablerule
+    \texttt{\textbackslash d}, \texttt{\textbackslash w}, \texttt{\textbackslash s} & a digit; a letter, a digit or \texttt{\_}; a space \\
+    \ymirtablerule
+    \texttt{x*}, \texttt{x+}, \texttt{x?} & \texttt{x} any number of times, at least once, or at most once \\
+    \ymirtablerule
+    \texttt{x\{4\}}, \texttt{x\{2,4\}} & \texttt{x} four times, or two to four times \\
+    \ymirtablerule
+    \texttt{x|y} & \texttt{x} or \texttt{y} \\
+    \ymirtablerule
+    \texttt{(x)}, \texttt{(?<name>x)} & a group, or a group with a name \\
+    \ymirtablerule
+    \texttt{\textasciicircum}, \texttt{\$}, \texttt{\textbackslash b} & the beginning, the end, the edge of a word \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:stdlib:regex} The pieces of a regular expression.}
+\end{table}
+
+In a Ymir string, \texttt{\textbackslash} already has a meaning, so the pattern \texttt{\textbackslash d} is written with two of them.
+
+\subsection{What to do with a pattern}
+
+\begin{itemize}
+\item \token{isMatch} says whether the pattern is somewhere in the text, and \token{isFullMatch} whether it describes the whole text. To check
+  what a user has typed, the second one is needed: \texttt{\textbackslash d\{4\}} is found in \textit{abc12345};
+\item \token{find} gives the first \token{Match}, as an option, and \token{findAll} all of them. A match has its \token{text}, its position and its groups;
+\item \token{replaceAll} writes something else in their place. In the new text, \tokennolst{\$\{user\}} is what the group \token{user} has found, line~21;
+\item \token{split} cuts the text at each match.
+\end{itemize}
+
+\input{chapters/course/stdlib/figures/groups}
+
+A match does not copy the text either. \token{m.text} and \token{m.group("user")} cut it between two positions, at the moment when they are called. The positions
+count characters of the \token{[c8]}, as those of \token{find}.
+
+The constructor compiles the pattern, and throws a \token{SyntaxError} when it is badly written. Create the \token{Regex} once, before the loop, and
+not at each turn.
+
+\subsection{How a pattern is searched}
+
+The search tries the pattern at the first character of the text, then at the second, until one works. At each place, \texttt{\textbackslash w+} takes
+as many letters as it can. If the rest of the pattern fails, it gives one back, and the rest is tried again. In \textit{Ann:}, it takes three
+letters, finds no \texttt{@}, gives back one letter, then another, and gives up. The search goes to the second character.
+
+Giving back is cheap here, as there are three possibilities. It is not always so. The pattern \texttt{(a+)+b} asks for groups of
+\texttt{a}, any number of them, and a \texttt{b}. In a text without any \texttt{b}, the search only gives up after all the ways to
+make the groups.
+
+\input{chapters/course/stdlib/figures/cuts}
+
+Each letter doubles the time. On the computer of the author, \token{isMatch} answers \token{false} after 3 milliseconds for 16 letters, 53 for 20, and 861
+for 24. For 30, it would take about a minute, and for 50, two years.
+
+\cautionbox{Do not put a repetition inside another one when both can take the same characters. \texttt{a+b} says the same thing as
+  \texttt{(a+)+b}, and fails quickly. And never accept a pattern from a stranger.}
+
+A regular expression is good for small things with a clear shape: a date, a number, a code. It cannot read JSON or Ymir, whose parentheses open and close at any
+depth. Chapter~\ref{chap:parsing} presents the tools for those.

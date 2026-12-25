@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      obj/.style={cfstep, minimum width=24mm, minimum height=7mm, align=center},
+      way/.style={obj, fill=ymirfighit}]
+      \node[way] (root) at (0, 0) {Dict};
+      \node[obj] (title) at (-4.2, -1.9) {Str Weather};
+      \node[obj] (port) at (-0.6, -1.9) {Int 8080};
+      \node[way] (st) at (5.0, -1.9) {Array};
+      \node[obj] (d0) at (3.2, -3.8) {Dict};
+      \node[way] (d1) at (6.8, -3.8) {Dict};
+      \node[obj] (oslo) at (3.2, -5.7) {Str Oslo};
+      \node[way] (rome) at (6.8, -5.7) {Str Rome};
+      \draw[cfflow, rounded corners=3pt] (root.west) -| node[memnote, above, pos=0.25] {"title"} (title.north);
+      \draw[cfflow] (root.south -| port.north) -- node[memnote, right, pos=0.5] {"port"} (port.north);
+      \draw[cfflow, rounded corners=3pt] (root.east) -| node[memnote, above, pos=0.25] {"stations"} (st.north);
+      \draw[cfflow, rounded corners=3pt] (st.west) -| node[memnote, left, pos=0.75] {0} (d0.north);
+      \draw[cfflow, rounded corners=3pt] (st.east) -| node[memnote, right, pos=0.75] {1} (d1.north);
+      \draw[cfflow] (d0) -- node[memnote, left] {"city"} (oslo);
+      \draw[cfflow] (d1) -- node[memnote, right] {"city"} (rome);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:config} The tree made by \token{json::parse}. The green cells are the way to the text
+    \token{Rome}, on line~12 of Listing~\ref{lst:stdlib:settings}.}
+\end{figure}

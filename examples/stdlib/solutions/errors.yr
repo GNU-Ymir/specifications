@@ -1,0 +1,15 @@
+use std::{collection, conv, fs, io};
+use std::algorithm::iteration;
+
+fn main()
+    throws FsError, CastFailure
+{
+    let dmut queue = copy PriorityQueue!{i32} ();
+    for line in readFile(Path("ages.txt")).split('\n') {
+        if line.len != 0us {
+            queue:.push(line.to!i32());
+        }
+    }
+
+    println(queue:.pop() ?? 0);
+}

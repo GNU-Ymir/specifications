@@ -1,0 +1,71 @@
+\ymirsectionbreak%
+\section{The command line}
+\label{sec:stdlib:command_line}
+
+A program that greets Ann must be compiled again to greet Bob, unless the name comes from outside.
+\token{env::args()} returns the words of the command that started the program, and the first one is the name of the
+program itself. Listing~\ref{lst:stdlib:sizes} uses it for a single argument.
+
+With options, the work becomes tedious: \texttt{-n 2}, \texttt{-n2}, \texttt{-{}-times 2} and \texttt{-{}-times=2} should mean the same thing, and
+\texttt{-n two} deserves an explanation. The \token{ArgumentParser}, of \token{std::config::args}, does this from a description.
+
+\lstinputlisting[style=coloredverbatim, caption={A program with options, \textit{examples/stdlib/greet.yr}}, label=lst:stdlib:greet]{examples/stdlib/greet.yr}
+
+Lines 7 to~15 describe the command, and there are three kinds of arguments:
+
+\begin{itemize}
+\item a \token{position} has no name on the command line, and is recognised by its place;
+\item an \token{option} has a name and a value. The type between braces is checked. With a \token{default}, it can
+  be left out;
+\item a \token{flag} has a name only. It is there, or it is not.
+\end{itemize}
+
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./greet Ann -n 2 --loud
+hello Ann!
+hello Ann!
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./greet Ann --lout
+greet [-l,--loud] [-h,--help] [-n,--times int=1] str(name)
+unknown argument 'lout'
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./greet --help
+greet [-l,--loud] [-h,--help] [-n,--times int=1] str(name)
+
+positional arguments: 
+          name   who to greet
+optional arguments: 
+    -n, --times  how many times (default: 1)
+    -l, --loud   with an exclamation mark
+    -h, --help   print this help and exit
+\end{lstlisting}
+
+\input{chapters/course/stdlib/figures/args}
+
+The help is made from the same description, and cannot forget an option. \texttt{-{}-help} arrives as an exception, line~25, since it interrupts the
+reading of the command as an error would. It is not one, and is caught first.
+
+The result of \token{parse} is a dictionary, read with \token{str}, \token{int} and \token{boolean}. Each returns an option, and the next section
+explains why.
+
+\subsection{Two exits}
+
+Line~29 uses \token{eprintln}, and not \token{println}. A program has two outputs, the \textit{standard output} for its results and the
+\textit{standard error} for its complaints. Both arrive on the screen, and the difference appears when the results are sent to a file, with
+\texttt{./greet Ann > hello.txt}. The errors remain visible, and do not end up in the middle of the data.
+
+\input{chapters/course/stdlib/figures/outputs}
+
+\subsection{Environment variables}
+
+The system also gives each program a set of names and texts, its \textit{environment}, where \texttt{HOME} is the directory of the user.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::{env, io};
+
+fn main() {
+    println(env::isVarSet("EDITOR"));
+    println(unsafe { env::getVar("HOME") }); // /home/alice
+}
+\end{lstlisting}
+
+\token{getVar} returns an empty text when the variable does not exist. It needs \token{unsafe}, because the environment belongs to the C library, and
+C code in another thread could change it during the reading (Chapter~\ref{chap:interop}).

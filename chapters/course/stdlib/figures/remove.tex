@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=10mm, font=\ttfamily\footnotesize}]
+      \foreach \o/\p in {0/a, 7.4/b} {
+        \foreach \v [count=\i from 0] in {4,8,15,16,23} \node[cell] (\p\i) at (\o+\i, 0) {\v};
+        \node[cell, fill=ymirfigalt] at (\p1) {8};
+        \foreach \i in {0,...,3} \node[memnote, above=0.5mm of \p\i] {\i};
+        \node[memnote, above=0.5mm of \p4] {4};}
+      \foreach \v [count=\i from 0] in {4,15,16,23} \node[cell] (x\i) at (\i, -1.9) {\v};
+      \foreach \v [count=\i from 0] in {4,23,15,16} \node[cell] (y\i) at (7.4+\i, -1.9) {\v};
+      \foreach \i in {1,2,3} \node[cell, fill=ymirfighit] at (x\i) {\ifcase\i\or 15\or 16\or 23\fi};
+      \node[cell, fill=ymirfighit] at (y1) {23};
+      \foreach \i/\j in {2/1, 3/2, 4/3}
+        \draw[cfflow, rounded corners=2pt] ([xshift=-2mm]a\i.south) -- ++(0, -0.55) -| ([xshift=2mm]x\j.north);
+      \draw[cfflow, rounded corners=2pt] (b4.south) -- ++(0, -0.55) -| (y1.north);
+      \node[cflab] at (2, -2.8) {\texttt{removeAt(ref values, 1us)}};
+      \node[cflab] at (9.4, -2.8) {\texttt{swapRemove(ref values, 1us)}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:remove} Two ways to remove the value 8. In green, the cells that were written. On the right there is only one, whatever the length of the slice.}
+\end{figure}

@@ -1,0 +1,22 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      ch/.style={memcell, minimum width=6mm, minimum height=6mm, inner sep=0pt, text height=1.4ex, text depth=0.3ex, font=\ttfamily\footnotesize},
+      cell/.style={memcell, minimum width=8mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr}]
+      \foreach \i in {0,...,12} \node[ch] (c\i) at (0.6*\i, 0) {};
+      \foreach \i in {0,1,2,4,5,6,8,9,10,11,12} \node[ch, fill=ymirfighit] at (c\i) {};
+      \foreach \c [count=\i from 0] in {A,n,n,{,},B,o,b,{,},C,h,l,o,e} \node[ch, draw=none, fill=none] at (c\i) {\c};
+      \node[cflab, left=2mm of c0] {the text};
+      \foreach \i/\l in {0/3, 4/3, 8/5} {
+        \node[adr] (p\i) at (0.6*\i, -1.7) {};
+        \node[cell, left=0mm of p\i] (l\i) {\l};
+        \node[memnote, below=0.5mm of p\i] {\texttt{ptr}};
+        \node[memnote, below=0.5mm of l\i] {\texttt{len}};
+        \draw[mempoint] (p\i.center) -- (c\i.south);}
+      \node[cflab, left=2mm of l0] {the pieces};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:split} The three pieces of \token{\"Ann,Bob,Chloe\"}. No letter is copied: each piece is a slice that points into the text.}
+\end{figure}

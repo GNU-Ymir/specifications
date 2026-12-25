@@ -1,0 +1,189 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+Which collection would you choose for each of these needs, and why?
+
+\begin{enumerate}
+\item The calls that wait in a telephone exchange.
+\item The capitals of the countries, to be found by the name of the country.
+\item The scores of a game, where one often asks for the first score above a given one.
+\item The pages already visited by a program that explores a site.
+\item The actions of a text editor, for the command \textit{undo}.
+\end{enumerate}
+
+\exercise{2}
+The file \textit{ages.txt} contains one number per line, and this program should print the smallest. The compiler refuses it. Correct
+it. There is one import missing, one function that takes something else than a text, and an exception that nobody declares.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::{collection, conv, fs, io};
+
+fn main()
+    throws FsError
+{
+    let dmut queue = copy PriorityQueue!{i32} ();
+    for line in readFile("ages.txt").split('\n') {
+        if line.len != 0us {
+            queue:.push(line.to!i32());
+        }
+    }
+
+    println(queue:.pop() ?? 0);
+}
+\end{lstlisting}
+
+\exercise{3}
+Print the multiplication table of the numbers 1 to 5, with aligned columns.
+
+\exercise{4}
+Count the words of a text, and print the three most frequent, with the number of times that they appear. Two words with the same count come in alphabetical
+order. The punctuation is not part of the words.
+
+\exercise{5}
+Someone is born on 29 February 2008. On which date, and on which day of the week, do they reach the age of 10\,000 days?
+
+\exercise{6}
+Print the three largest files of a directory given on the command line, and of all the directories inside it.
+
+\exercise{7}
+A text contains dates in the form 24/12/2026. Rewrite them in the form 2026-12-24, and leave the rest as it is.
+
+\exercise{8}
+Write a sink that counts the errors, so that a program can end with \textit{2 errors}. The other messages must still be printed.
+
+\exercise{9}
+The guests of a party are in a JSON text: \texttt{\{"guests": [\{"name": "Ann", "seats": 2\}, \{"name": "Bob"\}]\}}. Read them
+as a slice of records \token{Guest}, where a guest without \texttt{seats} has one. Then write one of the guests in JSON.
+
+\exercise{10}
+Write a program that puts all the files of a directory in \textit{backup.zip}, with their names relative to this directory and their dates.
+
+\exercise{11}
+A file of the garden loses its permission to be read. What does \textit{snapshot} print about it, in this run and in the next one, when the permission is
+back? How could it be more honest? And how could it recognise a file that was only renamed?
+
+\exercise{12}
+A train for Rennes leaves at ten o'clock, and Listing~\ref{lst:stdlib:timetable} adds it after the three others. Draw the slices of
+Figure~\ref{fig:stdlib:nodes} after this line. Which cells have changed, and what does \token{trains.ceil(1000)} return now?
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\begin{enumerate}
+\item A \token{Ring}: the first call that came is the first one answered.
+\item A map: only the exact name is searched, and the order does not matter.
+\item An \token{OrderedMap}, or an \token{OrderedSet} if there is nothing but the score, for its method \token{ceil}.
+\item A set, \token{[[c8] => ()]}: the only question is whether the page is there.
+\item A slice: the action to undo is always the last one, and \token{pop} gives it.
+\end{enumerate}
+
+\exercise{2}
+\token{split} is in \token{std::algorithm::iteration}, \token{readFile} takes a \token{Path}, and \token{to!i32} may throw a \token{CastFailure}, for a line that is
+not a number.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/stdlib/solutions/errors.yr}}]{examples/stdlib/solutions/errors.yr}
+
+\exercise{3}
+The largest result has two digits. With a width of 4, two spaces remain between the columns.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/stdlib/solutions/table.yr}}]{examples/stdlib/solutions/table.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+   1   2   3   4   5
+   2   4   6   8  10
+   3   6   9  12  15
+   4   8  12  16  20
+   5  10  15  20  25
+\end{lstlisting}
+
+\exercise{4}
+The text is cut at each character that is not a letter. A comma followed by a space makes an empty piece, that line~9 ignores. A map has no order, so its
+content goes into a slice to be sorted. The comparison looks at the counts, then at the words when the counts are equal.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/stdlib/solutions/words.yr}}]{examples/stdlib/solutions/words.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+the 3
+dog 2
+saw 2
+\end{lstlisting}
+
+\exercise{5}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/stdlib/solutions/birthday.yr}}]{examples/stdlib/solutions/birthday.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2035-07-17, a Tue
+\end{lstlisting}
+
+\token{dayName} gives a short name. With the format \tokennolst{\%A}, it would be \textit{Tuesday}.
+
+\exercise{6}
+The pairs contain the size first, and \token{sort} compares the sizes, from the largest to the smallest. \token{take} accepts a slice with fewer than three
+values.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/stdlib/solutions/largest.yr}}]{examples/stdlib/solutions/largest.yr}
+
+\exercise{7}
+Three groups with a name, that the new text takes in another order.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/stdlib/solutions/iso.yr}}]{examples/stdlib/solutions/iso.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Opened on 2025-11-03, closed on 2026-12-24.
+\end{lstlisting}
+
+The pattern would also accept 99/99/2026. It recognises a shape, and does not know the calendar.
+
+\exercise{8}
+\token{addSink} keeps the sink that prints. Several threads may use the same log, hence the \token{atomic}
+(Section~\ref{sec:concurrency:races}).
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/stdlib/solutions/counter.yr}}]{examples/stdlib/solutions/counter.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textbf{2026-12-25 17:44:51.883}~ [~\textcolor{termgreen}{\textbf{INFO}}~]  | ~\textbf{shop}~: open
+~\textbf{2026-12-25 17:44:51.883}~ [~\textcolor{termred}{\textbf{ERROR}}~] | ~\textbf{shop}~: no more bread
+~\textbf{2026-12-25 17:44:51.883}~ [~\textcolor{termred}{\textbf{ERROR}}~] | ~\textbf{shop}~: no more milk
+2 errors
+\end{lstlisting}
+
+\exercise{9}
+Only \token{read} knows the names of the JSON text. After it, the program has records.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/stdlib/solutions/rsvp.yr}}]{examples/stdlib/solutions/rsvp.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ann 2
+Bob 1
+{"name": "Bob", "seats": 1}
+\end{lstlisting}
+
+\exercise{10}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 10, \textit{examples/stdlib/solutions/backup.yr}}]{examples/stdlib/solutions/backup.yr}
+
+The archive is written in the current directory. If this is also the directory to save, the second run puts the archive of the first one in the new
+archive, which doubles in size each time. A test on the name avoids it, as in \textit{snapshot}.
+
+\exercise{11}
+The log warns that the file was skipped. But the file is then missing from the map, and the comparison says that it was \textit{removed}. At the next run, it is \textit{new}. Both
+are wrong. \token{fingerprints} could also return the names of the files that it could not read, and \token{main} would give them the digest of the previous snapshot.
+
+For the renamed files, the comparison should not print at once. It puts the new files in a map, from digest to name. When a file has been removed, its old digest is
+searched in this map. If it is there, the two lines become one: \textit{renamed vegetables.txt to soup.txt}. Two files with the same
+content have the same digest, so the program can be mistaken about which one was renamed.
+
+\exercise{12}
+1000 is below 1105, so the search goes to the left, to 915. It is above 915, whose right side is empty: this is the place. The key and
+its city are added at the end of the slices, in the column 3, and a single index changes, the right of 915.
+
+\input{chapters/course/stdlib/figures/exercise_nodes}
+
+The left side of the root has two levels, and the right side one. The difference is only one level, so the tree does not turn. \token{trains.ceil(1000)}
+returns \token{Ok((1000, Rennes))}: a key that is equal is not below.

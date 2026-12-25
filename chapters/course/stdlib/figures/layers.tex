@@ -1,0 +1,18 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      box/.style={cfstep, minimum width=31mm, minimum height=13mm, align=center}]
+      \node[box, fill=ymirfighit] (p) at (0, 0) {readFile(path)};
+      \node[box] (s) at (4.3, 0) {File::open\\readAll};
+      \node[box, fill=ymirfigaddr] (c) at (8.6, 0) {fopen, fseeko\\fread, fclose};
+      \node[box, fill=white] (k) at (12.9, 0) {\textrm{the system}\\\textrm{and the disk}};
+      \foreach \n/\t in {p/{the program}, s/{\texttt{std::fs}, in Ymir}, c/{the C library}}
+        \node[memnote, below=1mm of \n] {\t};
+      \draw[cfflow] (p) -- (s);
+      \draw[cfflow] (s) -- (c);
+      \draw[cfflow] (c) -- (k);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:layers} What is behind a call of \token{readFile}. The standard library is the part between the program and the system.}
+\end{figure}

@@ -1,0 +1,21 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      box/.style={cfstep, minimum width=36mm, minimum height=7mm, align=center},
+      set/.style={box, fill=ymirfighit}]
+      \node[set] (r) at (0, 0) {\textrm{everything:} INFO};
+      \node[set] (a) at (-2.8, -1.5) {app: DEBUG};
+      \node[box] (s) at (2.8, -1.5) {shop: INFO};
+      \node[box] (d) at (-5.2, -3.0) {app::db: DEBUG};
+      \node[set] (w) at (-0.4, -3.0) {app::web: ERROR};
+      \node[box] (c) at (-0.4, -4.4) {app::web::cache: ERROR};
+      \draw[cfflow, rounded corners=3pt] (r.south) -- ++(0, -0.35) -| (a.north);
+      \draw[cfflow, rounded corners=3pt] (r.south) -- ++(0, -0.35) -| (s.north);
+      \draw[cfflow, rounded corners=3pt] (a.south) -- ++(0, -0.35) -| (d.north);
+      \draw[cfflow, rounded corners=3pt] (a.south) -- ++(0, -0.35) -| (w.north);
+      \draw[cfflow] (w) -- (c);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:levels} The minimum level of each name. In green, those that were set. The others take the level of the closest name above them.}
+\end{figure}

@@ -1,0 +1,83 @@
+\ymirsectionbreak%
+\section{Putting it together: what has changed?}
+\label{sec:stdlib:snapshot}
+
+Which files of this directory have changed since yesterday? Their dates are a poor witness, since a copy changes them, and any program can
+set them. The content does not lie. The program \textit{snapshot} takes the fingerprint of each file, keeps them in a file, and
+compares them with those of the previous time.
+
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./snapshot garden
+new      flowers.txt
+new      plans/spring.txt
+new      vegetables.txt
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ echo tulip >> garden/flowers.txt
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ mv garden/vegetables.txt garden/soup.txt
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./snapshot garden
+changed  flowers.txt
+new      soup.txt
+removed  vegetables.txt
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./snapshot garden
+~\textcolor{teal!80}{alice@dev:\mtilde}~$
+\end{lstlisting}
+
+The last command has nothing to say, and says nothing.
+
+\lstinputlisting[style=coloredverbatim, caption={What has changed in a directory, \textit{examples/stdlib/snapshot.yr}}, label=lst:stdlib:snapshot]{examples/stdlib/snapshot.yr}
+
+It has about 120 lines, and nearly every section of the chapter is in it.
+
+\input{chapters/course/stdlib/figures/pipeline}
+
+Four functions do the work, and none of them knows the others. \token{main} passes the results from one to the next.
+
+\subsection{Taking the fingerprints}
+
+\token{fingerprints} walks through the directory, and associates the name of each file with the digest of its content. The program must not
+examine its own file, which changes each time, hence the second test of line~15. \token{removePrefix} takes the directory off the name, so that the snapshot
+remains right if the directory is moved.
+
+The map is an \token{OrderedMap}, because \token{walkDir} gives the files in any order. The user will read them sorted.
+
+A file that cannot be read should not stop everything. The \token{catch} is inside the loop, line~24, so only this file is lost, and the log
+says it.
+
+\subsection{Keeping them}
+
+The state is a JSON file, with a date and a dictionary:
+
+\begin{lstlisting}[style=bashVerb, breaklines=true]
+{"files": {"flowers.txt": "9b4d232200d1e2d25746c791421f90cca6a62f18b829d17c652231784677341e", "plans/spring.txt": "1b4025dc7b8d27cf38df85e77b20ed44a00851a2c28b338560560d85deded8e3", "soup.txt": "abc3d644cf4b5ac8838e2f5ced0c617b5e2dda275d8e6daff86bcb185d465cb9"}, "taken": "2026-12-25T17:44:30+01:00"}
+\end{lstlisting}
+
+The first time, there is no such file. \token{load} returns an empty dictionary, and every file is new. The first run needs no code of its
+own.
+
+\subsection{Comparing}
+
+Two loops are needed. The first one goes through the files of today, and finds those that are new or different. A file that was removed is not
+among them, and only the second loop, through those of yesterday, can find it.
+
+\input{chapters/course/stdlib/figures/snapshot}
+
+A file that was renamed appears twice, as \textit{removed} and as \textit{new}. The program compares names. The digests would allow it to do better, and this is left as an exercise.
+
+\subsection{Talking to the user}
+
+\token{main} contains the command line, the order of the operations and the errors, each with its message. The results go to the standard output, and the rest to
+the standard error. With \texttt{-v}, line~93 lowers the minimum level, and the messages that were always there become visible:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true]
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./snapshot garden -v
+~\textbf{2026-12-25 17:44:30.489}~ [~\textcolor{teal}{\textbf{DEBUG}}~] | ~\textbf{snapshot}~: previous snapshot: 2026-12-25T17:44:30+01:00
+~\textbf{2026-12-25 17:44:30.490}~ [~\textcolor{teal}{\textbf{DEBUG}}~] | ~\textbf{snapshot}~: 3 files in Path (garden/snapshot.json)
+~\textcolor{teal!80}{alice@dev:\mtilde}~$ ./snapshot nowhere
+cannot use nowhere
+\end{lstlisting}
+
+The order of lines 104 and~105 matters. The new state is written at the end, when the comparison has succeeded. If the program stops before, the old
+snapshot is still there, and nothing is forgotten. The writing itself is the only weak moment, and the \token{rename} of
+Section~\ref{sec:stdlib:files} would protect it.
+
+The program does not contain a single difficult algorithm. Walking, hashing, reading JSON and understanding a command line are hard problems, and each of them took one line.
+What remains is the subject itself: what is a change, and how to tell the user. This is what a standard library is for.

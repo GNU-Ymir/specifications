@@ -1,0 +1,23 @@
+use std::{conv, io, time};
+use std::net;
+use std::net::udp;
+
+fn main()
+    throws UdpError, CastFailure
+{
+    let dmut server = copy UdpSocket::bind(SockAddr("127.0.0.1", 0u16));
+    let dmut client = copy UdpSocket::bind(SockAddr("127.0.0.1", 0u16));
+
+    client:.sendTo("what time is it?", server.addr);
+
+    let (question, from) = server:.recvFrom();
+    println("server: ", question.to![c8]());
+    server:.sendTo("time to learn Ymir", from);
+
+    client:.setRecvTimeout(seconds(1u64));
+    let (answer, _) = client:.recvFrom();
+    println("client: ", answer.to![c8]());
+
+    server:.dispose();
+    client:.dispose();
+}

@@ -1,0 +1,25 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      ch/.style={memcell, minimum width=7mm, minimum height=6mm, inner sep=0pt, text height=1.4ex, text depth=0.3ex, font=\ttfamily\footnotesize}]
+      \foreach \c [count=\i from 0] in {\{, :, ., <, 12, \}} \node[ch] (a\i) at (0.7*\i, 0) {\c};
+      \foreach \c [count=\i from 0] in {b,r,e,a,d} \node[ch, minimum width=5mm, fill=ymirfighit] (r\i) at (6.6+0.5*\i, 0) {\c};
+      \foreach \i in {5,...,11} \node[ch, minimum width=5mm] (r\i) at (6.6+0.5*\i, 0) {.};
+      \draw[cfflow] (a5) -- (r0);
+      \node[memnote, below=0.5mm of a2] {fill};
+      \node[memnote, above=0.5mm of a3] {side};
+      \node[memnote, below=0.5mm of a4] {width};
+      \draw[black!60, |-|] ([yshift=3mm]r0.north west) -- node[memnote, above] {12 characters} ([yshift=3mm]r11.north east);
+      \foreach \c [count=\i from 0] in {\{, :, >, 9, .2, \}} \node[ch] (b\i) at (0.7*\i, -2) {\c};
+      \foreach \i in {0,...,4} \node[ch, minimum width=5mm] (s\i) at (6.6+0.5*\i, -2) {};
+      \foreach \c [count=\i from 5] in {2,.,4,0} \node[ch, minimum width=5mm, fill=ymirfighit] (s\i) at (6.6+0.5*\i, -2) {\c};
+      \draw[cfflow] (b5) -- (s0);
+      \node[memnote, above=0.5mm of b2] {side};
+      \node[memnote, below=0.5mm of b3] {width};
+      \node[memnote, above=0.5mm of b4] {decimals};
+      \draw[black!60, |-|] ([yshift=3mm]s0.north west) -- node[memnote, above] {9 characters} ([yshift=3mm]s8.north east);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:placeholder} Two placeholders of Listing~\ref{lst:stdlib:receipt}, and what they write for the bread. In green, the characters of the value.}
+\end{figure}

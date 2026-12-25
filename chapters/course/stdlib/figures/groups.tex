@@ -1,0 +1,25 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      ch/.style={memcell, minimum width=5mm, minimum height=6mm, inner sep=0pt, text height=1.4ex, text depth=0.3ex, font=\ttfamily\footnotesize},
+      cell/.style={memcell, minimum width=12mm, font=\ttfamily\footnotesize}]
+      \foreach \c [count=\i from 0] in {A,n,n,:,{}} \node[ch] (c\i) at (0.5*\i, 0) {\c};
+      \foreach \c [count=\i from 5] in {a,n,n} \node[ch, fill=ymirfighit] (c\i) at (0.5*\i, 0) {\c};
+      \node[ch] (c8) at (4.0, 0) {@};
+      \foreach \c [count=\i from 9] in {e,x,a,m,p,l,e,.,c,o,m} \node[ch, fill=ymirfigaddr] (c\i) at (0.5*\i, 0) {\c};
+      \foreach \c [count=\i from 20] in {{,},{},B,o,b,:} \node[ch] (c\i) at (0.5*\i, 0) {\c};
+      \draw[black!60, |-|] ([yshift=3mm]c5.north west) -- node[memnote, above] {\texttt{user}} ([yshift=3mm]c7.north east);
+      \draw[black!60, |-|] ([yshift=3mm]c9.north west) -- node[memnote, above] {\texttt{host}} ([yshift=3mm]c19.north east);
+      \draw[black!60, |-|] ([yshift=-3mm]c5.south west) -- node[memnote, below] {the match} ([yshift=-3mm]c19.south east);
+      \foreach \v [count=\i from 0] in {5,20,5,8,9,20} \node[cell] (s\i) at (2.4+1.2*\i, -2.1) {\v};
+      \foreach \i in {2,3} \node[cell, fill=ymirfighit] at (s\i) {\ifnum\i=2 5\else 8\fi};
+      \foreach \i in {4,5} \node[cell, fill=ymirfigaddr] at (s\i) {\ifnum\i=4 9\else 20\fi};
+      \node[cflab, left=2mm of s0] {positions};
+      \node[memnote, below=0.5mm of s0.south east] {the match};
+      \node[memnote, below=0.5mm of s2.south east] {group 1, \texttt{user}};
+      \node[memnote, below=0.5mm of s4.south east] {group 2, \texttt{host}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:groups} The first \token{Match} of Listing~\ref{lst:stdlib:contacts}. It keeps the text and six positions, a beginning and an end for each group.}
+\end{figure}

@@ -1,0 +1,21 @@
+use std::{env, fs, io, unit};
+use std::algorithm::{iteration, sorting};
+
+fn main()
+    throws FsError
+{
+    let args = env::args();
+    let root = Path(if args.len > 1us { args[1] } else { "." });
+
+    let mut files: [mut (MemorySize, [c8])] = [];
+    for entry in walkDir(root) {
+        if entry.kind == FsEntryKind::FILE {
+            files ~= [(fileSize(entry.path), entry.path.toStr())];
+        }
+    }
+
+    sort(alias files, |a, b| => a.0 > b.0);
+    for file in files.take(3us) {
+        println(file.0, "  ", file.1);
+    }
+}

@@ -1,0 +1,30 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=15mm, font=\ttfamily\footnotesize},
+      obj/.style={cfstep, fill=ymirfigaddr, minimum width=19mm, minimum height=7mm, align=center}]
+      \node[cfstep, align=left] (t) at (0, 0) {\{"city": "Oslo",\\\ "max-wind": 19,\\\ "open": false\}};
+      \node[obj] (d) at (6.7, 0.9) {Dict};
+      \node[obj] (c) at (4.6, -0.9) {Str Oslo};
+      \node[obj] (w) at (6.7, -0.9) {Int 19};
+      \node[obj] (o) at (8.8, -0.9) {Bool false};
+      \draw[cfflow, rounded corners=3pt] (d.west) -| (c.north);
+      \draw[cfflow] (d) -- (w);
+      \draw[cfflow, rounded corners=3pt] (d.east) -| (o.north);
+      \node[cell] (r1) at (14.2, 0.7) {"Oslo"};
+      \node[cell, below=0mm of r1] (r2) {19};
+      \node[cell, below=0mm of r2] (r3) {false};
+      \foreach \n/\l in {r1/city, r2/maxWind, r3/isOpen} \node[cflab, right=1mm of \n] (l\n) {\texttt{\l}};
+      \node[memnote] at (0, 1.9) {the text};
+      \node[memnote] at (6.7, 1.9) {the tree};
+      \node[memnote] at (14.2, 1.9) {the record};
+      \draw[cfflow, rounded corners=3pt] (t.south) |- node[memnote, above, pos=0.75] {\texttt{json::parse}} (6.4, -2.0) -- (6.4, -1.35);
+      \draw[cfflow, rounded corners=3pt] (7.0, -1.35) -- (7.0, -2.0) -| node[memnote, above, pos=0.25] {\texttt{to!\{Station\}}} (r3.south);
+      \draw[cfflow, rounded corners=3pt] (r1.north) -- (14.2, 1.6) -- node[memnote, below] {\texttt{to!\{\&Config\}}} (7.0, 1.6) -- (7.0, 1.3);
+      \draw[cfflow, rounded corners=3pt] (6.4, 1.3) -- (6.4, 1.6) -- node[memnote, below] {\texttt{json::dump}} (0, 1.6) -- (t.north);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:serialize} A station in its three forms. The tree is between the text and the record, in both
+    directions.}
+\end{figure}

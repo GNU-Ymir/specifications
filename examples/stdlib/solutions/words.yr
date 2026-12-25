@@ -1,0 +1,20 @@
+use std::{char, io};
+use std::algorithm::{iteration, sorting};
+
+fn main() {
+    let text = "the cat saw the dog, and the dog saw a bird";
+
+    let dmut counts: [[c8] => i32] = copy [];
+    for word in text.split(|c: c8| => !c.isAlpha()) {
+        if word.len != 0us {
+            counts[word] = (counts[word] ?? 0) + 1;
+        }
+    }
+
+    let mut order: [mut ([c8], i32)] = copy [(word, n) for word, n in counts];
+    sort(alias order, |a, b| => a.1 > b.1 || (a.1 == b.1 && a.0 < b.0));
+
+    for pair in order.take(3us) {
+        println(pair.0, " ", pair.1);
+    }
+}

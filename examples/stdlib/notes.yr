@@ -1,0 +1,24 @@
+use std::{fs, io};
+
+fn main()
+    throws FsError
+{
+    let dir  = tempDirectory(prefix-> "notes");
+    let file = dir.push("shopping.txt");
+
+    writeFile(file, "bread\n");
+    writeFile(file, "olive oil\n", append-> true);
+    print(readFile(file));
+
+    println(
+        file.file(),
+        " ",
+        file.extension(),
+        " ",
+        file.stripExtension().file(),
+    );
+    println(exists(file), " ", isDir(dir), " ", file.parent() == dir);
+
+    removeDir(dir, recursive-> true);
+    println(exists(file));
+}

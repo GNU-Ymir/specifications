@@ -1,0 +1,19 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum height=8mm, font=\ttfamily\footnotesize}]
+      \node[cell, minimum width=16mm] (h) at (0, 0) {30};
+      \node[cell, minimum width=22mm, right=0mm of h] (n) {15};
+      \node[cell, minimum width=14mm, right=0mm of n] (t) {9};
+      \node[cell, fill=ymirfighit, minimum width=20mm, right=0mm of t] (c) {buy bread};
+      \node[cell, fill=ymirfigaddr, minimum width=38mm, right=0mm of c] (d) {70};
+      \node[cell, fill=ymirfigaddr, minimum width=18mm, right=0mm of d] (e) {22};
+      \foreach \x/\y in {h/header, n/name, t/date, c/content, d/{list of the files}, e/end} \node[memnote, below=0.5mm of \x] {\y};
+      \foreach \x/\o in {h/0, d/63, e/133} \node[memnote, anchor=south west, inner sep=1pt] at (\x.north west) {\o};
+      \draw[cfflow, rounded corners=3pt] (e.north) -- ++(0, 0.7) -| ([xshift=10mm]d.north west);
+      \draw[cfflow, rounded corners=3pt] ([xshift=-10mm]d.north east) -- ++(0, 1.1) -| (h.north);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:zip} The 155 bytes of the archive of Listing~\ref{lst:stdlib:zip}. A program that opens it starts from the end, finds the list, then the file.}
+\end{figure}

@@ -1,0 +1,11 @@
+use std::{format, io};
+
+fn main() {
+    for i in 1 ... 5 {
+        for j in 1 ... 5 {
+            print(format("{:>4}", i * j));
+        }
+
+        println();
+    }
+}

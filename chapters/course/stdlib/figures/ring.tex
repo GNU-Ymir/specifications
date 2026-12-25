@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      slot/.style={memcell, minimum width=17mm, font=\ttfamily\footnotesize}]
+      \node[slot, fill=ymirfighit] (s0) at (0, 0) {letter};
+      \node[slot, fill=ymirfighit, right=0mm of s0] (s1) {photo};
+      \node[slot, right=0mm of s1] (s2) {};
+      \node[slot, right=0mm of s2] (s3) {};
+      \node[right=1mm of s3] (dots) {\dots};
+      \node[slot, right=1mm of dots] (s14) {};
+      \node[slot, fill=ymirfighit, right=0mm of s14] (s15) {urgent};
+      \foreach \i in {0,1,2,3,14,15} {\node[memnote, above=0.5mm of s\i] {\i};}
+      \node[memnote] (front) at (s15 |- 0,-1.3) {front, the next \texttt{pop}};
+      \node[memnote] (back) at (s2 |- 0,-1.3) {the next \texttt{push}};
+      \draw[cfflow] (front) -- (s15.south);
+      \draw[cfflow] (back) -- (s2.south);
+      \draw[cfflow, rounded corners=3pt] (s15.east) -- ++(0.6, 0) -- ++(0, 1.3)
+        -| node[memnote, above, pos=0.25] {after the last cell comes the first} ([xshift=-6mm]s0.west) -- (s0.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:ring} The memory of the \token{Ring} on line~9 of Listing~\ref{lst:stdlib:printer}. \token{pushFront}
+    has used the cell before the first one, which is the last.}
+\end{figure}

@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=20mm, font=\ttfamily\footnotesize},
+      val/.style={cell, fill=ymirfighit}]
+      \foreach \v [count=\i from 0] in {./greet, Ann, -n, 2, -{}-loud} {
+        \node[cell] (a\i) at (2.0*\i, 0) {\v};
+        \node[memnote, above=0.5mm of a\i] {\i};}
+      \node[cflab, left=2mm of a0] (an) {\texttt{env::args()}};
+      \node[val] (n) at (2.0, -2.1) {Str Ann};
+      \node[val] (t) at (5.0, -2.1) {Int 2};
+      \node[val] (l) at (8.0, -2.1) {Bool true};
+      \foreach \n/\k in {n/name, t/times, l/loud} \node[memnote, below=0.5mm of \n] {\texttt{"\k"}};
+      \node[cflab] at (an |- n) {the dictionary};
+      \draw[black!60, |-|] ([yshift=-2mm]a2.south west) -- ([yshift=-2mm]a3.south east);
+      \draw[cfflow] (a1) -- node[memnote, left] {position} (n);
+      \draw[cfflow] ($(a2.south)!0.5!(a3.south) + (0, -0.2)$) -- node[memnote, left] {option} (t);
+      \draw[cfflow] (a4) -- node[memnote, left] {flag} (l);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:args} What \token{parse} makes of the words of \texttt{./greet Ann -n 2 -{}-loud}. The number is no longer a text.}
+\end{figure}

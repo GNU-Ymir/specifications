@@ -1,0 +1,14 @@
+use std::{checksum, digest, io};
+use std::encoding::{base64, hex, percent};
+
+fn main() {
+    let text = "Ymir & Co";
+
+    println(hex::encode(text));
+    println(base64::encode(text));
+    println(percent::encode(text));
+
+    println(hex::encode(sha256("Ymir & Co")));
+    println(hex::encode(sha256("Ymir & Cp")));
+    println(crc32(text));
+}

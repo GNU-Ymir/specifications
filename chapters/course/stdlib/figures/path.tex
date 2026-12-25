@@ -1,0 +1,17 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=27mm, font=\ttfamily\footnotesize}]
+      \node[cell] (a) at (0, 0) {garden};
+      \node[cell, right=0mm of a] (b) {plans};
+      \node[cell, fill=ymirfighit, right=0mm of b] (c) {spring.txt};
+      \node[cflab, left=2mm of a] {the parts};
+      \draw[black!60, |-|] ([yshift=3mm]a.north west) -- node[memnote, above] {\texttt{parent()}} ([yshift=3mm, xshift=-0.5mm]b.north east);
+      \draw[black!60, |-|] ([yshift=3mm, xshift=0.5mm]c.north west) -- node[memnote, above] {\texttt{file()}} ([yshift=3mm]c.north east);
+      \node[cfstep, minimum height=7mm] (t) at (2.7, -1.7) {garden/plans/spring.txt};
+      \draw[cfflow] (b) -- node[memnote, right] {\texttt{toStr()} writes the \texttt{/}} (t);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:path} The path \token{Path(\"garden/plans\").push(\"spring.txt\")}. It is a slice of three texts, and contains no \texttt{/}.}
+\end{figure}

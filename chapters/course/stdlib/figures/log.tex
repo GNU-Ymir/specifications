@@ -1,0 +1,21 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      box/.style={cfstep, minimum width=30mm, minimum height=8mm, align=center}]
+      \node[box] (l) at (0, 0) {Logger("app::db")};
+      \node[box, fill=ymirfighit] (t) at (5.0, 0) {level >= minimum?};
+      \node[cfterm] (n) at (5.0, -1.7) {forgotten};
+      \node[box, fill=ymirfigaddr] (s1) at (10.6, 0) {StreamSink};
+      \node[box, fill=ymirfigaddr] (s2) at (10.6, -1.7) {FileSink};
+      \node[memnote, right=2mm of s1] {the terminal};
+      \node[memnote, right=2mm of s2] {a file};
+      \draw[cfflow] (l) -- node[memnote, above] {message} (t);
+      \draw[cfflow] (t) -- node[memnote, right] {no} (n);
+      \draw[cfflow] (t) -- node[memnote, above, pos=0.3] {yes} (s1);
+      \draw[cfflow, rounded corners=3pt] ([xshift=11mm]t.east) |- (s2.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:log} The way of a message. The level is tested once, and all the sinks receive what
+    passes.}
+\end{figure}

@@ -1,0 +1,21 @@
+use std::{io, log};
+
+fn connect(host: [c8])-> bool {
+    let log = Logger("app::db");
+    log.debug("trying ", host);
+    if host == "db1" {
+        log.warn(host, " does not answer");
+        return false;
+    }
+
+    log.info("connected to ", host);
+    true
+}
+
+fn main() {
+    let ok = connect("db1") || connect("db2");
+    println(ok);
+
+    setLevel("app", Level::DEBUG);
+    println(connect("db2"));
+}

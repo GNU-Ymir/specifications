@@ -1,0 +1,31 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      f/.style={memcell, minimum width=32mm, font=\ttfamily\footnotesize},
+      h/.style={memcell, minimum width=14mm, font=\ttfamily\footnotesize}]
+      \node[cflab] at (0.8, 0.8) {the last snapshot};
+      \node[cflab] at (8.3, 0.8) {the directory now};
+      \node[f] (oa) at (0, 0) {flowers.txt};
+      \node[h, right=0mm of oa] (oha) {2c25\dots};
+      \node[f] (ob) at (0, -1) {plans/\dots};
+      \node[h, right=0mm of ob] (ohb) {1b40\dots};
+      \node[f, fill=ymirfigalt] (oc) at (0, -3) {vegetables.txt};
+      \node[h, right=0mm of oc] (ohc) {abc3\dots};
+      \node[f] (na) at (7.5, 0) {flowers.txt};
+      \node[h, fill=ymirfighit, right=0mm of na] (nha) {9b4d\dots};
+      \node[f] (nb) at (7.5, -1) {plans/\dots};
+      \node[h, right=0mm of nb] (nhb) {1b40\dots};
+      \node[f, fill=ymirfighit] (nc) at (7.5, -2) {soup.txt};
+      \node[h, right=0mm of nc] (nhc) {abc3\dots};
+      \draw[cfflow] (na) -- (oha);
+      \draw[cfflow] (nb) -- (ohb);
+      \node[memnote, right=2mm of nha] {changed};
+      \node[memnote, right=2mm of nhb] {the same, nothing to say};
+      \node[memnote, right=2mm of nhc] {new: no such name before};
+      \node[memnote, right=2mm of ohc] {removed: found by the second loop};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:snapshot} The second run of the program. Each file of today looks for its name in the
+    snapshot.}
+\end{figure}

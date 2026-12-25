@@ -1,0 +1,151 @@
+\ymirsectionbreak%
+\section{Settings and data: JSON and TOML}
+\label{sec:stdlib:settings}
+
+Two programs that exchange data must agree on the way to write them. JSON is the most common agreement, and most services of the
+Internet answer in it. TOML has the same possibilities, and is easier to write by hand: \textit{gyllir.toml} is a TOML file. The module \token{std::config}
+reads and writes both.
+
+\lstinputlisting[style=coloredverbatim, caption={Reading JSON, \textit{examples/stdlib/settings.yr}}, label=lst:stdlib:settings]{examples/stdlib/settings.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(Weather)
+8080
+Ok(Rome)
+Err()
+- Oslo
+- Rome
+port = 8080
+title = "Weather"
+
+[[stations]]
+city = "Oslo"
+
+[[stations]]
+city = "Rome"
+
+\end{lstlisting}
+
+A real program would read the text in a file, with \token{json::parse(readFile(path))}.
+
+\subsection{A tree}
+
+\token{parse} returns a \token{Dict}, an object that associates names with other objects: a \token{Str}, an \token{Int}, a \token{Float},
+a \token{Bool}, a list \token{Array}, or another \token{Dict}. All inherit from the class \token{Config}. The text has become a tree.
+
+\input{chapters/course/stdlib/figures/config}
+
+The methods \token{str}, \token{int}, \token{float} and \token{boolean} take the way to follow in the tree, with names for the dictionaries and numbers
+for the lists. Line~12 goes through \token{"stations"}, then the second element, then \token{"city"}. \token{elements} returns a list as
+a slice, and \token{entries} a dictionary as a map.
+
+\subsection{Two kinds of errors}
+
+A comma is missing, and the text is not JSON. \token{parse} throws a \token{SyntaxError}, with the line and the column.
+
+The text is good JSON, and has no port, or has \token{"port": "blue"}. Nobody but the program knows that a number was expected there. This is
+why each reading returns an option: line~13 asks for a sixth station, and the answer is \token{Err()}. A value by default is one
+\token{??} away, line~11.
+
+\tipbox{Read the settings once, at the beginning, and put them in a record of the program. The options and the names between quotes then stay in a
+  single function, and the rest of the program has fields and types.}
+
+\subsection{From a tree to a type of the program}
+
+\token{str} and \token{int} read one value. \token{to} converts a whole branch, and works with all the types that have a shape in
+JSON: the numbers, \token{bool}, the texts, slices, tuples, and maps whose keys are texts.
+\token{settings["port"].to!\{i32\} ()} is a number, and a list of numbers becomes a \token{[i32]} in a single call.
+
+A record can join them, with a constructor that takes a \token{\&Config}:
+
+\lstinputlisting[style=coloredverbatim, caption={Stations, from JSON and back, \textit{examples/stdlib/stations.yr}}, label=lst:stdlib:stations]{examples/stdlib/stations.yr}
+
+Line~20 never names this constructor. \token{to!\{[Station]\}} goes through the list, and calls it for each element. Line~14 gives a
+value by default to a key that may be missing, while lines 12 and~13 demand theirs. This is the place to check the
+values too: that a port is not negative, or that a city has a name.
+
+The first call prints the stations. The two others fail, and the message gives the way to the error, one level of
+the tree per line:
+
+\begin{lstlisting}[style=bashVerb, breaklines=true]
+Oslo 19 false
+Rome 12 true
+[{"city": "Oslo", "max-wind": 19, "open": false}, {"city": "Rome", "max-wind": 12, "open": true}]
+std::conv::errors::CastFailure(std::config::array_::Array => [stations::Station])
+ =>     std::conv::errors::CastFailure(std::config::dict_::Dict => stations::Station)
+ =>     std::conv::errors::CastFailure(std::config::str_::Str => i32)
+std::conv::errors::CastFailure(std::config::array_::Array => [stations::Station])
+ =>     std::conv::errors::CastFailure(std::config::dict_::Dict => stations::Station)
+ =>     std::config::config_key_error::ConfigKeyError (max-wind)
+\end{lstlisting}
+
+In the second call, a \token{Str} was found where an \token{i32} was wanted. In the third, the key \texttt{max-wind} is missing.
+
+\cautionbox{The size of a number is not checked. In the file, \texttt{5000000000} is a correct number, and
+  \token{to!\{i32\}} makes 705032704 of it without a word. Read an \token{i64} when the value comes from
+  someone else, and compare it with the limits.}
+
+\subsection{From a type to a tree}
+
+To turn a value into a text that another program can read is to \textit{serialize} it. The way back has the same steps, in the
+other order.
+
+\input{chapters/course/stdlib/figures/serialize}
+
+The tag \token{\#[serializable]} writes the first step, \token{to!\{\&Config\}}, as Section~\ref{sec:tagging:std} has shown.
+With \token{case}, \token{maxWind} becomes \texttt{max-wind}, and \token{\#[key]} chooses the name of a single field. The tag only
+writes. The constructor of line~11 is written by hand, and must use the same names. A test that writes a value, reads it
+back and compares the two will notice the day when they no longer agree.
+
+Sometimes the list of the fields is not the right form. A version is written \texttt{"1.22"}, and not as two numbers with their names. The type then
+implements the trait itself, and the tag is not needed:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A record that chooses its form, label=lst:stdlib:version]
+use std::{config, format, io};
+
+record Version {
+    let _major: i32;
+    let _minor: i32;
+
+    pub self (major: i32, minor: i32)
+        with _major = major
+        , _minor = minor
+    {}
+
+    impl Serializable {
+        pub over serialize(self)-> &Config {
+            copy Str(format("{}.{}", self._major, self._minor))
+        }
+    }
+}
+
+fn main() {
+    println(json::dump(Version(1, 22).to!{&Config} ())); // "1.22"
+}
+\end{lstlisting}
+
+A record with a field of type \token{Version} uses this form without knowing it.
+
+\warningbox{The tag writes \textit{all} the fields, private ones included. A password in a private field ends up in the file. And a record that has
+  neither the tag nor the trait is not refused: it is written as \texttt{\{\}}, and its content is lost in silence. Look at the text once, before
+  trusting it.}
+
+\subsection{A tree without a type}
+
+\token{json::dump} and \token{toml::dump} write any tree, and a type is not always worth declaring for it. Two other ways build one:
+
+\begin{itemize}
+\item the objects themselves, \token{copy Dict()} and \token{copy Str("Oslo")}, when the names are only known at run time, as in
+  Section~\ref{sec:stdlib:snapshot};
+\item the macro \token{json\#\{\}}, to write JSON in the middle of a program:
+\end{itemize}
+
+%% format: skip -- a macro call
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+use std::config::json;
+
+fn main() {
+    println(json::dump(json#{"city": "Oslo", "winds": [12, 19]}));
+}
+\end{lstlisting}

@@ -1,0 +1,16 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      ch/.style={memcell, minimum width=4.5mm, minimum height=6mm, inner sep=0pt, font=\ttfamily\footnotesize}]
+      \foreach \i in {0,...,23} \node[ch] (b\i) at (0.45*\i, 0) {};
+      \foreach \i in {6,...,11,18,19,20,21,22,23} \node[ch, fill=ymirfighit, font=\ttfamily\scriptsize] at (b\i) {};
+      \foreach \b [count=\i from 0] in {0,1,0,1,1,0,0,1,0,1,1,0,1,1,0,1,0,1,1,0,1,0,0,1} \node[font=\ttfamily\scriptsize] at (b\i) {\b};
+      \foreach \a/\z/\t in {0/7/Y, 8/15/m, 16/23/i}
+        \draw[black!60, |-|] ([yshift=2mm, xshift=0.4mm]b\a.north west) -- node[memnote, above] {\texttt{\t}, 8 bits} ([yshift=2mm, xshift=-0.4mm]b\z.north east);
+      \foreach \a/\z/\n/\c in {0/5/22/W, 6/11/22/W, 12/17/53/1, 18/23/41/p}
+        \draw[black!60, |-|] ([yshift=-2mm, xshift=0.4mm]b\a.south west) -- node[memnote, below] {\n: \texttt{\c}} ([yshift=-2mm, xshift=-0.4mm]b\z.south east);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:base64} The beginning of the second line of the output. The 24 bits of \texttt{Ymi} are cut again, into four numbers below 64, and each one has its character.}
+\end{figure}

@@ -1,0 +1,12 @@
+use std::{collection, io};
+
+fn main() {
+    let dmut waiting = copy Ring!{[c8]} ();
+    waiting:.push("letter");
+    waiting:.push("photo");
+    waiting:.pushFront("urgent");
+
+    while let Ok(document) = waiting:.pop() {
+        println("printing ", document, ", ", waiting.len, " left");
+    }
+}

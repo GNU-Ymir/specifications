@@ -1,0 +1,31 @@
+use std::{config, io, syntax};
+
+#[serializable]
+record Guest {
+    pub let name: [c8];
+    pub let seats: i64;
+
+    pub self (name: [c8], seats: i64)
+        with name = name
+        , seats = seats
+    {}
+}
+
+fn read(text: [c8])-> [Guest]
+    throws SyntaxError
+{
+    let guests = json::parse(text).elements("guests");
+    copy [Guest(g.str("name") ?? "?", g.int("seats") ?? 1i64) for g in guests]
+}
+
+fn main()
+    throws SyntaxError
+{
+    let guests = read("{\"guests\": [{\"name\": \"Ann\", \"seats\": 2}, "
+                      ~ "{\"name\": \"Bob\"}]}");
+    for g in guests {
+        println(g.name, " ", g.seats);
+    }
+
+    println(json::dump(guests[1].to!{&Config} ()));
+}

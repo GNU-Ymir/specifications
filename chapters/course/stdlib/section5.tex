@@ -1,0 +1,64 @@
+\ymirsectionbreak%
+\section{Random numbers}
+\label{sec:stdlib:random}
+
+The first programs of the book used \token{uniform(1, 6)} to roll a die. A computer has no dice. Where does the
+number come from?
+
+It is computed. A generator has a \textit{state}, four integers of 64 bits. Each call takes a number from them, then mixes them
+for the next call. The number is large, and \token{uniform(1, 6)} divides it by 6, keeps the remainder, and adds 1. The same state thus always gives the same number, and the whole sequence depends on the
+first state, which is made from a single number, the \textit{seed}.
+
+\input{chapters/course/stdlib/figures/random}
+
+The function \token{uniform} hides a generator, one per thread, whose seed is taken from the system when it is first used. This is why the die changes
+from one run to the next. The class \token{Random} is a generator that the program holds, with the seed of its choice:
+
+\lstinputlisting[style=coloredverbatim, caption={Twice the same dice, \textit{examples/stdlib/dice.yr}}, label=lst:stdlib:dice]{examples/stdlib/dice.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[6, 5, 1, 1, 1, 5, 3, 6, 4, 4]
+[6, 5, 1, 1, 1, 5, 3, 6, 4, 4]
+David starts
+[Ann, Chloe] play together
+\end{lstlisting}
+
+The two lists are equal, and will be the same on any machine. This is not a defect. A game that writes its seed on the screen can
+be played again, and a simulation that fails on a Tuesday can be studied on the Wednesday. In a test, a generator with a
+fixed seed replaces the mock of Section~\ref{sec:testing:mock}.
+
+\subsection{Beyond the die}
+
+The module contains the usual draws, as functions and as methods of \token{Random}:
+
+\begin{itemize}
+\item \token{choice(values)} takes one value, and \token{sample(values, n)} takes \token{n} different ones. They throw a
+  \token{RandomError} when there are not enough of them;
+\item \token{shuffle(alias values)} mixes a slice in place;
+\item \token{bernoulli(0.2)} is \token{true} one time out of five;
+\item \token{normal(170.0, 10.0)} gives values around 170, near it more often than far from it, as the heights of
+  a crowd do.
+\end{itemize}
+
+The last one is easier to see than to describe. This program measures a thousand people, and counts them by groups of ten centimetres:
+
+\lstinputlisting[style=coloredverbatim, caption={The heights of a crowd, \textit{examples/stdlib/crowd.yr}}, label=lst:stdlib:crowd]{examples/stdlib/crowd.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+ 130    0
+ 140    4
+ 150   60 ######
+ 160  254 #########################
+ 170  357 ###################################
+ 180  249 ########################
+ 190   71 #######
+ 200    5
+ 210    0
+\end{lstlisting}
+
+The first argument is the middle of the hill, and the second its width: two people out of three are at less than 10 from the middle. With
+\token{uniform(125.0, 215.0)}, all the lines would have about the same length.
+
+\warningbox{Whoever sees a few of these numbers can compute the next ones. Never use them for a password, a key or the
+  link of a private page. \token{secureUniform} and \token{secureBytes}, of the same module, ask the system for numbers that nobody can guess.
+  They have no seed, and cannot be replayed.}

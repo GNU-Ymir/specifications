@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=26mm, font=\ttfamily\footnotesize},
+      date/.style={cfstep, minimum width=58mm, minimum height=7mm, align=center}]
+      \node[cell, fill=ymirfighit] (s) at (0, 0) {1772044200};
+      \node[cell, below=0mm of s] (u) {0};
+      \node[cflab, left=2mm of s] (sn) {\texttt{sec}};
+      \node[cflab, left=2mm of u] (un) {\texttt{usec}};
+      \node[memframe, fit=(s) (u) (sn) (un)] (f) {};
+      \node[memtitle] at ([xshift=2mm]f.north west) {Instant, 16 bytes};
+      \node[date] (g) at (7.8, 0.75) {2026-02-25T18:30:00Z};
+      \node[date] (o) at (7.8, -0.35) {2026-02-25T19:30:00+01:00};
+      \node[date] (t) at (7.8, -1.45) {2026-02-26T03:30:00+09:00};
+      \foreach \n/\c in {g/Greenwich, o/Oslo, t/Tokyo} \node[memnote, right=2mm of \n] {\c};
+      \draw[cfflow] (f.east |- o) -- (o);
+      \draw[cfflow, rounded corners=3pt] (3.0, 0 |- o) |- (g);
+      \draw[cfflow, rounded corners=3pt] (3.0, 0 |- o) |- (t);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:zones} One instant, and three dates. In Tokyo it is already the next day, and it is still the same moment.}
+\end{figure}

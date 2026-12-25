@@ -1,0 +1,23 @@
+use std::io;
+use std::syntax;
+use std::syntax::regex;
+
+fn main()
+    throws SyntaxError
+{
+    let text    = "Ann: ann@example.com, Bob: bob@example.org (since 2024)";
+    let address = copy Regex("(?<user>\\w+)@(?<host>[\\w.]+)");
+
+    for m in address.findAll(text) {
+        println(
+            m.group("user") ?? "",
+            " at ",
+            m.group("host") ?? "",
+            ", offset ",
+            m.start,
+        );
+    }
+
+    println(address.replaceAll(text, "<${user}>"));
+    println((copy Regex("\\d{4}")).isMatch(text));
+}

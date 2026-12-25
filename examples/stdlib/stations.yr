@@ -1,0 +1,40 @@
+use std::{config, conv, io, syntax};
+
+#[serializable(case-> "kebab-case")]
+record Station {
+    pub let city: [c8];
+    pub let maxWind: i32;
+
+    #[key("open")]
+    pub let isOpen: bool;
+
+    pub self (cfg: &Config)
+        with city = cfg["city"].to!{[c8]} ()
+        , maxWind = cfg["max-wind"].to!{i32} ()
+        , isOpen = cfg.boolean("open") ?? true
+        throws ConfigError, CastFailure
+    {}
+}
+
+fn show(text: [c8]) {
+    let stations = json::parse(text).to!{[Station]} ();
+    for s in stations {
+        println(s.city, " ", s.maxWind, " ", s.isOpen);
+    }
+
+    println(json::dump(stations.to!{&Config} ()));
+} catch {
+    err: &CastFailure => {
+        println(err);
+    }
+    err: &SyntaxError => {
+        println("not JSON: ", err.msg);
+    }
+}
+
+fn main() {
+    show("[{\"city\": \"Oslo\", \"max-wind\": 19, \"open\": false}, "
+         ~ "{\"city\": \"Rome\", \"max-wind\": 12}]");
+    show("[{\"city\": \"Oslo\", \"max-wind\": \"strong\"}]");
+    show("[{\"city\": \"Oslo\"}]");
+}

@@ -1,0 +1,39 @@
+\ymirsectionbreak%
+\section{The network}
+\label{sec:stdlib:network}
+
+Two programs on two machines exchange bytes through \textit{sockets}. The module \token{std::net} has the two usual kinds:
+
+\begin{itemize}
+\item TCP is a telephone call. The two programs are connected, and what one says arrives complete and in order. Section~\ref{sec:async:echo}
+  used it for a server;
+\item UDP sends postcards. There is no connection. Each message, or \textit{datagram}, leaves alone, and may be lost.
+\end{itemize}
+
+Here is the second kind, with the two ends in the same program:
+
+\lstinputlisting[style=coloredverbatim, caption={A question and its answer, \textit{examples/stdlib/datagrams.yr}}, label=lst:stdlib:datagrams]{examples/stdlib/datagrams.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+server: what time is it?
+client: time to learn Ymir
+\end{lstlisting}
+
+An address, \token{SockAddr}, has two parts: the machine, and the \textit{port}, a number that designates one program on this
+machine. \token{127.0.0.1} is always the machine itself. The port 0 asks the system for one that is free, and \token{server.addr} says which one was chosen.
+
+\token{recvFrom} waits for a datagram, and returns it with the address of the sender. The server needs nothing else to answer, line~15.
+
+It could wait for ever, since a postcard can be lost. Line~17 gives a limit of one second, after which \token{recvFrom} throws a
+\token{UdpError}.
+
+\input{chapters/course/stdlib/figures/datagrams}
+
+The client can then ask again. But it does not know what was lost, the question or the answer, and the server may receive the same question twice. To give the time twice
+does no harm. To pay twice does. TCP takes care of all this, and most programs should prefer it. UDP is for those where a late message is worth nothing, such as
+a game or a conversation.
+
+Names such as \textit{example.com} are for people, and machines use addresses. \token{resolve("example.com")} finds the addresses of
+a name.
+
+The library stops there. It has no module for HTTP, the language of the Web. Chapter~\ref{chap:networks} writes a small server, and compares the two kinds of sockets.

@@ -1,16 +1,34 @@
 \chapter{The standard library}
 \label{chap:stdlib}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+A program that sorts names, reads a file and prints a date has three problems, and none of them is new.
+Thousands of programs have met them before. The \textit{standard library} is the set of modules that comes with
+the compiler and contains their solutions. There is nothing to install: a \token{use} is enough.
 
-The programs of this book use a small part of the standard library. This chapter
-will be a guided visit of the rest:
+The previous chapters have already opened some of its drawers. \token{println}, \token{to}, \token{sort} and
+\token{readFile} come from there. This chapter visits the others, one need at a time: texts, collections,
+time, files, the command line, settings, logs, and a few more.
 
-\begin{itemize}
-\item collections and algorithms;
-\item dates and durations, random numbers;
-\item files and directories, the environment of the program;
-\item encodings, configuration files and logs;
-\item the network.
-\end{itemize}
+It is a visit, and not an inventory. Each section presents what is used every day, says what to beware of, and
+leaves the rest to the documentation. The library is itself a Ymir program, so the sections also open the box: which
+memory a collection uses, what a regular expression tries, what is written in an archive. A function is easier to
+choose when one knows what it does. The last section brings the pieces together, in a program that finds which
+files of a directory have changed.
+
+\minitoc%
+
+\input{chapters/course/stdlib/section1}
+\input{chapters/course/stdlib/section2}
+\input{chapters/course/stdlib/section3}
+\input{chapters/course/stdlib/section4}
+\input{chapters/course/stdlib/section5}
+\input{chapters/course/stdlib/section6}
+\input{chapters/course/stdlib/section7}
+\input{chapters/course/stdlib/section8}
+\input{chapters/course/stdlib/section9}
+\input{chapters/course/stdlib/section10}
+\input{chapters/course/stdlib/section11}
+\input{chapters/course/stdlib/section12}
+\input{chapters/course/stdlib/section13}
+\input{chapters/course/stdlib/section14}
+\input{chapters/course/stdlib/section15}

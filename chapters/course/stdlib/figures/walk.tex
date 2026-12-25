@@ -1,0 +1,20 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      dir/.style={cfstep, fill=ymirfigaddr, minimum width=27mm, minimum height=7mm, align=center},
+      doc/.style={cfstep, minimum width=27mm, minimum height=7mm, align=center}]
+      \node[dir] (g) at (4.1, 0) {garden};
+      \node[doc] (s) at (0, -1.6) {soup.txt};
+      \node[dir] (p) at (4.1, -1.6) {plans};
+      \node[doc] (f) at (8.2, -1.6) {flowers.txt};
+      \node[doc] (r) at (4.1, -3.2) {spring.txt};
+      \draw[cfflow, rounded corners=3pt] (g.west) -| (s.north);
+      \draw[cfflow] (g) -- (p);
+      \draw[cfflow, rounded corners=3pt] (g.east) -| (f.north);
+      \draw[cfflow] (p) -- (r);
+      \foreach \n/\i in {s/1, p/2, r/3, f/4} \node[cfjump, right=1mm of \n] {\i};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:walk} The order of \token{walkDir} in the directory \textit{garden}. It goes down into \textit{plans} before looking at what comes after it.}
+\end{figure}

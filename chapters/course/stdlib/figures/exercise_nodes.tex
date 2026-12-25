@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=22mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr}]
+      \foreach \i/\k/\l/\r/\v in {0/1430/-/-/Lyon, 1/915/-/3/Nantes, 2/1105/1/0/Lille, 3/1000/-/-/Rennes} {
+        \node[cell] (k\i) at (2.2*\i, 0) {\k};
+        \node[adr] (l\i) at (2.2*\i, -0.9) {\l};
+        \node[adr] (r\i) at (2.2*\i, -1.8) {\r};
+        \node[cell] (v\i) at (2.2*\i, -2.7) {\v};
+        \node[memnote, above=0.5mm of k\i] {\i};}
+      \node[cell, fill=ymirfighit] at (k3) {1000};
+      \node[adr, fill=ymirfighit] at (r1) {3};
+      \node[cell, fill=ymirfighit] at (v3) {Rennes};
+      \foreach \n/\t in {k/keys, l/left, r/right, v/values} \node[cflab, left=2mm of \n0] {\texttt{\t}};
+      \node[adr, minimum width=10mm] (rt) at (4.4, 1.5) {2};
+      \node[memnote, left=1mm of rt] {\texttt{root}};
+      \draw[cfflow] (rt) -- ([yshift=4mm]k2.north);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:exercise_nodes} The tree of the trains, after \token{trains[1000] = "Rennes"}. In green, what was written.}
+\end{figure}

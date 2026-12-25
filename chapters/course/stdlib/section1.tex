@@ -1,0 +1,102 @@
+\section{Finding one's way}
+\label{sec:stdlib:map}
+
+All the modules of the library are in the module \token{std}. Table~\ref{tab:stdlib:modules} lists them by need, with the
+place where the book presents each one.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{To\dots} & \ymirth{Modules of \token{std}} & \ymirth{Section} \\
+    \midrule
+    print and read & \token{io}, \token{stream} & \ref{sec:functions:read} \\
+    \ymirtablerule
+    convert and lay out texts & \token{conv}, \token{format}, \token{char} & \ref{sec:stdlib:texts} \\
+    \ymirtablerule
+    keep values & \token{collection}, \token{option} & \ref{sec:stdlib:collections} \\
+    \ymirtablerule
+    search, sort, transform & \token{algorithm} & \ref{sec:stdlib:algorithms} \\
+    \ymirtablerule
+    compute & \token{math}, \token{rand} & \ref{sec:generics:std}, \ref{sec:stdlib:random} \\
+    \ymirtablerule
+    measure time, read dates & \token{time}, \token{time::date} & \ref{sec:stdlib:time} \\
+    \ymirtablerule
+    use files and directories & \token{fs}, \token{archive} & \ref{sec:stdlib:files} \\
+    \ymirtablerule
+    talk with the system & \token{env}, \token{config::args} & \ref{sec:stdlib:command_line} \\
+    \ymirtablerule
+    read settings & \token{config} & \ref{sec:stdlib:settings} \\
+    \ymirtablerule
+    say what is happening & \token{log} & \ref{sec:stdlib:logs} \\
+    \ymirtablerule
+    analyse texts & \token{syntax} & \ref{sec:stdlib:regex} \\
+    \ymirtablerule
+    write and protect bytes & \token{encoding}, \token{digest}, \token{checksum}, \token{pack} &
+    \ref{sec:stdlib:bytes}, \ref{sec:tagging:std} \\
+    \ymirtablerule
+    use the network & \token{net} & \ref{sec:stdlib:network}, \ref{sec:async:echo} \\
+    \ymirtablerule
+    do several things at once & \token{concurrency} & Chapters~\ref{chap:async}, \ref{chap:concurrency} \\
+    \ymirtablerule
+    write templates & \token{traits} & \ref{sec:generics:std_traits} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:stdlib:modules} The main modules of the standard library.}
+\end{table}
+
+A few small modules are missing from the table. \token{any} and \token{box} hold a value of any type, \token{unit} writes
+sizes in bytes, and \token{uuid} makes identifiers that are never the same twice.
+
+\subsection{Modules inside modules}
+
+Some modules contain others, and \token{use} does not go down by itself. \token{use std::algorithm;} opens the module
+\token{algorithm}, which has no function of its own, only four modules: \token{comparison}, \token{iteration},
+\token{searching} and \token{sorting}. The functions are one level lower:
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+use std::algorithm::{comparison, searching};
+
+fn main() {
+    println(clamp(23, 0, 20)); // 20
+    println((copy [4, 8, 15]).find(8)); // Ok(1)
+}
+\end{lstlisting}
+
+When a function of the library is \textit{undefined}, a missing \token{use} is the first thing to check, and one that
+stops too high is the second.
+
+The opposite also happens: two modules with the same name inside. \token{hex} and \token{base64} both have a function
+\token{encode}. The name of the module before the function, \token{hex::encode(data)}, settles the question, and
+helps the reader too.
+
+\subsection{Reading the documentation}
+
+Three questions are enough to use a function that one has never seen:
+
+\begin{enumerate}
+\item What does it take, and what does it return? The prototype says it (Section~\ref{sec:generics:std}).
+\item What happens when it fails? A \token{throws} announces an exception, and a \token{?} an option.
+\item Does it change its argument? If the parameter is \token{mut}, the call must write \token{alias} or \token{ref}.
+\end{enumerate}
+
+The library is written in Ymir, and its sources are installed with the compiler, on Linux in
+\textit{/usr/include/ymir}, in a directory with the number of the version. Each function has a comment, with an example that can be
+copied. These files are the best documentation, since they cannot be older than the library. They are also worth reading for their own
+sake: nothing in them goes beyond what this book has presented.
+
+\subsection{What is behind a call}
+
+\token{readFile} is a function of two lines. It opens a \token{File}, and calls its method \token{readAll}. This one
+asks the C library for the size of the file, reserves one block of the heap, and has it filled
+(Chapter~\ref{chap:interop}).
+
+\input{chapters/course/stdlib/figures/layers}
+
+Many modules have this shape: a few functions of the system, and a layer of Ymir that turns their error codes into exceptions, and
+their addresses into slices. Others, such as the collections or the regular expressions, are written in Ymir from top to
+bottom. In both cases, a question about the cost of a function has an answer that can be read.
+
+\tipbox{Before writing a function that many programs must need, look for it for five minutes. The one of the
+  library has been tested, and the next reader already knows it.}

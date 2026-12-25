@@ -1,0 +1,93 @@
+\ymirsectionbreak%
+\section{Searching, sorting, transforming}
+\label{sec:stdlib:algorithms}
+
+Many loops look alike. They search for a value, count, look for the largest, or check that all are positive. The
+modules of \token{std::algorithm} have these loops ready, with a name that says what they do.
+
+\lstinputlisting[style=coloredverbatim, caption={Questions about marks, \textit{examples/stdlib/marks.yr}}, label=lst:stdlib:marks]{examples/stdlib/marks.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+someone below 8: true
+everyone passes: false
+passed: 4
+first 15 at: Ok(2)
+[7, 9, 11, 12, 15, 15] Ok(1)
+best: [15, 15, 12]
+in bounds: 20
+\end{lstlisting}
+
+\token{any} and \token{all} stop as soon as they know the answer. \token{find} returns a position, and not the value, since the caller
+already has the value. It is an option, as the value may be absent. It also accepts a function, for the first
+value that passes a test: \token{marks.find(|m| => m < 8)}.
+
+\token{sort} sorts the slice in place. The \token{alias} of line~13 says it, and line~12 makes a copy, since \token{marks} is still needed in its
+original order. Its second argument, when there is one, is the comparison (Section~\ref{sec:advanced_functions:higher}).
+
+\token{findSorted} needs a sorted slice. It looks in the middle, forgets the half where the value cannot be, and starts again. Twenty steps are enough
+for a million values.
+
+\input{chapters/course/stdlib/figures/bisect}
+
+\cautionbox{\token{findSorted} does not check that the slice is sorted, as this would take longer than the search. If it is
+  not, the answer may be \token{Err()} for a value that is there. In version \ymirversion, it also panics when the slice is
+  empty, or when the value is smaller than all the others. Test these two cases before the call.}
+
+\subsection{How the values are sorted}
+
+\token{sort} chooses one of the values, the \textit{pivot}, and exchanges the others until the small ones are on its left and the
+large ones on its right. It then sorts each side in the same way. A side with fewer than 16 values is sorted more simply: each value moves to the left until it
+meets a smaller one. Everything happens in the slice, without any copy. Chapter~\ref{chap:sorting} writes these two sorts by hand.
+
+The exchanges have a consequence. Two values that are equal for the comparison can change places. Take a list of people in alphabetical
+order, and sort it by age: those who are 30 are together, and no longer in alphabetical order. With fewer than 16 people the order is kept,
+so a small test does not show it. The comparison must say everything that matters: the age, then the name when the ages are equal.
+
+\subsection{More steps for a chain}
+
+The steps \token{map}, \token{filter} and \token{take} were seen in Section~\ref{sec:advanced_functions:streams}. Table~\ref{tab:stdlib:steps}
+adds those that save the most work, all in \token{std::algorithm::iteration}. As the others, they give their values one at a
+time, and need a \token{collect} or a loop at the end.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Step} & \ymirth{Gives} & \ymirth{From \token{[1, 2, 2, 5]}} \\
+    \midrule
+    \token{enumerate()} & each value, after its position & \token{(0, 1), (1, 2), (2, 2), (3, 5)} \\
+    \ymirtablerule
+    \token{zip(other)} & the values of two lists, by pairs & \\
+    \ymirtablerule
+    \token{windows(2us)} & neighbours & \token{[1, 2], [2, 2], [2, 5]} \\
+    \ymirtablerule
+    \token{chunks(3us)} & groups of 3 & \token{[1, 2, 2], [5]} \\
+    \ymirtablerule
+    \token{unique()} & each value once & \token{1, 2, 5} \\
+    \ymirtablerule
+    \token{reverse()} & the last value first & \token{5, 2, 2, 1} \\
+    \ymirtablerule
+    \token{flatten()} & the values of a list of lists & \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:stdlib:steps} Other steps of a chain.}
+\end{table}
+
+\token{windows} is the least known, and one of the most useful. A question about differences, such as \textit{did it get warmer?}, becomes
+a question about pairs:
+
+\begin{lstlisting}[style=coloredverbatim, caption=The largest change from one day to the next]
+use std::{io, math};
+use std::algorithm::iteration;
+
+fn main() {
+    let days    = copy [12.5, 13.0, 9.5, 11.0];
+    let changes = days.windows(2us).map(|w: [f64]| => abs(w[1] - w[0]));
+    println(changes.maxBy(|c: f64| => c)); // Ok(3.5)
+}
+\end{lstlisting}
+
+\input{chapters/course/stdlib/figures/windows}
+
+\token{maxBy} receives a function that gives a mark to each value, and returns the value with the highest one. Here the mark is the value itself.
+With \token{|p: Person| => p.age}, it would return the oldest person.

@@ -1,0 +1,32 @@
+use std::{env, io};
+use std::config;
+use std::config::args;
+
+fn main() {
+    let dmut parser = copy ArgumentParser();
+    parser:.position!{[c8]} ("name", comments-> "who to greet");
+    parser:.option!{i64} (
+        "times",
+        default-> 1i64,
+        short-> "n",
+        comments-> "how many times",
+    );
+    parser:.flag("loud", short-> "l", comments-> "with an exclamation mark");
+    parser:.defaultHelp();
+
+    {
+        let options = parser.parse(env::args());
+        let name    = options.str("name") ?? "";
+        let mark    = if options.boolean("loud") ?? false { "!" } else { "." };
+        for _ in 0i64 .. options.int("times") ?? 1i64 {
+            println("hello ", name, mark);
+        }
+    } catch {
+        _: &HelpRequestError => {
+            println(parser.getHelp(usage-> "greet"));
+        }
+        err: &CommandLineError => {
+            eprintln(parser.explain(err, usage-> "greet"));
+        }
+    }
+}

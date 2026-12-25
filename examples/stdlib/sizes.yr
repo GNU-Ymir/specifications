@@ -1,0 +1,18 @@
+use std::{env, fs, io};
+
+fn main()
+    throws FsError
+{
+    let args = env::args();
+    let root = Path(if args.len > 1us { args[1] } else { "." });
+
+    let mut count = 0;
+    for entry in walkDir(root) {
+        if entry.kind == FsEntryKind::FILE {
+            println(entry.path.toStr(), " ", fileSize(entry.path));
+            count += 1;
+        }
+    }
+
+    println(count, " files");
+}

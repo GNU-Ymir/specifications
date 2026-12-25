@@ -1,0 +1,17 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=22mm, font=\ttfamily\footnotesize}]
+      \foreach \v [count=\i from 0] in {12.5, 13.0, 9.5, 11.0} \node[cell] (d\i) at (2.2*\i, 0) {\v};
+      \node[cflab, left=2mm of d0] {\texttt{days}};
+      \foreach \a/\b/\y/\t in {0/1/-0.8/0.5, 1/2/-1.5/3.5, 2/3/-2.2/1.5} {
+        \draw[black!60, |-|] (d\a.west |- 0, \y) -- (d\b.east |- 0, \y);
+        \draw[cfflow] ([xshift=1mm]d\b.east |- 0, \y) -- (8.6, \y);
+        \node[cell, minimum width=12mm, minimum height=6mm] (r\a) at (9.25, \y) {\t};}
+      \node[cell, minimum width=12mm, minimum height=6mm, fill=ymirfighit] at (r1) {3.5};
+      \node[cflab, right=2mm of r1] {the maximum};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:windows} The three windows of the four days, and the change in each one. A window is a slice of \token{days}, moved by one cell each time.}
+\end{figure}

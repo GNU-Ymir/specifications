@@ -1,0 +1,92 @@
+\ymirsectionbreak%
+\section{Texts}
+\label{sec:stdlib:texts}
+
+\token{println} writes values one after the other. It is enough for a message, and not for a receipt, whose
+columns must be aligned. \token{format}, from the module \token{std::format}, receives a model and values, and returns the text.
+
+\lstinputlisting[style=coloredverbatim, caption={A receipt, \textit{examples/stdlib/receipt.yr}}, label=lst:stdlib:receipt]{examples/stdlib/receipt.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+bread.......   2     2.40
+olive oil...   1     9.95
+apples......  12     4.20
+                    16.55
+\end{lstlisting}
+
+Each pair of braces in the model is a \textit{placeholder}, and takes the next value. What follows the colon says how to
+write it. On line~14, \token{:.<12} asks for 12 characters, with the text on the left and dots to fill, \token{:>4} for 4
+characters with the number on the right, and \token{:>9.2} for 9 characters, two of them after the point.
+Table~\ref{tab:stdlib:format} gives the other forms.
+
+\input{chapters/course/stdlib/figures/placeholder}
+
+A width is a minimum. A value that is too long is written entirely, and pushes the rest of the line to the right. The report is
+ugly, and no digit is lost.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Placeholder} & \ymirth{Meaning} & \ymirth{Example} \\
+    \midrule
+    \texttt{\{\}} & the next value & \texttt{42} \\
+    \ymirtablerule
+    \texttt{\{1\}} & the value number 1, counted from 0 & \\
+    \ymirtablerule
+    \texttt{\{:>6\}}, \texttt{\{:<6\}} & on the right, on the left of 6 characters & \texttt{\ \ \ \ 42} \\
+    \ymirtablerule
+    \texttt{\{:\textasciicircum 6\}} & in the middle & \texttt{\ \ 42\ \ } \\
+    \ymirtablerule
+    \texttt{\{:+>6\}} & a character to fill, before the arrow & \texttt{++++42} \\
+    \ymirtablerule
+    \texttt{\{:.3\}} & 3 digits after the point & \texttt{3.142} \\
+    \ymirtablerule
+    \texttt{\{:x\}}, \texttt{\{:b\}}, \texttt{\{:o\}} & in base 16, 2 or 8 & \texttt{0xff} \\
+    \ymirtablerule
+    \texttt{\{:e\}} & with an exponent & \texttt{1.23457e+04} \\
+    \ymirtablerule
+    \texttt{\{\{} & an opening brace & \texttt{\{} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:stdlib:format} The placeholders of \token{format}.}
+\end{table}
+
+\token{format} never fails. A placeholder without a value stays in the text as it was written: \token{format("\{3\}", 12)}
+gives \token{"\{3\}"}. The mistake can be seen in the result, and does not stop the program. \token{formatStrict} accepts the same
+models, and throws a \token{FormatError} instead. It is the right choice when the model comes from somewhere else, such as a
+file of translations.
+
+\subsection{Cutting and comparing}
+
+A text is a slice of characters, and most of what one does with a text is done with the functions for slices, in
+\token{std::algorithm}:
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+use std::algorithm::{comparison, iteration, searching};
+
+fn main() {
+    println("Ann,Bob,Chloe".split(',').collect()); // [Ann, Bob, Chloe]
+    println("report.pdf".endsWith(".pdf")); // true
+    println("report.pdf".find('.')); // Ok(6)
+    println("Hello".eqIgnoreCase("hELLO")); // true
+}
+\end{lstlisting}
+
+\token{split} is a generator, hence the \token{collect} that makes a slice of it. Figure~\ref{fig:stdlib:split} shows
+what it yields.
+
+\input{chapters/course/stdlib/figures/split}
+
+Cutting a text of a million lines therefore copies nothing. The price is a link between the two. If the text is mutable and the
+program writes in it, the pieces change too. And as long as one piece is in use, the whole text stays in memory. To keep ten letters of a
+large file, write \token{copy piece}, and the file can go.
+
+The module \token{std::char} has questions about
+a single character: \token{isAlpha}, \token{isDigit}, \token{isWhite}, \token{isUpper}, and the two conversions
+\token{toLower} and \token{toUpper}.
+
+\cautionbox{These functions work on characters, and not on letters. In a \token{[c8]}, the letter \texttt{\'e} takes two
+  characters. \token{format} counts two as well, and the column is one space too short. The number of letters of a text is
+  \token{text.to![c32]().len}, and gives the spaces that are missing.}

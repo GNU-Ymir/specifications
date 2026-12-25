@@ -1,0 +1,12 @@
+use std::{conv, io};
+use std::time;
+use std::time::date;
+
+fn main()
+    throws CastFailure
+{
+    let birth = "2008-02-29T00:00:00Z".to!{DateTime} ();
+    let later = birth + days(10_000u64);
+
+    println(later.format(fmt-> DateFormat::DATE_ONLY), ", a ", later.dayName);
+}

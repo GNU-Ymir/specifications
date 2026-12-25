@@ -1,0 +1,32 @@
+use std::{io, log};
+
+class ErrorCounter over LogSink {
+    let mut _count: i32 = 0;
+
+    pub self () {}
+
+    @field
+    pub fn count(self)-> i32 {
+        self._count
+    }
+
+    pub over emit(mut self, rec: LogRecord) {
+        if rec.level == Level::ERROR {
+            atomic self {
+                self._count += 1;
+            }
+        }
+    }
+}
+
+fn main() {
+    let dmut counter = copy ErrorCounter();
+    addSink(alias counter);
+
+    let log = Logger("shop");
+    log.info("open");
+    log.error("no more bread");
+    log.error("no more milk");
+
+    println(counter.count, " errors");
+}

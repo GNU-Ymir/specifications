@@ -1,0 +1,88 @@
+\ymirsectionbreak%
+\section{Bytes: writing them, checking them}
+\label{sec:stdlib:bytes}
+
+An image, a key or a compressed file is a sequence of bytes, and not a text. Some of its bytes are not printable, and would not
+survive in a mail or an address. Another question comes with them: are they still the bytes that were sent?
+
+\lstinputlisting[style=coloredverbatim, caption={A text in five forms, \textit{examples/stdlib/bytes.yr}}, label=lst:stdlib:bytes]{examples/stdlib/bytes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true]
+596d6972202620436f
+WW1pciAmIENv
+Ymir%20%26%20Co
+dbdd97c826bb43c0a7615d71934e44af8c0974d8f79d2017c205d8081171d6ef
+6d237978dcbf8f9ef4edcfe40e040af231230e350eef1b788ae8afe38b1183c0
+1365117468
+\end{lstlisting}
+
+\subsection{Encodings}
+
+The first three lines are \textit{encodings}. They write bytes with ordinary characters, and \token{decode} gives them back.
+
+\begin{itemize}
+\item \token{hex} uses two characters per byte. It is the longest, and the easiest to read;
+\item \token{base64} uses four characters for three bytes. It is common in mails and in JSON;
+\item \token{percent} only changes the characters that have a meaning in the address of a web page, such as the space.
+\end{itemize}
+
+\input{chapters/course/stdlib/figures/base64}
+
+When the number of bytes is not a multiple of three, one or two \texttt{=} complete the last group.
+
+An encoding is not a protection. Anyone can call \token{decode}.
+
+\subsection{Digests}
+
+The two long lines are \textit{digests}. \token{sha256} makes 32 bytes from any data, a word or a film, and the same data always give
+the same bytes. The two texts differ by one letter, and nothing in their digests looks alike.
+
+The function cuts the data into blocks of 64 bytes, and completes the last one. It keeps a state of 32 bytes, and each block is mixed into it. The result is the
+last state.
+
+\input{chapters/course/stdlib/figures/block}
+
+The state is all that must be kept, so a file of ten gigabytes can be read piece by piece. The class \token{Sha256} does this: \token{update} for each piece,
+then \token{finish}.
+
+There is no way back, and nobody knows two different contents with the same SHA-256. A digest is thus the fingerprint of its content.
+Two files with the same digest are the same file, without comparing them. A site gives the digest of a program next to it, and whoever downloads it
+can check that nothing was changed.
+
+\token{std::digest} also has \token{md5} and \token{sha1}. They are there to read old formats, since people know how to make two contents with the same digest. Do not
+use them for anything new.
+
+\token{crc32}, on the last line, comes from \token{std::checksum}. It only has 32 bits. It finds the errors of a bad cable, which are accidents, and stops nobody
+who wants to cheat.
+
+\warningbox{Do not store the \token{sha256} of a password. It is made to be fast, and a machine that tries billions of words per second will find it.
+  Passwords need functions made for them, which are slow on purpose, and the library has none.}
+
+\subsection{Archives}
+
+\token{std::archive::zip} puts several files in one:
+
+\begin{lstlisting}[style=coloredverbatim, caption=An archive in memory, label=lst:stdlib:zip]
+use std::{conv, io};
+use std::archive::zip;
+
+fn main()
+    throws ZipError
+{
+    let dmut writer = copy ZipWriter();
+    writer:.add("notes/today.txt", "buy bread");
+
+    let reader = copy ZipReader(writer.finish());
+    println(reader.read("notes/today.txt").to![c8]()); // buy bread
+}
+\end{lstlisting}
+
+\input{chapters/course/stdlib/figures/zip}
+
+The list at the end seems useless, as each file already has its name in front of it. But to know the names without it, a program would have to go through the whole
+archive. With it, it reads the end of the file and jumps to the right place. This is also why an archive that was cut during a download cannot be opened: the
+list was in the missing part.
+
+Between the two is a \token{[u8]}, which the method \token{writeBytes} of \token{File} can write on the disk. Any tool can open the
+result. The files are stored as they are, and the archive is not smaller than its content. The reader refuses the archives that
+are compressed.

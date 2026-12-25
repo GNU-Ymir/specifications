@@ -1,0 +1,20 @@
+use std::{config, io, syntax};
+
+fn main()
+    throws SyntaxError
+{
+    let text = "{\"title\": \"Weather\", \"port\": 8080, \"stations\": "
+               ~ "[{\"city\": \"Oslo\"}, {\"city\": \"Rome\"}]}";
+    let settings = json::parse(text);
+
+    println(settings.str("title"));
+    println(settings.int("port") ?? 80i64);
+    println(settings.str("stations", 1, "city"));
+    println(settings.str("stations", 5, "city"));
+
+    for station in settings.elements("stations") {
+        println("- ", station.str("city") ?? "?");
+    }
+
+    println(toml::dump(settings));
+}

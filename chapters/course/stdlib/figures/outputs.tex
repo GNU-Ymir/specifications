@@ -1,0 +1,14 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      box/.style={cfstep, minimum width=30mm, minimum height=8mm, align=center}]
+      \node[box, fill=ymirfighit] (g) at (0, 0) {./greet};
+      \node[box] (o) at (6.6, 0.7) {hello.txt};
+      \node[box] (e) at (6.6, -0.7) {\textrm{the terminal}};
+      \draw[cfflow] (g.east |- 0, 0.2) -- ++(1.0, 0) |- node[memnote, above, pos=0.75] {\texttt{println}} (o.west);
+      \draw[cfflow] (g.east |- 0, -0.2) -- ++(1.0, 0) |- node[memnote, below, pos=0.75] {\texttt{eprintln}} (e.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:outputs} The two outputs of \texttt{./greet Ann > hello.txt}. Only the first one follows the \texttt{>}.}
+\end{figure}

@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      msg/.style={cfflow}]
+      \node[cfstep, minimum width=26mm, align=center] (c) at (0, 0) {client};
+      \node[cfstep, minimum width=26mm, align=center] (s) at (8.4, 0) {server};
+      \draw[black!40] (c) -- (0, -4.5);
+      \draw[black!40] (s) -- (8.4, -4.5);
+      \draw[msg] (0, -0.9) -- node[memnote, above] {what time is it?} (8.4, -0.9);
+      \draw[msg] (8.4, -1.7) -- node[memnote, above] {time to learn Ymir} (0, -1.7);
+      \draw[memsep] (-3.6, -2.3) -- (10.8, -2.3);
+      \draw[msg] (0, -2.9) -- node[memnote, above] {what time is it?} (8.4, -2.9);
+      \draw[msg, dashed] (8.4, -3.6) -- node[memnote, above] {time to learn Ymir} (4.2, -3.6);
+      \node[cfjump, text=ymirwarning, anchor=east] at (4.1, -3.6) {lost};
+      \draw[black!60, |-|] (-0.35, -2.9) -- node[memnote, left] {1 second} (-0.35, -4.3);
+      \node[cflab, anchor=west] at (0.15, -4.3) {\texttt{UdpError}};
+      \node[memnote, anchor=west] at (8.6, -1.3) {the usual case};
+      \node[memnote, anchor=west] at (8.6, -3.3) {a bad day};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:datagrams} Two exchanges. Nobody tells the client that the answer was lost, and only the clock can help it.}
+\end{figure}

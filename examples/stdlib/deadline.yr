@@ -1,0 +1,15 @@
+use std::{conv, io};
+use std::time;
+use std::time::date;
+
+fn main()
+    throws CastFailure
+{
+    let start = "2026-02-25T18:30:00Z".to!{DateTime} ();
+    let end   = start + days(4u64) + hours(2u64);
+
+    println(end.format());
+    println(end.format(fmt-> "%A %d %B, %H:%M"));
+    println((end - start).allHours, " hours");
+    println(end > start);
+}

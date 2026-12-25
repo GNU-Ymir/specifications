@@ -1,0 +1,20 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum height=8mm, font=\ttfamily\footnotesize}]
+      \node[cell, fill=ymirfighit, minimum width=24mm] (m) at (0, 0) {Ymir \& Co};
+      \node[cell, minimum width=10mm, right=0mm of m] (e) {0x80};
+      \node[cell, minimum width=36mm, right=0mm of e] (z) {0 0 0 \dots\ 0};
+      \node[cell, minimum width=16mm, right=0mm of z] (l) {72};
+      \foreach \n/\t in {m/{9 bytes}, e/{1}, z/{46}, l/{8: length in bits}} \node[memnote, below=0.5mm of \n] {\t};
+      \draw[black!60, |-|] ([yshift=3mm]m.north west) -- node[memnote, above] {a block of 64 bytes} ([yshift=3mm]l.north east);
+      \node[cfstep, fill=ymirfigaddr, minimum height=8mm, right=10mm of l] (c) {mix, 64 times};
+      \node[cell, fill=ymirfighit, right=10mm of c, minimum width=22mm] (d) {dbdd97c8\dots};
+      \node[memnote, below=0.5mm of d] {32 bytes};
+      \draw[cfflow] (l) -- (c);
+      \draw[cfflow] (c) -- (d);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:stdlib:block} The digest of \token{\"Ymir \& Co\"}. A film has millions of blocks, mixed one after the other into the same 32 bytes.}
+\end{figure}
