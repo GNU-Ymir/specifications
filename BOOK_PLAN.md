@@ -126,7 +126,7 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 27 | Macros | **drafted** 2026-12-24 | `macro`, its body and its rules, expansion as pasted text (names that meet and `__uid`, priorities, code run twice), a notation for durations, repetitions and `#(for)`, named and recursive rules, `json#{}`, when to write a macro; a table of checks | a program that reads a notation of its own |
 | 28 | Testing in depth | **drafted** 2026-12-25 | `@parameters`, tests over intervals and their samples (`@cases`, `@limit`, the seed, the minimal case), testing a refusal, `__mock` on functions, classes and modules, `returns` and `calls`, coverage; the game of pig | tests that try more than their author thought of, and code that depends on the outside |
 | 29 | Calling C | **drafted** 2026-12-25 | `extern (C)` and the table of types, linking (C files, `c-sources`, `libraries`, `static`), pointers and `null`, `unsafe`, texts (`toStringZ`, `fromStringZ`), buffers, records with the shape of a `struct`, callbacks, the two heaps and the collector, an entity around a C library; regular expressions | a C library used through a Ymir type that hides it |
-| 30 | The standard library | *missing*, placeholder 2026-12-23 | a visit of `std`, module by module | |
+| 30 | The standard library | **drafted** 2026-12-25 | a visit of `std` by need: `format`, collections, `std::algorithm`, random numbers, time and dates, files, the command line, JSON and TOML, logs, regular expressions, encodings and digests, zip, UDP | a program that finds which files of a directory have changed |
 
 Two ordering notes from the first version of this plan still hold:
 

@@ -37,6 +37,12 @@ make check BROKKR=/path/to/brokkr   # override the reference compiler
 
 ### Current numbers
 
+With brokkr 1.22.0, after Part I *The standard library* (2026-12-25):
+
+```
+804/804 plain listings compile; 177/177 error demos fail as intended; 507 skipped.
+```
+
 With brokkr 1.22.0, after Part I *Calling C* (2026-12-25). Its Gyllir projects compile
 C files, with `c-sources`:
 
@@ -741,11 +747,15 @@ listings failed to link before the switch.
 - **Error codes** regenerated: 451 live and 68 retired. New: E2026 and E2027
   (postfix keywords), E2028 and E2029 (`Ok` and `Err` keywords), E4406, E4411
   (canonical `throws` list).
-- **Open: no textual YIL.** `brokkr --fyil DIR` writes binary YIL, and the
-  frontend's text dumps (`.ydump-sem`, `.ydump-yil`, `.ydump-decls.*`) are not
-  reachable from its command line. Memory layout § YIL language, § The stack
-  and the exercises, and Part II *Global
-  constructions* § Modules still show `gyc -fdump-ymir`.
+- **Textual YIL.** `brokkr` 1.22.0 writes the text dumps (`.ydump-sem`,
+  `.ydump-yil`, `.ydump-decls.*`) with `-fdump-ymir`. Memory layout shows it
+  since 2026-12-25. Open: Part III *Global constructions* § Modules still shows
+  `gyc -fdump-ymir`.
+- **Library issues noticed** (std 1.22.0, 2026-12-25), each with a warning in Part I
+  *The standard library* to remove once fixed: `findSorted` panics on an empty slice
+  and on a value below the first one (`r = m - 1` with `m == 0`,
+  `std/algorithm/searching.yr`, YMI-515); `Duration.allMillis` and `allMicros` leave out the whole
+  weeks by design, against an overflow of the `u64` (`std/time/dur.yr`, YMI-514).
 - **Compiler issue noticed**: `brokkr x.yr lib.c -o x` passes `x.yr` to the
   linker as a script. Compiling `lib.c` with `-c` first, as Part II does,
   works.

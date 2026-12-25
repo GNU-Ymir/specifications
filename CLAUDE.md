@@ -44,8 +44,8 @@ Commit policy:
 ## Reference compiler
 
 `check_listings.py` defaults to the installed `brokkr` (`/usr/bin/brokkr`,
-1.18.3, LLVM backend), the compiler the book documents; its standard library
-ships with it (`/usr/include/ymir/1.18`). `gyc` is the former, GCC-based
+1.22.0, LLVM backend), the compiler the book documents; its standard library
+ships with it (`/usr/include/ymir/1.22`). `gyc` is the former, GCC-based
 compiler: do not use it. `ymirc` (`~/.local/bin/ymirc`) runs the preview build
 of `~/ymir/ymir-dev/target`: check its `--version` before trusting it. If
 `brokkr` reports an older version than `YMIR_VERSION` in the Makefile, ask

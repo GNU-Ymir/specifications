@@ -46,7 +46,7 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 27 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | drafted 2026-12-24      |
 | I    | 28 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | drafted 2026-12-25      |
 | I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | drafted 2026-12-25      |
-| I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
+| I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | drafted 2026-12-25      |
 | II   | 31 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | introduction only       |
 | II   | 32 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | introduction only       |
 | II   | 33 | Data structures                            | =chapters/programming/data_structures= | =chap:data_structures= | introduction only       |
@@ -137,9 +137,8 @@ CLOSED: [2026-12-14 Mon]
 1.19.0. Every =match= complete (E4406), options that keep their errors, no
 =compiler= key in the manifests, the error codes regenerated (=BOOK_AUDIT.md=
 § 1.14).
-** TODO YIL without =-fdump-ymir=
-=brokkr= writes no textual YIL. Memory layout (§ YIL language included) and
-Part III § Modules still show =gyc -fdump-ymir=.
+** TODO YIL with =brokkr -fdump-ymir=
+Memory layout shows it. Part III § Modules still shows =gyc -fdump-ymir=.
 ** TODO Teach the 1.18 additions
 Options that keep their errors and =try o=, =Ok= and =Err= as keywords, the
 canonical =throws= list (postfix keywords: done)
@@ -607,9 +606,14 @@ around a handle, contracts and mocks on the wrapper, the regular expressions of 
 (=@overlaid=), callbacks run by a thread that C created, =cast= between addresses and =usize=. Counterpart:
 =sec:global:external_decls= and =sec:compound:pointer_type=.
 
-** TODO The standard library
-=chapters/course/stdlib.tex=, =chap:stdlib=. Placeholder page, added 2026-12-23.
-To cover: a visit of =std=, module by module.
+** START The standard library
+=chapters/course/stdlib.tex=, =chap:stdlib=. Drafted 2026-12-25 (brokkr 1.22.0), with 30 figures.
+Each section also shows what is behind the calls: memory of the collections, state of a generator, positions of a match, bytes of an archive.
+A table of the modules by need, =format=, =slice=, =Ring=, =OrderedMap=, =std::algorithm=, =Random= and its seed,
+=Instant=, =Duration= and =DateTime=, =Path=, =File= and =walkDir=, =ArgumentParser=, the environment, JSON and TOML
+through =Config=, loggers and sinks, =Regex=, encodings, digests, zip, UDP, and a program that finds the files that have
+changed. Left out: =any=, =box=, =uuid= and =unit= beyond a mention, =Tokenizer= and =Lexer=, TCP (in /Asynchronous
+programming/), the options =sub= and lists of =ArgumentParser=. Counterpart: =chap:std_and_core_runtime=, a placeholder.
 
 * Part II: Programming
 
