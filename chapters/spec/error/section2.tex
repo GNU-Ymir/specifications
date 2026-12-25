@@ -67,18 +67,25 @@ break, generate or return a value, throw exceptions, etc.).
 
 
 \begin{lstlisting}[style=coloredverbatim]
-{
-    foo();
-} catch {
-    EmptyValOption() => {
-        println("Recovering");
-    }
-    e => { // catch every other exceptions
-        throw e; // and rethrow them
-    }
-}
+fn foo()
+    throws AssertError, EmptyValOption;
 
-println("Foo succeeded, or we successfully recovered from the error");
+fn main()
+    throws Exception
+{
+    {
+        foo();
+    } catch {
+        EmptyValOption() => {
+            println("Recovering");
+        }
+        e => { // catch every other exceptions
+            throw e; // and rethrow them
+        }
+    }
+
+    println("Foo succeeded, or we successfully recovered from the error");
+}
 \end{lstlisting}
 
 Since scopes guarded by \token{catch} scope guards that are not rethrowing are
@@ -181,6 +188,9 @@ return from functions early, using the keywords \token{break} and
 Section~\ref{sec:global:function_early_return} and Section~\ref{sec:flow:inf_loop} apply.
 
 \begin{lstlisting}[style=coloredverbatim]
+fn foo()
+    throws AssertError;
+
 let mut i   = 0;
 let nbIters = loop {
     {
@@ -195,6 +205,9 @@ println("Foo function ran ", nbIters, " times before failing");
 \end{lstlisting}
 
 \begin{lstlisting}[style=coloredverbatim]
+fn foo()-> i32
+    throws AssertError;
+
 fn bar()-> i32 {
     let x = {
         foo()
@@ -223,6 +236,9 @@ when the scope they are guarding successfully finishes. For the same reason,
 cases, the \token{exit} scope guard is always executed last.
 
 \begin{lstlisting}[style=coloredverbatim]
+fn foo()
+    throws AssertError;
+
 {
     foo();
 } catch {

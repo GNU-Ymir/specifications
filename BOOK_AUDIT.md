@@ -37,6 +37,15 @@ make check BROKKR=/path/to/brokkr   # override the reference compiler
 
 ### Current numbers
 
+With brokkr 1.22.0, after the last fragments were given the prototypes they call
+and §2.1 items 11 and 12 were fixed (2026-12-25):
+
+```
+706/706 plain listings compile; 172/172 error demos fail as intended; 499 skipped.
+```
+
+`make check` passes. The figures below are from before.
+
 With brokkr 1.18.3, after sections 1 to 3 of Part I *Error handling* were
 revised (2026-12-14):
 
@@ -776,6 +785,14 @@ confirmed by direct test. All are now fixed in the book.
     `bar(a-> 1)` as the fix; it now says the prototypes form a cycle, and shows
     instead a default value calling a function whose body calls back, which
     compiles and prints 14.
+11. **Guards count towards a complete `match`** (YMI-405), over an integer, a
+    character or a `bool`: comparisons with a value known at compile time, joined
+    by `&&`, `||` and `!`. `true` and `false` complete a `match` too. Fixed in
+    `course/patterns/section4.tex`, exercise 2 of `section8.tex`, and
+    `spec/flow/section7.tex`. Floats, computed guards and calls count for nothing.
+12. **Only a range written in the index, with `..`, takes a part of an array or a
+    slice** (E4432, E4433). Fixed in `course/collections/section4.tex` and
+    `spec/compound/section5.tex`: `a[r.fst .. r.scd]` for a range `r`.
 
 Still a compiler bug, reported here for the compiler's authors: an unused
 iterator poisons the type of the enclosing expression. In
@@ -808,11 +825,10 @@ says.
 
 For future audits, these all *look* like failures but are not:
 
-- **6 listings** fail with `undefined symbol` because they are narrative
-  fragments referring to symbols defined earlier in the prose (`foo`, `bar`,
-  `cond`). Annotate these with `%% check: skip` as you touch them; that is the
-  only way the harness can tell them from real breakage. They are the only
-  failures left.
+- **Narrative fragments** referring to symbols defined in the prose fail with
+  `undefined symbol`. None is left (2026-12-25): declare the function the fragment
+  calls (`fn foo()-> i32;`), or, when that is not possible, write
+  `%% check: skip` above it.
 - **2 listings need Ymir 1.19** (2026-12-14): the two parts of
   `examples/exceptions/parse.yr` (Error handling § Options that keep their
   errors) build options with `Ok(v)` and `Err(e)`, which `brokkr` 1.18.3 does

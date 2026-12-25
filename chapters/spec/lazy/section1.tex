@@ -25,11 +25,17 @@ fn foo(x: bool, a: i32, lazy b: i32)-> i32 {
     }
 }
 
+fn bar()-> i32;
+fn baz()-> i32;
+
 // Define a lazy variable
 let lazy x = lazy bar();
 
 // Calling the function 'foo' with a lazy value
 foo(true, 12, lazy baz());
+
+// Reading 'x' constructs its value
+println(x);
 \end{lstlisting}
 
 When associated to a local variable declaration, the keyword \token{lazy} can
