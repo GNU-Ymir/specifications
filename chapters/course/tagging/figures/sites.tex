@@ -1,0 +1,21 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      code/.style={cfstep, anchor=north west, inner sep=5pt},
+      site/.style={code, fill=ymirfighit}]
+      \node[site] (a) at (0, 0) {if key == "cols" \{ return true; \}};
+      \node[site] (b) at ($(a.south west) + (0, -0.15)$) {if key == "columns" \{ return true; \}};
+      \node[code] (c) at ($(b.south west) + (0, -0.15)$) {key == "width"};
+      \node[memframe, fit={(a) (b) (c)}] (w) {};
+      \node[code] (d) at (8.4, 0) {key == "height"};
+      \node[memframe, fit={(d)}] (h) {};
+      \node[cflab, anchor=south] at (w.north) {\token{isName!\{Settings, "width"\}}};
+      \node[cflab, anchor=south] at (h.north) {\token{isName!\{Settings, "height"\}}};
+      \node[memnote, anchor=north west, align=left] at ($(h.south west) + (0, -0.2)$)
+        {in green, the copies made\\by the \texttt{cte for}, one per site};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:sites} The two versions of \token{isName} in
+    Listing~\ref{lst:tagging:oldnames}.}
+\end{figure}

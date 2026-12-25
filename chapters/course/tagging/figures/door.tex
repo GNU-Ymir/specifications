@@ -1,0 +1,37 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=26mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      hit/.style={cell, fill=ymirfighit}]
+      \node[adr, minimum width=14mm] (d) at (0, 0) {};
+      \node[cflab, left=2mm of d] {\token{door}};
+
+      \node[adr] (vt) at (4.6, 0) {};
+      \node[cell, below=0mm of vt, font=\sffamily\scriptsize] (mo) {lock};
+      \node[cell, below=0mm of mo] (nu) {number};
+      \node[hit, below=0mm of nu] (op) {opened};
+      \node[memnote, left=1mm of vt, yshift=2mm] {0};
+      \foreach \c/\o in {mo/8, nu/16, op/20}
+        \node[memnote, left=1mm of \c] {\o};
+      \node[memnote, above=0.5mm of vt] {24 bytes};
+
+      \node[adr, font=\sffamily\scriptsize] (ti) at (10.2, 0) {name of the class};
+      \node[adr, below=0mm of ti, font=\sffamily\scriptsize] (dt) {destructor: none};
+      \node[adr, below=0mm of dt] (kn) {Door::knock};
+      \node[hit, below=0mm of kn] (oo) {Door::open};
+      \node[memnote, above=0.5mm of ti] {one for all the doors};
+
+      \draw[mempoint] (d.center) -- (vt.west);
+      \draw[mempoint] (vt.center) -- (ti.west);
+      \node[memregion] (s) at (0, 1.1) {stack};
+      \node[memregion] at (4.6, 0 |- s.base) {heap};
+      \node[memregion] at (10.2, 0 |- s.base) {table of the class};
+      \draw[memsep] (1.9, 1.4) -- (1.9, -2.6);
+      \draw[memsep] (7.4, 1.4) -- (7.4, -2.6);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:door} An object of a class that has a tag. In green, the field and the
+    method that come from the \token{apply}.}
+\end{figure}

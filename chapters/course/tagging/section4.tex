@@ -38,6 +38,55 @@ runs once for each site of the tag, when the program starts:
 When \token{main} begins, the table is full. It names no command, and a new one is
 a function with its tag.
 
+\subsection{What runs before \texttt{main}}
+
+The constructor is a template, and the compiler writes a version of it for each site, with
+the function and the arguments of the tag put in their places:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the two sites of Listing~\ref{lst:tagging:assistant}}]
+frame: [weak] command::self!{fn greet, "hello"s8}::self ()-> void {
+    COMMANDS ["hello"s8] = fn greet;
+}
+frame: [weak] command::self!{fn tellTime, "time"s8}::self ()-> void {
+    COMMANDS ["time"s8] = fn tellTime;
+}
+\end{lstlisting}
+
+These are the two lines that were written by hand at the start of this section. Something
+must still call them. The compiler adds a function to the module, which calls the constructors
+one after the other. It is visible in L-YIL, in the file \textit{.ydump-yil}:
+
+\begin{lstlisting}[style=lyilVerb, caption=L-YIL of the function that calls the constructors]
+frame:  [package] __tag__global__9assistant ()-> void {
+    _Y9assistant7command4selfNTP21__Y9assistant5greetFZvNs5104101108108111FZv();
+    _Y9assistant7command4selfNTP24__Y9assistant8tellTimeFZvNs4116105109101FZv();
+}
+\end{lstlisting}
+
+The long names are those of the two versions. The address of
+\token{\_\_tag\_\_global\_\_9assistant} is put in a list that is kept in the executable, and
+the system runs the functions of this list when it loads the program, before
+\token{main}. Figure~\ref{fig:tagging:start} follows the table during these steps.
+
+\input{chapters/course/tagging/figures/start}
+
+\subsection{What the table contains}
+
+\token{F} is known while compiling, but \token{COMMANDS[name] = F} stores a value, which
+the program reads later. This value is the address of the code of the function
+(Section~\ref{sec:layout:sizes}). Figure~\ref{fig:tagging:table} shows the memory when
+\token{main} begins.
+
+\input{chapters/course/tagging/figures/table}
+
+\token{COMMANDS} is a lazy global variable, so it starts empty, with the function that
+computes its first value (Section~\ref{sec:layout:closures}). The first constructor that uses it
+creates the map in the heap, and the second finds it there. The table is thus ready for
+the constructor that arrives first, whichever it is.
+
+A tag of this kind thus has a cost, unlike a note: a few instructions at the start of the
+program, and one entry of the map for each site.
+
 \subsection{Which functions are accepted}
 
 \token{F: fn ()-> void} is a constraint, as in any template

@@ -1,0 +1,26 @@
+use std::{io, rand};
+
+fn isHeads()-> bool {
+    uniform(0, 1) == 1
+}
+
+fn tosses()-> i32 {
+    let mut n = 1;
+    while !isHeads() {
+        n += 1;
+    }
+
+    n
+}
+
+__mock Coin for isHeads;
+
+__test until_heads(wanted: i32 in 1 ... 20) {
+    Coin.calls = [];
+    Coin.returns = copy || => Coin.calls.len == cast!usize(wanted);
+    assert(tosses() == wanted);
+}
+
+fn main() {
+    println(tosses());
+}

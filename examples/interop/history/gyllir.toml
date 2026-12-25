@@ -1,0 +1,13 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+description = "The last values of a thermometer"
+license = "proprietary"
+name = "history"
+version = "0.1.0"
+
+[targets.history]
+type = "executable"
+package-root = "main"
+c-sources = ["c/history.c"]
+
+[compiler]
+bin = "brokkr"

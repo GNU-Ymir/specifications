@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      field/.style={cfstep, minimum width=36mm, minimum height=7mm},
+      test/.style={cfstep, fill=ymirfighit, minimum height=7mm, minimum width=74mm}]
+      \foreach \f/\t/\c [count=\i from 0] in {
+        {name: [c8]}/{\#[length(3us, 12us)]}/{if name.len < 3 || name.len > 12 \{...\}},
+        {age: i32}/{\#[between(18, 120)]}/{if age < 18 || age > 120 \{...\}},
+        {city: [c8]}/{}/{},
+        {seats: i32}/{\#[between(1, 8)]}/{if seats < 1 || seats > 8 \{...\}},
+        {hour: i32}/{\#[between(9, 22)]}/{if hour < 9 || hour > 22 \{...\}}} {
+        \pgfmathsetmacro{\y}{-1.0*\i - (\i > 2 ? 0.9 : 0)}
+        \node[field] (f\i) at (0, \y) {\f};
+        \ifx\c\empty
+          \node[memnote, anchor=west] (c\i) at (6.6, \y) {no rule, no code};
+        \else
+          \node[test, anchor=west] (c\i) at (6.6, \y) {\c};
+          \draw[cfflow] (f\i) -- node[memnote, above] {\ttfamily\t} (c\i);
+        \fi}
+      \node[memframe, fit=(f0) (f2)] (m) {};
+      \node[memtitle] at ([xshift=2mm]m.north west) {Member};
+      \node[memframe, fit=(f3) (f4)] (b) {};
+      \node[memtitle] at ([xshift=2mm]b.north west) {Booking};
+      \node[memframe, fit={(c0) (c0 |- c2)}] (me) {};
+      \node[memtitle] at ([xshift=2mm]me.north west) {Member::errors};
+      \node[memframe, fit=(c3) (c4)] (be) {};
+      \node[memtitle] at ([xshift=2mm]be.north west) {Booking::errors};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:form} The fields of the two forms of Listing~\ref{lst:tagging:form}, and
+    the code that their tags give in the method \token{errors}.}
+\end{figure}

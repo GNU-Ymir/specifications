@@ -1,0 +1,29 @@
+\ymirsectionbreak%
+\section{When to call C}
+\label{sec:interop:when}
+
+Calling C costs nothing at run time, as the call is the same machine instruction as any other. The price is
+elsewhere. Each external declaration is a place where the compiler has stopped looking.
+
+\begin{itemize}
+\item \textbf{Look in \token{std} first.} Most of the functions of this chapter are already there:
+  \token{std::math} for the roots, \token{sort} for slices, \token{std::fs} for files, \token{std::time} for dates.
+  The standard library has made the wrapper, and tested it.
+\item \textbf{Call C for what is large, and known to work}: a database, a decoder of images, the driver of a machine. It took
+  years to write, and thousands of programs use it.
+\item \textbf{Do not rewrite in C to go faster.} Both languages become machine code, by similar means. A better algorithm gains
+  more.
+\end{itemize}
+
+When the decision is made, the following list is worth reading again for each function:
+
+\begin{enumerate}
+\item Does the declaration say the same thing as the documentation, type by type?
+\item May the result be \token{null}, or a number that means \textit{error}?
+\item Does each text end with a zero?
+\item Does each size come from the slice that it describes?
+\item Who gives back each block?
+\item Does C keep an address after the call?
+\end{enumerate}
+
+The answers belong in the wrapper, next to the call.

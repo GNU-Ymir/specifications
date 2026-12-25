@@ -1,0 +1,13 @@
+use std::io;
+
+fn seconds(days: i32)-> i32 {
+    days * 86_400
+}
+
+__test there_and_back(days: i32 in 0 ... 1_000_000) {
+    assert(seconds(days) / 86_400 == days, "another number of days");
+}
+
+fn main() {
+    println(seconds(7));
+}

@@ -1,42 +1,145 @@
 \ymirsectionbreak%
-\section{A cursor that gives back what it took}
-\label{sec:entities:logbook}
+\section{Moving an entity}
+\label{sec:entities:move}
 
-A \token{for} loop over a type of the program goes through a \textit{cursor},
-the value that \token{begin} returns (Section~\ref{sec:operators:iteration}).
-A loop may take something when it starts, that it must give back when it stops:
-a lock, a file, a count of readers. The loop may stop at its end, or earlier, on
-a \token{break}, a \token{return} or an exception. The cursor is the place to
-give it back, since it lives exactly as long as the loop, and an entity cursor
-can, in its destructor.
+An entity has a single owner. If an assignment copied it, there would be two
+owners, two destructors, and a file closed twice; if it shared it, as an object
+is shared, the first owner to disappear would close the file the other is still
+reading. An entity is therefore neither copied nor shared. Both are refused:
+\token{copy} with \errmsg{E4167}{no copy exists for type \errhole{}}, and an
+assignment from one variable to another as follows.
 
-\lstinputlisting[style=coloredverbatim, caption={A cursor that gives back what it took, \textit{examples/entities/logbook.yr}}, label=lst:entities:logbook]{examples/entities/logbook.yr}
-\vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
-boot
-login
-cannot add logout while it is read
-[boot, login, crash, reboot]
+\begin{lstlisting}[style=coloredverbatimError]
+entity Ticket {
+    let _number: i32;
+
+    pub self (number: i32)
+        with _number = number
+    {}
+
+    pub fn number(self)-> i32 {
+        self._number
+    }
+}
+
+fn main() {
+    let mine  = Ticket(17);
+    let yours = mine; // error
+    println(yours.number());
+}
 \end{lstlisting}
 
-A logbook refuses new entries while a loop goes through it, line~10, so that a
-loop never sees it change. It counts its readers: \token{begin}, line~17, adds
-one, and the destructor of the cursor, line~57, takes it back. The loop of
-line~67 stops at \token{login} with a \token{break}, line~71, and its cursor is
-destroyed on the way out: the count is back to zero, and the entry of line~74 is
-accepted. The comprehension of line~75 has a cursor of its own, destroyed when
-it ends.
+The compiler says \errmsg{E4088}{implicit move of type Ticket is prohibited}. An
+entity can change owner, but the program must say so, with \token{move}.
+Figure~\ref{fig:entities:copy_or_move} shows the difference for a ticket that
+must be given back once.
 
-\subsection{An entity that refers to an object}
+\input{chapters/course/entities/figures/copy_or_move}
 
-The cursor holds the logbook in a field, line~36, as a \token{dmut \&Logbook}:
-not the logbook itself, which is an object shared with \token{main}, but its
-address. An entity may hold objects, as it may hold integers or slices; what it
-cannot be is held by one (Section~\ref{sec:entities:limits}). The logbook is
-not destroyed with the cursor, only told, through \token{release}, that one
-reader fewer is reading it.
+The next program takes tickets, passes them on, and gives them back.
 
-With \token{Reader} declared as a class, the destructor would run when the
-collector reclaims the cursor, long after the loop, or never, and the logbook
-would also refuse \token{reboot}. With a cursor written as a record, nothing
-would take the count back at all.
+\lstinputlisting[style=coloredverbatim, caption={Tickets of a queue, \textit{examples/entities/tickets.yr}}, label=lst:entities:tickets]{examples/entities/tickets.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+ticket 17 taken
+mine: 0, yours: 17
+checking ticket 17
+serving ticket 17
+ticket 17 given back
+yours after serving: 0
+ticket 18 taken
+mine: 18, next: 0
+ticket 18 given back
+\end{lstlisting}
+
+\subsection{What a move leaves behind}
+
+\token{move mine}, line~42, gives the ticket of \token{mine} to \token{yours}.
+The variable \token{mine} still exists, and will be destroyed at the end of
+\token{main}, so it cannot be left with the ticket. A move \textit{resets} it:
+it builds a new value in it with the constructor that takes no argument, here
+the one of line~6, a ticket numbered 0. The output says so: \token{mine} holds
+0, and \token{yours} 17. The destructor of line~20 gives nothing back for a
+ticket numbered 0, so the reset value disappears without a word.
+
+The variable that is moved from changes, and must be declared \token{mut}, as
+\token{mine} is on line~41: moving from a variable declared with \token{let}
+alone is refused, with \errmsg{E4082}{left operand of type Ticket is
+  immutable}.
+
+\subsection{Moving into and out of a function}
+
+An entity passed to a function is moved into its parameter: \token{serve(move
+  yours)}, line~45. The parameter is its owner now, and the ticket is given back
+when \token{serve} returns, before the next line of \token{main} runs.
+\token{yours} was reset, and holds 0.
+
+A function that returns an entity moves it out of its variable, as \token{take}
+does on line~37: the ticket built in \token{take} survives the function, and
+\token{mine} receives it. Had \token{take} returned \token{Ticket(number)} at
+once, without a variable, it would need no \token{move}: a value that no
+variable holds yet has no owner to leave behind, and nothing to reset.
+
+The lifetime of a variable still ends with its block. The lifetime of the
+ticket does not: it goes from owner to owner, and ends with the last one.
+Figure~\ref{fig:entities:owners} follows the ticket 17 through the program.
+
+\input{chapters/course/entities/figures/owners}
+
+\subsection{Lending an entity}
+
+A function that only looks at a ticket has no reason to become its owner.
+\token{check}, line~27, takes its parameter by reference
+(Section~\ref{sec:mutability:references}): it works on the variable of its caller,
+nothing is moved, and nothing is destroyed when it returns. In the figure,
+\token{yours} keeps the ticket through the call of line~44. A method lends its
+\token{self} in the same way, so \token{mine.number()} needs no
+\token{move} either.
+
+\subsection{Giving a variable a new value}
+
+An assignment to a variable that holds an entity ends the lifetime of the value
+it held, and begins another.
+
+\lstinputlisting[style=coloredverbatim, firstline=17, firstnumber=17, caption={A lamp changed for another, \textit{examples/entities/replace.yr}, with the \token{Lamp} of Listing~\ref{lst:entities:lifetimes}}, label=lst:entities:replace]{examples/entities/replace.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+old lamp on
+reading
+old lamp off
+new lamp on
+reading again
+new lamp off
+\end{lstlisting}
+
+\input{chapters/course/entities/figures/replace}
+
+The old value goes first: it is destroyed before the right side of the
+assignment is evaluated, as Figure~\ref{fig:entities:replace} shows. The right
+side must therefore not use the variable it is assigned to, whose value is
+already destroyed.
+
+\cautionbox{Never write \token{a = f(move a)} for an entity \token{a}. The value
+  that \token{f} receives has already run its destructor, and runs it a second
+  time when \token{f} returns. Give the result to a new variable:
+  \token{let b = f(move a);}.}
+
+\subsection{Choosing the reset value}
+
+An entity whose constructors all take arguments cannot be moved by a plain
+\token{move}: moving the \token{TextFile} of
+Listing~\ref{lst:entities:files} is refused with \errmsg{E4226}{the call
+  operator is not defined for \errhole{}}, whose note says that \textit{1
+  parameters is expected, but 0 are provided}. A move can give the reset
+constructor its arguments: \token{move (18) mine}, line~47, gives
+\token{next} what \token{mine} held, the ticket 0, and builds the ticket 18 in
+\token{mine}. When the constructor to call has a name, as \token{File::open}
+has, the move names it, before its arguments: \token{move::open(...) f}.
+
+An entity may also have a constructor without arguments that must not serve as a
+reset, because it opens a file or takes a ticket. Two attributes, written on the
+line above a constructor, decide. \token{@no\_move} keeps a constructor out of
+moves: it builds new values only. \token{@only\_move} does the opposite: the
+constructor is called by a move, and by nothing else. A constructor cannot have
+both, and the attributes are for the constructors of entities only, since
+nothing else is moved.

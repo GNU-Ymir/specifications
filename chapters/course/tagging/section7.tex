@@ -8,7 +8,7 @@ can read.
 
 \lstinputlisting[style=coloredverbatim, caption={A book in JSON, \textit{examples/tagging/save.yr}}, label=lst:tagging:save]{examples/tagging/save.yr}
 \vspace{-10pt}%
-\begin{lstlisting}[style=bashVerb]
+\begin{lstlisting}[style=bashVerb, breaklines=true]
 {"page_count": 474, "title": "Emma", "written_by": {"born": 1775, "name": "Jane Austen"}}
 \end{lstlisting}
 
@@ -23,6 +23,23 @@ Nothing here is new:
 \item \token{key}, line~18, is a note on a field, and gives its name in the file, as
   \token{label} did.
 \end{itemize}
+
+The method added to \token{Book} is the list of its fields. The names are already in the form
+that the file wants, as the compiler changed them:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the method that \token{serializable} adds to \token{Book}}]
+frame: Book::serialize (ref self: Book)-> &(Config) return {
+    let mut dict: mut &(mut Dict) = Dict::self(new);
+    dict ["title"s8] = to!{&Config} (self.title);
+    dict ["page_count"s8] = to!{&Config} (self.pageCount);
+    dict ["written_by"s8] = to!{&Config} (self.author);
+    dict
+}
+\end{lstlisting}
+
+Line~5 calls the method that the tag added to \token{Author}, which makes a dictionary of its
+own. The result is a tree in the heap, that \token{json::dump} goes through to write the text.
+The names \token{case} and \token{key} are nowhere in it.
 
 \token{std::pack} has a pair of the same kind. \token{\#[packable]} gives a record a method
 \token{pack}, which makes a compact slice of bytes, and \token{unpack} reads it
@@ -52,6 +69,18 @@ fn main()
 \begin{lstlisting}[style=bashVerb]
 scores::Score(Ann, 12, false)
 \end{lstlisting}
+
+These 33 bytes are not the memory of the record, copied as it is. In memory, \token{name}
+is an address, which would mean nothing in another program. Figure~\ref{fig:tagging:pack} compares
+the two.
+
+\input{chapters/course/tagging/figures/pack}
+
+The method \token{pack} writes a header of 25 bytes, with the version of the format
+and the length of what follows. Then it writes the fields in their order: for a slice, its
+length and its elements, and for an \token{i32}, its 4 bytes. There is no padding, no address and
+no name of a field, so the program that reads the bytes must have the same record, with the
+same tags.
 
 The field that was left out comes back with the initial value of its type. Before
 writing a tag for a common need, look for it in the library.

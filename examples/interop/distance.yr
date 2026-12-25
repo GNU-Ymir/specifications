@@ -1,0 +1,9 @@
+use std::io;
+
+extern (C) fn abs(n: i32)-> i32;
+extern (C) fn hypot(x: f64, y: f64)-> f64;
+
+fn main() {
+    println("floors between: ", abs(2 - 7));
+    println("straight line: ", hypot(30.0, 40.0), " m");
+}

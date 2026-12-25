@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code/\out [count=\i from 0] in {
+        {let mut \_lamp\_ = Lamp("old lamp");}/old lamp on,
+        {println("reading");}/reading,
+        {\_lamp\_ = Lamp("new lamp");}/old lamp off,
+        {}/new lamp on,
+        {println("reading again");}/reading again,
+        {\}\quad\textrm{\textit{end of} \texttt{main}}}/new lamp off} {
+        \draw[lifegrid] (0, \i) -- (12.6, \i);
+        \ifx\code\empty\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+        \ifx\out\empty\else\node[liferow, fill=white] at (9.6, \i) {\out};\fi
+      }
+      \node[lifehead] at (8.0, -0.9) {\texttt{\_lamp\_}};
+      \node[lifehead, anchor=base west] at (9.6, -0.9) {output};
+      \lifebar{8.0}{0}{2}{old}           \lifeend{8.0}{2}
+      \lifebar[lifehit]{8.0}{3}{5}{new}  \lifeend{8.0}{5}
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:replace} One variable, two values, one after the
+    other. The old value is destroyed before the new one is built.}
+\end{figure}

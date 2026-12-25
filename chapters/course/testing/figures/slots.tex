@@ -1,0 +1,43 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      code/.style={cfstep, fill=ymirfighit, minimum width=30mm}]
+      \node[cell] (l) at (0, 0) {4};
+      \node[adr, below=0mm of l] (p) {};
+      \node[adr, below=0mm of p] (b) {};
+      \node[cflab, left=2mm of l] (ln) {\texttt{len}};
+      \node[cflab, left=2mm of p] (pn) {\texttt{ptr}};
+      \node[cflab, left=2mm of b] (bn) {\texttt{blk\_info}};
+      \node[memframe, fit=(l) (b) (bn)] (c) {};
+      \node[memtitle] at ([xshift=2mm]c.north west) {Clock.calls};
+
+      \node[cell] (h) at (0, -3.0) {true};
+      \node[adr, below=0mm of h] (k) {};
+      \node[adr, below=0mm of k] (f) {};
+      \node[cflab, left=2mm of h] (hn) {\texttt{hasValue}};
+      \node[cflab, left=2mm of k] (kn) {\texttt{closure}};
+      \node[cflab, left=2mm of f] (fn) {\texttt{func}};
+      \node[memframe, fit=(h) (f) (hn)] (r) {};
+      \node[memtitle] at ([xshift=2mm]r.north west) {Clock.returns};
+
+      \node[memnote, align=left, anchor=west] (no) at (4.6, -0.7) {4 elements of 0 bytes:\\\texttt{hour} has no parameter};
+      \draw[mempoint] (p.center) -- (no.west |- p.center);
+      \node[cell] (n) at (5.4, -3.7) {22};
+      \node[memnote, above=0.5mm of n] {\texttt{now}, 4 bytes};
+      \draw[mempoint] (k.center) -- (n.west);
+      \node[code] (cd) at (11.4, -4.4) {|| => now};
+      \draw[mempoint] (f.center) -- (cd.west);
+
+      \node[memregion] (rg) at (-0.5, 1.2) {variables of the thread};
+      \node[memregion] at (5.9, 0 |- rg.base) {heap};
+      \node[memregion] at (11.4, 0 |- rg.base) {code};
+      \draw[memsep] (3.4, 1.5) -- (3.4, -4.9);
+      \draw[memsep] (9.0, 1.5) -- (9.0, -4.9);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:slots} The two slots of \token{Clock} at the end of the fourth case, that of
+    22~hours. \token{calls} has counted since the first one.}
+\end{figure}

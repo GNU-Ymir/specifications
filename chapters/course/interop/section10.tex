@@ -1,0 +1,75 @@
+\ymirsectionbreak%
+\section{A Ymir type around a C library}
+\label{sec:interop:wrapping}
+
+The previous sections have a list of rules in common: test \token{null}, add a zero, give the true size, call
+the twin function once. Written at each call, one of them ends up being forgotten. Written once, in a type that
+the rest of the program uses, they are forgotten by nobody. Such a type is called a \textit{wrapper}.
+
+A thermometer gives a value each minute, and only the mean of the last ones matters. A small C library keeps
+them:
+
+\begin{lstlisting}[style=cVerb, caption={What the library offers, from \textit{examples/interop/history/c/history.c}}, label=lst:interop:history_c]
+struct history *history_new(size_t size);       // NULL if size is 0
+void history_add(struct history *h, double value);
+double history_mean(const struct history *h);   // at least one value is needed
+void history_free(struct history *h);
+\end{lstlisting}
+
+The first function returns the address of a \texttt{struct history}, and the others ask for it. The program never looks inside, and does not need
+to know the fields. The library may even change them. Most C libraries are built in this way, and such an address is
+called a \textit{handle}. In Ymir, it is a \token{*void}.
+
+\lstinputlisting[style=coloredverbatim, caption={The wrapper, \textit{examples/interop/history/src/history.yr}}, label=lst:interop:history]{examples/interop/history/src/history.yr}
+
+\lstinputlisting[style=coloredverbatim, caption={The program, \textit{examples/interop/history/src/main.yr}}, label=lst:interop:history_main]{examples/interop/history/src/main.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Err()
+Ok(22)
+\end{lstlisting}
+
+The mean is that of 19, 23 and 24. The first value, 18, was replaced by the fourth.
+
+\subsection{Each rule has its place}
+
+\begin{itemize}
+\item The handle must be given back once, at the end of its use. This is the definition of an entity
+  (Chapter~\ref{chap:entities}). The destructor calls \token{history\_free}, line~29, and the program cannot forget it, nor do it twice, since an
+  entity is not copied.
+\item \token{history\_new} may return \token{null}. The constructor tests it, line~14, and throws. If the constructor throws, the destructor does not
+  run, so \token{history\_free} never receives \token{null}.
+\item \token{history\_mean} divides by the number of values, and gives nonsense when there are none. The method \token{mean} returns
+  an option, and does not call C in this case.
+\item The external declarations are private to the module. \textit{main.yr} cannot call them, even by mistake.
+\end{itemize}
+
+\input{chapters/course/interop/figures/wrapper}
+
+\textit{main.yr} contains no pointer, no cast and no \token{unsafe}. Its author can read the module \token{history} without
+learning that there is C behind it.
+
+\subsection{A contract, and a mock}
+
+The wrapper has a body, unlike the C function. What was impossible in Section~\ref{sec:interop:calling} becomes possible, and it can
+have a contract (Chapter~\ref{chap:contracts}):
+
+\begin{lstlisting}[style=coloredverbatim, caption=A contract for a C function]
+use std::io;
+
+extern (C) fn sqrt(x: f64)-> f64;
+
+fn root(x: f64)-> f64
+    requires x >= 0.0
+{
+    sqrt(x)
+}
+
+fn main() {
+    println(root(2.0)); // 1.41421
+}
+\end{lstlisting}
+
+In the tests, a mock (Section~\ref{sec:testing:mock}) should also replace the wrapper, and not the C function. A mock takes the name of the function for the whole
+program. With a mock for \token{getenv}, the runtime of Ymir, which reads its own settings with \token{getenv} when it starts, would
+receive the answers meant for the test. The runner stops with a segfault before the first one.

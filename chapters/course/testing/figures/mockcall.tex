@@ -1,0 +1,17 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[stage/.style={cfstep, minimum height=9mm, align=center}]
+      \node[stage] (c) at (0, 0) {hour()};
+      \node[stage, fill=ymirfighit] (r) at (3.7, 0) {calls \textasciitilde= [()]};
+      \node[cftest] (t) at (7.9, 0) {returns?};
+      \node[stage] (s) at (12.5, 0) {\textrm{the function}\\\textrm{of the test}};
+      \node[stage] (b) at (12.5, -1.7) {\textrm{the body of the mock,}\\\textrm{or else} hour::\_\_real};
+      \draw[cfflow] (c) -- (r);
+      \draw[cfflow] (r) -- (t);
+      \draw[cfflow] (t) -- node[memnote, above] {set} (s);
+      \draw[cfflow, rounded corners=3pt] (t.south) |- node[memnote, above, pos=0.75] {empty} (b.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:mockcall} A call of a function that has a mock.}
+\end{figure}

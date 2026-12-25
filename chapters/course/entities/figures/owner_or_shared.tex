@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code [count=\i from 0] in {
+        {cook: \textrm{\textit{the lamp is built}}},
+        {cook: println("cooking");},
+        {cook: \textrm{\textit{returns}}},
+        {main: println("leaving");},
+        {main: \textrm{\textit{returns, the program ends}}}} {
+        \draw[lifegrid] (0, \i) -- (14.4, \i);
+        \ifx\code\empty\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+      }
+      \node[lifehead] at (7.6, -1.6) {\texttt{Lamp} is an entity};
+      \node[lifehead] at (12.0, -1.6) {\texttt{Lamp} is a class};
+      \node[lifehead] at (7.6, -0.8) {\texttt{\_lamp\_}};
+      \node[lifehead] at (11.1, -0.8) {\texttt{\_lamp\_}};
+      \node[lifehead] at (12.9, -0.8) {object};
+      \draw[memsep] (9.4, -1.9) -- (9.4, 4.4);
+
+      \lifebar[lifehit]{7.6}{0}{2}{}  \lifeend{7.6}{2}
+      \lifebar[lifebar, fill=ymirfigaddr]{11.1}{0}{2}{}
+      \lifebar[lifehit]{12.9}{0}{2}{}
+      \lifebar[lifeempty]{12.9}{2}{4}{}
+      \draw[mempoint] (11.1, 1) -- ($(12.9, 1) + (-4mm, 0)$);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:owner_or_shared} The lamp of \token{cook}. An
+    entity is in its variable, and disappears with it. An object is in the heap:
+    when the variable that holds its address disappears, the object stays, dashed,
+    with nothing to refer to it, until the garbage collector reclaims it. Here
+    the program ends first, and the destructor never runs.}
+\end{figure}

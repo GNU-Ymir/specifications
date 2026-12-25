@@ -24,6 +24,10 @@ entity Ticket {
     }
 }
 
+fn check(ref mut ticket: Ticket) {
+    println("checking ticket ", ticket.number());
+}
+
 fn serve(ticket: Ticket) {
     println("serving ticket ", ticket.number());
 }
@@ -37,6 +41,7 @@ fn main() {
     let mut mine  = take(17);
     let mut yours = move mine;
     println("mine: ", mine.number(), ", yours: ", yours.number());
+    check(ref yours);
     serve(move yours);
     println("yours after serving: ", yours.number());
     let next = move (18) mine;

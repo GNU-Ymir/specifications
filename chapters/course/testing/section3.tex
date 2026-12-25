@@ -1,0 +1,127 @@
+\ymirsectionbreak%
+\section{All the values of an interval}
+\label{sec:testing:intervals}
+
+Julius Caesar hid his letters by shifting each character by three places: \texttt{a}
+becomes \texttt{d}, \texttt{b} becomes \texttt{e}, and after \texttt{z} one starts again at
+\texttt{a}. To read the message, one shifts by 23 more, which completes the 26 letters.
+
+\lstinputlisting[style=coloredverbatim, caption={Caesar's cipher, \textit{examples/testing/caesar.yr}}, label=lst:testing:caesar]{examples/testing/caesar.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+phhw ph dw qrrq
+meet me at noon
+\end{lstlisting}
+
+The parameters of the test, line~14, have no table. After \token{in}, each one gives the
+\textit{interval} of its values, and the test is run on all of them: 26 letters, and 27 shifts for
+each letter.
+
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true, breakindent=0pt]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/caesar$ gyllir test
+~\textit{(the lines of the compilation)}~
+  ~\textcolor{termgreen}{Executing}~ tests caesar v0.1.0
+
+~\textcolor{termgreen}{\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}}~  100% 702/702
+~\textcolor{termgreen}{702 tests}~: ~\textcolor{termgreen}{702 passed}~, 0 failed in 101ms219~\ensuremath{\mu}~s
+\end{lstlisting}
+
+Nothing is left to chance: \token{shift} works for every letter and every shift. No
+other value exists, so for this function the test is as good as a proof.
+
+\subsection{What to check without a table}
+
+Nobody has written the 702 results. The test checks something that must be true
+\textit{whatever the values}, called a \textit{property}. Here, shifting by \token{by} and then by
+\token{26 - by} gives the first letter again.
+
+Finding a property is the difficult part. A few ideas are often useful:
+
+\begin{itemize}
+\item there and back: hide then read, write then parse, add then remove;
+\item two ways to the same result: a fast function, and a slow one that is so simple that
+  nobody doubts it;
+\item what cannot change: sorting a list keeps its length, and exchanging the sides of a
+  triangle keeps its area;
+\item the limits of a result: an average is between the smallest and the largest value.
+\end{itemize}
+
+A property does not replace the table. If \token{shift} did nothing at all, the test
+would pass: the letter would indeed come back. One line of a table, \texttt{a} by 3 gives \texttt{d},
+is enough to see it.
+
+\subsection{The generator that nobody wrote}
+
+A test over intervals is a test with \token{@parameters}, whose generator is written by the compiler. The
+\token{in} of its M-YIL shows it:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the generator of \token{round\_trip}, simplified}, label=lst:testing:points_yil]
+unittest:  main::__test::round_trip (#_params : *((c8, i32)))
+        in _14_1 (_14_37 (points ("main::__test::round_trip"s8,
+            copy ([Interval::self(new, "letter"s8, Kind::CHAR, false, 8u32, true),
+                   Interval::self(new, "by"s8, Kind::INT, true, 32u32, true)]),
+            _14_19, 0u64, 0u64))) {
+\end{lstlisting}
+
+All the work is done by \token{points}, a generator of the standard library. It receives the
+intervals as a list of records, which say how to read the values: a character of 8 bits without a sign, then
+an integer of 32 bits with one. The last \token{true} is for \token{...}, and would be \token{false}
+with \token{..}. Figure~\ref{fig:testing:interval} gives the bytes. The two zeros at the end are
+explained in the next section.
+
+\input{chapters/course/testing/figures/interval}
+
+The bounds are missing from this list. They are given by \token{\_14\_19}, a function also written by the
+compiler. It answers the question \textit{from where to where does parameter number \token{i} go?}:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the function that gives the bounds, simplified}, label=lst:testing:bounds_yil]
+frame: _14_19 (#_index: usize, #_point: [u64])-> (u64, u64) return {
+    if (#_index == 0us) (cast!{u64}('a'c8), cast!{u64}('z'c8))
+    else (signedBits (0), signedBits (26))
+}
+\end{lstlisting}
+
+The generator \token{points} does not know the types of the test either. It counts with \token{u64} only,
+the largest integers, and gives each case as a slice of them, a \textit{point}. Characters, booleans and
+integers all fit in 8 bytes, and this is the reason why they are the only types accepted.
+\token{\_14\_37} converts the point to the types of the test, and \token{\_14\_1} copies the
+tuple in the heap, as in the previous section.
+
+\input{chapters/course/testing/figures/point}
+
+\subsection{Intervals that depend on each other}
+
+An interval is written with \token{..} or \token{...}, as in a loop. Its bounds can use the
+parameters written before it, for instance to have two numbers in order:
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn average(a: i32, b: i32)-> i32 {
+    a + (b - a) / 2
+}
+
+__test between(a: i32 in -20 ... 20, b: i32 in a ... 20) {
+    let middle = average(a, b);
+    assert(middle >= a && middle <= b);
+}
+
+fn main() {
+    println(average(4, 9));
+}
+\end{lstlisting}
+
+Figure~\ref{fig:testing:triangle} numbers the cases of a smaller version. The runner would say
+\token{between[9]} for 2 and~2.
+
+\input{chapters/course/testing/figures/triangle}
+
+This explains the parameter \token{\#\_point} of Listing~\ref{lst:testing:bounds_yil}, which was not used. It
+contains the values already chosen. For \token{b in a ... 20}, the lower bound is read in its first
+element, and is computed again each time \token{a} changes. A parameter can only use those on its left, since the
+others have no value yet.
+
+Only integers, booleans (\token{false ... true}) and characters can be given an interval.
+There are too many \token{f64} between 0 and 1, and the values of a string have no order to
+follow; for those, a table remains. A test uses either \token{@parameters} or intervals, and not
+both.

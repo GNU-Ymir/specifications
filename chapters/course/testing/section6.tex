@@ -1,0 +1,77 @@
+\ymirsectionbreak%
+\section{A stand-in for a function}
+\label{sec:testing:mock}
+
+This program says hello according to the time of day. How can it be tested at nine
+in the evening?
+
+\lstinputlisting[style=coloredverbatim, caption={A clock that is always at nine, \textit{examples/testing/greeting.yr}}, label=lst:testing:greeting]{examples/testing/greeting.yr}
+
+\token{greeting} calls \token{hour}, which reads the clock of the computer. Its result depends
+on the moment, and a test needs a result that is known. Lines 18 to~20 declare a
+\textit{mock}: during the tests, \token{Nine} takes the place of \token{hour}, as a stand-in
+takes the place of an actor.
+
+After \token{\_\_mock} come the name of the mock, the word \token{for}, and the function to
+replace with its parameters and its type. The body is what will run instead.
+Figure~\ref{fig:testing:mock} shows the two programs.
+
+\input{chapters/course/testing/figures/mock}
+
+\token{greeting} has not changed, and does not know that it is being tested. The mock is only
+there for \textit{gyllir test}. \textit{gyllir build} ignores it, as it ignores the
+tests, and the program reads the real clock.
+
+\subsection{Two functions for one name}
+
+The compiler does not touch \token{greeting}, nor does it look for the calls of \token{hour}. It works as for
+a tag (Section~\ref{sec:tagging:apply}): the written function gets another name, \token{hour::\_\_real}, and the mock
+takes the name \token{hour}.
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the mock of Listing~\ref{lst:testing:greeting}}, label=lst:testing:nine_yil]
+var: mut Nine::__calls0@tl : mut [()] = []
+var: mut Nine::__returns0@tl : mut (dg ()-> i32)? = none
+
+frame: [mock] hour ()-> i32 return {
+    Nine::__calls0 ~= [()];
+    if Nine::__returns0.hasValue {
+        return (Nine::__returns0.value.func)(Nine::__returns0.value.closure);
+    };
+    9
+}
+\end{lstlisting}
+
+The body of the mock, 9, comes last. The compiler has added the rest: two global variables, called the
+\textit{slots} of the mock, and four lines that use them. The first slot remembers the
+calls, and the second lets a test change the answer. The next two sections are about them. For now, both are
+empty, and the call arrives at 9.
+
+\input{chapters/course/testing/figures/mockcall}
+
+A mock therefore does not save time. A call adds an element to a list and checks a slot, where the real function
+might have been a single instruction. It saves only what the function would have done: waiting, writing, sending.
+
+\subsection{Rules}
+
+\begin{itemize}
+\item The prototype must be that of the function, otherwise there is
+  \errmsg{E4381}{no function named hour has the prototype of the mock}. If the function
+  changes, the mock cannot stay behind.
+\item A function has a single mock in the whole program. A second one is refused with
+  \errmsg{E4378}{main::hour is already replaced by the mock main::Nine}.
+\item Only the tests and the other mocks can name a mock. In \token{main}, \token{Nine()} is refused
+  with E4383.
+\item Inside the mock, \token{hour()} is the real function: the compiler writes
+  \token{hour::\_\_real} there. A mock can therefore do its work, and add something to it.
+\item A mock replaces the function for the whole program, in all its modules, and for all the tests.
+\end{itemize}
+
+\subsection{What to replace}
+
+\token{hour} is one line long, and this is not by accident. It contains all that the program
+cannot decide, and nothing else. If \token{greeting} read the clock itself, there would be
+nothing to replace, and the four greetings could not be tested.
+
+The clock, chance, the keyboard, the network, files: these are the \textit{outside} of a
+program. Putting each of them in a small function of its own is a good habit. The tests replace
+it, and the rest of the program can be checked entirely.

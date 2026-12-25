@@ -37,7 +37,12 @@ compiled for the fields that have a length to check, and an \token{i32} never me
 
 The method \token{errors} of \token{Booking} is thus two \token{if}, as they would be written
 by hand. A form with other fields is a record with its tags, and no function has to
-change.
+change. Figure~\ref{fig:tagging:form} shows what each field gives.
+
+\input{chapters/course/tagging/figures/form}
+
+In memory, a \token{Booking} is its two \token{i32}, 8 bytes. The limits are not in it. They
+are in the code of \token{errors}, written once, however many bookings there are.
 
 \subsection{Rules in the wrong place}
 

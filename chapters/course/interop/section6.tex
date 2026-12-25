@@ -1,0 +1,44 @@
+\ymirsectionbreak%
+\section{Slices, and room for a result}
+\label{sec:interop:slices}
+
+A C function that works on several values asks for two arguments: the address of the first one, and
+their number. A slice contains both, and is given in two pieces, \token{values.ptr} and \token{values.len}.
+
+The most frequent use goes in the other direction. A C function rarely returns a text that it has built. It
+asks the caller for room, and fills it. Such a room is called a \textit{buffer}. The next program asks in which directory it is running.
+
+\lstinputlisting[style=coloredverbatim, caption={The current directory, \textit{examples/interop/directory.yr}}, label=lst:interop:directory]{examples/interop/directory.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+in /home/alice
+Err()
+\end{lstlisting}
+
+\begin{itemize}
+\item line~6 reserves the room, a slice full of zeros;
+\item line~7 lends it. \token{alias} is required, since \token{getcwd} is going to change the elements. It receives the size of the
+  room, and promises not to go beyond. If the path is longer, it returns \token{null}, as with the 3 bytes of line~18;
+\item line~9 cuts the result. The path is shorter than the buffer, and is followed by a zero. Given a
+  slice, \token{fromStringZ} returns the part before the first zero. There is no \token{unsafe}, because it
+  cannot leave the slice.
+\end{itemize}
+
+\subsection{The size must be the true one}
+
+\token{getcwd} trusts the second argument. With \token{getcwd(alias buffer.ptr, 256us)} and a buffer of 3
+bytes, it would write the path over the room, and over whatever comes next in the heap. A slice checks each index
+(Section~\ref{sec:collections:slices}). A pointer checks nothing, and writing too far is the oldest and the most
+costly mistake of C.
+
+The protection is a habit: write \token{buffer.len}, and never the number. The two arguments then come from the same slice, and
+cannot disagree.
+
+\cautionbox{Some old functions, such as \texttt{gets} or \texttt{strcpy}, take a place to write and no size. They cannot
+  be used safely. Their documentation often names another function to use in their place.}
+
+\subsection{The number of elements, or of bytes}
+
+\token{len} counts elements. A C function that knows the type of the elements counts them too, but one that receives a
+\texttt{void *}, an address of anything, has to count bytes. For a \token{[f64]}, this is
+\token{values.len * f64::size}. The documentation says which one is expected.

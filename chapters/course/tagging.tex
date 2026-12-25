@@ -12,6 +12,12 @@ Chapter~\ref{chap:reflection} find it there. This is the first half of the chapt
 half, the tag itself holds code: it registers a function when the program starts, runs
 something around each of its calls, or adds methods to a record.
 
+A tag is read by the compiler, and the program that runs contains only what the compiler made
+of it. Each section therefore shows two things: what is written, and what it becomes, in
+the code and in memory. The code is given in M-YIL (Section~\ref{sec:layout:yil_language}),
+which \token{brokkr -fdump-ymir} writes in the file \textit{.ydump-sem}. The listings leave out
+the numbers of the variables and the names of the modules.
+
 \minitoc%
 
 \input{chapters/course/tagging/section1}

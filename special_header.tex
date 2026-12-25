@@ -584,6 +584,26 @@ size=fbox
   mempoint/.style={thick, {Circle[length=2.5pt]}-Stealth, shorten >=1pt},
   memnote/.style={font=\sffamily\scriptsize, text=black!55}}
 
+%% Lifetime diagrams: time goes down, one row per step of the program, and each
+%% variable is a bar from the step that builds its value to the step that ends
+%% it. \lifebar[style]{x}{first row}{last row}{text}, \lifeend{x}{row} for the
+%% destructor. The rows are 6.5 mm high.
+\tikzset{
+  life/.style={y=-6.5mm},
+  lifebar/.style={draw=black!60, fill=ymirfigvalue, rounded corners=2pt},
+  lifehit/.style={lifebar, fill=ymirfighit},
+  lifeempty/.style={lifebar, dashed, fill=white},
+  lifedtor/.style={ymirwarning, line width=2pt},
+  liferow/.style={anchor=west, font=\ttfamily\footnotesize},
+  lifenote/.style={anchor=west, font=\sffamily\footnotesize, text=black!65},
+  lifehead/.style={font=\sffamily\footnotesize\bfseries, anchor=base},
+  lifegrid/.style={black!12}}
+\newcommand{\lifebar}[5][lifebar]{%
+  \draw[#1] ($(#2, #3) + (-4mm, 0)$) rectangle ($(#2, #4) + (4mm, 0)$);
+  \node[font=\ttfamily\footnotesize] at ($(#2, #3)!0.5!(#2, #4)$) {#5};}
+\newcommand{\lifeend}[2]{%
+  \draw[lifedtor] ($(#1, #2) + (-4mm, 0)$) -- ($(#1, #2) + (4mm, 0)$);}
+
 
 \usepackage{caption}
 \usepackage{dblfloatfix}

@@ -1,0 +1,11 @@
+use std::{conv, io};
+
+extern (C) fn strlen(text: *c8)-> usize;
+
+fn main() {
+    let text = copy "Alice and Bob";
+    let name = text[0us .. 5us];
+    println(name, ": ", name.len);
+    println(strlen(name.ptr));
+    println(strlen(toStringZ(name)));
+}

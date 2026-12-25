@@ -1,0 +1,32 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      mem/.style={memcell, minimum width=43mm, minimum height=7mm, font=\ttfamily\footnotesize},
+      new/.style={mem, fill=ymirfighit}]
+      \node[mem] (a1) at (0, 0) {name: [c8]};
+      \node[mem, below=0mm of a1] (a2) {city: [c8]};
+      \node[new] (t1) at (5.4, 0) {impl Streamable};
+      \node[new, below=0mm of t1] (t2) {toStream(...)};
+      \node[mem] (r1) at (11.2, 0.35) {name: [c8]};
+      \node[mem, below=0mm of r1] (r2) {city: [c8]};
+      \node[new, below=0mm of r2] (r3) {impl Streamable};
+      \node[new, below=0mm of r3] (r4) {Address::toStream(...)};
+      \node[memnote, above=1mm of a1] {the record, as written};
+      \node[memnote, above=1mm of t1] {the \texttt{apply} of \texttt{shown}};
+      \node[memnote, above=1mm of r1] {the record, as compiled};
+      \node[font=\large] at (2.7, -0.35) {+};
+      \draw[cfflow] (7.6, -0.35) -- (9.1, -0.35);
+      \draw[black!55] ($(r1.north east) + (0.1, -0.05)$) -- ++(0.15, 0)
+        |- ($(r2.south east) + (0.1, 0.05)$);
+      \node[memnote, anchor=west, align=left] at ($(r1.south east) + (0.3, 0)$)
+        {in each value,\\48 bytes};
+      \draw[black!55] ($(r3.north east) + (0.1, -0.05)$) -- ++(0.15, 0)
+        |- ($(r4.south east) + (0.1, 0.05)$);
+      \node[memnote, anchor=west, align=left] at ($(r3.south east) + (0.3, 0)$)
+        {once, in\\the code};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:members} The record \token{Address} of
+    Listing~\ref{lst:tagging:people}, before and after its tag.}
+\end{figure}

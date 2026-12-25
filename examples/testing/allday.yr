@@ -1,0 +1,36 @@
+use std::io;
+use std::time;
+use std::time::date;
+
+fn hour()-> i32 {
+    DateTime(Instant::now()).hour
+}
+
+fn greeting()-> [c8] {
+    match hour() {
+        5 .. 12  => "Good morning"
+        12 .. 18 => "Good afternoon"
+        18 .. 23 => "Good evening"
+        _        => "Good night"
+    }
+}
+
+__mock Clock for hour;
+
+yield hours()-> (i32, [c8]) {
+    yield (4, "Good night");
+    yield (5, "Good morning");
+    yield (12, "Good afternoon");
+    yield (22, "Good evening");
+    yield (23, "Good night");
+}
+
+@parameters(hours())
+__test all_day(now: i32, expected: [c8]) {
+    Clock.returns = copy || => now;
+    assert(greeting() == expected);
+}
+
+fn main() {
+    println(greeting());
+}

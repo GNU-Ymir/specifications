@@ -1,0 +1,114 @@
+\ymirsectionbreak%
+\section{One test, many values}
+\label{sec:testing:parameters}
+
+A museum has four prices. Entry is free before 4 years old, costs 5 before 12, 7 from
+65, and 9 for everyone else. The places where a mistake is likely are the ages where the
+price changes. Six of them should be checked, and six copies of the same \token{assert}
+are tedious to write and to read. The values can be put in a table instead.
+
+\lstinputlisting[style=coloredverbatim, caption={A table of prices, \textit{examples/testing/tickets.yr}}, label=lst:testing:tickets]{examples/testing/tickets.yr}
+
+The test \token{prices}, line~20, has parameters, like a function. Since nobody calls a test,
+\token{@parameters}, on the line above, says where their values come from: a generator
+(Section~\ref{sec:generators:yield}). Each tuple it yields makes one call of the test, a
+\textit{case}. The first element goes to \token{age}, and the second to
+\token{expected}.
+
+To try one more age, one adds one line to \token{tickets}.
+
+\subsection{Which case fails}
+
+Each program of this chapter is the \textit{src/main.yr} of a small Gyllir project, whose
+tests are run by \textit{gyllir test}. Suppose that line~6 had been written with \token{age > 65}:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true, breakindent=0pt]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/tickets$ gyllir test
+~\textit{(the lines of the compilation)}~
+  ~\textcolor{termgreen}{Executing}~ tests tickets v0.1.0
+
+~\textcolor{termgreen}{\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}}\textcolor{termred}{\lstglyph{━}}\textcolor{termgreen}{\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}}~  100% 6/6 ~\textcolor{termred}{1 failed}~
+2026-12-25 10:14:44.659 [~\textcolor{termred}{ERROR}~] | test-rt::runner: failed main::prices[5]
+                                | core::exception::assertion::AssertError (wrong price):
+                                | ~\textit{(the stack trace)}~
+~\textcolor{termred}{6 tests}~: ~\textcolor{termgreen}{5 passed}~, ~\textcolor{termred}{1 failed}~ in 125ms82~\ensuremath{\mu}~s
+\end{lstlisting}
+
+Each case counts as a test. \token{prices[5]} is the sixth line of the table, since they are
+numbered from 0: 65 years old. The five others have run too. In a single test with six
+\token{assert}, the first failure would have hidden the next ones.
+
+\subsection{From the table to the parameters}
+\label{sec:testing:sets}
+
+A test with parameters is still a function that the runner calls. But the runner is in the standard
+library, compiled long before this program. It cannot know that \token{prices} wants two \token{i32}, and
+that another test wants a text and a \token{bool}. The compiler gets around the difficulty with a single
+parameter, an address:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of \token{prices}, from Listing~\ref{lst:testing:tickets}}, label=lst:testing:prices_yil]
+unittest:  main::__test::prices (#_params : *((i32, i32)))
+        in main::__test::prices::_19_2 (tickets ()) {
+    let age: i32 = #_params-> 0;
+    let expected: i32 = #_params-> 1;
+    {
+        if !(price (age) == expected)
+            throw AssertError::self(new, "wrong price"s8);
+    }
+}
+\end{lstlisting}
+
+Every test with parameters thus receives the same thing, 8 bytes, whatever their types. Lines 3 and~4, which the compiler
+added, read the tuple at this address. After \token{in}, on line~2, is the generator that the
+runner must use. It is not \token{tickets} itself, but a small one built around it, named after the line and
+the column of \token{@parameters}:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the generator around \token{tickets}, simplified}]
+frame: main::__test::prices::_19_2 (#_iterated: (yield-> (i32, i32)))
+        -> (yield-> *((i32, i32))) {
+    let mut #_yielded: (i32, i32);
+    while (#_iterated).next(#_yielded) {
+        let #_set: (i32, i32) = #_yielded;
+        yield copy ([#_set]).ptr
+    }
+}
+\end{lstlisting}
+
+It takes a tuple from \token{tickets}, copies it into a block of the heap, and gives the address of the block.
+Here a block has 8 bytes, for the two \token{i32}. The runner repeats three steps until there
+is nothing left: resume the generator, receive an address, call the test with it. Figure~\ref{fig:testing:cases}
+shows the memory during the last case.
+
+\input{chapters/course/testing/figures/cases}
+
+Two consequences are worth knowing. The table is never entirely in memory: \token{tickets} is resumed once per
+case, and a generator that gives a million tuples needs no more room than one that gives six. And each
+case has its own block, so two cases can run at the same time. \textit{gyllir test -{}- -j 4} does so,
+with four threads.
+
+\subsection{A short table}
+
+The generator can be written in place, between parentheses, when the values follow a simple rule.
+A test with one parameter receives the value itself:
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn isEven(n: i32)-> bool {
+    n % 2 == 0
+}
+
+@parameters((yield i * 2 for i in 0 .. 10))
+__test doubles(n: i32) {
+    assert(isEven(n));
+}
+
+fn main() {
+    println(isEven(7));
+}
+\end{lstlisting}
+
+The compiler checks that the tuples fit the parameters. A generator that yields two values
+for a test with three parameters is refused, with
+\errmsg{E4289}{the parameters of a unit test are produced as (i32, i32), but the test takes
+  3 parameters}.

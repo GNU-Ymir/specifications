@@ -1,0 +1,20 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \node[cfterm] (c) at (-4.2, 0) {fibonacci(n)};
+      \node[cftest, fill=ymirfighit] (t) at (0, 0) {n in KNOWN?};
+      \node[cfstep, fill=ymirfighit] (y) at (0, -2.0) {return known;};
+      \node[cfstep, align=center] (u) at (5.6, 0) {fibonacci::\_\_untagged(n)};
+      \node[cfstep, fill=ymirfighit] (s) at (5.6, -2.0) {KNOWN[n] = result;};
+      \draw[cfflow] (c) -- (t);
+      \draw[cfflow] (t) -- node[cflab, left] {yes} (y);
+      \draw[cfflow] (t) -- node[cflab, above, pos=0.3] {no} (u);
+      \draw[cfflow] (u) -- node[cflab, right] {result} (s);
+      \draw[cfflow, rounded corners=3pt] (u.north) -- ++(0, 0.9) -| node[cflab, above, pos=0.25]
+        {fibonacci(n - 1), fibonacci(n - 2)} (c.north);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:memo} A call of Listing~\ref{lst:tagging:fibonacci}. The recursive
+    calls of the written function start again on the left. In green, the code of the tag.}
+\end{figure}

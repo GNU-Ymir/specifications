@@ -1,0 +1,47 @@
+use std::io;
+
+record Friend {
+    pub let name: [c8];
+    pub let birthday: (i32, i32);
+
+    pub self (name: [c8], birthday: (i32, i32))
+        with name = name
+        , birthday = birthday
+    {}
+}
+
+fn send(to: [c8], message: [c8]) {
+    println("to ", to, ": ", message);
+}
+
+fn wish(friends: [Friend], today: (i32, i32)) {
+    for f in friends if f.birthday == today {
+        send(f.name, "Happy birthday!");
+    }
+}
+
+lazy FRIENDS = copy [
+    Friend("Ann", (14, 3)),
+    Friend("Bob", (2, 9)),
+    Friend("Cleo", (14, 3)),
+];
+
+__mock Mail for send(to: [c8], message: [c8]) {}
+
+__test one_mail_each {
+    Mail.calls = [];
+    wish(FRIENDS, (14, 3));
+    assert(Mail.calls.len == 2us);
+    assert(Mail.calls[0] == ("Ann", "Happy birthday!"));
+    assert(Mail.calls[1]._0 == "Cleo");
+}
+
+__test ordinary_day {
+    Mail.calls = [];
+    wish(FRIENDS, (15, 3));
+    assert(Mail.calls.len == 0us);
+}
+
+fn main() {
+    wish(FRIENDS, (2, 9));
+}

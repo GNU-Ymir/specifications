@@ -1,0 +1,19 @@
+use std::{conv, io};
+
+extern (C) fn getcwd(dmut buffer: *c8, size: usize)-> *c8;
+
+fn current(size: usize)-> [c8]? {
+    let dmut buffer = copy ['\u{0}'; size];
+    if getcwd(alias buffer.ptr, buffer.len) == null return none;
+
+    fromStringZ(buffer)?
+}
+
+fn main() {
+    match current(256us) {
+        Ok(path: _) => println("in ", path);
+        _           => println("the path is too long");
+    }
+
+    println(current(3us));
+}

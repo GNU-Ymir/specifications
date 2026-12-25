@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code/\out [count=\i from 0] in {
+        {main:\ \ check(-1)}/{},
+        {check: let \_s\_ = Section(...);}/begin check negative,
+        {check: assert(n >= 0, ...);}/{},
+        {check: \textrm{\textit{is left}}}/end check negative,
+        {main:\ \ catch}/refused -1,
+        {main:\ \ \textrm{\textit{returns}}}/end main} {
+        \draw[lifegrid] (0, \i) -- (15.4, \i);
+        \ifx\code\empty\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+        \ifx\out\empty\else\node[liferow, fill=white] at (11.3, \i) {\out};\fi
+      }
+      \node[lifehead] at (6.9, -1.0) {\texttt{\_all\_}};
+      \node[lifehead] at (8.3, -1.0) {\texttt{\_s\_}};
+      \node[lifehead, text=ymirwarning] at (9.9, -1.0) {exception};
+      \node[lifehead, anchor=base west] at (11.3, -1.0) {output};
+      \draw[lifebar, draw=none] ($(6.9, -0.5) + (-4mm, 0)$) rectangle
+        ($(6.9, 5) + (4mm, 0)$);
+      \draw[black!60] ($(6.9, -0.5) + (-4mm, 0)$) -- ($(6.9, 5) + (-4mm, 0)$)
+        ($(6.9, -0.5) + (4mm, 0)$) -- ($(6.9, 5) + (4mm, 0)$);
+      \lifeend{6.9}{5}
+      \lifebar{8.3}{1}{3}{}  \lifeend{8.3}{3}
+      \draw[cfflow, dashed, ymirwarning] (9.9, 2) -- (9.9, 4);
+      \fill[ymirwarning] (9.9, 2) circle[radius=1.5pt];
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:unwinding} The call \token{check(-1)} of
+    Listing~\ref{lst:entities:sections}. The assertion throws, and \token{\_s\_}
+    is destroyed while the exception is on its way from \token{check} to the
+    \token{catch} of \token{main}. \token{\_all\_}, built before the call,
+    belongs to \token{main} and lives on.}
+\end{figure}

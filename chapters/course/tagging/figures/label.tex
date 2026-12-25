@@ -1,0 +1,36 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      char/.style={memhit, minimum width=6mm, font=\ttfamily\footnotesize}]
+      \node[cell] (tl) at (0, 0) {8};
+      \node[adr, right=0mm of tl] (tp) {};
+      \node[cell] (ul) at (0, -1.1) {3};
+      \node[adr, right=0mm of ul] (up) {};
+      \node[cell] (f) at (0, -2.4) {42};
+      \node[memnote, above=0.5mm of tl] {len};
+      \node[memnote, above=0.5mm of tp] {ptr};
+      \node[cflab, left=2mm of tl] (tn) {\token{note.text}};
+      \node[cflab, left=2mm of ul] (un) {\token{note.unit}};
+      \node[cflab, left=2mm of f] (fn) {\token{field}};
+      \node[memframe, fit={(tn) (tp) (un) (fn) (f) (0, 0.65)}] (frame) {};
+      \node[memtitle] at ([xshift=2mm]frame.north west) {show};
+
+      \foreach \c [count=\i from 0] in {D,i,s,t,a,n,c,e}
+        \node[char] (d\i) at (5.6 + 0.6*\i, 0) {\c};
+      \foreach \c [count=\i from 0] in {{},k,m}
+        \node[char] (k\i) at (5.6 + 0.6*\i, -1.1) {\c};
+      \draw[mempoint] (tp.center) -- (d0.west);
+      \draw[mempoint] (up.center) -- (k0.west);
+
+      \node[memregion] (s) at ($(frame.north) + (0, 4mm)$) {stack};
+      \node[memregion] at (7.7, 0 |- s.base) {constants of the program};
+      \draw[memsep] (3.9, 1.5) -- (3.9, -2.9);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:label} The variables of \token{show} for the field \token{km} of
+    Listing~\ref{lst:tagging:race}. The third number of each slice,
+    \texttt{blk\_info}, is 0 and is not drawn.}
+\end{figure}

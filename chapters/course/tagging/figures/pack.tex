@@ -1,0 +1,43 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum height=8mm, font=\ttfamily\footnotesize},
+      pad/.style={cell, fill=black!6, text=black!55, font=\sffamily\scriptsize},
+      byte/.style={cell, minimum width=8mm},
+      hit/.style={byte, fill=ymirfighit},
+      off/.style={memnote, anchor=north}]
+      \node[cell, minimum width=24mm, anchor=west] at (0, 0) {3};
+      \node[cell, fill=ymirfigaddr, minimum width=24mm, anchor=west] (ptr) at (2.4, 0) {};
+      \node[cell, minimum width=24mm, anchor=west] at (4.8, 0) {0};
+      \node[cell, minimum width=16mm, anchor=west] at (7.2, 0) {12};
+      \node[cell, minimum width=12mm, anchor=west] at (8.8, 0) {true};
+      \node[pad, minimum width=12mm, anchor=west] at (10.0, 0) {padding};
+      \foreach \x/\o in {0/0, 2.4/8, 4.8/16, 7.2/24, 8.8/28, 10.0/29, 11.2/32}
+        \node[off] at (\x, -0.42) {\o};
+      \draw[black!55] (0.05, 0.5) -- ++(0, 0.12) -| (7.15, 0.5);
+      \node[memnote, anchor=south] at (3.6, 0.65) {\texttt{name}: len, ptr, blk\_info};
+      \node[memnote, anchor=south] at (7.95, 0.45) {\texttt{points}};
+      \node[memnote, anchor=south] at (9.4, 0.45) {\texttt{selected}};
+      \foreach \c [count=\i from 0] in {A,n,n}
+        \node[byte] (l\i) at (13.0 + 0.8*\i, 0) {\c};
+      \draw[mempoint, rounded corners=3pt] (ptr.center) -- (3.6, -1.15) -| (l0.south);
+      \node[cflab, anchor=east] at (-0.3, 0) {in memory};
+
+      \node[cell, minimum width=48mm, anchor=west, font=\sffamily\scriptsize] at (0, -2.4)
+        {header: format, version, length 8};
+      \node[hit, anchor=west] at (4.8, -2.4) {3};
+      \foreach \c [count=\i from 1] in {A,n,n}
+        \node[hit, anchor=west] at (4.8 + 0.8*\i, -2.4) {\c};
+      \foreach \c [count=\i from 4] in {12,0,0,0}
+        \node[hit, anchor=west] at (4.8 + 0.8*\i, -2.4) {\c};
+      \foreach \x/\o in {0/0, 4.8/25, 5.6/26, 8.0/29, 11.2/33}
+        \node[off] at (\x, -2.82) {\o};
+      \node[memnote, anchor=south] at (6.4, -1.98) {\texttt{name}};
+      \node[memnote, anchor=south] at (9.6, -1.98) {\texttt{points}};
+      \node[cflab, anchor=east] at (-0.3, -2.4) {packed};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:pack} \token{Score("Ann", 12, true)} in memory, and in the bytes that
+    \token{pack} returns. \token{selected}, which has the tag \token{nopack}, is not among them.}
+\end{figure}

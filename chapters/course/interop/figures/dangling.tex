@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr}]
+      \foreach \dx/\nm/\fn/\st/\v/\vn/\t in {
+        0/a/answer/memhit/42/x/{during \texttt{answer}},
+        7.4/b/{next, println, ...}/memcell/29298/?/{later}} {
+        \begin{scope}[xshift=\dx cm]
+          \node[adr] (p\nm) at (0, 0) {};
+          \node[cflab, left=2mm of p\nm] (pn\nm) {\texttt{p}};
+          \node[memframe, minimum width=34mm, fit=(p\nm) (pn\nm)] (m\nm) {};
+          \node[memtitle] at ([xshift=2mm]m\nm.north west) {main};
+          \node[\st, minimum width=16mm, font=\ttfamily\footnotesize] (x\nm) at (0, -2.2) {\v};
+          \node[cflab, left=2mm of x\nm] (xn\nm) {\texttt{\vn}};
+          \node[memframe, minimum width=34mm, fit=(x\nm) (xn\nm)] (f\nm) {};
+          \node[memtitle] at ([xshift=2mm]f\nm.north west) {\fn};
+          \draw[mempoint, rounded corners=3pt] (p\nm.center) -- ++(2.0, 0) |- (x\nm.east);
+          \node[memregion] at (-0.2, 1.1) {\t};
+        \end{scope}}
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:dangling} The pointer of Listing~\ref{lst:interop:dangling}. The address
+    is still the same, and the place now belongs to other functions.}
+\end{figure}

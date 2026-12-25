@@ -3,7 +3,8 @@
 
 Extracts each `lstlisting` written in a Ymir style, reconstructs a compilable
 translation unit around it, and compiles it with `brokkr -c`; a file of `examples/`
-is a whole program, and is linked too.  Listings are a mix of
+is a whole program, and is linked too.  The unit tests of a listing are compiled
+as well.  Listings are a mix of
 top-level declarations and loose "inside main" statements, so the extractor
 splits them and synthesises a `main` when needed.
 
@@ -59,11 +60,11 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 DECL_START = re.compile(
     r"^\s*(?:@\w+\s+)*"
     r"(?:pub|prv|prot)?\s*"
-    r"(?:fn|class|record|entity|enum|trait|tag|mod|macro|def|static|lazy|extern|use|in|import|__test|aka)\b"
+    r"(?:fn|class|record|entity|enum|trait|tag|mod|macro|def|static|lazy|extern|use|in|import|__test|__mock|aka)\b"
     r"|^\s*impl\b.*\bfor\b"
 )
 # An attribute may sit alone on the line above the declaration it applies to.
-ATTR_ONLY = re.compile(r"^\s*@\w+\s*$")
+ATTR_ONLY = re.compile(r"^\s*@\w+\s*(?:\(.*\)\s*)?$")
 
 
 def strip_escapes(body, opts):
@@ -346,18 +347,26 @@ def classify(out):
     return "other"
 
 
+# The compiler only validates the unit tests and the mocks under `--funittest`.
+UNITTEST_RE = re.compile(r"^\s*__(?:test|mock)\b", re.M)
+
+
 def run(compiler, source, workdir, modname, link=False):
-    """Compile `source` to an object file, or to an executable when `link`."""
+    """Compile `source` to an object file, or to an executable when `link`, and its
+    unit tests if it has any."""
     path = Path(workdir) / f"{modname}.yr"
     path.write_text(source, encoding="utf-8")
     output = ["-o", modname] if link else ["-c", "-o", f"{modname}.o"]
-    proc = subprocess.run(
-        [compiler, *output, path.name],
-        cwd=workdir,
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
+    for flags in ([], ["--funittest"]) if UNITTEST_RE.search(source) else ([],):
+        proc = subprocess.run(
+            [compiler, *flags, *output, path.name],
+            cwd=workdir,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        if proc.returncode != 0:
+            break
     return proc.returncode, ANSI_RE.sub("", proc.stdout + proc.stderr)
 
 

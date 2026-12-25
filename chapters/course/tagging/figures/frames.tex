@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      wait/.style={cell, dashed, fill=white}]
+      \node[cell, minimum width=16mm] (p1) at (0, 0) {4};
+      \node[cflab, left=2mm of p1] (p1n) {\token{n}};
+      \node[memframe, fit=(p1) (p1n)] (p) {};
+      \node[memtitle] at ([xshift=2mm]p.north west) {double};
+      \node[memnote, right=3mm of p] (pn) {without the tag};
+
+      \node[memhit, minimum width=16mm, font=\ttfamily\footnotesize] (n1) at (8.4, 0) {4};
+      \node[wait, right=22mm of n1] (r1) {};
+      \node[cflab, left=2mm of n1] (n1n) {\token{n}};
+      \node[cflab, left=2mm of r1] (r1n) {\token{result}};
+      \node[memframe, fit=(n1) (n1n) (r1)] (a) {};
+      \node[memtitle] at ([xshift=2mm]a.north west) {double};
+      \node[memnote, right=3mm of a, align=left] {the \texttt{apply}\\of the tag};
+      \node[cell] (n2) at (8.4, -1.5) {4};
+      \node[cflab, left=2mm of n2] (n2n) {\token{n}};
+      \node[memframe, fit=(n2) (n2n) (n2 -| r1.east)] (u) {};
+      \node[memtitle] at ([xshift=2mm]u.north west) {double::\_\_untagged};
+      \node[memnote, right=3mm of u, align=left] {the written\\function};
+
+      \node[memframe, minimum height=8mm, minimum width=26mm] (m1) at ($(p.north) + (0, 0.8)$) {};
+      \node[memtitle] at ([xshift=2mm]m1.north west) {main};
+      \node[memframe, minimum height=8mm, fit={(a.west |- m1.north) (a.east |- m1.south)}, inner sep=0pt] (m2) {};
+      \node[memtitle] at ([xshift=2mm]m2.north west) {main};
+      \draw[memsep] (4.9, 1.8) -- (4.9, -2.1);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:frames} The stack while \token{n * 2} is computed, without the
+    tag, on the left, and with it. The newest frame is at the bottom. \token{result} waits for the value of the call.}
+\end{figure}

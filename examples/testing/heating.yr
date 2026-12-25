@@ -1,0 +1,49 @@
+use std::{io, rand};
+
+class Thermometer {
+    let _port: i32;
+
+    pub self (port: i32)
+        with _port = port
+    {
+        println("opening port ", port);
+    }
+
+    pub fn read(self)-> i32 {
+        uniform(150, 250)
+    }
+}
+
+record Heating {
+    let _inside: &Thermometer;
+    let _wanted: i32;
+
+    pub self (wanted: i32)
+        with _inside = copy Thermometer(4)
+        , _wanted = wanted
+    {}
+
+    pub fn isOn(self)-> bool {
+        self._inside.read() < self._wanted
+    }
+}
+
+__mock Fake for Thermometer {
+    self (port: i32)
+        with _port = port
+    {}
+}
+
+__test cold_room {
+    Fake::read.returns = |_| => 120;
+    assert(Heating(190).isOn());
+}
+
+__test warm_room {
+    Fake::read.returns = |_| => 230;
+    assert(!Heating(190).isOn());
+}
+
+fn main() {
+    println(Heating(190).isOn());
+}

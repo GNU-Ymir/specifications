@@ -29,6 +29,42 @@ The question of line~20 must come first. \token{runners} has no label, and to as
 is an error: \errmsg{E4368}{\errhole{} carries 0 sites of tag \errhole{}, where a single
   one was expected}. A \textit{site} is a place where the tag is written.
 
+\subsection{Where the note is kept}
+
+\token{note} is a true variable, and its record is a true record, which the compiler
+declares from the parameters of the tag. The version of \token{show} for a \token{Race} builds
+it twice:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of \token{show}, for a \token{Race}}, label=lst:tagging:race_yil]
+frame: [weak] show!{Race}::show (value: Race)-> void {
+    {
+        let field: [c8] = value.city;
+        let note: label = (text-> "City"s8, unit-> ""s8);
+        println ("City"s8, ": "s8, field, ""s8);
+    };
+    {
+        let field: i32 = value.km;
+        let note: label = (text-> "Distance"s8, unit-> " km"s8);
+        println ("Distance"s8, ": "s8, field, " km"s8);
+    };
+    {
+        let field: i32 = value.runners;
+        println ("runners"s8, ": "s8, field);
+    }
+}
+\end{lstlisting}
+
+Line~5 does not read \token{note}. The compiler knows what the record contains, and has written
+\token{"City"} in place of \token{note.text}. The variable is there because line~21 of the
+program asks for it.
+
+Figure~\ref{fig:tagging:label} shows it in the frame of \token{show}, during the second block.
+A text is a slice, so \token{note} contains two lengths and two addresses, and no letter. The
+letters are in the program itself, with its other constants. Neither the race nor the heap
+contains anything of the tag.
+
+\input{chapters/course/tagging/figures/label}
+
 \subsection{Values that the compiler knows}
 
 A tag is read while compiling, so its arguments must be known at that moment. A number,
@@ -58,3 +94,9 @@ other arguments.
 which they are written. The \token{cte for} of line~14 makes one copy per old name. For
 \token{height}, which has none, it makes no copy, and only the comparison of line~18
 remains. No question is needed before it.
+
+\token{isName} has a version for each field, since \token{NAME} is one of its template
+parameters. Figure~\ref{fig:tagging:sites} gives the two. They do not have the same length,
+as they do not have the same number of sites.
+
+\input{chapters/course/tagging/figures/sites}

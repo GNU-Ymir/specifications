@@ -1,0 +1,88 @@
+\ymirsectionbreak%
+\section{What was called}
+\label{sec:testing:calls}
+
+Some functions return nothing. They print, write or send, and there is no result to compare. The
+question is whether they were called, how many times, and with what.
+
+\lstinputlisting[style=coloredverbatim, caption={Birthday wishes, \textit{examples/testing/birthdays.yr}}, label=lst:testing:birthdays]{examples/testing/birthdays.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+to Bob: Happy birthday!
+\end{lstlisting}
+
+The mock of line~29 has an empty body, so the tests send nothing. But it remembers. \token{Mail.calls}
+is a slice with one tuple for each call, in order, which holds the arguments. The test
+checks that there were two, on line~34, then looks at them. On line~36, \token{.\_0} is the
+first argument of the second call.
+
+\token{ordinary\_day} checks that nobody is disturbed without a reason. It is easily forgotten, and
+a program that writes to everyone every day would pass the first test, if it was only
+looking for Ann.
+
+\subsection{What a call leaves behind}
+
+The slot is a slice, and the mock adds an element to it before anything else:
+
+\begin{lstlisting}[style=lyilVerb, caption={L-YIL of the first lines of the mock of \token{send}}]
+frame:  _Y4main4sendFS2c8S2c8Zv (let to(#1): T_12, let message(#2): T_12)-> void {
+    YI_1 = (to(#1), message(#2));
+    YI_2 = [YI_1];
+    YI_3 = (len-> 1, ptr-> &YI_2, blk_info-> 0);
+    YI_4 = YI_3;
+    _yrt_append_slice(&_Y4main4Mail8__calls0V, &YI_4, 48);
+\end{lstlisting}
+
+The arguments are grouped in a tuple, and the last line copies it at the end of the slice. 48 is the size of an
+element, two slices of 24 bytes. For a function without parameters, such as \token{hour}, the size is 0:
+nothing is copied, and only the length goes up. The slice is then no more than a counter.
+
+\input{chapters/course/testing/figures/calls}
+
+The figure explains line~35. \token{==} compares two tuples field by field, and two slices letter by letter, so it
+follows the addresses for us. It also shows a trap: the mock keeps the \textit{slice}, and not the letters. If the
+program writes over them later, the recorded call changes too.
+
+\begin{lstlisting}[style=coloredverbatim, caption={A text that changes after the call}, label=lst:testing:reuse]
+use std::io;
+
+fn send(to: [c8]) {
+    println(to);
+}
+
+fn twice() {
+    let dmut name = copy "Ann";
+    send(name);
+    name[0] = 'E';
+    send(name);
+}
+
+__mock Mail for send(to: [c8]) {}
+
+__test look {
+    twice();
+    println(Mail.calls);
+}
+
+fn main() {
+    twice();
+}
+\end{lstlisting}
+
+The program sends to \texttt{Ann}, then to \texttt{Enn}. The test prints \texttt{[(Enn,), (Enn,)]}, since both calls
+have the same address. Such programs are rare, but if a test says that a call was wrong when it was right,
+this is where to look.
+
+\subsection{Starting from zero}
+
+Like \token{returns}, \token{calls} goes on from one test to the next. Lines 32 and~40 empty
+the slice, and the tests can then run in any order. \token{Mail.calls = []} only writes a length of 0 in the slot. The block of the
+previous calls is no longer reached by anything, and the garbage collector takes it back.
+
+Every mock has \token{calls}, with or without a body. A mock without a body, such as
+\token{\_\_mock Mail for send;}, lets the real function work, and only watches it. It is called a
+\textit{spy}.
+
+\cautionbox{Checking the calls ties the test to the way the function works, and not only to
+  what it gives. If \token{wish} sent one mail to Ann and Cleo together, nothing would be wrong,
+  and the test would fail. When there is a result, check the result.}

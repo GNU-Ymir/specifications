@@ -1,0 +1,18 @@
+use std::{conv, io};
+
+extern (C) fn strtol(text: *c8, dmut end: *(*c8), base: i32)-> i64;
+
+fn number(text: [c8])-> i64? {
+    let start         = toStringZ(text);
+    let dmut end: *c8 = null;
+    let value         = strtol(start, &end, 10);
+    if text.len == 0us || end != start + text.len return none;
+
+    value?
+}
+
+fn main() {
+    for text in ["42", "-7", "12 eggs", ""] {
+        println(number(text));
+    }
+}

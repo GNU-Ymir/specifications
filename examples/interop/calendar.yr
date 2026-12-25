@@ -1,0 +1,40 @@
+use std::io;
+
+record Tm {
+    pub let mut sec: i32  = 0;
+    pub let mut min: i32  = 0;
+    pub let mut hour: i32 = 0;
+    pub let mut day: i32;
+    pub let mut month: i32;
+    pub let mut year: i32;
+    pub let mut weekday: i32 = 0;
+    pub let mut yearday: i32 = 0;
+    pub let mut summer: i32  = 0;
+    pub let mut offset: i64  = 0i64;
+    pub let mut zone: *c8    = null;
+
+    pub self (day: i32, month: i32, year: i32)
+        with day = day
+        , month = month - 1
+        , year = year - 1900
+    {}
+}
+
+record Division {
+    pub let quot: i32;
+    pub let rem: i32;
+}
+
+extern (C) fn timegm(dmut time: *Tm)-> i64;
+extern (C) fn div(a: i32, b: i32)-> Division;
+
+fn main() {
+    let mut date = Tm(45, 1, 2027);
+    let seconds  = timegm(&date);
+    println(date.day, "/", date.month + 1, "/", date.year + 1900);
+    println("weekday ", date.weekday, ", ", seconds, " seconds");
+
+    let weeks = div(date.yearday, 7);
+    println(weeks.quot, " weeks and ", weeks.rem, " days since January 1st");
+    println(Tm::size, " bytes");
+}

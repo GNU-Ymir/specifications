@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code [count=\i from 0] in {
+        {mine \textrm{\textit{is built}}},
+        {yours \textrm{\textit{is declared}}},
+        {},
+        {yours \textrm{\textit{disappears}}},
+        {mine \textrm{\textit{disappears}}}} {
+        \draw[lifegrid] (0, \i) -- (13.4, \i);
+        \ifnum\i=2\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+      }
+      \node[lifehead] at (6.0, -1.6) {if it were copied};
+      \node[lifehead] at (11.0, -1.6) {moved};
+      \foreach \x in {5.2, 10.2} \node[lifehead] at (\x, -0.8) {\texttt{mine}};
+      \foreach \x in {6.8, 11.8} \node[lifehead] at (\x, -0.8) {\texttt{yours}};
+      \draw[memsep] (8.5, -1.9) -- (8.5, 4.4);
+
+      \lifebar[lifehit]{5.2}{0}{4}{17}  \lifeend{5.2}{4}
+      \lifebar[lifehit]{6.8}{1}{3}{17}  \lifeend{6.8}{3}
+
+      \lifebar[lifehit]{10.2}{0}{1}{17}
+      \lifebar[lifeempty]{10.2}{1}{4}{0}  \lifeend{10.2}{4}
+      \lifebar[lifehit]{11.8}{1}{3}{17}   \lifeend{11.8}{3}
+      \draw[cfflow] ($(10.2, 1) + (4mm, 0)$) -- ($(11.8, 1) + (-4mm, 0)$);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:copy_or_move} Two owners, or one. If an
+    assignment copied the ticket, two destructors would give back the ticket 17.
+    A move hands it to \token{yours}, and leaves in \token{mine} a reset value,
+    dashed, which has nothing to give back.}
+\end{figure}

@@ -1,0 +1,27 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=11mm, font=\ttfamily\footnotesize},
+      hit/.style={cell, fill=ymirfighit}]
+      \node[cell] (a) at (0, 0) {97};
+      \node[cell, right=0mm of a] (b) {3};
+      \node[memnote, above=1mm of a.north east] {a point: \texttt{[u64]}};
+      \node[memnote, below=1mm of a.south east] {16 bytes};
+      \node[cell] (c) at (4.6, 0) {'a'};
+      \node[cell, right=0mm of c] (d) {3};
+      \node[memnote, above=1mm of c.north east] {\texttt{(c8, i32)}};
+      \node[memnote, below=1mm of c.south east] {8 bytes};
+      \node[hit] (e) at (9.2, 0) {'a'};
+      \node[hit, right=0mm of e] (f) {3};
+      \node[memnote, above=1mm of e.north east] {a block of the heap};
+      \node[memnote, below=1mm of e.south east] {8 bytes, one per case};
+      \node[cfstep, minimum height=7mm] (t) at (13.6, 0) {round\_trip};
+      \draw[cfflow] (b) -- node[memnote, above] {cast} (c);
+      \draw[cfflow] (d) -- node[memnote, above] {copy} (e);
+      \draw[cfflow] (f) -- node[memnote, above] {address} (t);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:point} The fourth case, the letter \texttt{a} shifted by 3, from the
+    generator of points to the test.}
+\end{figure}

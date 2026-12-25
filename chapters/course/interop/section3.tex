@@ -1,0 +1,73 @@
+\ymirsectionbreak%
+\section{Pointers}
+\label{sec:interop:pointers}
+
+A C function returns a single value. When it has two to give, it asks for a place to write
+the second one. \texttt{frexp} cuts a number into a fraction and a power of 2, and its documentation says:
+
+\begin{lstlisting}[style=cVerb]
+double frexp(double x, int *exp);
+\end{lstlisting}
+
+The star makes \texttt{exp} a \textit{pointer}: the address of an \texttt{int}, and not an \texttt{int}. In Ymir, the type of an address
+is also written with a star, before the type of what is found there: \token{*i32}.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that writes in a variable, \textit{examples/interop/pointers.yr}}, label=lst:interop:pointers]{examples/interop/pointers.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+40 = 0.625 * 2^6
+7
+\end{lstlisting}
+
+\begin{itemize}
+\item \token{\&exponent}, line~7, is the address of the variable. \token{frexp} writes at this address, and the
+  variable contains 6 after the call;
+\item \token{*p}, line~12, goes the other way: it is the value found at the address \token{p}. It can be read, and written.
+\end{itemize}
+
+Figure~\ref{fig:interop:pointers} is the stack during the call. The parameter of \token{frexp} contains no
+exponent. It contains the way to the one of \token{main}.
+
+\input{chapters/course/interop/figures/pointers}
+
+\subsection{A reference, without the guarantees}
+
+This looks like \token{ref} (Section~\ref{sec:mutability:references}), and in memory it is the same thing, an address of 8 bytes. The
+difference is in what the compiler promises. A reference always designates a value that exists. A pointer is a number, which may
+lead to a variable, to one that has disappeared, or to nowhere. C has nothing but pointers, and this is why Ymir has
+them too. Between two Ymir functions, \token{ref} is the right choice.
+
+\subsection{Mutable or not}
+
+A pointer has the two levels of mutability of a slice (Section~\ref{sec:mutability:levels}): the address
+may change, and so may the value found there. \token{dmut *i32} allows both, and corresponds to the
+\texttt{int *} of C. \token{*i32} only allows reading, as the \texttt{const int *} of C does.
+
+This time, the compiler does check. If \token{exponent} was declared without \token{mut}, line~7 would be
+refused with \textit{discarding the constant property is prohibited}. A declaration should therefore say \token{dmut} exactly where the
+documentation has no \texttt{const}. Without this word, the call would be accepted, and a variable
+that the compiler believes constant would change.
+
+As for a slice, giving a \token{dmut} pointer held by a variable is written with \token{alias}.
+
+\subsection{Nowhere}
+
+\token{null} is the pointer that leads nowhere, the address 0. C functions return it to say that they have nothing to return, where
+a Ymir function would return an option:
+
+%% check: skip -- fragment
+\begin{lstlisting}[style=coloredverbatim]
+let value = getenv(name);
+if value == null return none;
+\end{lstlisting}
+
+Nothing recalls that the test is needed. An option has to be opened before its value is used
+(Section~\ref{sec:collections:options}), whereas a null pointer has the same type as the others.
+
+\subsection{From one element to the next}
+
+The elements of an array are next to each other, and the address of the first one gives the others. \token{p[2]}
+is the third \token{i32} from the address \token{p}. An addition is less convenient, as it counts in bytes: the same
+element is \token{*(p + 8us)}. In C, one would write \texttt{*(p + 2)}, so take care when translating.
+
+A pointer has no \token{len}. \token{p[1000]} is compiled as \token{p[2]} is, and reads what is there.

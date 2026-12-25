@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      ch/.style={memcell, minimum width=6mm, inner sep=0pt, font=\ttfamily\footnotesize},
+      cell/.style={memcell, minimum width=14mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr}]
+      \node[cell] (l) at (0, 0) {5};
+      \node[adr, below=0mm of l] (p) {};
+      \node[cflab, left=2mm of l] (ln) {\texttt{len}};
+      \node[cflab, left=2mm of p] (pn) {\texttt{ptr}};
+      \node[memframe, fit=(l) (p) (ln) (pn)] (n) {};
+      \node[memtitle] at ([xshift=2mm]n.north west) {name};
+      \foreach \c [count=\i from 0] in {A,l,i,c,e} \node[ch, fill=ymirfighit] (c\i) at (3.6+0.6*\i, -0.7) {\c};
+      \foreach \c [count=\i from 5] in {{},a,n,d,{},B,o,b} \node[ch] (c\i) at (3.6+0.6*\i, -0.7) {\c};
+      \node[ch, fill=ymirfigalt] (z) at (3.6+0.6*13, -0.7) {0};
+      \draw[mempoint] (p.center) -- (c0.west |- p.center);
+      \draw[black!60, |-|] ([yshift=3mm]c0.north west) -- node[memnote, above] {\texttt{name.len}: 5} ([yshift=3mm]c4.north east);
+      \draw[black!60, |-|] ([yshift=-3mm]c0.south west) -- node[memnote, below] {\texttt{strlen(name.ptr)}: 13} ([yshift=-3mm]c12.south east);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:texts} The variable \token{name}, and the same characters seen by C, which
+    only stops at the zero.}
+\end{figure}

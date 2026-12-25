@@ -1,0 +1,123 @@
+\ymirsectionbreak%
+\section{When there are too many values}
+\label{sec:testing:sampling}
+
+This function converts days into seconds. The test tries a million days, some 2700 years.
+
+\lstinputlisting[style=coloredverbatim, caption={From days to seconds, \textit{examples/testing/seconds.yr}}, label=lst:testing:seconds]{examples/testing/seconds.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true, breakindent=0pt]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/seconds$ gyllir test
+~\textit{(the lines of the compilation)}~
+  ~\textcolor{termgreen}{Executing}~ tests seconds v0.1.0
+
+~\textcolor{termred}{\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}}~  100% 256/256 ~\textcolor{termred}{246 failed}~
+2026-12-25 10:14:44.620 [~\textcolor{termred}{ERROR}~] | test-rt::runner: failed main::there_and_back[2], and 245 other failing cases, sampled with --seed 0
+                                |   initial case : days = 999999
+                                |   minimal case : days = 24856, after 34 runs
+                                | core::exception::assertion::AssertError (another number of days):
+                                | ~\textit{(the stack trace)}~
+~\textcolor{termred}{256 tests}~: ~\textcolor{termgreen}{10 passed}~, ~\textcolor{termred}{246 failed}~ in 125ms665~\ensuremath{\mu}~s
+[~\textcolor{termyellow}{SAMPLED}~] : main::there_and_back, 256 cases, --seed 0
+\end{lstlisting}
+
+\subsection{A sample}
+
+The test has run 256 times, and not a million. Up to 100\,000 cases, all of them are run.
+Beyond that, the runner takes a \textit{sample} of 256, and says so in the last line. The
+sample is not entirely random. It starts with the values where mistakes are the most frequent:
+both ends of the interval, their neighbours, and 0. The others are drawn at random.
+
+A \token{print} in the test, and the option \token{-s}, show them: 0, 1, 999999, 1000000, then 572627, 262328,
+195925 and so on. The first four are the two ends and their neighbours. Since 0 is also the first value of the
+interval, it is not tried twice.
+
+\subsection{The smallest failure}
+
+The first failure was with 999999 days, which does not say much. The runner then looked for a
+smaller one, and gives it as the \textit{minimal case}: 24856 days.
+
+It proceeds as one looks for a word in a dictionary. It tries the middle, 499999. The test fails, so the
+upper half is of no more interest. It tries 249999, then 124999, 62499 and 31249, which all fail. 15624 passes:
+the limit is above. From then on, the interval shrinks from both sides.
+
+\input{chapters/course/testing/figures/reduce}
+
+It takes 20 runs to go from a million values to a single one, since each run divides what is left by two. The runner
+then makes a second pass, from 0 to 24855, to see if something even smaller fails. These 14 runs all
+pass, and the total is the 34 of the report. With several parameters, they are reduced one after the
+other, each towards 0, or towards its lower bound when 0 is not in its interval.
+
+\notebox{This search supposes that the test fails for every value above the limit. If it does not, the
+  minimal case is still a real failure, but a smaller one may exist.}
+
+\subsection{What the number says}
+
+24856 tells the whole story. The largest \token{i32} is 2147483647, that is, 24855 days and
+a few hours. On day 24856, the multiplication overflows
+(Section~\ref{sec:contracts:overflow}).
+
+\input{chapters/course/testing/figures/overflow}
+
+The 32 bits are those of the right result, 2147558400. But in an \token{i32} the first bit gives the sign
+(Section~\ref{sec:types:integers}), and the same bits are read as -2147408896. Divided by 86400, this makes
+-24854 days, and the assertion is false. The function is correct for 68 years, and wrong after
+that. The solution is a larger type:
+
+%% check: skip -- fragment
+\begin{lstlisting}[style=coloredverbatim]
+fn seconds(days: i32)-> i64 {
+    cast!i64(days) * 86_400
+}
+\end{lstlisting}
+
+This is a famous error. Many computers count the seconds since the first of January 1970, and
+those that do so in 32 bits will be wrong on the 19th of January 2038, during day 24855.
+
+\subsection{Random, but always the same}
+
+A test that fails today and passes tomorrow helps nobody. The random values are computed
+from a number, the \textit{seed}, which is 0 unless something else is asked. The same seed
+gives the same sample, so the failure comes back each time until it is corrected.
+The name of the test is mixed with the seed. Two tests over the same interval thus do not try the same
+values.
+
+Another seed tries other values. What follows \texttt{-{}-} is given to the runner:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/seconds$ gyllir test -- --seed 7 --cases 5000
+\end{lstlisting}
+
+Two attributes set these numbers for one test. \token{@cases(5000)} is the size of the
+sample, and \token{@limit(2_000_000)} the number of cases up to which all of them are run. With this limit,
+the million of days would be tried one by one, in some ten seconds. It is a lot for a
+test run many times a day.
+
+These two numbers are the last arguments of \token{points}, which were 0 in
+Listing~\ref{lst:testing:points_yil}. A zero means that the test has no opinion, and that the usual values
+apply. With \token{@limit(2_000_000)} and \token{@cases(5000)}, the compiler writes:
+
+\begin{lstlisting}[style=myilVerb]
+    points ("main::__test::there_and_back"s8, ..., 2000000u64, 5000u64)
+\end{lstlisting}
+
+\warningbox{A sample can miss a mistake. If a function is only wrong for the year 1582, 256 years
+  among a million have little chance to find it. An interval of 100\,000 values or fewer is
+  tried entirely: a small one is worth more than a large one.}
+
+\subsection{With a contract, nothing to check}
+
+Section~\ref{sec:contracts:verify} ended with a test that \textit{gyllir verify} asks for. The function
+\token{root}, in Listing~\ref{lst:contracts:root}, promises
+\token{ensures r => r * r <= x}, for an \token{x} from 0 to 10000. Here is its test:
+
+%% check: skip -- root is in the chapter on contracts
+\begin{lstlisting}[style=coloredverbatim]
+__test squares(x: i32 in 0 ... 10_000) {
+    root(x);
+}
+\end{lstlisting}
+
+It has no \token{assert}. The property is already in the function, and is checked at each of the
+10001 calls. The \token{requires} gives the interval, and the \token{ensures} the
+property: a function with a contract is almost tested.

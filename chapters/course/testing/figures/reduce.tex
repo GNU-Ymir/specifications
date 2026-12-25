@@ -1,0 +1,64 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      span/.style={line width=5pt, black!12},
+      bad/.style={circle, fill=red!70!black, inner sep=1.6pt},
+      good/.style={circle, fill=applegreen!80!black, inner sep=1.6pt}]
+      \draw[ymirwarning, dashed] (4.176, 0.45) -- (4.176, -4.40);
+      \node[memnote, anchor=south] at (4.176, 0.42) {24856};
+      \draw[span] (0.000, 0.00) -- (10.500, 0.00);
+      \node[bad] at (5.250, 0.00) {};
+      \node[cflab, anchor=east] at (-0.3, 0.00) {run 5};
+      \node[cflab, anchor=east] at (12.1, 0.00) {\texttt{31249}};
+      \node[memnote, anchor=west] at (12.3, 0.00) {fails};
+      \draw[span] (0.000, -0.50) -- (5.250, -0.50);
+      \node[good] at (2.625, -0.50) {};
+      \node[cflab, anchor=east] at (-0.3, -0.50) {run 6};
+      \node[cflab, anchor=east] at (12.1, -0.50) {\texttt{15624}};
+      \node[memnote, anchor=west] at (12.3, -0.50) {passes};
+      \draw[span] (2.625, -1.00) -- (5.250, -1.00);
+      \node[good] at (3.937, -1.00) {};
+      \node[cflab, anchor=east] at (-0.3, -1.00) {run 7};
+      \node[cflab, anchor=east] at (12.1, -1.00) {\texttt{23437}};
+      \node[memnote, anchor=west] at (12.3, -1.00) {passes};
+      \draw[span] (3.938, -1.50) -- (5.250, -1.50);
+      \node[bad] at (4.594, -1.50) {};
+      \node[cflab, anchor=east] at (-0.3, -1.50) {run 8};
+      \node[cflab, anchor=east] at (12.1, -1.50) {\texttt{27343}};
+      \node[memnote, anchor=west] at (12.3, -1.50) {fails};
+      \draw[span] (3.938, -2.00) -- (4.594, -2.00);
+      \node[bad] at (4.266, -2.00) {};
+      \node[cflab, anchor=east] at (-0.3, -2.00) {run 9};
+      \node[cflab, anchor=east] at (12.1, -2.00) {\texttt{25390}};
+      \node[memnote, anchor=west] at (12.3, -2.00) {fails};
+      \draw[span] (3.938, -2.50) -- (4.266, -2.50);
+      \node[good] at (4.102, -2.50) {};
+      \node[cflab, anchor=east] at (-0.3, -2.50) {run 10};
+      \node[cflab, anchor=east] at (12.1, -2.50) {\texttt{24414}};
+      \node[memnote, anchor=west] at (12.3, -2.50) {passes};
+      \draw[span] (4.102, -3.00) -- (4.266, -3.00);
+      \node[bad] at (4.184, -3.00) {};
+      \node[cflab, anchor=east] at (-0.3, -3.00) {run 11};
+      \node[cflab, anchor=east] at (12.1, -3.00) {\texttt{24902}};
+      \node[memnote, anchor=west] at (12.3, -3.00) {fails};
+      \draw[span] (4.102, -3.50) -- (4.184, -3.50);
+      \node[good] at (4.143, -3.50) {};
+      \node[cflab, anchor=east] at (-0.3, -3.50) {run 12};
+      \node[cflab, anchor=east] at (12.1, -3.50) {\texttt{24658}};
+      \node[memnote, anchor=west] at (12.3, -3.50) {passes};
+      \draw[span] (4.143, -4.00) -- (4.184, -4.00);
+      \node[good] at (4.163, -4.00) {};
+      \node[cflab, anchor=east] at (-0.3, -4.00) {run 13};
+      \node[cflab, anchor=east] at (12.1, -4.00) {\texttt{24780}};
+      \node[memnote, anchor=west] at (12.3, -4.00) {passes};
+      \draw[black!50] (0, -4.50) -- (10.5, -4.50);
+      \draw[black!50] (0.000, -4.50) -- ++(0, -0.1) node[memnote, below] {0};
+      \draw[black!50] (3.360, -4.50) -- ++(0, -0.1) node[memnote, below] {20000};
+      \draw[black!50] (6.720, -4.50) -- ++(0, -0.1) node[memnote, below] {40000};
+      \draw[black!50] (10.080, -4.50) -- ++(0, -0.1) node[memnote, below] {60000};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:reduce} The search of the smallest failure, from its fifth run to its
+    thirteenth. The grey bar is the interval where it still can be, and the dot is the value that is tried.}
+\end{figure}

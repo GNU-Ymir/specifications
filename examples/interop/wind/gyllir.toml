@@ -1,0 +1,14 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+description = "How cold it feels in the wind"
+license = "proprietary"
+name = "wind"
+version = "0.1.0"
+
+[targets.wind]
+type = "executable"
+package-root = "main"
+c-sources = ["c/wind.c"]
+libraries = ["m"]
+
+[compiler]
+bin = "brokkr"

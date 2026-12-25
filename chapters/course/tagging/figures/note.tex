@@ -1,0 +1,41 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      info/.style={memcell, minimum width=22mm, minimum height=8mm,
+        font=\ttfamily\footnotesize},
+      byte/.style={info, minimum width=30mm},
+      off/.style={memnote, left=1mm}]
+      \foreach \n/\t/\g [count=\i from 0] in {name/[c8]/, password/[c8]/secret, age/i32/} {
+        \node[info] (n\i) at (0, -0.8*\i) {\n};
+        \node[info] (t\i) at (2.2, -0.8*\i) {\t};
+        \ifx\g\empty
+          \node[info, fill=white] (g\i) at (4.4, -0.8*\i) {};
+        \else
+          \node[info, fill=ymirfighit] (g\i) at (4.4, -0.8*\i) {\g};
+        \fi}
+      \node[memnote, above=0.5mm of n0] {field};
+      \node[memnote, above=0.5mm of t0] {type};
+      \node[memnote, above=0.5mm of g0] {tags};
+
+      \node[byte] (m0) at (9.6, 0) {name};
+      \node[byte] (m1) at (9.6, -0.8) {password};
+      \node[byte] (m2) at (9.6, -1.6) {age};
+      \node[byte, fill=black!6, text=black!55, font=\sffamily\scriptsize] (m3) at (9.6, -2.4) {padding};
+      \node[off] at (m0.west) {0};
+      \node[off] at (m1.west) {24};
+      \node[off] at (m2.west) {48};
+      \node[off] at (m3.west) {52};
+      \node[memnote, right=1mm of m0] {24 bytes};
+      \node[memnote, right=1mm of m1] {24 bytes};
+      \node[memnote, right=1mm of m2] {4 bytes};
+      \node[memnote, right=1mm of m3] {4 bytes};
+
+      \node[memregion] at (2.2, 1.15) {while compiling};
+      \node[memregion] at (9.6, 1.15) {in memory};
+      \draw[memsep] (6.6, 1.5) -- (6.6, -2.9);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:note} What the compiler knows of \token{Account}, and what an
+    \token{Account} is when the program runs. The tag stays on the left.}
+\end{figure}

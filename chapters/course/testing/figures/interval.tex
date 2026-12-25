@@ -1,0 +1,29 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum height=8mm, font=\ttfamily\footnotesize},
+      pad/.style={cell, fill=black!6, text=black!55, font=\sffamily\scriptsize},
+      off/.style={memnote, anchor=north}]
+      \foreach \y/\l/\n/\k/\s/\w in {0/letter/6/CHAR/false/8, -1.9/by/2/INT/true/32} {
+        \node[cell, minimum width=16mm, anchor=west] at (0, \y) {\n};
+        \node[cell, fill=ymirfigaddr, minimum width=16mm, anchor=west] at (1.6, \y) {"\l"};
+        \node[cell, minimum width=16mm, anchor=west] at (3.2, \y) {0};
+        \node[cell, minimum width=14mm, anchor=west] at (4.8, \y) {\k};
+        \node[cell, minimum width=14mm, anchor=west] at (6.2, \y) {\s};
+        \node[pad, minimum width=9mm, anchor=west] at (7.6, \y) {pad.};
+        \node[cell, minimum width=12mm, anchor=west] at (8.5, \y) {\w};
+        \node[cell, minimum width=16mm, anchor=west] at (9.7, \y) {true};
+        \node[pad, minimum width=16mm, anchor=west] at (11.3, \y) {padding};
+        \foreach \x/\o in {0/0, 1.6/8, 3.2/16, 4.8/24, 6.2/25, 7.6/26, 8.5/28, 9.7/32, 11.3/33, 12.9/40}
+          \node[off] at (\x, \y - 0.42) {\o};
+        \node[cflab, anchor=east] at (-0.3, \y) {\texttt{\l}};}
+      \draw[black!55] (0.05, 0.5) -- ++(0, 0.12) -| (4.75, 0.5);
+      \node[memnote, anchor=south] at (2.4, 0.65) {\texttt{name}: len, ptr, blk\_info};
+      \foreach \x/\t in {5.5/kind, 6.9/signed, 9.1/width, 10.5/inclusive}
+        \node[memnote, anchor=south] at (\x, 0.45) {\texttt{\t}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:interval} The two \token{Interval} of Listing~\ref{lst:testing:caesar},
+    40 bytes each, one after the other in a block of the heap.}
+\end{figure}

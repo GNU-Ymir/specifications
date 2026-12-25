@@ -1,0 +1,49 @@
+\ymirsectionbreak%
+\section{Testing a refusal}
+\label{sec:testing:refusal}
+
+A function must also fail when it should. Sharing sweets between zero children throws an
+exception, and a change that forgets it is a mistake like any other. But an exception that
+leaves a test makes it fail. The test must therefore catch it, and be content.
+
+\lstinputlisting[style=coloredverbatim, caption={A refusal that is expected, \textit{examples/testing/share.yr}}, label=lst:testing:share]{examples/testing/share.yr}
+
+A block with a \token{catch} has a value (Section~\ref{sec:exceptions:catch}). If \token{share}
+throws, the value is that of line~19, \token{true}. If it does not, the program reaches
+line~17, and \token{refused} is \token{false}.
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of \token{nobody}, simplified}]
+unittest:  main::__test::nobody {
+    let refused: bool = try {
+            share (12, 0);
+            false
+        } catch {
+            _: &(NoChild) => true
+        };
+    if !refused throw AssertError::self(new, "zero children were accepted"s8);
+}
+\end{lstlisting}
+
+There are two exceptions here, and they do not go to the same place. \token{NoChild} is thrown by
+\token{share}, and stops at the \token{catch} of the test. \token{AssertError}, on line~8, is thrown outside of
+the \token{try}. It leaves the test, and arrives in the runner. If the \token{assert} was written inside the
+block, the two would be mixed.
+
+\input{chapters/course/testing/figures/refusal}
+
+Line~17 of the program is the one that matters. Without it, a \token{share} that accepts zero children would
+pass the test. A test that cannot fail is worse than no test, because it is trusted.
+
+The last path of the figure is the most brutal. If the check of \token{share} is removed altogether, the
+processor is asked to divide by zero. This is neither an exception nor a panic, but a signal of the system, which
+stops the program, and here the program is the runner:
+
+\begin{lstlisting}[style=bashVerb]
+Floating point exception (core dumped)
+\end{lstlisting}
+
+There is no report, and the tests that were waiting are not run. When \textit{gyllir test} ends like this, \token{-s}
+shows the name of the last test that was started.
+
+\tipbox{Break the function on purpose, once, to see its new test fail. It takes a few seconds, and it is
+  the only way to know that the test looks at the right thing.}

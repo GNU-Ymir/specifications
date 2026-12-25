@@ -1,0 +1,40 @@
+extern (C) fn history_new(size: usize)-> dmut *void;
+extern (C) fn history_add(dmut h: *void, value: f64);
+extern (C) fn history_mean(h: *void)-> f64;
+extern (C) fn history_values(h: *void, dmut out: *f64, max: usize)-> usize;
+extern (C) fn history_free(dmut h: *void);
+
+pub entity History {
+    let _size: usize;
+    let dmut _handle: *void;
+    let mut _empty: bool = true;
+
+    pub self (size: usize)
+        with _size = size
+        , _handle = history_new(size)
+        throws AssertError
+    {
+        assert(self._handle != null, "a history needs a size");
+    }
+
+    pub fn add(mut self, value: f64) {
+        history_add(alias self._handle, value);
+        self._empty = false;
+    }
+
+    pub fn mean(self)-> f64? {
+        if self._empty return none;
+
+        history_mean(self._handle)?
+    }
+
+    pub fn values(self)-> [f64] {
+        let dmut out = copy [0.0; self._size];
+        let used     = history_values(self._handle, alias out.ptr, out.len);
+        out[0us .. used]
+    }
+
+    __dtor(mut self) {
+        history_free(alias self._handle);
+    }
+}

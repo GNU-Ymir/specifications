@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      sym/.style={cfstep, minimum width=36mm, minimum height=7mm},
+      weak/.style={sym, dashed, fill=white},
+      hit/.style={sym, fill=ymirfighit}]
+      \node[sym] (tu) at (0, 0) {turn};
+      \node[weak] (ro) at (0, -1.5) {roll \textrm{\textit{(weak)}}};
+      \node[sym] (re) at (0, -3.0) {roll::\_\_real};
+      \node[memframe, fit=(tu) (re)] (src) {};
+      \node[memtitle] at ([xshift=2mm]src.north west) {src};
+      \node[hit] (di) at (8.0, -1.5) {roll \textrm{\textit{(strong)}}};
+      \node[memframe, fit={(di) (di.north |- tu.north) (di.south |- re.south)}] (tst) {};
+      \node[memtitle] at ([xshift=2mm]tst.north west) {test};
+      \node[memnote, anchor=north west] at ([xshift=1mm, yshift=-0.5mm]di.south) {the mock \texttt{Die}};
+      \draw[cfflow, rounded corners=3pt] (tu.east) -| (di.north);
+      \node[memnote, above] at (4.0, 0) {calls \texttt{roll}};
+      \draw[cfflow, dashed, rounded corners=3pt] (di.south) ++(0, -0.35) |- (re.east);
+      \node[memnote, above] at (4.0, -3.0) {if \texttt{returns} is empty};
+      \draw[cfflow, dashed, black!45] (ro) -- node[memnote, right] {no mock} (re);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:link} The two halves of \textit{pig.test}. Two functions have the name
+    \token{roll}, and the linker keeps the strong one.}
+\end{figure}

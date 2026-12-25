@@ -1,0 +1,215 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+Write the external declarations of these functions of the C library.
+
+\begin{lstlisting}[style=cVerb]
+long   labs(long n);
+size_t strnlen(const char *text, size_t max);
+double modf(double x, double *whole);
+void  *memset(void *start, int value, size_t count);
+int    atexit(void (*run)(void));
+\end{lstlisting}
+
+\exercise{2}
+A C library for a warehouse describes a parcel as follows. Write the record, and give the offset of each
+field and the size of the whole. In which order should the author have written the fields to save space? Can the
+Ymir program do it in their place?
+
+\begin{lstlisting}[style=cVerb]
+struct parcel {
+    char kind;
+    double weight;
+    short floor;
+    int number;
+};
+\end{lstlisting}
+
+\exercise{3}
+The compiler refuses three lines of the following program. Correct them. The first one can be corrected with
+\token{name.ptr} or with \token{toStringZ(name)}: when do the two give a different result?
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+extern (C) {
+    fn strlen(text: *c8)-> usize;
+    fn modf(x: f64, dmut whole: *f64)-> f64;
+}
+
+fn main() {
+    let name = "Alice";
+    println(strlen(name));
+
+    let whole = 0.0;
+    let rest  = modf(3.75, &whole);
+    println(whole, " and ", rest);
+
+    let p = &whole;
+    println(*p);
+}
+\end{lstlisting}
+
+\exercise{4}
+Each of these functions returns an address. Which ones can be used by the caller, and why?
+
+\begin{lstlisting}[style=coloredverbatim]
+fn first()-> *i32 {
+    let x = 5;
+    &x
+}
+
+fn second()-> *i32 {
+    let values = copy [5, 6, 7];
+    values.ptr
+}
+
+fn third()-> *i32 {
+    let values = [5, 6, 7];
+    values.ptr
+}
+\end{lstlisting}
+
+\exercise{5}
+The function \texttt{strtol} reads an integer at the beginning of a text, in a base such as 10:
+
+\begin{lstlisting}[style=cVerb]
+long strtol(const char *text, char **end, int base);
+\end{lstlisting}
+
+It writes in \texttt{end} the address of the first character that it has not read. Write
+\token{number(text)}, which returns a \token{i64?}: \token{"42"} gives 42, \token{"12 eggs"} and
+\token{""} give nothing.
+
+\exercise{6}
+Sort temperatures with \token{qsort}, from the warmest to the coldest. Why can the comparison not be a
+subtraction converted to an \token{i32}?
+
+\exercise{7}
+Write an entity \token{Log}, which opens a file, adds lines to it, and closes it by itself. The functions are:
+
+\begin{lstlisting}[style=cVerb]
+FILE *fopen(const char *path, const char *mode);  // NULL on failure
+int   fputs(const char *text, FILE *file);
+int   fclose(FILE *file);
+\end{lstlisting}
+
+The mode \token{"a"} adds at the end of the file, and creates it if needed. What happens if the
+directory does not exist?
+
+\exercise{8}
+Add to the C library of Listing~\ref{lst:interop:history_c} a function that copies its values, from the oldest to the most recent, in a
+place given by the caller. Then add the method \token{values()} to the wrapper, which returns a \token{[f64]}.
+
+\exercise{9}
+Add to \token{Pattern} a method \token{findAll}, which returns all the dates of a text. Beware of the rule
+\token{"[0-9]*"}, which accepts an empty text.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+The parameter of \texttt{atexit} is a function without a parameter and without a result. The program calls it when it ends.
+
+\begin{lstlisting}[style=coloredverbatim]
+extern (C) {
+    fn labs(n: i64)-> i64;
+    fn strnlen(text: *c8, max: usize)-> usize;
+    fn modf(x: f64, dmut whole: *f64)-> f64;
+    fn memset(dmut start: *void, value: i32, count: usize)-> dmut *void;
+    fn atexit(run: fn ()-> void)-> i32;
+}
+\end{lstlisting}
+
+\exercise{2}
+\begin{lstlisting}[style=coloredverbatim]
+record Parcel {
+    pub let kind: c8;
+    pub let weight: f64;
+    pub let floor: i16;
+    pub let number: i32;
+}
+\end{lstlisting}
+
+The offsets are 0, 8, 16 and 20, and the size is 24 bytes, of which 9 are padding. From the largest to the smallest, \texttt{weight},
+\texttt{number}, \texttt{floor} and \texttt{kind}, it would be 16. The Ymir program can do nothing about it. The record
+must have the order of the C file, or the two languages would read different things in the same bytes.
+
+\exercise{3}
+\begin{itemize}
+\item line~10, \token{strlen} wants an address, and receives a slice;
+\item line~13, \token{modf} writes in \token{whole}, which must be declared with \token{mut};
+\item line~17, \token{*p} needs an \token{unsafe} block.
+\end{itemize}
+
+With \token{name.ptr}, the program is right for \token{"Alice"}, a text written in the program, which ends with a
+zero. For a part of another text, or a text that was computed, the length would be too large, or the reading would
+continue anywhere. \token{toStringZ} is right in all cases.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/interop/solutions/errors.yr}}]{examples/interop/solutions/errors.yr}
+
+\exercise{4}
+Only the second one. Its values are in the heap, because of \token{copy}. The address that is returned leads to the
+block, and the collector keeps the block as long as a variable of the program has this address. \token{x} in the first function, and the array
+of the third one, are in a frame that disappears at the return.
+
+\exercise{5}
+If the whole text was read, \token{end} is the address of its final zero, \token{start + text.len}. The addition counts
+in bytes, and a \token{c8} has just one. An empty text would pass this test, so it is refused separately.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/interop/solutions/number.yr}}]{examples/interop/solutions/number.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(42)
+Ok(-7)
+Err()
+Err()
+\end{lstlisting}
+
+\exercise{6}
+The difference between 21.5 and 21.1 is 0.4, which becomes 0 when it is converted. \token{qsort} would believe that they are
+equal.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/interop/solutions/temperatures.yr}}]{examples/interop/solutions/temperatures.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[21.5, 21.1, 18.9, 18.2]
+\end{lstlisting}
+
+\exercise{7}
+\token{fopen} returns \token{null}, and the constructor throws. The \texttt{FILE *} is a handle, and a \token{*void}
+is enough.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/interop/solutions/log.yr}}]{examples/interop/solutions/log.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+cannot open the log
+\end{lstlisting}
+
+The file \textit{visits.log} contains the two lines. The first log is closed even though the second one was refused, as the
+exception goes through its block.
+
+\exercise{8}
+The C function receives the size of the place, and never writes more. It returns the number of values written, as there may be
+fewer than the place can contain.
+
+\lstinputlisting[style=cVerb, firstline=36, firstnumber=36, caption={Solution for exercise 8, the end of \textit{examples/interop/solutions/history\_values/c/history.c}}]{examples/interop/solutions/history_values/c/history.c}
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/interop/solutions/history\_values/src/history.yr}}]{examples/interop/solutions/history_values/src/history.yr}
+
+\exercise{9}
+After each date, the search starts again with the rest of the text. A result that is empty would not move forward, and the
+loop would never end: it stops there.
+
+\lstinputlisting[style=coloredverbatim, firstline=60, firstnumber=60, caption={Solution for exercise 9, the end of \textit{examples/interop/solutions/dates\_all.yr}}]{examples/interop/solutions/dates_all.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(1815-12-10)
+[1815-12-10, 1852-11-27]
+\end{lstlisting}

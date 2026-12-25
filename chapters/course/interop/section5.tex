@@ -1,0 +1,81 @@
+\ymirsectionbreak%
+\section{Texts}
+\label{sec:interop:texts}
+
+A text of Ymir is a slice: an address and a length. A C function receives a single address, and no length. It
+reads the characters one after the other, and stops at the first one whose code is zero, \tokennolst{'\textbackslash{}u\{0\}'}. The type is
+written \texttt{const char *} in C, and \token{*c8} in Ymir.
+
+The two types are different, so a slice given to a C function is refused:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A slice is not an address]
+extern (C) fn puts(text: *c8)-> i32;
+
+fn main() {
+    puts(|\hb{"hello"}|); // error
+}
+\end{lstlisting}
+
+The field \token{.ptr} gives the address, and the program compiles. This is where care is needed, since the zero
+may be missing. \token{strlen} counts the characters of a C text:
+
+\lstinputlisting[style=coloredverbatim, caption={Three lengths for one name, \textit{examples/interop/lengths.yr}}, label=lst:interop:lengths]{examples/interop/lengths.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Alice: 5
+13
+5
+\end{lstlisting}
+
+\token{name} is a part of \token{text}, and shares its characters (Section~\ref{sec:collections:slices}). It ends after 5 of
+them because its length says so. \token{strlen} does not see the length, and continues up to the zero, 8 characters later.
+By chance, there was one. Otherwise, it would have gone on through the memory that comes next.
+
+\input{chapters/course/interop/figures/texts}
+
+\subsection{From Ymir to C}
+
+\token{toStringZ}, from the module \token{std::conv}, does the work: it reserves one more byte than the text has, copies the characters,
+and puts a zero at the end. Line~10 gives 5.
+
+A text written in the program, such as \token{"USER"}, is always followed by a zero, which the compiler adds. For such a text only, \token{"USER".ptr} is
+enough, and saves a copy. For any other one, use \token{toStringZ}.
+
+\subsection{From C to Ymir}
+
+\token{fromStringZ} does the opposite. It looks for the zero, and copies the characters into a slice that has the
+right length. The next program reads the \textit{environment variables}, the settings that the system gives to every
+program.
+
+\lstinputlisting[style=coloredverbatim, caption={The settings of the system, \textit{examples/interop/home.yr}}, label=lst:interop:home]{examples/interop/home.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+USER is alice
+FAVOURITE_COLOUR is not set
+\end{lstlisting}
+
+\token{fromStringZ} is \token{@unsafe} when it receives a pointer, because it goes to an address that it cannot check. Line~7 makes sure that it is
+not null, and the documentation of \token{getenv} promises a text in all the other cases. This is the reason that allows the
+\token{unsafe} of line~9.
+
+The copy also has a purpose. The characters returned by \token{getenv} belong to the C library, which may change them later. Those of the
+slice belong to the program.
+
+The function \token{variable} is the first example of what this chapter aims for. It receives a \token{[c8]}, returns a \token{[c8]?},
+and the one who calls it does not need to know that C exists.
+
+\subsection{An unknown number of arguments}
+
+The most famous C function has three dots in its declaration, and so does its translation:
+
+\begin{lstlisting}[style=coloredverbatim]
+extern (C) fn printf(format: *c8,...)-> i32;
+
+fn main() {
+    printf("%s has %d points\n".ptr, "Ann".ptr, 12); // Ann has 12 points
+}
+\end{lstlisting}
+
+After the first argument, any number of them is accepted, of any type. \token{printf} discovers them by reading the format, where \texttt{\%s} announces a
+text, \texttt{\%d} an \texttt{int} and \texttt{\%f} a \texttt{double}. With \texttt{\%d} and the number \token{2.5}, it prints nonsense, as nobody
+compares the two. \token{println} knows the types, and remains the better choice in Ymir.

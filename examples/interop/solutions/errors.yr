@@ -1,0 +1,18 @@
+use std::{conv, io};
+
+extern (C) {
+    fn strlen(text: *c8)-> usize;
+    fn modf(x: f64, dmut whole: *f64)-> f64;
+}
+
+fn main() {
+    let name = "Alice";
+    println(strlen(toStringZ(name)));
+
+    let mut whole = 0.0;
+    let rest      = modf(3.75, &whole);
+    println(whole, " and ", rest);
+
+    let p = &whole;
+    println(unsafe { *p });
+}

@@ -1,0 +1,29 @@
+use std::io;
+
+extern (C) fn qsort(
+    dmut base: *void,
+    count: usize,
+    size: usize,
+    compare: fn (*void, *void)-> i32,
+);
+
+fn warmest(a: *void, b: *void)-> i32 {
+    let (left, right) = unsafe { (*cast!{*f64} (a), *cast!{*f64} (b)) };
+    if left > right {
+        -1
+    } else if left < right {
+        1
+    } else {
+        0
+    }
+}
+
+fn sort(dmut values: [f64]) {
+    qsort(cast!{*void} (alias values.ptr), values.len, f64::size, &warmest);
+}
+
+fn main() {
+    let dmut values = copy [18.2, 21.5, 18.9, 21.1];
+    sort(alias values);
+    println(values);
+}

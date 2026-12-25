@@ -1,0 +1,57 @@
+\ymirsectionbreak%
+\section{Putting it together: finding dates in a text}
+\label{sec:interop:dates}
+
+A \textit{regular expression} is a text that describes other texts. \token{"[0-9]\{4\}"} stands for four digits in a
+row, whatever they are. The C library can search for one in a text, with four functions:
+
+\begin{lstlisting}[style=cVerb]
+int    regcomp(regex_t *r, const char *rule, int flags);
+int    regexec(const regex_t *r, const char *text, size_t count,
+               regmatch_t *found, int flags);
+size_t regerror(int code, const regex_t *r, char *buffer, size_t size);
+void   regfree(regex_t *r);
+\end{lstlisting}
+
+\texttt{regcomp} reads the rule, and prepares a \texttt{regex\_t}. \texttt{regexec} searches for it in a text, and writes where it was
+found. The program needs everything seen so far: records, texts, a buffer, error codes and memory to
+give back.
+
+\lstinputlisting[style=coloredverbatim, caption={Regular expressions, \textit{examples/interop/dates.yr}}, label=lst:interop:dates]{examples/interop/dates.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(1815-12-10)
+Err()
+refused: Unmatched ( or \(
+\end{lstlisting}
+
+\subsection{A record that is only a place}
+
+\texttt{regex\_t} is not a handle. It is a \texttt{struct}, and the caller must provide the room for it. Its fields are
+not documented, and only two things matter: the size, 64 bytes on Linux, and the alignment, 8. The record \token{Regex}
+contains eight \token{u64}, which gives both. With 64 \token{u8}, the size would be right, and the alignment only 1. C would then read numbers
+of 8 bytes at addresses where they should not be.
+
+The field is private and has no method. Nobody is supposed to read it.
+
+\subsection{The errors}
+
+\token{regcomp} returns 0 if everything went well, and otherwise a code. A number is not much help to the user, and \token{regerror} translates it into
+a text, in a buffer. The constructor makes an exception of it, line~48. The message of the last line was
+written by the C library, and it has gone through a buffer, a slice and an exception to arrive in \token{main}.
+
+As in the previous section, the destructor does not run for a pattern that was refused. This is what the documentation
+of \token{regcomp} wants: after an error, there is nothing to give back.
+
+\subsection{From positions to a slice}
+
+\token{regexec} does not return a text. It writes two positions in \token{found}, the beginning and the end. They are used for a part of \token{text},
+the Ymir slice, line~57.
+
+\input{chapters/course/interop/figures/dates}
+
+C has read the copy made by \token{toStringZ}, and the result is a part of the original. The positions are the same in both. The copy is no longer
+useful, and the collector will recycle it.
+
+\token{main} creates a pattern and searches. The errors are exceptions, the absence of a result is an option, and the memory
+goes back by itself. It could have been written by somebody who has not read this chapter.

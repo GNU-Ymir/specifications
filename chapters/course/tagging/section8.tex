@@ -2,21 +2,24 @@
 \section{When to use a tag}
 \label{sec:tagging:when}
 
-Table~\ref{tab:tagging:kinds} sums up what the braces of a tag can hold.
+Table~\ref{tab:tagging:kinds} sums up what the braces of a tag can hold, and what the
+program contains because of it.
 
 \begin{table}[h]
   \centering
+  \begin{adjustbox}{max width=\linewidth}
   \begin{tabular}{lll}
     \toprule
-    \ymirth{In the braces} & \ymirth{Effect} & \ymirth{When} \\
+    \ymirth{In the braces} & \ymirth{Effect} & \ymirth{What it becomes} \\
     \midrule
-    nothing & a note, for the functions that read it & while compiling \\
-    \token{pub self \{F: ...\} ()} & runs once for each site & when the program starts \\
-    \token{pub fn apply \{F: ...\} (...)} & takes the place of the function & at each call \\
-    \token{pub record apply \{record R\}} & adds members to the type & while compiling \\
-    \token{lazy mut NAME: T = ...;} & a variable shared by all the sites & \\
+    nothing & a note, for the functions that read it & nothing, or the values that are read \\
+    \token{pub self \{F: ...\} ()} & runs once for each site & a function called before \token{main} \\
+    \token{pub fn apply \{F: ...\} (...)} & takes the place of the function & a second function, and a call \\
+    \token{pub record apply \{record R\}} & adds members to the type & methods, and bytes for the fields \\
+    \token{lazy mut NAME: T = ...;} & a variable shared by all the sites & one global variable \\
     \bottomrule
   \end{tabular}
+  \end{adjustbox}
   \caption{\label{tab:tagging:kinds} The contents of a tag.}
 \end{table}
 

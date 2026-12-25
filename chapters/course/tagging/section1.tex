@@ -31,10 +31,34 @@ There are three steps:
 The rest is the loop of Section~\ref{sec:reflection:fields}. \token{show} knows neither
 \token{Account} nor \token{password}. It knows \token{secret}, and any record can use it.
 
+\subsection{What the compiler makes of it}
+
+\token{show} is a template, and the compiler writes a version of it for \token{Account}.
+Here is that version:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of \token{show}, for an \token{Account}}, label=lst:tagging:account_yil]
+frame: [weak] show!{Account}::show (value: Account)-> void {
+    println ("name"s8, " = "s8, value.name);
+    println ("password"s8, " = (hidden)"s8);
+    println ("age"s8, " = "s8, value.age);
+}
+\end{lstlisting}
+
+The loop has become three lines, one per field, and the question of line~18 is gone. The
+compiler has answered it three times, and kept the right branch each time. The program that
+runs asks nothing: it does not contain the word \token{secret} at all.
+
+Nor is there a trace of it in memory. Figure~\ref{fig:tagging:note} shows the two sides. The
+tag is on the left, in what the compiler knows of the record. On the right, an
+\token{Account} has the same 56 bytes with the tag or without it.
+
+\input{chapters/course/tagging/figures/note}
+
 \subsection{A tag does nothing by itself}
 
 \token{secret} protects nothing. \token{println(account.password)} still prints the
-password, and so does a \token{show} that does not ask the question. This tag is a
+password, and so does a \token{show} that does not ask the question. The text is in the
+record, at offset 24, as readable as the name. This tag is a
 convention between the one who writes the record and the one who writes the function.
 The word means what the functions that read it make of it.
 

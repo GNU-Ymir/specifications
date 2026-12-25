@@ -1,0 +1,81 @@
+\ymirsectionbreak%
+\section{Two heaps}
+\label{sec:interop:memory}
+
+C has no garbage collector. A block is reserved with the function \texttt{malloc}, and given back with
+\texttt{free}. If the program forgets, the block stays until the end. If it gives the block back twice, or continues to read it, anything
+may happen.
+
+A Ymir program that calls C therefore has two heaps, each with its own rule. The question to ask for each
+address that crosses the border is always the same: \textit{who gives this block back, and when?}
+
+\subsection{A block reserved by C}
+
+\token{strdup} returns a copy of a text. Its documentation adds that the memory was obtained with \texttt{malloc}, and must be given to
+\texttt{free}.
+
+\begin{lstlisting}[style=coloredverbatim, caption=A block to give back]
+use std::{conv, io};
+
+extern (C) {
+    fn strdup(text: *c8)-> dmut *c8;
+    fn free(dmut block: *void);
+}
+
+fn main() {
+    let dmut twin = strdup("Ann".ptr);
+    println(unsafe { fromStringZ(twin) }); // Ann
+
+    free(cast!{*void} (alias twin));
+}
+\end{lstlisting}
+
+The collector will not do it. The block is not one of its own, and the last variable that contains the address can
+disappear without anybody noticing. The memory is \textit{lost}, and a program that does so in a loop ends by filling the computer.
+
+The opposite is just as wrong. \texttt{free} must never receive the address of a Ymir slice, or of a variable. It
+only knows the blocks of \texttt{malloc}.
+
+Each library has its own pair of functions, one that gives and one that takes back: \texttt{fopen} and \texttt{fclose},
+\texttt{regcomp} and \texttt{regfree}. An address that has no such function in the documentation, as with
+\texttt{getenv}, still belongs to the library, and is only lent.
+
+\subsection{A block reserved by Ymir}
+
+The collector starts from the variables of the program, and follows the addresses from block to block
+(Section~\ref{sec:layout:heap}). It never goes into the heap of C. If the only address of a slice is there, nobody sees it, and the slice is recycled.
+
+\input{chapters/course/interop/figures/heaps}
+
+The danger is real. In a trial with brokkr \ymirversion{}, the addresses of a thousand slices were written in a block of \texttt{malloc}, and nowhere else. After
+three collections, one or two still contained their numbers. With the addresses in a Ymir slice, the thousand were
+intact.
+
+During a call, there is nothing to fear. The slice given to \token{qsort} is held by a variable of
+\token{main}, which is waiting for the result. The risk begins when C \textit{keeps} an address after the function has returned, as with a callback and its
+data, registered now and used later. The documentation says so, with words such as \textit{the caller must keep the buffer
+  alive}. A variable of the program, which lives long enough, must then hold the same address.
+
+\cautionbox{Do not let C write the address of a Ymir block, or move one, in the memory of a Ymir program. The collector works while the program is running,
+  and is told of each address that Ymir code moves. It is not told of what C does. The runners of
+  Listing~\ref{lst:interop:sort} contain only numbers, and can be sorted by C. Records that contain a slice or an object should be sorted
+  by Ymir.}
+
+\subsection{In short}
+
+Table~\ref{tab:interop:memory} answers the question for each origin of a block.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{The block comes from} & \ymirth{It is given back by} & \ymirth{Beware of} \\
+    \midrule
+    \texttt{malloc}, or a function of the library & its twin, called once & forgetting, or calling it twice \\
+    C, which only lends it & nobody & keeping it: copy what is needed \\
+    \token{copy}, in Ymir & the collector & C keeping the last address \\
+    a variable of a frame & the end of the function & C keeping the address at all \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:interop:memory} Who gives the memory back.}
+\end{table}

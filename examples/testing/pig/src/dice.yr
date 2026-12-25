@@ -1,0 +1,8 @@
+use std::rand;
+
+/**
+ * @returns: a number from 1 to 6
+ */
+pub fn roll()-> i32 {
+    uniform(1, 6)
+}

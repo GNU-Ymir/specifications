@@ -1,0 +1,80 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      bit/.style={memcell, minimum width=3.4mm, minimum height=6mm, inner sep=0pt, font=\ttfamily\scriptsize},
+      sign/.style={bit, fill=ymirfigalt}]
+      \node[cflab, anchor=east] at (-0.4, 0.0) {day \texttt{24855}};
+      \node[sign] at (0.00, 0.0) {0};
+      \node[bit] at (0.34, 0.0) {1};
+      \node[bit] at (0.68, 0.0) {1};
+      \node[bit] at (1.02, 0.0) {1};
+      \node[bit] at (1.36, 0.0) {1};
+      \node[bit] at (1.70, 0.0) {1};
+      \node[bit] at (2.04, 0.0) {1};
+      \node[bit] at (2.38, 0.0) {1};
+      \node[bit] at (2.82, 0.0) {1};
+      \node[bit] at (3.16, 0.0) {1};
+      \node[bit] at (3.50, 0.0) {1};
+      \node[bit] at (3.84, 0.0) {1};
+      \node[bit] at (4.18, 0.0) {1};
+      \node[bit] at (4.52, 0.0) {1};
+      \node[bit] at (4.86, 0.0) {1};
+      \node[bit] at (5.20, 0.0) {1};
+      \node[bit] at (5.64, 0.0) {1};
+      \node[bit] at (5.98, 0.0) {1};
+      \node[bit] at (6.32, 0.0) {0};
+      \node[bit] at (6.66, 0.0) {1};
+      \node[bit] at (7.00, 0.0) {0};
+      \node[bit] at (7.34, 0.0) {0};
+      \node[bit] at (7.68, 0.0) {1};
+      \node[bit] at (8.02, 0.0) {0};
+      \node[bit] at (8.46, 0.0) {1};
+      \node[bit] at (8.80, 0.0) {0};
+      \node[bit] at (9.14, 0.0) {0};
+      \node[bit] at (9.48, 0.0) {0};
+      \node[bit] at (9.82, 0.0) {0};
+      \node[bit] at (10.16, 0.0) {0};
+      \node[bit] at (10.50, 0.0) {0};
+      \node[bit] at (10.84, 0.0) {0};
+      \node[cflab, anchor=east] at (13.6, 0.0) {\texttt{2147472000}};
+      \node[cflab, anchor=east] at (-0.4, -1.0) {day \texttt{24856}};
+      \node[sign] at (0.00, -1.0) {1};
+      \node[bit] at (0.34, -1.0) {0};
+      \node[bit] at (0.68, -1.0) {0};
+      \node[bit] at (1.02, -1.0) {0};
+      \node[bit] at (1.36, -1.0) {0};
+      \node[bit] at (1.70, -1.0) {0};
+      \node[bit] at (2.04, -1.0) {0};
+      \node[bit] at (2.38, -1.0) {0};
+      \node[bit] at (2.82, -1.0) {0};
+      \node[bit] at (3.16, -1.0) {0};
+      \node[bit] at (3.50, -1.0) {0};
+      \node[bit] at (3.84, -1.0) {0};
+      \node[bit] at (4.18, -1.0) {0};
+      \node[bit] at (4.52, -1.0) {0};
+      \node[bit] at (4.86, -1.0) {0};
+      \node[bit] at (5.20, -1.0) {1};
+      \node[bit] at (5.64, -1.0) {0};
+      \node[bit] at (5.98, -1.0) {0};
+      \node[bit] at (6.32, -1.0) {1};
+      \node[bit] at (6.66, -1.0) {0};
+      \node[bit] at (7.00, -1.0) {0};
+      \node[bit] at (7.34, -1.0) {1};
+      \node[bit] at (7.68, -1.0) {0};
+      \node[bit] at (8.02, -1.0) {0};
+      \node[bit] at (8.46, -1.0) {0};
+      \node[bit] at (8.80, -1.0) {0};
+      \node[bit] at (9.14, -1.0) {0};
+      \node[bit] at (9.48, -1.0) {0};
+      \node[bit] at (9.82, -1.0) {0};
+      \node[bit] at (10.16, -1.0) {0};
+      \node[bit] at (10.50, -1.0) {0};
+      \node[bit] at (10.84, -1.0) {0};
+      \node[cflab, anchor=east] at (13.6, -1.0) {\texttt{-2147408896}};
+      \node[memnote, anchor=south] at (0, 0.35) {sign};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:overflow} The 32 bits of \token{days * 86\_400}. For day 24856, the result
+    needs the bit that gives the sign, and is read as a negative number.}
+\end{figure}

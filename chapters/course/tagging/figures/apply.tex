@@ -12,7 +12,7 @@
       \node[code] (f) at (10.2, 0) {n * 2};
       \node[memnote, above=1mm of m] {\texttt{main}};
       \node[memnote, above=1mm of a] {\texttt{apply}, under the name \texttt{double}};
-      \node[memnote, above=1mm of f] {\texttt{double} as written};
+      \node[memnote, above=1mm of f] {\texttt{double}, as written};
       \draw[cfflow] ($(m.east) + (0, 0.15)$) -- node[memnote, above] {4} ($(a.west) + (0, 0.15)$);
       \draw[cfflow] ($(a.west) + (0, -0.15)$) -- node[memnote, below] {8} ($(m.east) + (0, -0.15)$);
       \draw[cfflow] ($(a.east) + (0, 0.15)$) -- node[memnote, above] {4} ($(f.west) + (0, 0.15)$);

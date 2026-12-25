@@ -1,0 +1,10 @@
+mod .dice;
+mod .game;
+
+use game;
+
+use std::io;
+
+fn main() {
+    println("100 points in ", play(), " turns");
+}

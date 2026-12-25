@@ -44,8 +44,8 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 25 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | drafted 2026-12-24      |
 | I    | 26 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | drafted 2026-12-24      |
 | I    | 27 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | drafted 2026-12-24      |
-| I    | 28 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
-| I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
+| I    | 28 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | drafted 2026-12-25      |
+| I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | drafted 2026-12-25      |
 | I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
 | II   | 31 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | introduction only       |
 | II   | 32 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | introduction only       |
@@ -483,11 +483,13 @@ conversions, =.try= and =try o= (E4409 on a plain option).
 
 
 ** START Resources and entities
-Entities and destructors, when they run (end of block, exceptions, nested
-entities); files that close themselves; =move=, the reset constructor,
-=move (args)= and =move::name=, =@no_move= and =@only_move=; what an entity
-cannot be part of (E4029, E4297); the logbook cursor, moved from /Operator
-overloading/. New on 2026-12-05, placed after /Error handling/ because a
+Lifetimes (end of block, reverse order, a value without a variable), then the
+blocks left early, why not a class, files that close themselves and the lifetime
+of a field; =move=, lending with =ref=, assignment to an entity, the reset
+constructor, =move (args)= and =move::name=, =@no_move= and =@only_move=; what an
+entity cannot be part of (E4029, E4297); the logbook cursor, moved from /Operator
+overloading/. Reworked on 2026-12-25 with nine lifetime figures (=\lifebar= in
+=special_header.tex=). New on 2026-12-05, placed after /Error handling/ because a
 destructor is a scope guard carried by a value. Counterpart: none yet.
 *** DONE List of content
 *** DONE Basic version
@@ -549,7 +551,7 @@ Gyllir targets and =PACKAGE_VERSION=, =#if= against =cte if= (brokkr 1.22.0, gyl
 Function values (=&= on methods and templates, =&?=), functions of the second degree
 and as template parameters, composition, callbacks, pure functions and memoization,
 =reduce= in place of a loop, streams with =std::algorithm::iteration=, a log reader.
-Lambdas and closures are taught by =sec:functions:lambdas=; =@unsafe= goes to /Calling C/.
+Lambdas and closures are taught by =sec:functions:lambdas=; =@unsafe= is in /Calling C/.
 
 ** START Reflection
 =chapters/course/reflection.tex=, =chap:reflection=. Drafted 2026-12-24 (brokkr 1.22.0).
@@ -572,8 +574,10 @@ test (E5023), a pointer to /Testing in depth/. Left out: =proofs/= in a review. 
 Tags on fields, with parameters, repeated, on methods and types (the =has_tag=, =tag= and =tags=
 pragmas), =self= to register functions, =fn apply= around a function (any signature, memoization,
 order of several tags, =untagged=), =record apply= and =enum apply=, =std::config= and =std::pack=,
-a form that checks itself. Left out: =yield apply= and =async apply=, =union apply= and =class apply=
-beyond a mention, template parameters of a tag (exercise 8 only).
+a form that checks itself. Reworked 2026-12-25: each section shows what its tag becomes, in M-YIL and
+in memory, with 15 figures (the =__untagged= function, the code run before =main=, frames, tables, offsets of an
+added field, bytes of =pack=). Left out: =yield apply= and =async apply=, =union apply=
+beyond a mention, template parameters of a tag (exercise 9 only).
 
 ** START Macros
 =chapters/course/metaprogramming.tex=, =chap:metaprogramming=. Drafted 2026-12-24 (brokkr 1.22.0).
@@ -583,13 +587,25 @@ call, repetitions and =#(for)=, named and recursive rules, =json#{}=, macros aga
 templates, =cte= and tags, a table of checks. Left out: =__index=, =__token=, =__char=, =\#{=
 and =use= inside a macro.
 
-** TODO Testing in depth
-=chapters/course/testing.tex=, =chap:testing=. Placeholder page, added 2026-12-23.
-To cover: =__mock=, =@parameters=, tests over intervals (promised by /Contract programming/, § Calling a solver), =@cases=, =@limit=, coverage.
+** START Testing in depth
+=chapters/course/testing.tex=, =chap:testing=. Drafted 2026-12-25 (brokkr 1.22.0, gyllir 1.23.0).
+=@parameters=, tests over intervals and properties, samples (=@cases=, =@limit=, =--seed=, the minimal
+case), a test of a contract without =assert=, testing a refusal, =__mock= with a body, =returns= (kept from
+one test to the next, an option for a throwing function), =calls=, mocks of classes, constructors and
+modules, coverage (=-cov=, =-m=), the game of pig. Left out: =-ct=, =-d=.
+Reworked the same day with the code generated and the memory, 18 figures: the registration of the tests and
+the runner, the cases behind an address, the =Interval= records and the points, the reduction by halves, the
+slots of a mock and their threads, the recorded slices, the virtual table, the counters, weak functions.
+Exercises 9 and 10 read the counters and the slots.
 
-** TODO Calling C
-=chapters/course/interop.tex=, =chap:interop=. Placeholder page, added 2026-12-23.
-To cover: =extern (C)=, pointers, =null=, =unsafe=, linking.
+** START Calling C
+=chapters/course/interop.tex=, =chap:interop=. Drafted 2026-12-25 (brokkr 1.22.0, gyllir 1.23.0), with 9 figures.
+=extern (C)=, the types of C, declarations that lie, linking and =c-sources=, C globals, pointers and =null=,
+=unsafe= and dangling addresses, texts, =printf=, buffers, records (=struct tm=, =div=), callbacks (=qsort=, no
+closure, no exception), a Ymir function with a C name, the two heaps and what the collector does not see, an entity
+around a handle, contracts and mocks on the wrapper, the regular expressions of the C library. Left out: C unions
+(=@overlaid=), callbacks run by a thread that C created, =cast= between addresses and =usize=. Counterpart:
+=sec:global:external_decls= and =sec:compound:pointer_type=.
 
 ** TODO The standard library
 =chapters/course/stdlib.tex=, =chap:stdlib=. Placeholder page, added 2026-12-23.

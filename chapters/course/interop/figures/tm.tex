@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      f/.style={memcell, minimum width=13mm, inner sep=1pt, font=\ttfamily\scriptsize},
+      far/.style={f, fill=ymirfigalt}]
+      \foreach \n [count=\i from 0] in {sec,min,hour,day,month,year,weekday,yearday,summer}
+        \node[f] (f\i) at (1.3*\i, 0) {\n};
+      \node[far, dashed] (pad) at (11.7, 0) {};
+      \node[far, minimum width=26mm] (off) at (13.65, 0) {offset};
+      \node[far, minimum width=26mm] (zone) at (16.25, 0) {zone};
+      \foreach \i/\o in {0/0,1/4,2/8,3/12,4/16,5/20,6/24,7/28,8/32}
+        \node[memnote, anchor=north] at (f\i.south west) {\o};
+      \node[memnote, anchor=north] at (pad.south west) {36};
+      \node[memnote, anchor=north] at (off.south west) {40};
+      \node[memnote, anchor=north] at (zone.south west) {48};
+      \node[memnote, anchor=north] at (zone.south east) {56};
+      \draw[black!60, |-|] ([yshift=3mm]f0.north west) -- node[memnote, above] {nine fields of 4 bytes} ([yshift=3mm]f8.north east);
+      \draw[black!60, |-|] ([yshift=3mm]pad.north west) -- node[memnote, above] {the part that is easily forgotten} ([yshift=3mm]zone.north east);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:tm} The 56 bytes of a \texttt{struct tm}, and of the record \token{Tm}. The
+    dashed cell is padding.}
+\end{figure}

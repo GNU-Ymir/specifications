@@ -1,0 +1,42 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code/\out [count=\i from 0] in {
+        {take:\ let mut ticket = Ticket(17);}/ticket 17 taken,
+        {take:\ move ticket}/{},
+        {main:\ let mut yours = move mine;}/{},
+        {main:\ check(ref yours);}/checking ticket 17,
+        {main:\ serve(move yours);}/serving ticket 17,
+        {serve: \textrm{\textit{returns}}}/ticket 17 given back,
+        {main:\ let next = move (18) mine;}/ticket 18 taken,
+        {main:\ \textrm{\textit{returns}}}/ticket 18 given back} {
+        \draw[lifegrid] (0, \i) -- (16.8, \i);
+        \ifx\code\empty\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+        \ifx\out\empty\else\node[liferow, fill=white] at (13.2, \i) {\out};\fi
+      }
+      \foreach \fn/\name/\x in {take/ticket/7.0, main/mine/8.3, main/yours/9.6,
+          serve/ticket/10.9, main/next/12.2} {
+        \node[lifehead] at (\x, -0.8) {\texttt{\name}};
+        \node[memnote, anchor=base] at (\x, -1.4) {\fn};
+      }
+      \node[lifehead, anchor=base west] at (13.2, -0.8) {output};
+
+      \lifebar[lifehit]{7.0}{0}{1}{17}
+      \lifebar[lifehit]{8.3}{1}{2}{17}
+      \lifebar[lifeempty]{8.3}{2}{6}{0}
+      \lifebar{8.3}{6}{7}{18}             \lifeend{8.3}{7}
+      \lifebar[lifehit]{9.6}{2}{4}{17}
+      \lifebar[lifeempty]{9.6}{4}{7}{0}   \lifeend{9.6}{7}
+      \lifebar[lifehit]{10.9}{4}{5}{17}   \lifeend{10.9}{5}
+      \lifebar[lifeempty]{12.2}{6}{7}{0}  \lifeend{12.2}{7}
+      \foreach \from/\to/\row in {7.0/8.3/1, 8.3/9.6/2, 9.6/10.9/4}
+        \draw[cfflow] ($(\from, \row) + (4mm, 0)$) -- ($(\to, \row) + (-4mm, 0)$);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:owners} The ticket 17 of
+    Listing~\ref{lst:entities:tickets}, in green, passes from owner to owner:
+    three moves, and one destructor that gives it back, at the end of
+    \token{serve}. The dashed bars are reset values, numbered 0. The one left in
+    the variable of \token{take} disappears at once, and is not drawn.}
+\end{figure}

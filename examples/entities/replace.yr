@@ -1,0 +1,22 @@
+use std::io;
+
+entity Lamp {
+    let _name: [c8];
+
+    pub self (name: [c8])
+        with _name = name
+    {
+        println(name, " on");
+    }
+
+    __dtor(mut self) {
+        println(self._name, " off");
+    }
+}
+
+fn main() {
+    let mut _lamp_ = Lamp("old lamp");
+    println("reading");
+    _lamp_ = Lamp("new lamp");
+    println("reading again");
+}

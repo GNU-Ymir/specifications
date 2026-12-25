@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum height=8mm, font=\ttfamily\footnotesize},
+      pad/.style={cell, fill=black!6, text=black!55, font=\sffamily\scriptsize},
+      off/.style={memnote, anchor=north}]
+      % one byte is 3.5 mm
+      \foreach \y/\n in {0/Song, -1.8/Photo} {
+        \node[cell, minimum width=28mm, anchor=west] at (0, \y) {len};
+        \node[cell, minimum width=28mm, anchor=west] at (2.8, \y) {ptr};
+        \node[cell, minimum width=28mm, anchor=west] at (5.6, \y) {blk\_info};
+        \node[cell, minimum width=14mm, anchor=west] at (8.4, \y) {likes};
+        \node[cflab, anchor=east] at (-0.3, \y) {\texttt{\n}};
+        \foreach \x/\o in {0/0, 2.8/8, 5.6/16, 8.4/24, 9.8/28, 11.2/32}
+          \node[off] at (\x, \y - 0.42) {\o};}
+      \node[pad, minimum width=14mm, anchor=west] at (9.8, 0) {padding};
+      \node[memhit, minimum height=8mm, minimum width=14mm, font=\ttfamily\footnotesize,
+        anchor=west] at (9.8, -1.8) {opened};
+      \draw[black!55] (0.05, 0.5) -- ++(0, 0.12) -| (8.35, 0.5);
+      \node[memnote, anchor=south] at (4.2, 0.65) {\texttt{title}, a slice};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:photo} A \token{Song} and a \token{Photo} in memory, with the offsets
+    in bytes. The field of the tag \token{counted} takes the place of the padding.}
+\end{figure}

@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      hit/.style={cell, fill=ymirfighit}]
+      \node[hit] (e) at (0, 0) {6};
+      \node[cflab, left=2mm of e] (en) {\texttt{exponent}};
+      \node[memframe, fit=(e) (en)] (m) {};
+      \node[memtitle] at ([xshift=2mm]m.north west) {main};
+
+      \node[cell] (x) at (7.0, 0) {40};
+      \node[cflab, left=2mm of x] (xn) {\texttt{x}};
+      \node[adr, below=0mm of x] (p) {};
+      \node[cflab, left=2mm of p] (pn) {\texttt{exponent}};
+      \node[memframe, fit=(x) (p) (pn)] (f) {};
+      \node[memtitle] at ([xshift=2mm]f.north west) {frexp};
+      \draw[mempoint, rounded corners=3pt] (p.center) -- ++(0, -1.1) -| (e.south);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:pointers} The frames of \token{main} and \token{frexp}, at the end of the
+    call. The value was written in the frame of \token{main}.}
+\end{figure}

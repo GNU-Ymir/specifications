@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code/\out [count=\i from 0] in {
+        {\_file = File::open(...)}/{the system opens the file},
+        {TextFile \textrm{\textit{is built}}}/{\ttfamily (scores.txt opened)},
+        {file:.text().len}/{},
+        {\_\_dtor \textrm{\textit{of}} TextFile}/{\ttfamily (scores.txt closing)},
+        {\_\_dtor \textrm{\textit{of}} File}/{the system closes the file},
+        {main: println(...)}/{\ttfamily scores.txt: 49 characters}} {
+        \draw[lifegrid] (0, \i) -- (14.6, \i);
+        \ifx\code\empty\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+        \ifx\out\empty\else\node[lifenote, fill=white] at (9.6, \i) {\out};\fi
+      }
+      \node[lifehead] at (6.0, -0.9) {\texttt{file}};
+      \node[lifehead] at (7.9, -0.9) {\texttt{file.\_file}};
+      \lifebar{6.0}{1}{3}{}           \lifeend{6.0}{3}
+      \lifebar[lifehit]{7.9}{0}{4}{}  \lifeend{7.9}{4}
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:fields} The lifetimes of an entity and of the
+    entity in its field, in the call \token{size("scores.txt")}. The field is
+    built before the body of the constructor runs, and destroyed after the
+    destructor: \token{file} never sees its field missing.}
+\end{figure}

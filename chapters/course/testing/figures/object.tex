@@ -1,0 +1,42 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=18mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      code/.style={cfstep, minimum width=36mm, minimum height=8mm, align=center}]
+      \node[adr] (v) at (0, 0) {};
+      \node[cell, below=0mm of v] (m) {0};
+      \node[cell, below=0mm of m] (p) {4};
+      \node[cflab, left=2mm of v] (vn) {\texttt{vtable}};
+      \node[cflab, left=2mm of m] (mn) {\texttt{monitor}};
+      \node[cflab, left=2mm of p] (pn) {\texttt{\_port}};
+      \node[memframe, fit=(v) (p) (mn)] (o) {};
+      \node[memtitle] at ([xshift=2mm]o.north west) {a Thermometer};
+
+      \node[adr] (t1) at (6.0, 0) {};
+      \node[cell, below=0mm of t1] (t2) {0};
+      \node[adr, below=0mm of t2] (t3) {};
+      \node[memnote, left=1mm of t2] {destructor};
+      \node[memnote, left=1mm of t3] {\texttt{read}};
+      \node[memnote, right=1mm of t1] {type};
+      \node[memnote, above=0.5mm of t1] {virtual table};
+      \draw[mempoint] (v.center) -- (t1.west);
+
+      \node[code, fill=ymirfighit] (mk) at (11.6, -1.4) {Thermometer::read\\\textrm{\textit{the mock}}};
+      \node[code] (re) at (11.6, -3.2) {read::\_\_real\\\textrm{\textit{the thermometer}}};
+      \node[code] (te) at (11.6, 0.4) {|\_| => 120\\\textrm{\textit{the test}}};
+      \draw[mempoint] (t3.center) -- (mk.west |- t3.center);
+      \draw[cfflow] (mk) -- node[memnote, right] {\texttt{returns} is set} (te);
+      \draw[cfflow, dashed] (mk) -- node[memnote, right] {\texttt{returns} is empty} (re);
+
+      \node[memregion] (rg) at (-0.5, 1.4) {heap};
+      \node[memregion] at (6.0, 0 |- rg.base) {constants};
+      \node[memregion] at (11.6, 0 |- rg.base) {code};
+      \draw[memsep] (2.9, 1.7) -- (2.9, -3.8);
+      \draw[memsep] (8.7, 1.7) -- (8.7, -3.8);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:object} The way of the call \token{self.\_inside.read()} in
+    \token{cold\_room}. The object and its virtual table are those of the program.}
+\end{figure}

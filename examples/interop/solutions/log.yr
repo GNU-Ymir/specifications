@@ -1,0 +1,39 @@
+use std::{conv, io};
+
+extern (C) {
+    fn fopen(path: *c8, mode: *c8)-> dmut *void;
+    fn fputs(text: *c8, dmut file: *void)-> i32;
+    fn fclose(dmut file: *void)-> i32;
+}
+
+entity Log {
+    let dmut _file: *void;
+
+    pub self (path: [c8])
+        with _file = fopen(toStringZ(path), "a".ptr)
+        throws AssertError
+    {
+        assert(self._file != null, "cannot open the log");
+    }
+
+    pub fn write(mut self, line: [c8]) {
+        fputs(toStringZ(line), alias self._file);
+        fputs("\n".ptr, alias self._file);
+    }
+
+    __dtor(mut self) {
+        fclose(alias self._file);
+    }
+}
+
+fn main() {
+    {
+        let dmut log = Log("visits.log");
+        log:.write("Ann came in");
+        log:.write("Ann left");
+
+        let _nowhere_ = Log("/no/such/directory/visits.log");
+    } catch {
+        err: &AssertError => println(err.msg);
+    }
+}

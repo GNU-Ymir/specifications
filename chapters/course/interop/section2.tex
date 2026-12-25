@@ -1,0 +1,82 @@
+\ymirsectionbreak%
+\section{Linking with C code}
+\label{sec:interop:linking}
+
+Where was the body of \token{hypot}? Listing~\ref{lst:interop:distance} was compiled without
+saying a word about it. For a C function that is not in the C library, one must say it.
+
+Weather services give a temperature \textit{felt} in the wind. The formula was written in C, by someone else:
+
+\lstinputlisting[style=cVerb, caption={The C file, \textit{examples/interop/wind/c/wind.c}}, label=lst:interop:wind_c]{examples/interop/wind/c/wind.c}
+
+It reads almost like Ymir. \texttt{\#include <math.h>} plays the part of a \token{use}, and makes the function \texttt{pow}
+available. \texttt{computed} is a global variable, which counts the calls.
+
+\lstinputlisting[style=coloredverbatim, caption={The program, \textit{examples/interop/wind/src/main.yr}}, label=lst:interop:wind]{examples/interop/wind/src/main.yr}
+
+The compiler accepts C files next to the Ymir ones:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/wind$ brokkr src/main.yr c/wind.c -o wind
+~\textcolor{teal!80}{alice@dev:\mtilde}~/wind$ ./wind
+10 km/h: -9.28773
+30 km/h: -12.9967
+60 km/h: -15.6954
+3 values computed
+\end{lstlisting}
+
+\subsection{Two files and a name}
+
+Each file is compiled alone, into an \textit{object file}: machine code, with a list of the names it defines and a list of the names it needs. In the
+L-YIL of \token{main}, the call is one line, and the function is a name:
+
+\begin{lstlisting}[style=lyilVerb, caption={L-YIL of the call of line~8, simplified}]
+    YI_1 = wind_chill(-5, kmh(#4));
+\end{lstlisting}
+
+The \textit{linker} comes last. It puts the object files together, and gives each needed name the
+address of the function that has it.
+
+\input{chapters/course/interop/figures/linking}
+
+It compares names, and nothing else. The types were left behind with the source files, which is why a wrong declaration goes unnoticed.
+
+This is also the reason for \token{(C)}. A Ymir function has a longer name in the object file, such as
+\texttt{\_Y4main4mainFZv}, which contains its module and the types of its parameters. Two functions can then be
+overloaded (Section~\ref{sec:functions:overloading}) without being confused. C has no overloading, and
+\token{extern (C)} asks for the name as it is written.
+
+If the C file is forgotten, the compiler has nothing to object. It is the linker that stops:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true, breakindent=0pt]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/wind$ brokkr src/main.yr -o wind
+main.o: in function `_Y4main4mainFZv':
+main.yr:(.text+0x2e4): undefined reference to `wind_chill'
+main.yr:(.text+0x3af): undefined reference to `computed'
+collect2: error: ld returned 1 exit status
+brokkr: cc failed to link wind
+\end{lstlisting}
+
+\textit{Undefined reference} means that a name was needed and not found: a missing file, a missing library, or a misspelled name.
+
+\subsection{A global variable of C}
+
+Line~4 of Listing~\ref{lst:interop:wind} declares the variable \texttt{computed}. The word
+\token{static} stands for a global variable that is a plain place in memory, as those of C are. A global variable of
+Ymir is always \token{lazy} (Section~\ref{sec:modules:globals}), and carries what it needs to be
+computed at its first use. With \token{static mut}, the program could also write in it.
+
+\subsection{In a Gyllir project}
+
+Gyllir compiles the C files by itself, once they are in the manifest:
+
+\lstinputlisting[style=tomlVerb, caption={The manifest, \textit{examples/interop/wind/gyllir.toml}}]{examples/interop/wind/gyllir.toml}
+
+\token{c-sources} is a list of files, or of patterns such as \token{"c/*.c"}. It belongs to a target, and must be written
+in a table \token{[targets.wind]}: at the top of the file, it is refused.
+
+\token{libraries} is for C code that is already compiled and installed on the system. A library
+\textit{libm.so} is named \token{"m"}, without the \textit{lib} and the extension. This one contains the
+mathematical functions, such as \texttt{pow}. A library for compressed files is \token{"z"}, one for databases \token{"sqlite3"}.
+The program needs the library, and the declarations of its functions, written by hand
+as in the previous section.

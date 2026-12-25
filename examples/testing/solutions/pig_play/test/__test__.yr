@@ -1,0 +1,44 @@
+use dice;
+
+use game;
+
+__mock Die for roll;
+
+__mock Game for game;
+
+yield turns()-> (i32, [i32], i32) {
+    yield (0, copy [6, 6, 6, 2], 20);
+    yield (0, copy [5, 6, 1], 0);
+    yield (90, copy [4, 6], 10);
+    yield (98, copy [6], 6);
+}
+
+@parameters(turns())
+__test one_turn(score: i32, dice: [i32], expected: i32) {
+    Die.calls = [];
+    Die.returns = copy || => dice[Die.calls.len - 1us];
+    assert(turn(score) == expected, "wrong points");
+    assert(Die.calls.len == dice.len, "wrong number of dice");
+}
+
+__test stops(score: i32 in 0 .. 100, points: i32 in 0 ... 25) {
+    let total = score + points;
+    if Game::goesOn(score, points) {
+        assert(points < 20 && total < GOAL, "one roll too many");
+    } else {
+        assert(points >= 20 || total >= GOAL, "stopped too early");
+    }
+}
+
+__test only_sixes {
+    Die.calls = [];
+    Die.returns = || => 6;
+    assert(play() == 5);
+    assert(Die.calls.len == 17us);
+}
+
+__test first_turn_lost {
+    Die.calls = [];
+    Die.returns = || => { if Die.calls.len == 1us { 1 } else { 6 } };
+    assert(play() == 6);
+}

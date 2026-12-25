@@ -1,0 +1,111 @@
+\section{A function written in C}
+\label{sec:interop:calling}
+
+Every system comes with a \textit{C library}, a set of some two thousand functions that nearly all programs
+use, Ymir ones included. Two of them compute an absolute value, and the
+long side of a right-angled triangle.
+
+\lstinputlisting[style=coloredverbatim, caption={Two functions of the C library, \textit{examples/interop/distance.yr}}, label=lst:interop:distance]{examples/interop/distance.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+floors between: 5
+straight line: 50 m
+\end{lstlisting}
+
+Lines~3 and~4 are \textit{external declarations}. They have the name, the parameters and the result
+of a function, and a semicolon in place of the body: \token{extern} says that the body is somewhere
+else, and \token{(C)} that it was written in C. From there on, \token{abs} is a function like any other.
+Lines~7 and~8 call it without any ceremony.
+
+Several declarations can share the word, between braces:
+
+\begin{lstlisting}[style=coloredverbatim]
+extern (C) {
+    fn abs(n: i32)-> i32;
+    fn hypot(x: f64, y: f64)-> f64;
+}
+
+println(abs(-3), " ", hypot(3.0, 4.0)); // 3 5
+\end{lstlisting}
+
+\subsection{Reading the documentation of a C function}
+
+The declaration is written from the documentation of the function. On Linux, the command
+\textit{man 3 hypot} gives it:
+
+\begin{lstlisting}[style=cVerb]
+double hypot(double x, double y);
+\end{lstlisting}
+
+In C, the type comes before the name, and the type of the result comes first of all. The translation goes word by
+word, with Table~\ref{tab:interop:types}.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{C} & \ymirth{Ymir} & \ymirth{Size in bytes} \\
+    \midrule
+    \texttt{char} & \token{c8} & 1 \\
+    \texttt{signed char}, \texttt{unsigned char} & \token{i8}, \token{u8} & 1 \\
+    \texttt{short}, \texttt{unsigned short} & \token{i16}, \token{u16} & 2 \\
+    \texttt{int}, \texttt{unsigned int} & \token{i32}, \token{u32} & 4 \\
+    \texttt{long}, \texttt{unsigned long} & \token{i64}, \token{u64} & 8 \\
+    \texttt{size\_t}, \texttt{ssize\_t} & \token{usize}, \token{isize} & 8 \\
+    \texttt{float}, \texttt{double} & \token{f32}, \token{f64} & 4, 8 \\
+    \texttt{bool}, or \texttt{\_Bool} & \token{bool} & 1 \\
+    an \texttt{enum} & \token{i32} & 4 \\
+    \texttt{void}, as a result & no result & \\
+    \midrule
+    \texttt{const T *}, Section~\ref{sec:interop:pointers} & \token{*T} & 8 \\
+    \texttt{T *}, Section~\ref{sec:interop:pointers} & \token{dmut *T} & 8 \\
+    \texttt{struct}, Section~\ref{sec:interop:records} & a \token{record} & that of its fields \\
+    \texttt{R (*)(A)}, Section~\ref{sec:interop:callbacks} & \token{fn (A)-> R} & 8 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:interop:types} The types of C and those of Ymir, on a 64-bit Linux.}
+\end{table}
+
+The sizes of C depend on the system. A \texttt{long} has 8 bytes on Linux, and 4 on Windows. Those of
+Ymir do not, apart from \token{usize} and \token{isize}, so a declaration is right for a system, and not for all of them.
+
+\subsection{Nobody checks}
+
+The compiler reads the declaration, and believes it. It cannot do better, since the body is not
+there. Here is \token{sqrt}, which computes a square root on \token{f64}, declared
+by someone in a hurry:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A declaration that lies]
+use std::io;
+
+extern (C) fn sqrt(x: i32)-> i32; // it is f64, twice
+
+fn main() {
+    println(sqrt(16));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+0
+\end{lstlisting}
+
+There is no error and no warning, and the answer is not 4. The processor keeps the integers and the floats in different
+places. The program put 16 where integers go, \token{sqrt} looked where floats go, and found whatever was lying there.
+Another day, the result could be another number.
+
+One mistake of this kind is common, since it seems harmless. In C, a question is often answered with an \texttt{int}, where 0
+means \textit{no}, and any other value means \textit{yes}. The function \texttt{isalpha} says in this way
+whether a character is a letter. For \token{'A'}, it answers 1024. If it is declared with the result \token{bool}, the
+program reads a single byte of this number, the lowest one, which is 0, and concludes that \token{'A'} is not a letter. The result
+must be an \token{i32}, compared with 0.
+
+\cautionbox{An external declaration is a promise of the programmer, that nobody verifies. Copy it from the
+  documentation, one type at a time. When a C function gives absurd results, read its declaration again first.}
+
+\subsection{What the compiler no longer knows}
+
+A function without a body is a black box. The compiler cannot run it during the compilation, so
+\token{cte abs(-3)} is refused with E4256 (Section~\ref{sec:comptime:limits}). It cannot check a contract in it either:
+\token{requires} and \token{ensures} on an external declaration give
+\errmsg{E4426}{the contract of \errhole{} is checked in its body, but it has none}.
+Section~\ref{sec:interop:wrapping} gives the remedy to the second one, a Ymir function around the C one.

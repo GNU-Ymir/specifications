@@ -1,15 +1,34 @@
 \chapter{Testing in depth}
 \label{chap:testing}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+Section~\ref{sec:modules:tests} wrote the first tests: call a function, and compare its
+result with the expected one. This is enough for a function such as \token{isLeap}, and
+three questions are left open.
 
-Section~\ref{sec:modules:tests} wrote unit tests that call a function and check
-its result. This chapter will take them further:
+Which values should be tried? A test only knows those its author thought of, and a mistake
+hides in the others. How can one test a function that reads the clock, rolls a die or sends
+a mail? Its result changes each time, and nobody wants a mail for each test. And how does one know
+that something was forgotten?
 
-\begin{itemize}
-\item replacing a function, a record or a class by a stand-in during the tests, with \token{\_\_mock};
-\item running a test on a list of values, with \token{@parameters};
-\item running a test on values drawn from an interval, with \token{@cases} and \token{@limit};
-\item measuring which lines the tests run.
-\end{itemize}
+This chapter answers the three of them. Tests will receive values by the thousand, functions
+will be replaced by stand-ins, and the lines that no test has run will be listed.
+
+None of this is magic, and each section also opens the box: what the compiler writes for a test, what
+the runner keeps in memory, and where a call goes when its function has a stand-in. The first section
+begins with the test that was already known.
+
+\minitoc%
+
+\input{chapters/course/testing/section1}
+\input{chapters/course/testing/section2}
+\input{chapters/course/testing/section3}
+\input{chapters/course/testing/section4}
+\input{chapters/course/testing/section5}
+\input{chapters/course/testing/section6}
+\input{chapters/course/testing/section7}
+\input{chapters/course/testing/section8}
+\input{chapters/course/testing/section9}
+\input{chapters/course/testing/section10}
+\input{chapters/course/testing/section11}
+\input{chapters/course/testing/section12}
+\input{chapters/course/testing/section13}

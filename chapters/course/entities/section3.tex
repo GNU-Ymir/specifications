@@ -1,91 +1,36 @@
 \ymirsectionbreak%
-\section{Moving an entity}
-\label{sec:entities:move}
+\section{Why not a class}
+\label{sec:entities:class}
 
-An entity has a single owner. If an assignment copied it, there would be two
-owners, two destructors, and a file closed twice; if it shared it, as an object
-is shared, the first owner to disappear would close the file the other is still
-reading. An entity is therefore neither copied nor shared. Both are refused:
-\token{copy} with \errmsg{E4167}{no copy exists for type \errhole{}}, and an
-assignment from one variable to another as follows.
+A class may declare a destructor too, but it runs at another moment. In the
+next program, \token{Lamp} is the entity of Listing~\ref{lst:entities:lifetimes}
+declared as a class, without any other change.
 
-\begin{lstlisting}[style=coloredverbatimError]
-entity Ticket {
-    let _number: i32;
-
-    pub self (number: i32)
-        with _number = number
-    {}
-
-    pub fn number(self)-> i32 {
-        self._number
-    }
-}
-
-fn main() {
-    let mine  = Ticket(17);
-    let yours = mine; // error
-    println(yours.number());
-}
-\end{lstlisting}
-
-The compiler says \errmsg{E4088}{implicit move of type Ticket is prohibited}. An
-entity can change owner, but the program must say so, with \token{move}.
-
-\lstinputlisting[style=coloredverbatim, caption={Tickets of a queue, \textit{examples/entities/tickets.yr}}, label=lst:entities:tickets]{examples/entities/tickets.yr}
+\lstinputlisting[style=coloredverbatim, caption={A lamp that is an object, \textit{examples/entities/collected.yr}}, label=lst:entities:collected]{examples/entities/collected.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-ticket 17 taken
-mine: 0, yours: 17
-serving ticket 17
-ticket 17 given back
-yours after serving: 0
-ticket 18 taken
-mine: 18, next: 0
-ticket 18 given back
+kitchen on
+cooking
+leaving
 \end{lstlisting}
 
-\subsection{What a move leaves behind}
+The lamp is never put out. An object is kept in the heap, and its variable holds
+only its address (Section~\ref{sec:classes:classes}). When the variable
+disappears, other variables may still refer to the object, so the object lives
+on. It is only when the garbage collector notices that nothing refers to it any
+more that it reclaims the object, and runs its destructor
+(Chapter~\ref{chap:layout} describes the collector). That happens long after, or
+never, if the program ends first, as here.
+Figure~\ref{fig:entities:owner_or_shared} compares the two lifetimes.
 
-\token{move mine}, line~38, gives the ticket of \token{mine} to \token{yours}.
-The variable \token{mine} still exists, and will be destroyed at the end of
-\token{main}, so it cannot be left with the ticket. A move \textit{resets} it:
-it builds a new value in it with the constructor that takes no argument, here
-the one of line~6, a ticket numbered 0. The output says so: \token{mine} holds
-0, and \token{yours} 17. The destructor of line~20 gives nothing back for a
-ticket numbered 0, so the reset value disappears without a word.
+\input{chapters/course/entities/figures/owner_or_shared}
 
-The variable that is moved from changes, and must be declared \token{mut}, as
-\token{mine} is on line~37: moving from a variable declared with \token{let}
-alone is refused, with \errmsg{E4082}{left operand of type Ticket is
-  immutable}. An entity whose constructors all take arguments
-cannot be moved by a plain \token{move}: moving the \token{TextFile} of
-Listing~\ref{lst:entities:files} is refused with \errmsg{E4226}{the call
-  operator is not defined for \errhole{}}, whose note says that \textit{1
-  parameters is expected, but 0 are provided}. A move can also give the
-reset constructor its arguments: \token{move (18) mine}, line~42, gives
-\token{next} what \token{mine} held, the ticket 0, and builds the ticket 18 in
-\token{mine}. When the constructor to call has a name, as \token{File::open}
-has, the move names it, before its arguments: \token{move::open(...) f}.
+A destructor of a class is fit to give back memory, and for nothing that must be
+given back at a known time. A record has no destructor at all: it is copied
+freely, and a copy that ran the destructor would give back what the original
+still holds.
 
-\subsection{Moving into and out of a function}
-
-An entity passed to a function is moved into its parameter: \token{serve(move
-  yours)}, line~40. The parameter is its owner now, and the ticket is given back
-when \token{serve} returns, before the next line of \token{main} runs.
-\token{yours} was reset, and holds 0. A function that returns an entity moves it
-out of its variable, as \token{take} does on line~33: the ticket built in
-\token{take} survives the function, and \token{mine} receives it. Had
-\token{take} returned \token{Ticket(number)} at once, without a variable, it
-would need no \token{move}: a value that no variable holds yet has no owner to
-leave behind, and nothing to reset.
-
-\subsection{Choosing the reset constructor}
-
-An entity may have several constructors without arguments, or a constructor that
-must not serve as a reset, because it opens a file or takes a ticket. Two
-attributes, written on the line above a constructor, decide. \token{@no\_move}
-keeps a constructor out of moves: it builds new values only. \token{@only\_move}
-does the opposite: the constructor is called by a move, and by nothing else.
-A constructor cannot have both, and the attributes are for the constructors of
-entities only, since nothing else is moved.
+An entity is neither shared, as an object is, nor copied, as a record is. It has
+a single owner, the variable that holds it, and disappears with it.
+Section~\ref{sec:entities:move} shows what that rule costs, and how a value with
+a single owner can still change hands.

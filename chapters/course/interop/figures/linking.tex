@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      sym/.style={cfstep, minimum width=30mm, minimum height=7mm},
+      need/.style={sym, dashed, fill=white},
+      hit/.style={sym, fill=ymirfighit}]
+      \node[sym] (ma) at (0, 0) {main};
+      \node[need] (nw) at (0, -1.2) {wind\_chill \textrm{\textit{?}}};
+      \node[need] (nc) at (0, -2.4) {computed \textrm{\textit{?}}};
+      \node[memframe, fit=(ma) (nc)] (a) {};
+      \node[memtitle] at ([xshift=2mm]a.north west) {main.o};
+
+      \node[need] (np) at (6.2, 0) {pow \textrm{\textit{?}}};
+      \node[hit] (dw) at (6.2, -1.2) {wind\_chill};
+      \node[hit] (dc) at (6.2, -2.4) {computed};
+      \node[memframe, fit=(np) (dc)] (b) {};
+      \node[memtitle] at ([xshift=2mm]b.north west) {wind.o};
+
+      \node[hit] (pw) at (12.4, 0) {pow};
+      \node[sym] (hy) at (12.4, -1.2) {hypot};
+      \node[sym] (et) at (12.4, -2.4) {...};
+      \node[memframe, fit=(pw) (et)] (c) {};
+      \node[memtitle] at ([xshift=2mm]c.north west) {libm.so};
+
+      \draw[cfflow] (nw) -- (dw);
+      \draw[cfflow] (nc) -- (dc);
+      \draw[cfflow] (np) -- (pw);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:linking} What the linker does. A dashed name is needed by the file, a
+    plain one is defined in it. Each arrow joins two equal names.}
+\end{figure}

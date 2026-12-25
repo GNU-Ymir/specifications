@@ -1,0 +1,32 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      stage/.style={cfstep, minimum width=33mm, minimum height=10mm, align=center},
+      tag/.style={stage, fill=ymirfighit},
+      ent/.style={memcell, minimum width=33mm, minimum height=6mm, font=\ttfamily\footnotesize},
+      none/.style={ent, dashed, fill=white, text=black!55, font=\sffamily\scriptsize}]
+      \node[stage, font=\sffamily\footnotesize] (l) at (0, 0) {the system loads\\the program};
+      \node[tag] (g) at (4.3, 0) {command::self\\for greet};
+      \node[tag] (t) at (8.6, 0) {command::self\\for tellTime};
+      \node[stage] (m) at (12.9, 0) {main};
+      \draw[cfflow] (l) -- (g);
+      \draw[cfflow] (g) -- (t);
+      \draw[cfflow] (t) -- (m);
+
+      \node[none] (e0) at (0, -1.7) {not created};
+      \node[ent] (e1) at (4.3, -1.7) {"hello"};
+      \node[ent] (e2) at (8.6, -1.7) {"hello"};
+      \node[ent, below=0mm of e2] (e2b) {"time"};
+      \node[ent] (e3) at (12.9, -1.7) {"hello"};
+      \node[ent, below=0mm of e3] (e3b) {"time"};
+      \node[cflab, anchor=east] at (-1.9, -1.7) {\token{COMMANDS}};
+      \foreach \a/\b in {l/e0, g/e1, t/e2, m/e3}
+        \draw[memsep] (\a.south) -- (\b.north);
+      \node[memframe, fit=(g) (t)] (f) {};
+      \node[memnote, above=0.5mm of f] {\texttt{\_\_tag\_\_global\_\_9assistant}};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:start} The start of the program of
+    Listing~\ref{lst:tagging:assistant}, and the words in the table after each step.}
+\end{figure}

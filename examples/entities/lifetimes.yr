@@ -1,0 +1,26 @@
+use std::io;
+
+entity Lamp {
+    let _name: [c8];
+
+    pub self (name: [c8])
+        with _name = name
+    {
+        println(name, " on");
+    }
+
+    __dtor(mut self) {
+        println(self._name, " off");
+    }
+}
+
+fn main() {
+    let _hall_ = Lamp("hall");
+    {
+        let _kitchen_ = Lamp("kitchen");
+        let _oven_    = Lamp("oven");
+        println("cooking");
+    }
+    let _bedroom_ = Lamp("bedroom");
+    println("reading");
+}

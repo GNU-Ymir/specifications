@@ -1,0 +1,88 @@
+\ymirsectionbreak%
+\section{Stand-ins for records and classes}
+\label{sec:testing:types}
+
+A heating system reads a thermometer, connected to a port. The computer that runs the
+tests has no thermometer.
+
+\lstinputlisting[style=coloredverbatim, caption={A heating system, \textit{examples/testing/heating.yr}}, label=lst:testing:heating]{examples/testing/heating.yr}
+
+\token{Heating} builds its own \token{Thermometer}, on line~22. The test cannot give it another
+one, and does not have to. The mock of line~31 is for the class: it replaces what it declares
+for every \token{Thermometer} of the program, wherever it is built.
+
+\begin{itemize}
+\item The constructor of line~32 replaces the real one, so the port is never opened. It must
+  give a value to the fields, as any constructor of the class.
+\item \token{read} is not in the mock, and does not change. It has its slots all the same,
+  reached with \token{::}, and lines 38 and~43 set \token{Fake::read.returns}. The first
+  parameter of the function is the object, which is written \token{\_}, or \token{ref \_} for the method of a record.
+\item A mock can also declare a method, with \token{fn read(self)-> i32 \{ 120 \}}. The body
+  then runs when no test has set \token{returns}.
+\end{itemize}
+
+The calls are recorded here too, without the object: \token{Fake::read.calls} for the method, and
+\token{Fake::self.calls} for the constructor. A constructor has no \token{returns}.
+
+\subsection{The object does not know}
+
+One could imagine that the mock creates a \token{Fake} in place of a \token{Thermometer}. It does not. The object
+is a real \token{Thermometer}, of the same size, built in the same place. Only the functions have changed.
+
+Section~\ref{sec:layout:heap} showed that each object keeps the address of a virtual table, with the address of its
+methods. This is how line~27 calls \token{read}:
+
+\begin{lstlisting}[style=lyilVerb, caption={L-YIL of the call in \token{isOn}}]
+    YI_1 = cast!{P_1} (cast!{P_23} (self(#1)-> _inside)-> #_vtable);
+    YI_2 = cast!{P_2} (YI_1 + 16);
+    YI_3 = *YI_2;
+    YI_4 = (*YI_3)(self(#1)-> _inside);
+\end{lstlisting}
+
+The first line reads the address of the table, the second goes 16 bytes further, to its third element, and the last
+calls the function found there. The table contains the address of \token{Thermometer::read}. As with \token{hour}, the
+mock has taken this name, and the written method is now \token{read::\_\_real}. The table leads to the mock without
+having been modified.
+
+\input{chapters/course/testing/figures/object}
+
+The constructor is replaced in the same way, by a function that only fills the field:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the constructor of \token{Fake}, simplified}]
+frame: [mock] Thermometer::self (mut self: mut &(mut Thermometer), port: i32) {
+    Fake::__calls1 ~= [(port,)];
+    self._port = port;
+}
+\end{lstlisting}
+
+It receives an object that already exists: \token{copy} has reserved its 24 bytes before calling it. This is why a
+constructor has no \token{returns}. When it runs, there is nothing left to choose.
+
+The slots are numbered, 0 for \token{read} and 1 for the constructor, and they belong to the method, not to the object.
+With two thermometers in the program, \token{Fake::read.returns} answers for both. Its parameter, the object, tells which one
+is asking.
+
+\subsection{Private functions}
+
+A test written in the directory \textit{test} only sees what is public
+(Section~\ref{sec:modules:tests}). A mock sees everything. A mock of a whole module replaces nothing,
+and gives the tests a name through which its private functions can be called:
+
+%% check: skip -- fragment of a project
+\begin{lstlisting}[style=coloredverbatim]
+__mock Game for game;
+
+__test first_roll {
+    assert(Game::goesOn(0, 0));
+}
+\end{lstlisting}
+
+The project of Section~\ref{sec:testing:pig} uses it. The mock of a record or a class opens its
+private methods in the same way.
+
+\subsection{What has no stand-in}
+
+A mock replaces functions, constructors and methods. An enumeration or a global variable
+cannot be replaced. Neither can a generator nor an \token{async} function, which give back
+something that runs later. A template is only replaced for given types: \token{\_\_mock Dice for
+uniform!\{i32\}(a: i32, b: i32)-> i32 \{ b \}} makes every die give its largest number.

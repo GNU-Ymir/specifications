@@ -1,0 +1,230 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+How many tests does the runner count for this program? One of them fails. Which one, and with
+which values? Check your answer with \textit{gyllir test}.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn sum(a: i32, b: i32)-> i32 {
+    a + b
+}
+
+@parameters((yield i for i in 1 ... 3))
+__test one(n: i32) {
+    assert(sum(n, 1) > n);
+}
+
+__test two(a: i32 in 0 .. 4, b: i32 in a .. 4) {
+    assert(sum(a, b) != 5, "five");
+}
+
+__test three {
+    assert(sum(2, 2) == 4);
+}
+
+fn main() {
+    println(sum(1, 2));
+}
+\end{lstlisting}
+
+\exercise{2}
+Three lengths form a triangle if each one is smaller than the sum of the two others. Write
+\token{isTriangle(a, b, c)}, and test it with a table. Then add a test over intervals: the order of the
+sides does not matter.
+
+\exercise{3}
+The following program contains four errors. Find them, and correct them. The compiler does not show them all
+at once.
+
+%% format: skip -- one of the errors is a syntax error
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+fn half(n: i32)-> i32 {
+    n / 2
+}
+
+fn ask()-> i32 {
+    read!i32(ask-> "Number: ")
+}
+
+__mock Ask for ask()-> [c8] {
+    "10"
+}
+
+yield halves()-> (i32, i32) {
+    yield (4, 2);
+    yield (5, 2);
+}
+
+@parameters(halves)
+__test known(n: i32, expected: i32) {
+    assert(half(n) == expected);
+}
+
+__test smaller(n: i32 in 100) {
+    assert(half(n) <= n);
+}
+
+__test asked {
+    assert(half(ask()) == 5);
+}
+
+fn main() {
+    println(half(Ask()));
+}
+\end{lstlisting}
+
+\exercise{4}
+This function looks for a divisor, and stops at the square root of \token{n}, since there is no need to go
+further. Its first answers are correct: 2, 3, 5, 7. Write a second version that is slow, but so simple that it
+cannot be wrong, and compare the two from 0 to 1000. What do the numbers that fail have in common?
+
+%% check: skip -- fragment
+\begin{lstlisting}[style=coloredverbatim]
+fn isPrime(n: i32)-> bool {
+    if n < 2 return false;
+    let mut i = 2;
+    while i * i < n {
+        if n % i == 0 return false;
+        i += 1;
+    }
+
+    true
+}
+\end{lstlisting}
+
+\exercise{5}
+Write a function \token{tosses()}, which tosses a coin until it falls on heads, and returns the number of
+tosses. Test that it is right when heads comes at the first toss, at the second, and so on up to the
+twentieth.
+
+\exercise{6}
+A shop refills its shelves up to 20 pieces, for each product of which fewer than 5 are left. Write
+\token{refill}, which receives pairs of a name and a number, and calls \token{order(product, count)}. Test
+what is ordered, without ordering anything.
+
+\exercise{7}
+A record \token{Alarm} contains a siren, an instance of a class \token{Siren}, whose constructor connects it
+and whose method \token{ring(seconds)} makes a terrible noise. \token{Alarm} has a method
+\token{check(degrees)}, which rings for 30 seconds above 60 degrees. Test it in silence, on both sides of the
+limit.
+
+\exercise{8}
+Add the missing tests to the game of pig. With a die that always gives 6, how many turns does \token{play}
+take, and how many rolls? And if the very first roll gives 1? Compute the answers by hand first.
+
+\exercise{9}
+The line \token{assert(postage(20, true) == 240);} is added to the test of Listing~\ref{lst:testing:postage}. What do the
+ten counters of Figure~\ref{fig:testing:counters} contain at the end of the test? Which lines are still
+missing, and which are half taken?
+
+\exercise{10}
+Here is a test of the coin of exercise~5:
+
+%% check: skip -- fragment, isHeads and tosses are the subject of exercise 5
+\begin{lstlisting}[style=coloredverbatim]
+__mock Coin for isHeads;
+
+__test third {
+    let wanted = 3us;
+    Coin.returns = copy || => Coin.calls.len == wanted;
+    assert(tosses() == 3);
+}
+\end{lstlisting}
+
+Draw the two slots of \token{Coin} at the end of the test, as in Figure~\ref{fig:testing:slots}. How many bytes of the heap do the
+recorded calls and the closure need? The test passes when it is alone. Why can it run forever after another test, and what
+should be added?
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+There are 14: 3 for \token{one}, 10 for \token{two} (4 values of \token{b} for \token{a} at 0, then 3, 2 and 1),
+and 1 for \token{three}. The sum is 5 for 2 and 3 only, since \token{b} is never smaller than
+\token{a}. It is the ninth case, \token{main::two[8]}. All the cases were run, so there is no smaller one to
+look for, and the runner gives the values directly:
+
+\begin{lstlisting}[style=bashVerb]
+  case : a = 2, b = 3
+\end{lstlisting}
+
+\exercise{2}
+The last line of the table is a triangle with a side of length zero, which the rule refuses by itself.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/testing/solutions/triangle.yr}}]{examples/testing/solutions/triangle.yr}
+
+\exercise{3}
+\begin{itemize}
+\item line~25, \token{in 100} is not an interval. It takes two bounds, \token{0 .. 100};
+\item line~11, the mock returns a \token{[c8]}, whereas \token{ask} returns an \token{i32};
+\item line~20, \token{halves} is a function. The generator is what it returns, \token{halves()};
+\item line~34, \token{main} calls the mock. It must call \token{ask}, and the mock takes its place by
+  itself during the tests.
+\end{itemize}
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/testing/solutions/errors.yr}}]{examples/testing/solutions/errors.yr}
+
+\exercise{4}
+The numbers that fail are 4, 9, 25, 49, 121 and so on: the squares of the prime numbers. Their only divisor is the
+square root itself, and the loop stops just before it. The condition must be \token{i * i <= n}.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/testing/solutions/primes.yr}}]{examples/testing/solutions/primes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+\end{lstlisting}
+
+\exercise{5}
+The coin falls on heads when the number of calls is the one wanted. The test has no need of a list.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/testing/solutions/coin.yr}}]{examples/testing/solutions/coin.yr}
+
+\exercise{6}
+The rulers of the first test are at the limit, with exactly 5 left.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/testing/solutions/stock.yr}}]{examples/testing/solutions/stock.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+ordering 18 pens
+\end{lstlisting}
+
+\exercise{7}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/testing/solutions/siren.yr}}]{examples/testing/solutions/siren.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+connecting the siren
+WOOOO for 30 seconds
+\end{lstlisting}
+
+\exercise{8}
+With sixes only, a turn is worth 24 points, in 4 rolls. After four turns the score is 96, and one last roll is
+enough: 5 turns, and 17 rolls. If the first roll gives 1, one turn is lost, and it takes 6.
+
+\lstinputlisting[style=coloredverbatim, firstline=33, firstnumber=33, caption={Solution for exercise 8, the new tests of \textit{examples/testing/solutions/pig\_play/test/\_\_test\_\_.yr}}]{examples/testing/solutions/pig_play/test/__test__.yr}
+
+The coverage of \textit{game.yr} is now 100\%.
+
+\exercise{9}
+\token{postage} is now called three times, twice for 20 grams and once for abroad. The counters are 3, 3, 1, 1, 2, 3, 1, 1, 2 and~3.
+None of them is zero: all the lines of the function are run, and no line is half taken. The report still has one missing line,
+that of \token{main}, which has a table of its own.
+
+\exercise{10}
+\token{Coin.calls} has a length of 3. Its elements have 0 bytes, since \token{isHeads} has no parameter, so the calls need
+nothing. \token{Coin.returns} has a value: the address of the code, and that of a block that contains \token{wanted}, a
+\token{usize} of 8 bytes. \token{Coin.calls} is not in the block, because it is a global variable, which the closure reads
+where it is.
+
+If another test has already called \token{isHeads} three times or more, the length begins at 3 and goes up. It is never equal to 3
+again, the coin never falls on heads, and \token{tosses} never ends. \token{Coin.calls = [];} is needed on the first line, as
+in the solution of exercise~5.

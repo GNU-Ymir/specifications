@@ -1,0 +1,82 @@
+\section{What a test becomes}
+\label{sec:testing:runner}
+
+The two tests of Listing~\ref{lst:modules:leap} have a name and a block, and nobody calls them. Yet
+\textit{gyllir test} runs them, one after the other, and goes on when the first one fails. How does it do
+it? The rest of the chapter is easier to follow with the answer in mind.
+
+\subsection{A function, and an exception}
+
+A test is compiled as a function, without parameters and without a result. The compiler writes its M-YIL
+(Section~\ref{sec:layout:yil_language}) with the option \token{--fdump-ymir}. The tests are there
+only if \token{--funittest}, the option used by \textit{gyllir test}, is given too:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/leap/src$ brokkr --funittest --fdump-ymir main.yr -o leap.test
+\end{lstlisting}
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of \token{centuries}, from Listing~\ref{lst:modules:leap}}, label=lst:testing:centuries_yil]
+unittest:  main::__test::centuries {
+    if !!isLeap (1900) throw AssertError::self(new, "1900 is not a leap year"s8);
+    if !isLeap (2000) throw AssertError::self(new, "2000 is a leap year"s8);
+}
+\end{lstlisting}
+
+In the M-YIL of this chapter, the names of the modules and the numbers of the variables are left out, to
+keep the lines short.
+
+\token{assert} is not a special instruction. It is an \token{if} that throws an exception of
+the class \token{AssertError} when its condition is false. The first line has two \token{!}: one
+was written in the test, the other comes from \token{assert}.
+
+A test that reaches its end has thus thrown nothing, and this is the definition of a success. It also
+explains why the second \token{assert} is not run when the first one fails: the exception has left the
+function.
+
+\subsection{Who calls it}
+
+The compiler adds two functions to the program. The first gives the tests to the \textit{runner}, the part of
+the standard library that runs them:
+
+\begin{lstlisting}[style=lyilVerb, caption={L-YIL of the function that registers the tests}]
+frame:  [package] __unittest__global__4main ()-> void {
+    YI_1 = "main::__test::ordinary_years";
+    _yrt_register_unittest(YI_1, &_Y4main6__test14ordinary_yearsT);
+    YI_2 = "main::__test::centuries";
+    _yrt_register_unittest(YI_2, &_Y4main6__test9centuriesT);
+}
+\end{lstlisting}
+
+It is the mechanism of the tags that register a function (Section~\ref{sec:tagging:register}). There is
+one such function per module, and the system runs all of them when it loads the program. Each one stores
+the names and the addresses of its tests in a table.
+
+The second is the real entry point of the executable. Instead of calling the \token{main} of the program,
+it calls the runner, which takes the tests of the table in alphabetical order. This is why
+\token{centuries} is always run before \token{ordinary\_years}, although it is written after it.
+
+\input{chapters/course/testing/figures/runner}
+
+\subsection{What happens on a failure}
+
+The runner calls each test inside a block with a \token{catch}. When an assertion is false, the exception
+goes back up the stack to that block, as in Section~\ref{sec:exceptions:propagation}. The runner notes the
+failure, and takes the next test.
+
+\input{chapters/course/testing/figures/unwind}
+
+A panic, such as an index that is too large, is caught in the same way: the test fails, and the others are
+run. Only what stops the whole program stops the tests too. An integer division by zero is one of these cases,
+and Section~\ref{sec:testing:refusal} meets it again.
+
+What a test prints is kept in memory while it runs. It is shown if the test fails, since it may help to understand
+why, and forgotten otherwise. The option \token{-s} prints everything as it comes.
+
+\subsection{Nothing in the program}
+
+Without \token{--funittest}, the tests are checked by nobody and compiled by nobody. The executable that
+\textit{gyllir build} makes contains neither their code, nor their names, nor the table, nor the
+runner. A program with a thousand tests is as small and as fast as the same program with none.
+
+\warningbox{The other side of the coin: \textit{gyllir build} does not see an error of type in a test.
+  Only \textit{gyllir test} does, so run it before believing that everything compiles.}

@@ -10,12 +10,13 @@ kept in a field, handed from one part of the program to another. What must be
 given back is then not tied to a block, but to a value.
 
 This chapter presents the \textit{entity}, a value that runs code of its own,
-its \textit{destructor}, at the moment it disappears. It shows when that moment
-comes, and why a class cannot offer the same. An entity has a single owner,
-so it is never copied, only \textit{moved} from one variable to another, and the
-chapter shows how a move works, what it leaves behind, and what an entity
-therefore cannot be part of. It ends with a cursor that gives back what it took
-whichever way its loop stops.
+its \textit{destructor}, at the moment it disappears. The first sections show
+when that moment comes: at the end of a block, on the way of an exception, with
+the value that holds the entity in a field. An entity has a single owner, so it
+is never copied, only \textit{moved} from one variable to another, and its
+lifetime then goes on with its new owner. The chapter shows how a move works,
+what it leaves behind, and what an entity therefore cannot be part of. It ends
+with a cursor that gives back what it took whichever way its loop stops.
 
 \minitoc%
 
@@ -25,3 +26,5 @@ whichever way its loop stops.
 \input{chapters/course/entities/section4}
 \input{chapters/course/entities/section5}
 \input{chapters/course/entities/section6}
+\input{chapters/course/entities/section7}
+\input{chapters/course/entities/section8}

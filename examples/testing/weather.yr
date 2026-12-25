@@ -1,0 +1,40 @@
+use std::io;
+
+class NoNetwork over Exception {
+    pub self () {}
+}
+
+fn temperature(city: [c8])-> i32
+    throws NoNetwork
+{
+    println("asking for the weather in ", city);
+    throw copy NoNetwork();
+}
+
+fn advice(city: [c8])-> [c8] {
+    if temperature(city) < 10 { "take a coat" } else { "no coat today" }
+} catch {
+    _: &NoNetwork => "look out of the window"
+}
+
+__mock Temperature for temperature;
+
+fn offline(_: [c8])-> i32
+    throws NoNetwork
+{
+    throw copy NoNetwork();
+}
+
+__test cold {
+    Temperature.returns = |_| => (3)?;
+    assert(advice("Oslo") == "take a coat");
+}
+
+__test without_network {
+    Temperature.returns = &?offline;
+    assert(advice("Oslo") == "look out of the window");
+}
+
+fn main() {
+    println(advice("Oslo"));
+}

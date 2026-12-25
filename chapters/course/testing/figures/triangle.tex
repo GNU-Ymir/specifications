@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=9mm, minimum height=7mm, font=\ttfamily\footnotesize},
+      gone/.style={cell, fill=black!4, draw=black!20}]
+      \foreach \a/\first in {0/0, 1/5, 2/9, 3/12, 4/14} {
+        \node[cflab] at (-1.2, -0.7*\a) {\texttt{a = \a}};
+        \node[cflab] at (0.9*\a, 0.65) {\texttt{\a}};
+        \foreach \b in {0, ..., 4} {
+          \ifnum\b<\a
+            \node[gone] at (0.9*\b, -0.7*\a) {};
+          \else
+            \pgfmathtruncatemacro{\k}{\first + \b - \a}
+            \node[cell] at (0.9*\b, -0.7*\a) {\k};
+          \fi}}
+      \node[cflab] at (-1.2, 0.65) {\texttt{b =}};
+      \node[memnote, anchor=west, align=left] at (4.6, -1.4)
+        {the number of each case:\\\texttt{a} is set first, then \texttt{b}\\goes through its interval};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:triangle} The cases of \token{a in 0 ... 4, b in a ... 4}: 15 of them,
+    and not 25. The grey ones do not exist.}
+\end{figure}

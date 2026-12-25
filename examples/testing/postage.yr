@@ -1,0 +1,23 @@
+use std::io;
+
+fn postage(grams: i32, abroad: bool)-> i32 {
+    let mut cents = 120;
+    if grams > 100 {
+        cents += 150;
+    }
+
+    if abroad {
+        cents *= 2;
+    }
+
+    cents
+}
+
+__test at_home {
+    assert(postage(20, false) == 120);
+    assert(postage(500, false) == 270);
+}
+
+fn main() {
+    println(postage(500, true));
+}

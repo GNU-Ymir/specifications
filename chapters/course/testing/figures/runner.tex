@@ -1,0 +1,34 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      stage/.style={cfstep, minimum width=33mm, minimum height=10mm, align=center},
+      hit/.style={stage, fill=ymirfighit},
+      ent/.style={memcell, minimum width=25mm, minimum height=6mm, font=\ttfamily\footnotesize},
+      adr/.style={ent, minimum width=8mm, fill=ymirfigaddr},
+      code/.style={cfstep, fill=ymirfighit, minimum width=42mm}]
+      \node[stage, font=\sffamily\footnotesize] (l) at (0, 0) {the system loads\\the program};
+      \node[hit] (g) at (4.3, 0) {\_\_unittest\_\_\\global\_\_4main};
+      \node[stage] (m) at (8.6, 0) {main\\\textrm{\textit{written by the compiler}}};
+      \node[stage, font=\sffamily\footnotesize] (r) at (12.9, 0) {the runner calls\\the tests in turn};
+      \draw[cfflow] (l) -- (g);
+      \draw[cfflow] (g) -- (m);
+      \draw[cfflow] (m) -- (r);
+
+      \node[ent] (k1) at (4.3, -2.1) {centuries};
+      \node[adr, right=0mm of k1] (v1) {};
+      \node[ent, below=0mm of k1, font=\ttfamily\scriptsize] (k2) {ordinary\_years};
+      \node[adr, right=0mm of k2] (v2) {};
+      \node[memframe, fit=(k1) (v2)] (t) {};
+      \node[memnote, below=0.5mm of t] {the table of the runner};
+      \node[code] (c1) at (11.2, -1.7) {if !!isLeap(1900) ...};
+      \node[code] (c2) at (11.2, -2.9) {if !!isLeap(2023) ...};
+      \draw[mempoint, rounded corners=3pt] (v1.center) -- ++(1.6, 0) |- (c1.west);
+      \draw[mempoint, rounded corners=3pt] (v2.center) -- ++(1.6, 0) |- (c2.west);
+      \draw[cfflow, shorten <=1pt] (g.south) -- node[memnote, right] {fills} (g.south |- t.north);
+      \node[memnote, below=0.5mm of c2] {the code of the tests};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:runner} The start of \textit{leap.test}. The table is full before
+    \token{main} begins, and contains the address of each test.}
+\end{figure}

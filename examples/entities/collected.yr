@@ -1,0 +1,25 @@
+use std::io;
+
+class Lamp {
+    let _name: [c8];
+
+    pub self (name: [c8])
+        with _name = name
+    {
+        println(name, " on");
+    }
+
+    __dtor(mut self) {
+        println(self._name, " off");
+    }
+}
+
+fn cook() {
+    let _lamp_ = copy Lamp("kitchen");
+    println("cooking");
+}
+
+fn main() {
+    cook();
+    println("leaving");
+}

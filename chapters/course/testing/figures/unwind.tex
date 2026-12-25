@@ -1,0 +1,32 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      call/.style={memframe, minimum width=46mm, minimum height=9mm, font=\ttfamily\footnotesize},
+      cell/.style={memcell, font=\ttfamily\footnotesize, minimum width=34mm},
+      adr/.style={cell, fill=ymirfigaddr}]
+      \node[call] (m) at (0, 0) {main};
+      \node[call, fill=ymirfighit] (r) at (0, -1.3) {the runner: try, catch};
+      \node[call] (t) at (0, -2.6) {centuries};
+      \node[memnote, left=2mm of m] {frames};
+      \draw[cfflow, rounded corners=3pt] ([yshift=1mm]t.east) -- ++(0.9, 0) |- node[memnote, pos=0.25, right] {throw} (r.east);
+
+      \node[adr] (o1) at (8.6, -0.3) {};
+      \node[cell, below=0mm of o1] (o2) {0};
+      \node[cell, below=0mm of o2] (o3) {\textrm{\textit{the calls in progress}}};
+      \node[cell, below=0mm of o3] (o4) {"2000 is a leap..."};
+      \foreach \n/\t in {o1/vtable, o2/monitor, o3/trace, o4/msg}
+        \node[cflab, left=1.5mm of \n] (\n l) {\texttt{\t}};
+      \node[memframe, fit=(o1) (o4) (o2l)] (o) {};
+      \node[memtitle] at ([xshift=2mm]o.north west) {AssertError};
+      \node[cfstep, fill=ymirfighit] (vt) at (13.0, -0.3) {AssertError};
+      \draw[mempoint] (o1.center) -- (vt.west);
+      \node[memnote, above=0.5mm of vt] {its class};
+      \node[memregion] (rg) at (0, 1.0) {stack};
+      \node[memregion] at (8.6, 0 |- rg.base) {heap};
+      \draw[memsep] (4.9, 1.3) -- (4.9, -3.2);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:unwind} A false assertion in \token{centuries}. The frame of the test
+    disappears, the runner catches the exception, and writes what it contains in its report.}
+\end{figure}

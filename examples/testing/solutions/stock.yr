@@ -1,0 +1,31 @@
+use std::io;
+
+fn order(product: [c8], count: i32) {
+    println("ordering ", count, " ", product);
+}
+
+fn refill(stock: [([c8], i32)]) {
+    for line in stock {
+        if line._1 < 5 {
+            order(line._0, 20 - line._1);
+        }
+    }
+}
+
+__mock Order for order(product: [c8], count: i32) {}
+
+__test only_what_is_missing {
+    Order.calls = [];
+    refill(copy [("pens", 4), ("rulers", 5), ("erasers", 0)]);
+    assert(Order.calls == [("pens", 16), ("erasers", 20)]);
+}
+
+__test nothing_to_order {
+    Order.calls = [];
+    refill(copy [("pens", 30)]);
+    assert(Order.calls.len == 0us);
+}
+
+fn main() {
+    refill(copy [("pens", 2), ("rulers", 12)]);
+}

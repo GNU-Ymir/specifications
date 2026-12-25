@@ -1,0 +1,63 @@
+\ymirsectionbreak%
+\section{Records}
+\label{sec:interop:records}
+
+C groups values in a \texttt{struct}, which has fields and no methods. A \token{record} has the same shape in
+memory: its fields in the order of the declaration, aligned by the same rules (Section~\ref{sec:layout:alignment}). If the
+fields are the same, one can be given for the other.
+
+The C library uses a \texttt{struct tm} for dates. \token{timegm} receives the address of one, and does two things: it returns the number
+of seconds since 1970, and corrects the fields, so that January~45 becomes February~14.
+
+\lstinputlisting[style=coloredverbatim, caption={A date corrected by C, \textit{examples/interop/calendar.yr}}, label=lst:interop:calendar]{examples/interop/calendar.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+14/2/2027
+weekday 0, 1802563200 seconds
+6 weeks and 2 days since January 1st
+56 bytes
+\end{lstlisting}
+
+The day of the week was not given. C has found it: the days are counted from Sunday, which is 0.
+
+\token{Tm} is a true record, with a constructor. The C library counts the months from 0 and the years from 1900, and the constructor hides
+this habit, lines~18 and~19. The names of the fields are free, since C only sees places. The order and the
+types are not.
+
+\subsection{The whole shape}
+
+Many manuals describe nine fields for a \texttt{struct tm}, from the seconds to the summer time. The file
+\textit{time.h} of Linux has eleven, and Figure~\ref{fig:interop:tm} shows them. With nine, the record would have 36
+bytes. \token{timegm} would write 56 of them, and the last 20 would land on the neighbours of the variable \token{date}.
+
+\input{chapters/course/interop/figures/tm}
+
+A record must therefore have \textit{all} the fields, even those that the program does not use. The true list
+is in the file with the extension \textit{.h}, and a small C program can print the size of the \texttt{struct}, to be compared with \token{Tm::size}:
+
+\begin{lstlisting}[style=cVerb]
+#include <stdio.h>
+#include <time.h>
+
+int main() {
+    printf("%zu\n", sizeof(struct tm));
+}
+\end{lstlisting}
+
+A unit test that contains \token{cte assert(Tm::size == 56us)} keeps the answer for later.
+
+\subsection{By address, or by value}
+
+\token{timegm} takes an address, since it changes the date. \token{div}, line~29, returns a \token{Division} directly. It gives the quotient and
+the remainder of a division, two numbers in one value. Records are given and returned by value as in Ymir, and copied. The
+documentation tells which one is expected: a star means an address.
+
+\subsection{What must not go through}
+
+Only simple shapes have an equivalent: numbers, pointers, arrays with a fixed size, and records made of them. A class, an option, a union, a
+map or a closure has a shape of its own, that C does not know. A slice is a length and an address in this order, and very few
+C functions expect that.
+
+For an enumeration, C uses an \texttt{int}. The safe translation is an \token{i32}, and constants declared with
+\token{def}. A C function may return a value that is not in the list, and a Ymir enumeration is
+supposed never to contain one.

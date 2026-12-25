@@ -1,0 +1,102 @@
+\ymirsectionbreak%
+\section{What the tests have run}
+\label{sec:testing:coverage}
+
+A test says what works. It does not say what nobody tried. For that, the runner can note
+each line that the tests go through. It is called the \textit{coverage} of the tests.
+
+\lstinputlisting[style=coloredverbatim, caption={The price of a letter, \textit{examples/testing/postage.yr}}, label=lst:testing:postage]{examples/testing/postage.yr}
+
+The option \texttt{-{}-coverage} of \textit{gyllir test}, or \texttt{-cov}, gives the figures for each file, and
+\texttt{-{}-missing}, or \texttt{-m}, adds the lines:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true, breakindent=0pt]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/postage$ gyllir test -m
+~\textit{(the lines of the compilation)}~
+  ~\textcolor{termgreen}{Executing}~ tests postage v0.1.0
+
+~\textcolor{termgreen}{\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}}~  100% 1/1
+~\textcolor{termgreen}{1 tests}~: ~\textcolor{termgreen}{1 passed}~, 0 failed in 100ms558~\ensuremath{\mu}~s
+==============================================================================
+                                   COVERAGE
+==============================================================================
+[~\textcolor{termred}{71\%}~][5/7] src/main.yr | branches: [~\textcolor{termred}{50\%}~][1/2]
+  missing lines : 10, 22
+  half taken    : 9
+[~\textcolor{termred}{71\%}~] TOTAL:5/7
+[~\textcolor{termred}{50\%}~] BRANCHES 1/2
+==============================================================================
+\end{lstlisting}
+
+The report reads as follows:
+
+\begin{itemize}
+\item five lines out of seven were run. Lines with nothing to compute, such as a closing brace, do
+  not count;
+\item line~10 was never run. The price for abroad has no test;
+\item line~22 is in \token{main}, which the tests never call. This one is expected;
+\item line~9 is \textit{half taken}: the condition was always false. If it had always
+  been true, no line would be missing, and this mark would be the only sign of it.
+\end{itemize}
+
+One more line in the test, \token{assert(postage(20, true) == 240);}, and only
+\token{main} remains.
+
+\subsection{How the lines are counted}
+
+The runner does not watch the program from the outside. The compiler has put calls in each function, at the places to
+be counted, and they are always there with \token{--funittest}. Here is the last \token{if} of
+\token{postage}, where the names have been shortened:
+
+\begin{lstlisting}[style=lyilVerb, caption={L-YIL of lines 9 to 13 of Listing~\ref{lst:testing:postage}, simplified}, label=lst:testing:hits_yil]
+    hit_branch(&postage, &TABLE, 5);
+#IF abroad(#2)
+#THEN_GOTO then(#4)
+#ELSE_GOTO else(#6);
+#LABEL then(#4);
+    hit_branch(&postage, &TABLE, 7);
+    hit_branch(&postage, &TABLE, 6);
+    YI_3 = cents(#4) * 2;
+    cents(#4) = YI_3;
+#GOTO end(#5);
+#LABEL else(#6);
+    hit_branch(&postage, &TABLE, 8);
+#LABEL end(#5);
+    hit_branch(&postage, &TABLE, 9);
+    YI_4 = cents(#4);
+    return YI_4;
+\end{lstlisting}
+
+Each call has a number, the position of an entry in a table. The table is a constant of the program, and says
+which line each number stands for: 5 is line~9 itself, 6 is line~10, 7 and~8 are the two sides of the \token{if}. The
+\token{else} was not written in the program, but it is counted, on line~12 of the L-YIL. Without it, nobody would know that the
+condition was false.
+
+The first time that a function is entered, the runner reserves a slice of \token{u32} in the heap, full of zeros, with one
+counter for each entry of the table. \token{hit\_branch} adds 1 to one of them.
+
+\input{chapters/course/testing/figures/counters}
+
+The report is read directly in this figure. The entries of kind \textit{line} give the percentage, 5 of 6 here, and
+the line of \token{main} makes 5 of 7. The entries \textit{true} and \textit{false} go in pairs. For line~5, both counters
+have moved. For line~9, only one has: it is \textit{half taken}. The numbers are also larger than 1 where both calls of the
+test went through. The report does not show it, since a line that was run is a line that was run.
+
+\subsection{The price}
+
+These calls have a cost, and the functions are slower in a test than in the program. Each function also announces when it is entered and
+when it is left, so that the counters go to the right one. A duration measured in a test says nothing about the speed of
+the program.
+
+\subsection{100\% is not a proof}
+
+With the test of \token{postage(20, true)}, every branch is taken. The post office says that the price changes
+\textit{from} 100 grams. Line~5 is therefore wrong, since it should be \token{>=}, and no test has seen
+it: 20 and 500 were tried, and never 100.
+
+The coverage tells which lines were run, and not whether the results are right. A test without a
+single \token{assert} covers just as much. A low number is a useful warning, and a high one
+promises nothing.
+
+\tipbox{Read the list of missing lines, more than the percentage. For each one, the question is the
+  same: would it matter if this line was wrong?}

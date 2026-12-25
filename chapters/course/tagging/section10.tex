@@ -47,11 +47,69 @@ fn f(n: i32)-> i32 {
 \end{lstlisting}
 
 \exercise{2}
+The four records of this program have the same two fields. Which sizes does it print? Which
+tags have left something in the values, and which in the code?
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+tag note(text: [c8]) {}
+
+tag dated {
+    pub record apply {record R} {
+        pub let mut year: i32  = 2026;
+        pub let mut month: i32 = 1;
+    }
+}
+
+tag named {
+    pub record apply {record R} {
+        pub fn what(self)-> [c8] {
+            R::typeid
+        }
+    }
+}
+
+@data
+record Bare {
+    let x: i32;
+    let y: i32;
+}
+
+#[note("a point")]
+@data
+record Noted {
+    let x: i32;
+    let y: i32;
+}
+
+#[named]
+@data
+record Named {
+    let x: i32;
+    let y: i32;
+}
+
+#[dated]
+@data
+record Dated {
+    let x: i32;
+    let y: i32;
+}
+
+fn main() {
+    println(Bare::size, " ", Noted::size, " ", Named::size, " ", Dated::size);
+    println(Bare(1, 2), " ", Noted(1, 2));
+    println(Named(1, 2).what(), " ", Dated(1, 2));
+}
+\end{lstlisting}
+
+\exercise{3}
 Exercise~4 of Chapter~\ref{chap:reflection} printed a slice of records with commas between
 the values. Write a tag \token{skip} for the fields that must be left out. Mind the
 commas.
 
-\exercise{3}
+\exercise{4}
 The following program should print the fields of a trip, with their label when they have
 one. It contains four errors. Find them, and correct them. The compiler does not show them
 all at once, and accepts one of them.
@@ -85,29 +143,29 @@ fn main() {
 }
 \end{lstlisting}
 
-\exercise{4}
+\exercise{5}
 A function that asks a distant sensor for a value returns an option, and often
 \token{none}. Write a tag \token{retry} that calls the function again until it has a
 value, at most a given number of times, as in \token{\#[retry(3)]}. It must accept
 functions without parameters that return an option of any type.
 
-\exercise{5}
+\exercise{6}
 Put \token{\#[memo]}, from Listing~\ref{lst:tagging:fibonacci}, on two functions from
 \token{i32} to \token{i32}: the square of a number, and its half. Observe the results for
 the same number, then correct the tag.
 
-\exercise{6}
+\exercise{7}
 Give the assistant of Listing~\ref{lst:tagging:assistant} a command \texttt{help}, which
 prints each command with a line of explanation. The explanation is written in the tag, and
 can be absent. If two functions take the same word, the program says so when it
 starts.
 
-\exercise{7}
+\exercise{8}
 Write a tag \token{comparable} that gives a record a method \token{sameAs}, which compares
 two records field by field. A tag \token{ignored} leaves a field out: two photos are the
 same even if one of them was opened more often.
 
-\exercise{8}
+\exercise{9}
 Add a rule to the forms of Listing~\ref{lst:tagging:form}:
 \token{\#[oneOf(["S", "M", "L"])]} accepts a text only if it is in the list. The list may
 have any length. A tag can have template parameters, written after its name as those of a
@@ -132,17 +190,29 @@ The functions are registered before \token{main}, in the order in which they are
 \token{g} is first. In \token{g}, \token{doubled} is the nearest tag: 10 becomes 20, then 21.
 
 \exercise{2}
+\begin{lstlisting}[style=bashVerb]
+8 8 8 16
+points::Bare(1, 2) points::Noted(1, 2)
+points::Named points::Dated(1, 2, 2026, 1)
+\end{lstlisting}
+
+\token{note} is only a note, and no function reads it here: it leaves nothing in the values,
+nor in the code. \token{named} adds a method, which is code, and the size does not change.
+\token{dated} adds two fields of 4 bytes to each value, and the constructor gives them
+their default values.
+
+\exercise{3}
 The first column printed is not always the first field, so \token{i > 0us} no longer says
 where the commas go. A variable does.
 
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/tagging/solutions/columns.yr}}]{examples/tagging/solutions/columns.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/tagging/solutions/columns.yr}}]{examples/tagging/solutions/columns.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 Emma,9.5
 Dracula,8
 \end{lstlisting}
 
-\exercise{3}
+\exercise{4}
 \begin{itemize}
 \item the tag of line~7 has no text, and its parameter has no default value;
 \item the tag of line~10 is \token{label}, without a capital;
@@ -152,7 +222,7 @@ Dracula,8
   compiler accepts: the text is in the field \token{text}.
 \end{itemize}
 
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/tagging/solutions/errors.yr}}]{examples/tagging/solutions/errors.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/tagging/solutions/errors.yr}}]{examples/tagging/solutions/errors.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 City: Oslo
@@ -160,11 +230,11 @@ Days: 3
 240.5
 \end{lstlisting}
 
-\exercise{4}
+\exercise{5}
 \token{\{F: fn ()-> T?, T\}} accepts the functions that return an option, and calls
 \token{T} what it contains.
 
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/tagging/solutions/attempts.yr}}]{examples/tagging/solutions/attempts.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/tagging/solutions/attempts.yr}}]{examples/tagging/solutions/attempts.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 call 1
@@ -176,22 +246,22 @@ no answer
 -1
 \end{lstlisting}
 
-\exercise{5}
+\exercise{6}
 With the first version, the half of 4 is 16: the memory has a result for 4, and it is that
 of the square. The key must also say which function is meant. A parameter of the tag gives
 its name.
 
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/tagging/solutions/caches.yr}}]{examples/tagging/solutions/caches.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/tagging/solutions/caches.yr}}]{examples/tagging/solutions/caches.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 16 2
 \end{lstlisting}
 
-\exercise{6}
+\exercise{7}
 The table contains a record in place of a function. A map has no order, and the
 commands may be printed in another one.
 
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/tagging/solutions/help.yr}}]{examples/tagging/solutions/help.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/tagging/solutions/help.yr}}]{examples/tagging/solutions/help.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 Hello!
@@ -200,19 +270,19 @@ hello: says hello
 help: prints this list
 \end{lstlisting}
 
-\exercise{7}
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/tagging/solutions/alike.yr}}]{examples/tagging/solutions/alike.yr}
+\exercise{8}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/tagging/solutions/alike.yr}}]{examples/tagging/solutions/alike.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 true
 false
 \end{lstlisting}
 
-\exercise{8}
+\exercise{9}
 The length \token{N} of the array is found from the list. The program shows this rule
 alone, and its loop takes place beside the two others.
 
-\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/tagging/solutions/choice.yr}}]{examples/tagging/solutions/choice.yr}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/tagging/solutions/choice.yr}}]{examples/tagging/solutions/choice.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
 []

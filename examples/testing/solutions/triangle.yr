@@ -1,0 +1,28 @@
+use std::io;
+
+fn isTriangle(a: i32, b: i32, c: i32)-> bool {
+    a < b + c && b < a + c && c < a + b
+}
+
+yield triangles()-> (i32, i32, i32, bool) {
+    yield (3, 4, 5, true);
+    yield (5, 5, 5, true);
+    yield (1, 2, 3, false);
+    yield (9, 2, 3, false);
+    yield (2, 9, 3, false);
+    yield (2, 3, 9, false);
+    yield (0, 4, 4, false);
+}
+
+@parameters(triangles())
+__test sides(a: i32, b: i32, c: i32, expected: bool) {
+    assert(isTriangle(a, b, c) == expected);
+}
+
+__test order(a: i32 in 0 ... 20, b: i32 in 0 ... 20, c: i32 in 0 ... 20) {
+    assert(isTriangle(a, b, c) == isTriangle(c, a, b), "the order matters");
+}
+
+fn main() {
+    println(isTriangle(3, 4, 5));
+}

@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code/\out [count=\i from 0] in {
+        {let \_hall\_ = Lamp("hall");}/hall on,
+        {\ \ let \_kitchen\_ = Lamp("kitchen");}/kitchen on,
+        {\ \ let \_oven\_ = Lamp("oven");}/oven on,
+        {\ \ println("cooking");}/cooking,
+        {\}\quad\textrm{\textit{end of the inner block}}}/oven off,
+        {}/kitchen off,
+        {let \_bedroom\_ = Lamp("bedroom");}/bedroom on,
+        {println("reading");}/reading,
+        {\}\quad\textrm{\textit{end of} \texttt{main}}}/bedroom off,
+        {}/hall off} {
+        \draw[lifegrid] (0, \i) -- (16.4, \i);
+        \ifx\code\empty\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+        \ifx\out\empty\else\node[liferow, fill=white] at (14.0, \i) {\out};\fi
+      }
+      \foreach \name/\x in {hall/7.6, kitchen/9.1, oven/10.7, bedroom/12.4}
+        \node[lifehead] at (\x, -0.9) {\texttt{\_\name\_}};
+      \node[lifehead, anchor=base west] at (14.0, -0.9) {output};
+      \lifebar{7.6}{0}{9}{}   \lifeend{7.6}{9}
+      \lifebar{9.1}{1}{5}{}   \lifeend{9.1}{5}
+      \lifebar{10.7}{2}{4}{}  \lifeend{10.7}{4}
+      \lifebar{12.4}{6}{8}{}  \lifeend{12.4}{8}
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:lifetimes} The lifetimes of the variables of
+    Listing~\ref{lst:entities:lifetimes}. Time goes down. A bar starts where the
+    constructor builds the value, and ends where the value disappears; the thick
+    red edge is its destructor.}
+\end{figure}

@@ -1,0 +1,107 @@
+\ymirsectionbreak%
+\section{Unsafe code}
+\label{sec:interop:unsafe}
+
+In Listing~\ref{lst:interop:pointers}, the lines that use \token{*p} are in a block
+\token{unsafe}. Without it, the compiler refuses them:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A pointer followed without a word]
+use std::io;
+
+fn main() {
+    let floor = 12;
+    let p     = &floor;
+    println(|\hb{*p}|); // error
+}
+\end{lstlisting}
+
+The message is \errmsg{E4263}{unsafe operation outside unsafe context}. Making a pointer is harmless, and so is comparing two
+of them. Going to the address is not, since nobody knows what is there.
+
+\token{unsafe} does not make the operation safer, and it removes no other check. It is a signature. It says that
+the author has looked, and knows for a reason of their own that the address is good. As a block has a
+value, it can be as small as \token{unsafe \{ *p \}}. A block that contains nothing dangerous is refused too, with E4166, so
+that the word keeps its meaning.
+
+\subsection{Functions that are unsafe}
+
+Sometimes, only the caller can know whether an address is good. The function then says so with the
+attribute \token{@unsafe}:
+
+\begin{lstlisting}[style=coloredverbatim, caption=The responsibility is left to the caller]
+use std::io;
+
+/**
+ * @params:
+ *    - values: the address of at least `count` numbers
+ */
+@unsafe
+fn sum(values: *i32, count: usize)-> i32 {
+    let mut total = 0;
+    for i in 0us .. count {
+        total += values[i];
+    }
+
+    total
+}
+
+fn main() {
+    let grades = [12, 15, 9];
+    println(unsafe { sum(grades.ptr, grades.len) }); // 36
+}
+\end{lstlisting}
+
+The body of such a function needs no block, and each of its calls does. \token{.ptr} is the address of the first element of an
+array or a slice.
+
+Calling a C function does not require \token{unsafe}, although it runs code that nobody has checked. The declaration is where this
+trust is given.
+
+\subsection{What happens when the address is bad}
+
+The best case is \token{null}. The system keeps the address 0 unused, and stops the program that goes
+there. For a pointer \token{p} that is null, \token{println(unsafe \{ *p \})} gives:
+
+\begin{lstlisting}[style=bashVerb]
+Segfault -
+\end{lstlisting}
+
+Compiled with the option \token{-g}, the program adds the functions that were running. This is not an
+exception, and no \token{catch} can stop it.
+
+The worst case is an address that was good in the past:
+
+\begin{lstlisting}[style=coloredverbatim, caption=The address of a variable that has disappeared, label=lst:interop:dangling]
+use std::io;
+
+fn answer()-> *i32 {
+    let x = 42;
+    &x
+}
+
+fn next(n: i32)-> i32 {
+    let y = n * 2;
+    let p = &y;
+    unsafe { *p + 1 }
+}
+
+fn main() {
+    let p = answer();
+    println(next(7));
+    println(unsafe { *p });
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+15
+29298
+\end{lstlisting}
+
+The variable \token{x} was in the frame of \token{answer}, and the frame was given back when the function returned
+(Section~\ref{sec:layout:stack}). The next calls have used the same bytes for something else. The program does not stop. It prints a number, a
+different one on another computer, and goes on with it.
+
+\input{chapters/course/interop/figures/dangling}
+
+Such a mistake is long to find, because the place that shows it is far from the one that made it. This is the
+reason to write few lines of this kind, and to keep them together.

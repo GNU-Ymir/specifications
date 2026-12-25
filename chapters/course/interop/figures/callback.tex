@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=14mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      code/.style={cfstep, minimum width=26mm, minimum height=7mm, align=center}]
+      \node[adr] (r) at (0, 0) {};
+      \node[cflab, left=2mm of r] (rn) {\texttt{runners.ptr}};
+      \node[memframe, minimum width=48mm, fit=(r) (rn)] (m) {};
+      \node[memtitle] at ([xshift=2mm]m.north west) {main};
+      \node[adr] (c) at (0, -1.7) {};
+      \node[cflab, left=2mm of c] (cn) {\texttt{compare}};
+      \node[memframe, minimum width=48mm, fit={(c) (cn) (rn.west |- c)}] (q) {};
+      \node[memtitle] at ([xshift=2mm]q.north west) {qsort, in C};
+      \node[adr] (a) at (0, -3.4) {};
+      \node[adr, below=0mm of a] (b) {};
+      \node[cflab, left=2mm of a] (an) {\texttt{a}};
+      \node[cflab, left=2mm of b] (bn) {\texttt{b}};
+      \node[memframe, minimum width=48mm, fit={(a) (b) (rn.west |- b)}] (s) {};
+      \node[memtitle] at ([xshift=2mm]s.north west) {bySeconds};
+
+      \foreach \n/\t [count=\i from 0] in {12/754, 7/698, 31/721} {
+        \node[cell, minimum width=9mm] (n\i) at (7.6+2.2*\i, 0) {\n};
+        \node[cell, minimum width=11mm, right=0mm of n\i] (t\i) {\t};}
+      \draw[mempoint] (r.center) -- (n0.west);
+      \draw[mempoint, rounded corners=3pt] (a.center) -| (n0.south);
+      \draw[mempoint, rounded corners=3pt] (b.center) -| (n1.south);
+      \node[code, fill=ymirfighit] (f) at (4.8, -1.7) {bySeconds};
+      \node[memnote, below=0.5mm of f] {code};
+      \draw[mempoint] (c.center) -- (f.west);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:callback} The stack during one comparison. \token{main} calls C, which calls Ymir.}
+\end{figure}

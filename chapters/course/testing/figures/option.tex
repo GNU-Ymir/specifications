@@ -1,0 +1,27 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      stage/.style={cfstep, minimum height=7mm, minimum width=34mm}]
+      \foreach \y/\a/\s/\b/\t/\r in {
+        0/true/cell/3/|\_| => (3)?/return 3,
+        -1.2/false/adr/{}/\&?offline/throw \textrm{the exception},
+        -2.4/false/cell/0/|\_| => none/panic} {
+        \node[stage, fill=ymirfighit] (f) at (0, \y) {\t};
+        \node[cell] (h) at (4.6, \y) {\a};
+        \node[\s, right=0mm of h] (v) {\b};
+        \node[stage] (o) at (11.6, \y) {\r};
+        \draw[cfflow] (f) -- (h);
+        \draw[cfflow] (v) -- (o);}
+      \node[memnote] at (0, 0.7) {the function of the test};
+      \node[memnote] at (4.6, 0.7) {\texttt{hasValue}};
+      \node[memnote] at (6.2, 0.7) {value or error};
+      \node[memnote] at (11.6, 0.7) {what the mock does};
+      \fill (6.2, -1.2) circle (1.25pt);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:option} The option given to \token{Temperature.returns}, 16 bytes, and
+    what the mock makes of it. The dot is the address of the exception.}
+\end{figure}

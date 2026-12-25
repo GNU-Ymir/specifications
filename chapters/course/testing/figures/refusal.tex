@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      stage/.style={cfstep, minimum width=30mm, minimum height=9mm, align=center},
+      good/.style={stage, fill=ymirfighit},
+      bad/.style={stage, fill=ymirfigalt}]
+      \node[stage] (s) at (0, 0) {share(12, 0)};
+      \node[stage] (c) at (5.4, 1.3) {catch: true};
+      \node[stage] (n) at (5.4, 0) {false};
+      \node[good] (p) at (10.8, 1.3) {\textrm{the test passes}};
+      \node[bad] (f) at (10.8, 0) {assert \textrm{fails}};
+      \node[bad] (d) at (10.8, -1.3) {\textrm{the program stops}};
+      \draw[cfflow, rounded corners=3pt] (s.north) |- node[memnote, above, pos=0.75] {throws \texttt{NoChild}} (c.west);
+      \draw[cfflow] (s) -- node[memnote, above] {returns} (n);
+      \draw[cfflow, rounded corners=3pt] (s.south) |- node[memnote, above, pos=0.75] {divides by zero} (d.west);
+      \draw[cfflow] (c) -- (p);
+      \draw[cfflow] (n) -- (f);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:refusal} What the test of Listing~\ref{lst:testing:share} does, for the
+    three things that \token{share} could do. Only the first is right.}
+\end{figure}

@@ -1,0 +1,19 @@
+mod .history;
+
+use history;
+
+use std::io;
+
+fn main()
+    throws AssertError
+{
+    let dmut last = History(3us);
+    println(last.mean());
+
+    for t in [18.0, 19.0, 23.0, 24.0] {
+        last:.add(t);
+    }
+
+    println(last.values());
+    println(last.mean());
+}

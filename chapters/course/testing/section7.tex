@@ -1,0 +1,138 @@
+\ymirsectionbreak%
+\section{A stand-in for each test}
+\label{sec:testing:returns}
+
+It is always nine o'clock for \token{Nine}. To check the evening, another time is needed, and a second
+mock is not allowed. A test can however change what the mock does.
+
+\lstinputlisting[style=coloredverbatim, firstline=18, firstnumber=18, caption={A whole day, the end of \textit{examples/testing/allday.yr}}, label=lst:testing:allday]{examples/testing/allday.yr}
+
+The program is that of Listing~\ref{lst:testing:greeting}, down to the mock. The latter has
+no body now: \token{Clock}, line~18, does the same as \token{hour}, until a test decides otherwise. Line~30
+gives a function to \token{Clock.returns}, and from then on this function answers. It is a closure, which
+captures \token{now} (Section~\ref{sec:functions:lambdas}). With the table, the five cases go through the day in a
+few milliseconds:
+
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true, breakindent=0pt]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/allday$ gyllir test
+~\textit{(the lines of the compilation)}~
+  ~\textcolor{termgreen}{Executing}~ tests allday v0.1.0
+
+~\textcolor{termgreen}{\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}}~  100% 5/5
+~\textcolor{termgreen}{5 tests}~: ~\textcolor{termgreen}{5 passed}~, 0 failed in 100ms633~\ensuremath{\mu}~s
+\end{lstlisting}
+
+The function given to \token{returns} has the parameters of the one it replaces. When it does not
+need them, they are written \token{\_}.
+
+\subsection{What the slot contains}
+
+Line~30 of the program is a simple assignment to the global variable \token{\_\_returns0}:
+
+\begin{lstlisting}[style=lyilVerb, caption={L-YIL of line~30 of Listing~\ref{lst:testing:allday}}]
+    YI_1 = (now(#2));
+    _yrt_dup_tuple(&YI_2, &YI_1, 4);
+    YI_3 = YI_2;
+    YI_4 = (closure-> YI_3, func-> &_Y4main6__test7all_day6_30_26FP6T43i32Zi32);
+    YI_5 = (hasValue-> 1, content-> (value-> YI_4));
+    _Y4main5Clock10__returns0V = YI_5;
+\end{lstlisting}
+
+\begin{enumerate}
+\item \token{now} is copied into a block of the heap, 4 bytes. It is the closure of
+  Section~\ref{sec:layout:closures}.
+\item The address of the block and that of the code form a delegate, 16 bytes.
+\item The delegate becomes an option that has a value, 24 bytes with \token{hasValue} and its padding.
+\item The option replaces the content of the slot.
+\end{enumerate}
+
+\input{chapters/course/testing/figures/slots}
+
+The \token{copy} is necessary. The variable \token{now} disappears with the frame of the test, and the slot, which is
+global, remains. Without a copy, it would contain the address of something that no longer exists.
+
+The figure also shows the life of a slot. Each case replaces the delegate by its own, but nothing empties the slot at
+the end.
+
+\warningbox{\token{returns} keeps its function after the end of the test. The next tests of the
+  program find the clock where the last one left it, at 23. If a test sets \token{returns}, all the
+  tests that go through this mock should set it as well, on their first line.}
+
+\subsection{Replacing a failure}
+
+It is also difficult to cut the network at the right moment. This program gives advice
+according to the temperature, and must still say something without a network.
+
+\lstinputlisting[style=coloredverbatim, caption={A coat, or not, \textit{examples/testing/weather.yr}}, label=lst:testing:weather]{examples/testing/weather.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+asking for the weather in Oslo
+look out of the window
+\end{lstlisting}
+
+\token{temperature} is not finished. It throws each time, and \token{advice} can already be
+tested, with a network and without one.
+
+Since \token{temperature} can throw, the function given to \token{returns} gives an option. With a value, line~29,
+the mock returns it. With an exception, line~34, the mock throws it. \token{offline} always throws, and \token{\&?} makes
+of it a function that returns an option (Section~\ref{sec:advanced_functions:sources}).
+
+The option is unpacked by the mock:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the mock of \token{temperature}, simplified}]
+frame: [mock] temperature (city: [c8])-> i32 return {
+    Temperature::__calls0 ~= [(city,)];
+    if Temperature::__returns0.hasValue {
+        let #_value: (i32)? = (Temperature::__returns0.value.func)(..., city);
+        if #_value.hasValue return #_value.value;
+        else if #_value.error of NoNetwork throw #_value.error;
+        else panic;
+    };
+    temperature::__real (city)
+}
+\end{lstlisting}
+
+For \token{advice}, nothing distinguishes this exception from that of a real failure. It has the same class, and comes
+from a function that has the same name. The third case, an option without a value and without an error, is a mistake in the
+test, since \token{temperature} can never do such a thing. The mock says so with a panic.
+
+\input{chapters/course/testing/figures/option}
+
+\subsection{One pair of slots per thread}
+
+In Listing~\ref{lst:testing:nine_yil}, the slots are followed by \token{@tl}. It is the mark of the variables of a thread
+(Section~\ref{sec:concurrency:thread_globals}): each thread has its own pair, empty at first. When the tests run on
+four threads, with \token{-j 4}, none of them disturbs the clock of another.
+
+The same rule has a surprising side when the function that is tested starts a thread itself.
+
+\begin{lstlisting}[style=coloredverbatim, caption={A clock seen from two threads}, label=lst:testing:threads]
+use std::io;
+
+fn hour()-> i32 {
+    10
+}
+
+fn elsewhere()-> i32 {
+    let answer = spawn hour();
+    answer.value
+}
+
+__mock Clock for hour;
+
+__test two_threads {
+    Clock.returns = || => 23;
+    println(hour(), " ", elsewhere());
+    println(Clock.calls.len);
+}
+
+fn main() {
+    println(hour(), " ", elsewhere());
+}
+\end{lstlisting}
+
+With \token{-s}, the test prints \texttt{23 10}, then \texttt{1}. The new thread calls the mock too, but its slots are
+empty: it receives the answer of the real function, and its call is recorded in a list that the test cannot see.
+
+\cautionbox{For a function called from other threads, write the answer in the body of the mock. The body is code, and
+  is the same for all the threads. \token{returns} and \token{calls} only concern the thread of the test.}

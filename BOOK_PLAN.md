@@ -112,7 +112,7 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 13 | Pattern matching | **drafted** | patterns reviewed and completed, places, refutability, completeness, references, extractors (`opMatch`) | |
 | 14 | Operator overloading | **drafted** | arithmetic, comparison, indexing and `in`, making a type iterable (`begin`/`end`/`next`) | your own types work in `for`, in comprehensions and in `match` |
 | 15 | Error handling | **drafted** | exceptions, `throws`, `catch`, scope guards, options revisited | failure handled, cleanup guaranteed |
-| 16 | Resources and entities | **drafted** 2026-12-05 | why a class cannot give back what it took at a known time; entities and their destructor (`__dtor`), run at the end of the block, on an exception too; nested entities; `move`, the reset constructor, `move (args)` and `move::name`, `@no_move` and `@only_move`; what an entity cannot be embedded in (E4029); a cursor that gives back what it took (the logbook, moved from *Operator overloading*) | a resource given back exactly when its owner disappears |
+| 16 | Resources and entities | **drafted** 2026-12-05, reworked 2026-12-25 with lifetime figures | entities and their destructor (`__dtor`), run at the end of the block, on an exception too; why a class cannot give back what it took at a known time; nested entities; `move`, lending with `ref`, assignment, the reset constructor, `move (args)` and `move::name`, `@no_move` and `@only_move`; what an entity cannot be embedded in (E4029); a cursor that gives back what it took (the logbook, moved from *Operator overloading*) | a resource given back exactly when its owner disappears |
 | 17 | Laziness and generators | **drafted** | `lazy` values, parameters and globals, how they are built as closures, `yield` functions | values computed only when needed |
 | 18 | Memory layout and execution | **drafted** | YIL, stack and heap, call frames, what a function call does, where each type lives, the garbage collector, size and alignment (`size`, `@packed`), what a closure, a lazy value and a generator keep in memory, read through YIL | knowing what the machine does with your program |
 | 19 | Asynchronous programming | **drafted** | `async` functions, lambdas and methods, `async-> T`, `await` and `await;`, `run`, `poll` and wakers, awaiting a class with a `poll` method; std 4.2's async files, TCP and the IO reactor | waiting without blocking: an echo server |
@@ -124,8 +124,8 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 25 | Contract programming | **drafted** 2026-12-24, before *Tags* | `requires`, `ensures`, `old`, clauses refused by the compiler (E5014), integer overflow revisited; contracts of methods, constructors and overrides; what a clause may contain (`@nogc`); `invariant` of a loop, binary search; `-freport-obligations`, `gyllir verify`; contracts against options and exceptions; a waiting line | promises the compiler reads, and sometimes proves |
 | 26 | Tags | **drafted** 2026-12-24 | `tag` declarations and `#[...]` on fields, methods and types, their arguments read by reflection, functions registered at program start, code around a function, members added to a type, the tags of `std::config` and `std::pack`; a form that checks itself | a declaration that says more than its type |
 | 27 | Macros | **drafted** 2026-12-24 | `macro`, its body and its rules, expansion as pasted text (names that meet and `__uid`, priorities, code run twice), a notation for durations, repetitions and `#(for)`, named and recursive rules, `json#{}`, when to write a macro; a table of checks | a program that reads a notation of its own |
-| 28 | Testing in depth | *missing*, placeholder 2026-12-23 | `__mock`, `@parameters`, tests over intervals, `@cases`, `@limit`, coverage | |
-| 29 | Calling C | *missing*, placeholder 2026-12-23 | `extern (C)`, pointers, `null`, `unsafe`, linking | |
+| 28 | Testing in depth | **drafted** 2026-12-25 | `@parameters`, tests over intervals and their samples (`@cases`, `@limit`, the seed, the minimal case), testing a refusal, `__mock` on functions, classes and modules, `returns` and `calls`, coverage; the game of pig | tests that try more than their author thought of, and code that depends on the outside |
+| 29 | Calling C | **drafted** 2026-12-25 | `extern (C)` and the table of types, linking (C files, `c-sources`, `libraries`, `static`), pointers and `null`, `unsafe`, texts (`toStringZ`, `fromStringZ`), buffers, records with the shape of a `struct`, callbacks, the two heaps and the collector, an entity around a C library; regular expressions | a C library used through a Ymir type that hides it |
 | 30 | The standard library | *missing*, placeholder 2026-12-23 | a visit of `std`, module by module | |
 
 Two ordering notes from the first version of this plan still hold:
@@ -539,8 +539,8 @@ explaining it. Candidate content:
 
 - **Placement.** It needs modules and Gyllir (ch. 7). Right after ch. 7 fits,
   and the GDB chapter proposed above could follow it, the two forming a short
-  run on tools. Linking a C library leans on calling C, which Part I does not
-  teach yet (ch. 7 promises it "later").
+  run on tools. Linking a C library leans on calling C, taught by
+  ch. 29 (`sec:interop:linking`).
 - **Checking the commands.** The Ymir options above are listed in `gymir`'s
   `lang.opt` (`-c` and `-l` are GCC's), but what Gyllir actually runs (the YIL step, the archive, the
   link line) must be read from Gyllir's sources and checked with `ymirc`.

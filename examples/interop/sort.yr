@@ -1,0 +1,36 @@
+use std::io;
+
+@data
+record Runner {
+    pub let number: i32;
+    pub let seconds: i32;
+}
+
+extern (C) fn qsort(
+    dmut base: *void,
+    count: usize,
+    size: usize,
+    compare: fn (*void, *void)-> i32,
+);
+
+fn bySeconds(a: *void, b: *void)-> i32 {
+    unsafe {
+        let left  = cast!{*Runner} (a);
+        let right = cast!{*Runner} (b);
+        (*left).seconds - (*right).seconds
+    }
+}
+
+fn main() {
+    let dmut runners = copy [Runner(12, 754), Runner(7, 698), Runner(31, 721)];
+    qsort(
+        cast!{*void} (alias runners.ptr),
+        runners.len,
+        Runner::size,
+        &bySeconds,
+    );
+
+    for r in runners {
+        println("number ", r.number, ": ", r.seconds, " s");
+    }
+}

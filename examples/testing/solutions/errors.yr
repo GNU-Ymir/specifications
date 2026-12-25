@@ -1,0 +1,35 @@
+use std::io;
+
+fn half(n: i32)-> i32 {
+    n / 2
+}
+
+fn ask()-> i32 {
+    read!i32(ask-> "Number: ")
+}
+
+__mock Ask for ask()-> i32 {
+    10
+}
+
+yield halves()-> (i32, i32) {
+    yield (4, 2);
+    yield (5, 2);
+}
+
+@parameters(halves())
+__test known(n: i32, expected: i32) {
+    assert(half(n) == expected);
+}
+
+__test smaller(n: i32 in 0 .. 100) {
+    assert(half(n) <= n);
+}
+
+__test asked {
+    assert(half(ask()) == 5);
+}
+
+fn main() {
+    println(half(ask()));
+}

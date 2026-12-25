@@ -1,0 +1,16 @@
+use std::io;
+
+extern (C) fn frexp(x: f64, dmut exponent: *i32)-> f64;
+
+fn main() {
+    let mut exponent = 0;
+    let fraction     = frexp(40.0, &exponent);
+    println("40 = ", fraction, " * 2^", exponent);
+
+    let dmut p = &exponent;
+    unsafe {
+        *p = *p + 1;
+    }
+
+    println(exponent);
+}

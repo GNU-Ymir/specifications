@@ -1,0 +1,23 @@
+use std::io;
+
+def LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
+fn shift(letter: c8, by: i32)-> c8 {
+    let place = cast!i32(cast!u8(letter) - cast!u8('a'));
+    LETTERS[(place + by) % 26]
+}
+
+fn encode(text: [c8], by: i32)-> [c8] {
+    copy [if c >= 'a' && c <= 'z' {shift(c, by)} else {c} for c in text]
+}
+
+__test round_trip(letter: c8 in 'a' ... 'z', by: i32 in 0 ... 26) {
+    let hidden = shift(letter, by);
+    assert(shift(hidden, 26 - by) == letter, "another letter");
+}
+
+fn main() {
+    let message = encode("meet me at noon", 3);
+    println(message);
+    println(encode(message, 23));
+}

@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=24mm, font=\ttfamily\footnotesize},
+      hit/.style={cell, fill=ymirfighit}]
+      \foreach \i/\d/\s/\p in {0/5/hit/5, 1/6/hit/11, 2/1/cell/{return 0}} {
+        \pgfmathtruncatemacro{\n}{\i + 1}
+        \node[memnote] at (3.4*\i, 0.6) {roll \n};
+        \node[cell] at (3.4*\i, 0) {\n};
+        \node[cell] at (3.4*\i, -0.9) {dice[\i]};
+        \node[\s] at (3.4*\i, -1.8) {\d};
+        \node[cell] at (3.4*\i, -2.7) {\p};
+        \foreach \y in {-0.35, -1.25, -2.15} \draw[cfflow, shorten >=0pt] (3.4*\i, \y) -- ++(0, -0.2);}
+      \foreach \i in {0, 1}
+        \draw[cfflow, rounded corners=3pt] (3.4*\i + 1.2, -2.7) -- ++(0.5, 0) |- (3.4*\i + 2.2, 0);
+      \foreach \y/\t in {0/\texttt{Die.calls.len}, -0.9/what \texttt{returns} reads, -1.8/the die, -2.7/\texttt{points}}
+        \node[cflab, anchor=east] at (-1.6, \y) {\t};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:pig} The second case of \token{one\_turn}. The number of calls recorded
+    says which number of the list comes next.}
+\end{figure}

@@ -1,0 +1,47 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=9mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      txt/.style={cfstep, fill=ymirfigvalue, minimum height=6mm}]
+      \node[cell, minimum width=14mm] (l) at (0, 0) {2};
+      \node[adr, minimum width=14mm, below=0mm of l] (p) {};
+      \node[adr, minimum width=14mm, below=0mm of p] (b) {};
+      \node[cflab, left=2mm of l] (ln) {\texttt{len}};
+      \node[cflab, left=2mm of p] (pn) {\texttt{ptr}};
+      \node[cflab, left=2mm of b] (bn) {\texttt{blk\_info}};
+      \node[memframe, fit=(l) (b) (bn)] (c) {};
+      \node[memtitle] at ([xshift=2mm]c.north west) {Mail.calls};
+
+      \foreach \y/\r/\n in {-0.7/a/3, -2.2/b/4} {
+        \node[cell] (\r1) at (4.0, \y) {\n};
+        \node[adr, right=0mm of \r1] (\r2) {};
+        \node[cell, right=0mm of \r2] (\r3) {0};
+        \node[cell, right=0mm of \r3] (\r4) {15};
+        \node[adr, right=0mm of \r4] (\r5) {};
+        \node[cell, right=0mm of \r5] (\r6) {0};}
+      \node[memnote, above=0.5mm of a1] {\texttt{\_0}: to};
+      \node[memnote, above=0.5mm of a5] {\texttt{\_1}: message};
+      \node[memnote, left=1mm of b1] {call 1};
+      \node[memnote, below=0.5mm of a1.south west, anchor=north west] {call 0, 48 bytes};
+      \draw[mempoint] (p.center) -- (a1.west |- p.center);
+
+      \node[txt] (t1) at (11.9, 0.45) {Ann};
+      \node[txt] (t2) at (11.9, -1.45) {Happy birthday!};
+      \node[txt] (t3) at (11.9, -3.3) {Cleo};
+      \draw[mempoint, rounded corners=3pt] (a2.center) |- (t1.west);
+      \draw[mempoint, rounded corners=3pt] (a5.center) |- ([yshift=1.5mm]t2.west);
+      \draw[mempoint, rounded corners=3pt] (b5.center) |- ([yshift=-1.5mm]t2.west);
+      \draw[mempoint, rounded corners=3pt] (b2.center) |- (t3.west);
+
+      \node[memregion] (rg) at (-0.6, 1.2) {thread};
+      \node[memregion] at (6.2, 0 |- rg.base) {heap};
+      \node[memregion] at (11.9, 0 |- rg.base) {constants};
+      \draw[memsep] (2.0, 1.5) -- (2.0, -3.7);
+      \draw[memsep] (9.8, 1.5) -- (9.8, -3.7);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:calls} \token{Mail.calls} on line~34 of Listing~\ref{lst:testing:birthdays}.
+    Each call has added a tuple of two slices. The letters are not copied.}
+\end{figure}

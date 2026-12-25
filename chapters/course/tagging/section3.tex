@@ -24,6 +24,13 @@ none: it is public, its parameter would have made the first version fail to comp
 here it is simply not a command. \token{start} can be renamed without any effect on the
 user.
 
+The first loop of \token{run} becomes a list of comparisons, one per site, each followed by its
+call. Figure~\ref{fig:tagging:words} draws it: the words are on the left, the methods on the
+right, and the tags are the arrows. No table is built, and nothing is looked up in the
+names of the methods while the program runs.
+
+\input{chapters/course/tagging/figures/words}
+
 \subsection{Tags on a type}
 
 A type can have a tag too, and so can a function. The questions then have no name to
@@ -63,6 +70,14 @@ fn main() {
 \begin{lstlisting}[style=bashVerb]
 books Emma
 shop::Dog Rex
+\end{lstlisting}
+
+The questions are answered while compiling here too, and there is nothing left to compute in
+the two versions of \token{tableOf}:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of the two versions of \token{tableOf}}]
+frame: [weak] tableOf!{Book}::tableOf ()-> [c8] return "books"s8
+frame: [weak] tableOf!{Dog}::tableOf ()-> [c8] return "shop::Dog"s8
 \end{lstlisting}
 
 Table~\ref{tab:tagging:questions} gathers the nine questions. Each line has the same

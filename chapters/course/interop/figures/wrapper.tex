@@ -1,0 +1,35 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr}]
+      \node[adr, fill=ymirfighit] (h) at (0, 0) {};
+      \node[cell, below=0mm of h] (e) {false};
+      \node[cflab, left=2mm of h] (hn) {\texttt{\_handle}};
+      \node[cflab, left=2mm of e] (en) {\texttt{\_empty}};
+      \node[memframe, fit=(h) (e) (hn) (en)] (o) {};
+      \node[memtitle] at ([xshift=2mm]o.north west) {last};
+
+      \node[cell] (s) at (6.0, 0) {3};
+      \node[cell, below=0mm of s] (c) {4};
+      \node[adr, below=0mm of c] (v) {};
+      \node[cflab, right=2mm of s] {\texttt{size}};
+      \node[cflab, right=2mm of c] {\texttt{count}};
+      \node[cflab, left=2mm of v] {\texttt{values}};
+      \node[memnote, above=0.5mm of s] {\texttt{struct history}};
+      \draw[mempoint] (h.center) -- (s.west);
+
+      \node[cell] (a) at (10.2, -1.4) {24};
+      \node[cell, right=0mm of a] (b) {19};
+      \node[cell, right=0mm of b] (d) {23};
+      \draw[mempoint] (v.center) -- (a.west |- v.center);
+
+      \node[memregion] (rg) at (-0.5, 1.4) {frame of main};
+      \node[memregion] at (9.0, 0 |- rg.base) {heap of C};
+      \draw[memsep] (2.8, 1.7) -- (2.8, -2.2);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:wrapper} The variable \token{last}, at the end of the program. The entity owns the handle, and the
+    two blocks on the right are given back with it.}
+\end{figure}

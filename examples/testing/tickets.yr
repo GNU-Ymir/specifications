@@ -1,0 +1,26 @@
+use std::io;
+
+fn price(age: i32)-> i32 {
+    if age < 4 return 0;
+    if age < 12 return 5;
+    if age >= 65 return 7;
+    9
+}
+
+yield tickets()-> (i32, i32) {
+    yield (3, 0);
+    yield (4, 5);
+    yield (11, 5);
+    yield (12, 9);
+    yield (64, 9);
+    yield (65, 7);
+}
+
+@parameters(tickets())
+__test prices(age: i32, expected: i32) {
+    assert(price(age) == expected, "wrong price");
+}
+
+fn main() {
+    println(price(11), " ", price(40), " ", price(70));
+}

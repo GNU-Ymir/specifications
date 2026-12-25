@@ -1,0 +1,10 @@
+authors = ["Alice Doe <alice-doe@mail.com>"]
+description = "The game of pig"
+libraries = []
+license = "proprietary"
+name = "pig"
+type = "executable"
+version = "0.1.0"
+
+[compiler]
+bin = "brokkr"

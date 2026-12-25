@@ -1,15 +1,33 @@
 \chapter{Calling C}
 \label{chap:interop}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+The C language dates from 1972, and a large part of the software in use today is written in it:
+the kernel of Linux, the databases, the programs that open an image, compress a file or draw a letter
+on the screen. Nobody will write all of this again in Ymir, and nobody has to. A Ymir program can call a
+function written in C, as if it were one of its own.
 
-Many libraries are written in C, and a Ymir program can use them. This chapter
-will cover:
+The call itself takes one line. The rest of the chapter is about what surrounds it. C has no slice,
+no option, no exception and no garbage collector. It has numbers, addresses, and the habit of trusting
+the one who calls. Whatever goes from one language to the other must be put in these terms, and the
+checks that the Ymir compiler makes everywhere else stop at the border.
 
-\begin{itemize}
-\item declaring a C function, with \token{extern (C)}, and calling it;
-\item pointers, \token{\&}, \token{*} and \token{null}, and what \token{unsafe} allows;
-\item passing strings and records to C;
-\item linking with a C library.
-\end{itemize}
+The chapter starts with a function that receives numbers. It continues with addresses, texts, slices, records and
+functions, each with its shape in memory, since memory is what the two languages share. The
+last sections put the C functions behind a Ymir type, so that the rest of the program can forget
+about them. No knowledge of C is needed: the few lines that appear are explained.
+
+\minitoc%
+
+\input{chapters/course/interop/section1}
+\input{chapters/course/interop/section2}
+\input{chapters/course/interop/section3}
+\input{chapters/course/interop/section4}
+\input{chapters/course/interop/section5}
+\input{chapters/course/interop/section6}
+\input{chapters/course/interop/section7}
+\input{chapters/course/interop/section8}
+\input{chapters/course/interop/section9}
+\input{chapters/course/interop/section10}
+\input{chapters/course/interop/section11}
+\input{chapters/course/interop/section12}
+\input{chapters/course/interop/section13}

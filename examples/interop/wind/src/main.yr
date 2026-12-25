@@ -1,0 +1,12 @@
+use std::io;
+
+extern (C) fn wind_chill(celsius: f64, kmh: f64)-> f64;
+extern (C) static computed: i32;
+
+fn main() {
+    for kmh in [10.0, 30.0, 60.0] {
+        println(kmh, " km/h: ", wind_chill(-5.0, kmh));
+    }
+
+    println(computed, " values computed");
+}

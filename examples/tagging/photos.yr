@@ -1,0 +1,35 @@
+use std::io;
+
+tag counted {
+    pub record apply {record R} {
+        pub let mut opened: i32 = 0;
+
+        pub fn open(mut self) {
+            self.opened += 1;
+        }
+    }
+}
+
+@data
+record Song {
+    let title: [c8];
+    let likes: i32;
+}
+
+#[counted]
+@data
+record Photo {
+    let title: [c8];
+    let likes: i32;
+}
+
+fn main() {
+    let mut photo = Photo("the sea", 12);
+    photo:.open();
+    photo:.open();
+    println(photo.opened, " times");
+
+    for f in Song::field_infos { println("Song  ", f.offset, " ", f.name); }
+    for f in Photo::field_infos { println("Photo ", f.offset, " ", f.name); }
+    println(Song::size, " ", Photo::size, " ", Song("a", 1).title);
+}

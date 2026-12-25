@@ -24,6 +24,39 @@ prints again, and returns the result.
 \token{main} and \token{double} contain no trace of this. Without line~12, the program
 is what it was.
 
+\subsection{Two functions for one name}
+
+The compiler does not change the body of \token{double}. It gives it another name, and gives
+the name \token{double} to the \token{apply} of the tag:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of Listing~\ref{lst:tagging:calls}}, label=lst:tagging:calls_yil]
+frame: double::__untagged (n: i32)-> i32 return (n * 2)
+frame: double (n: i32)-> i32 return {
+    println ("called with "s8, n);
+    let result: i32 = double::__untagged (n);
+    println ("returns "s8, result);
+    result
+}
+frame: main ()-> void {
+    println ((double (4) + 1));
+}
+\end{lstlisting}
+
+Line~9 is what was written, a call of \token{double}. Only the function that has this name
+is no longer the same. On line~4, \token{F} has become the hidden name of the written function. The
+call is direct: \token{F} is a template parameter, known while compiling, and no address is
+read from memory to find it.
+
+The stack shows the cost. One call in the source is now two calls, and each has its frame, with
+its own copy of \token{n}. Figure~\ref{fig:tagging:frames} draws the stack at the deepest
+point.
+
+\input{chapters/course/tagging/figures/frames}
+
+This is the program as it is compiled by default. With the option \token{-O2}, the compiler
+puts the body of \token{double::\_\_untagged} inside \token{double}, and the third frame
+disappears. The two \token{println} remain, of course: they are what was asked for.
+
 \subsection{Functions of any type}
 
 This \token{traced} is only for functions from \token{i32} to \token{i32}. For others,
@@ -42,6 +75,26 @@ Ann Bob
 On line~4, \token{T} is the list of the types of the parameters, and \token{R} the type
 of the result. Line~6 passes the arguments on, whatever their number.
 
+The compiler writes one version per tagged function, so nothing is decided at the moment of
+the call. For \token{join}, \token{args} is a tuple of two texts:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of \token{join} and of its call}]
+frame: join::__untagged (a: [c8], b: [c8])-> [c8] return a ~ " "s8 ~ b
+frame: join (args: ([c8], [c8]))-> [c8] return {
+    println ("call of "s8, "join"s8);
+    join::__untagged (args.0, args.1)
+}
+frame: main ()-> void {
+    println (double (4));
+    println (join (("Ann"s8, "Bob"s8)));
+}
+\end{lstlisting}
+
+The call of line~8 groups its two arguments in a tuple, 48 bytes for two slices, and
+\token{expand}, line~4, takes them out again. The letters are not copied, only the slices.
+For \token{double}, which has one parameter, there is no tuple, and \token{args} is the
+\token{i32}.
+
 \subsection{Remembering the results}
 
 \token{apply} is free not to call \token{F}. Section~\ref{sec:advanced_functions:pure}
@@ -59,9 +112,19 @@ years. With it, each number is computed once. The name \token{fibonacci} means
 \token{apply} everywhere, even inside the function itself, on line~17: the recursive
 calls go through the memory too.
 
+\input{chapters/course/tagging/figures/memo}
+
+Figure~\ref{fig:tagging:memo} explains why. The hidden function \token{fibonacci::\_\_untagged}
+calls \token{fibonacci}, the name of the source, and arrives in \token{apply} again. If it called
+itself directly, the table would be read once, for 80, and would be of no use.
+
+\token{KNOWN} is a global variable, as \token{COMMANDS} was: a map in the heap, created by the
+first call. It has 81 entries at the end of the program, one for each number from 0 to
+80, and nothing removes them. The time is paid for with memory.
+
 \cautionbox{\token{KNOWN}, declared in the braces of the tag, exists once for the tag, and
   not once for each function. With \token{\#[memo]} on two functions, the result of one
-  would be given to the other. Exercise~5 corrects it.}
+  would be given to the other. Exercise~6 corrects it.}
 
 \subsection{Several tags}
 
@@ -77,6 +140,25 @@ one, is applied first, and the next goes around the result.
 
 \token{\#[doubled, plus(1)]} is read as \token{doubled(plus(first))}: 10 becomes 11, then
 22. In the other order, 10 becomes 20, then 21.
+
+There is one function per floor, and the first tag of the list has the name that the program
+calls:
+
+\begin{lstlisting}[style=myilVerb, caption={M-YIL of \token{first}}]
+frame: first::__untagged (n: i32)-> i32 return n
+frame: [weak] plus::first!{fn first::__untagged, 1}::first (n: i32)-> i32 return {
+    (first::__untagged (n) + 1)
+}
+frame: first (n: i32)-> i32 return {
+    (plus::first!{fn first::__untagged, 1}::first (n) * 2)
+}
+\end{lstlisting}
+
+The parameter \token{amount} of the tag \token{plus} has disappeared. The compiler wrote its
+value, 1, in the version made for this site. With \token{-O2}, the three functions melt into a
+single computation, \token{2 * n + 2}: tags that are small and piled up cost nothing.
+
+\input{chapters/course/tagging/figures/floors}
 
 Line~27 shows how to reach the function as it was written.
 \token{\_\_pragma!untagged(first)} is \token{first} without any of its tags. A test

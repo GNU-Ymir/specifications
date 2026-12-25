@@ -1,0 +1,47 @@
+use std::io;
+
+class Siren {
+    pub self () {
+        println("connecting the siren");
+    }
+
+    pub fn ring(self, seconds: i32) {
+        println("WOOOO for ", seconds, " seconds");
+    }
+}
+
+record Alarm {
+    let _siren: &Siren;
+
+    pub self ()
+        with _siren = copy Siren()
+    {}
+
+    pub fn check(self, degrees: i32) {
+        if degrees > 60 {
+            self._siren.ring(30);
+        }
+    }
+}
+
+__mock Silent for Siren {
+    self () {}
+
+    fn ring(self, _: i32) {}
+}
+
+__test fire {
+    Silent::ring.calls = [];
+    Alarm().check(80);
+    assert(Silent::ring.calls == [(30,)]);
+}
+
+__test warm_day {
+    Silent::ring.calls = [];
+    Alarm().check(60);
+    assert(Silent::ring.calls.len == 0us);
+}
+
+fn main() {
+    Alarm().check(80);
+}

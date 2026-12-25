@@ -37,6 +37,42 @@ make check BROKKR=/path/to/brokkr   # override the reference compiler
 
 ### Current numbers
 
+With brokkr 1.22.0, after Part I *Calling C* (2026-12-25). Its Gyllir projects compile
+C files, with `c-sources`:
+
+```
+765/765 plain listings compile; 176/176 error demos fail as intended; 507 skipped.
+```
+
+With brokkr 1.22.0, after Part I *Testing in depth* was reworked with the code
+and the memory of the tests and the mocks (2026-12-25):
+
+```
+737/737 plain listings compile; 173/173 error demos fail as intended; 505 skipped.
+```
+
+With brokkr 1.22.0, after Part I *Tags* was reworked with the code and the memory
+of each tag (2026-12-25):
+
+```
+735/735 plain listings compile; 173/173 error demos fail as intended; 504 skipped.
+```
+
+With brokkr 1.22.0, after Part I *Resources and entities* was reworked with
+lifetime figures (2026-12-25):
+
+```
+733/733 plain listings compile; 173/173 error demos fail as intended; 504 skipped.
+```
+
+With brokkr 1.22.0, after Part I *Testing in depth* (2026-12-25). The harness now
+compiles the unit tests and the mocks of a listing too, with `--funittest`; they
+were not checked before:
+
+```
+730/730 plain listings compile; 173/173 error demos fail as intended; 503 skipped.
+```
+
 With brokkr 1.22.0, after the last fragments were given the prototypes they call
 and §2.1 items 11 and 12 were fixed (2026-12-25):
 
@@ -793,6 +829,17 @@ confirmed by direct test. All are now fixed in the book.
 12. **Only a range written in the index, with `..`, takes a part of an array or a
     slice** (E4432, E4433). Fixed in `course/collections/section4.tex` and
     `spec/compound/section5.tex`: `a[r.fst .. r.scd]` for a range `r`.
+
+Also a compiler bug (1.22.0): a mock without a body of a function returning a
+`dmut` value, such as `__mock Read for std::fs::readFile;`, is refused with E4045
+inside the code generated for the mock.
+
+Also suspected compiler bugs (1.22.0), described as they behave in
+`course/entities/section4.tex` and `section5.tex`: when the constructor of an
+entity throws, the entities already built in its fields are not destroyed; and
+`a = f(move a)` destroys the value of `a` before evaluating the right side, so
+the destructor of that value runs twice. If either is fixed, remove its caution
+box.
 
 Still a compiler bug, reported here for the compiler's authors: an unused
 iterator poisons the type of the enclosing expression. In

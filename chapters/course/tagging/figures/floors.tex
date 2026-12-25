@@ -1,0 +1,25 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[code/.style={cfstep, fill=ymirfighit, minimum width=24mm,
+        minimum height=9mm, align=center}]
+      \node[code, fill=ymirfigvalue] (m) at (0, 0) {first(10)};
+      \node[code] (d) at (4.6, 0) {F(n) * 2};
+      \node[code] (p) at (9.2, 0) {F(n) + 1};
+      \node[code, fill=ymirfigvalue] (u) at (13.8, 0) {n};
+      \node[memnote, above=1mm of m] {\texttt{main}};
+      \node[memnote, above=1mm of d] {\texttt{first}};
+      \node[memnote, above=1mm of p] {\texttt{plus::first}};
+      \node[memnote, above=1mm of u] {\texttt{first::\_\_untagged}};
+      \node[memnote, below=1mm of d] {from \texttt{\#[doubled]}};
+      \node[memnote, below=1mm of p] {from \texttt{\#[plus(1)]}};
+      \node[memnote, below=1mm of u] {as written};
+      \foreach \a/\b/\in/\out in {m/d/10/22, d/p/10/11, p/u/10/10} {
+        \draw[cfflow] ($(\a.east) + (0, 0.17)$) -- node[memnote, above] {\in} ($(\b.west) + (0, 0.17)$);
+        \draw[cfflow] ($(\b.west) + (0, -0.17)$) -- node[memnote, below] {\out} ($(\a.east) + (0, -0.17)$);}
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:floors} The call \token{first(10)} of
+    Listing~\ref{lst:tagging:stacked}. The argument goes to the right, and the result
+    comes back through each tag.}
+\end{figure}

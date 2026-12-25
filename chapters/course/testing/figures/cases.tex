@@ -1,0 +1,47 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      hit/.style={cell, fill=ymirfighit}]
+      \node[adr] (s) at (0, 0) {};
+      \node[cell, below=0mm of s] (k) {5};
+      \node[cflab, left=2mm of s] (sn) {\texttt{set}};
+      \node[cflab, left=2mm of k] (kn) {\texttt{k}};
+      \node[memframe, fit=(s) (k) (sn) (kn)] (r) {};
+      \node[memtitle] at ([xshift=2mm]r.north west) {the runner};
+
+      \node[adr] (p) at (0, -2.3) {};
+      \node[cell, below=0mm of p] (a) {65};
+      \node[cell, below=0mm of a] (e) {7};
+      \node[cflab, left=2mm of p] (pn) {\texttt{\#\_params}};
+      \node[cflab, left=2mm of a] (an) {\texttt{age}};
+      \node[cflab, left=2mm of e] (en) {\texttt{expected}};
+      \node[memframe, fit=(p) (e) (pn) (en)] (t) {};
+      \node[memtitle] at ([xshift=2mm]t.north west) {prices};
+
+      \node[cell, dashed, fill=white] (o1) at (6.0, 0.35) {3};
+      \node[cell, dashed, fill=white, right=0mm of o1] (o2) {0};
+      \node[memnote, right=2mm of o2] {case 0};
+      \node[memnote] at (6.8, -0.35) {\ldots};
+      \node[hit] (h1) at (6.0, -1.15) {65};
+      \node[hit, right=0mm of h1] (h2) {7};
+      \node[memnote, right=2mm of h2] {case 5};
+      \draw[mempoint, rounded corners=3pt] (s.center) -- ++(2.6, 0) |- ([yshift=1.5mm]h1.west);
+      \draw[mempoint, rounded corners=3pt] (p.center) -- ++(2.6, 0) |- ([yshift=-1.5mm]h1.west);
+
+      \node[cell] (g) at (12.4, 0) {7};
+      \node[cflab, left=2mm of g] (gn) {\texttt{state}};
+      \node[memframe, fit=(g) (gn)] (gf) {};
+      \node[memtitle] at ([xshift=2mm]gf.north west) {tickets};
+      \node[memnote, below=1mm of gf] {where to resume};
+
+      \node[memregion] (rg) at (-0.6, 1.2) {stack};
+      \node[memregion] at (8.6, 0 |- rg.base) {heap};
+      \draw[memsep] (3.6, 1.5) -- (3.6, -4.2);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:cases} The sixth case of Listing~\ref{lst:testing:tickets}. The test
+    receives an address, and copies the two values. The dashed block was that of an earlier case.}
+\end{figure}

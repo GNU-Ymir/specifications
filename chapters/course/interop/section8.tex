@@ -1,0 +1,79 @@
+\ymirsectionbreak%
+\section{Giving a function to C}
+\label{sec:interop:callbacks}
+
+\token{qsort}, the sort of the C library, can sort anything. It does not know what the elements are, nor how to compare
+two of them, and asks for a function that does. It is a function called by the one it was given to, a \textit{callback}, as in
+Chapter~\ref{chap:advanced_functions}. Here, the caller is written in C.
+
+\lstinputlisting[style=coloredverbatim, caption={Runners sorted by C, \textit{examples/interop/sort.yr}}, label=lst:interop:sort]{examples/interop/sort.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+number 7: 698 s
+number 31: 721 s
+number 12: 754 s
+\end{lstlisting}
+
+\token{*void} is an address without the type of what is there. Nothing can be read through it. A cast gives the
+type back, line~18, and only the programmer knows that it is the right one. The third argument, \token{Runner::size}, gives C the only thing it
+needs: how many bytes to move when it exchanges two elements.
+
+\token{bySeconds} returns a negative number if the first runner comes before the second, a positive one if they come after, and
+0 if they are equal. This is the convention of \token{qsort}, described in its documentation.
+
+\subsection{A call through two languages}
+
+\token{\&bySeconds} is the address of the code of the function. During the sort, the stack contains frames of both
+languages.
+
+\input{chapters/course/interop/figures/callback}
+
+The parameters \token{a} and \token{b} are the addresses of two elements, inside the slice itself. Nothing is copied.
+
+\subsection{No closure}
+
+\token{fn (*void, *void)-> i32} is the type of a function, a single address. A closure is two of them, that of its code and that of
+the variables it has captured (Section~\ref{sec:layout:closures}), and there is no place for the second. A lambda that captures
+nothing is accepted. One that captures is refused, with \textit{incompatible types}.
+
+C has the same problem, and a usual answer. Many functions that take a callback also take a \texttt{void *}, which they do not
+read, and give back at each call. The program puts there the address of what the callback needs:
+
+%% check: skip -- fragment, forEach is a function of an imaginary library
+\begin{lstlisting}[style=coloredverbatim, caption=A callback and its data]
+extern (C) fn forEach(run: fn (i32, dmut *void)-> void, dmut data: *void);
+
+fn add(value: i32, dmut data: *void) {
+    unsafe {
+        let dmut total = cast!{*i32} (alias data);
+        *total = *total + value;
+    }
+}
+
+fn main() {
+    let mut total = 0;
+    forEach(&add, cast!{*void} (alias &total));
+    println(total);
+}
+\end{lstlisting}
+
+\subsection{No exception}
+
+An exception goes up from frame to frame (Section~\ref{sec:exceptions:propagation}). The frames of C know nothing about it, and would
+be left in the middle of their work. The compiler makes this impossible. The address of a function that throws cannot be taken this way:
+\errmsg{E4076}{cannot create a function pointer from the throwing function \errhole{}}. The callback must catch
+everything, and find another way to report an error, for instance through the data above.
+
+\subsection{A Ymir function with a C name}
+
+A C file can also call a Ymir function by its name. \token{extern (C)} followed by a body defines a function that
+has a C name:
+
+%% format: skip -- a lone external definition loses its indentation
+\begin{lstlisting}[style=coloredverbatim]
+extern (C) fn show_progress(percent: i32) {
+    println(percent, " %");
+}
+\end{lstlisting}
+
+The C file declares it, \texttt{void show\_progress(int percent);}, and calls it. The linker joins the two names, in the other direction.

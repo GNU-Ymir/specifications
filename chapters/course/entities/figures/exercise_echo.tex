@@ -1,0 +1,32 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[life]
+      \foreach \code/\out [count=\i from 0] in {
+        {let mut a = Echo("one");}/{},
+        {\ \ let \_b\_ = Echo("two");}/{},
+        {\ \ let \_c\_ = move a;}/{},
+        {\ \ println("three");}/three,
+        {\}\quad\textrm{\textit{end of the inner block}}}/one,
+        {}/two,
+        {let \_d\_ = Echo("four");}/{},
+        {println("five");}/five,
+        {\}\quad\textrm{\textit{end of} \texttt{main}}}/four,
+        {}/{}} {
+        \draw[lifegrid] (0, \i) -- (13.2, \i);
+        \ifx\code\empty\else\node[liferow, fill=white] at (0, \i) {\code};\fi
+        \ifx\out\empty\else\node[liferow, fill=white] at (12.0, \i) {\out};\fi
+      }
+      \foreach \name/\x in {a/6.6, \_b\_/7.9, \_c\_/9.2, \_d\_/10.5}
+        \node[lifehead] at (\x, -0.9) {\texttt{\name}};
+      \node[lifehead, anchor=base west] at (12.0, -0.9) {output};
+      \lifebar[lifehit]{6.6}{0}{2}{one}
+      \lifebar[lifeempty]{6.6}{2}{9}{""}  \lifeend{6.6}{9}
+      \lifebar{7.9}{1}{5}{two}            \lifeend{7.9}{5}
+      \lifebar[lifehit]{9.2}{2}{4}{one}   \lifeend{9.2}{4}
+      \lifebar{10.5}{6}{8}{four}          \lifeend{10.5}{8}
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:entities:exercise_echo} The lifetimes of the variables of
+    exercise 1.}
+\end{figure}

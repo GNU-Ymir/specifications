@@ -1,0 +1,86 @@
+use std::{conv, io};
+
+record Regex {
+    let _data: [u64; 8us] = [0u64; 8us];
+
+    pub self () {}
+}
+
+@data
+record Match {
+    pub let start: i32 = 0;
+    pub let end: i32   = 0;
+}
+
+extern (C) {
+    fn regcomp(dmut r: *Regex, rule: *c8, flags: i32)-> i32;
+    fn regexec(
+        r: *Regex,
+        text: *c8,
+        count: usize,
+        dmut found: *Match,
+        flags: i32,
+    )-> i32;
+    fn regerror(code: i32, r: *Regex, dmut buffer: *c8, size: usize)-> usize;
+    fn regfree(dmut r: *Regex);
+}
+
+def EXTENDED = 1;
+
+class PatternError over Exception {
+    pub let message: [c8];
+
+    pub self (message: [c8])
+        with message = message
+    {}
+}
+
+entity Pattern {
+    let mut _regex: Regex = Regex();
+
+    pub self (rule: [c8])
+        throws PatternError
+    {
+        let code = regcomp(&self._regex, toStringZ(rule), EXTENDED);
+        if code != 0 {
+            let dmut buffer = copy ['\u{0}'; 128us];
+            regerror(code, &self._regex, alias buffer.ptr, buffer.len);
+            throw copy PatternError(fromStringZ(buffer));
+        }
+    }
+
+    pub fn find(self, text: [c8])-> [c8]? {
+        let mut found = Match();
+        let code      = regexec(&self._regex, toStringZ(text), 1us, &found, 0);
+        if code != 0 return none;
+
+        text[cast!usize(found.start) .. cast!usize(found.end)]?
+    }
+
+    pub fn findAll(self, text: [c8])-> [[c8]] {
+        let mut all: [[c8]] = [];
+        let mut rest        = text;
+        loop {
+            let mut found = Match();
+            let code = regexec(&self._regex, toStringZ(rest), 1us, &found, 0);
+            if code != 0 || found.end == found.start break;
+
+            all ~= [rest[cast!usize(found.start) .. cast!usize(found.end)]];
+            rest = rest[cast!usize(found.end) .. $];
+        }
+
+        all
+    }
+
+    __dtor(mut self) {
+        regfree(&self._regex);
+    }
+}
+
+fn main()
+    throws PatternError
+{
+    let date = Pattern("[0-9]{4}-[0-9]{2}-[0-9]{2}");
+    println(date.find("from 1815-12-10 to 1852-11-27"));
+    println(date.findAll("from 1815-12-10 to 1852-11-27"));
+}

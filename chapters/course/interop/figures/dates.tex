@@ -1,0 +1,32 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      ch/.style={memcell, minimum width=5mm, minimum height=6mm, inner sep=0pt, font=\ttfamily\footnotesize},
+      cell/.style={memcell, minimum width=14mm, font=\ttfamily\footnotesize}]
+      \foreach \c [count=\i from 0] in {b,o,r,n,{},o,n,{}} {
+        \node[ch] (t\i) at (0.5*\i, 0) {\c};
+        \node[ch] (z\i) at (0.5*\i, -2.6) {\c};}
+      \foreach \c [count=\i from 8] in {1,8,1,5,-,1,2,-,1,0} {
+        \node[ch, fill=ymirfighit] (t\i) at (0.5*\i, 0) {\c};
+        \node[ch, fill=ymirfighit] (z\i) at (0.5*\i, -2.6) {\c};}
+      \foreach \c [count=\i from 18] in {{},i,n,{},L,o,n,d,o,n} {
+        \node[ch] (t\i) at (0.5*\i, 0) {\c};
+        \node[ch] (z\i) at (0.5*\i, -2.6) {\c};}
+      \node[ch, fill=ymirfigalt] (z28) at (14.0, -2.6) {0};
+      \node[cflab, left=2mm of t0] {\texttt{text}};
+      \node[cflab, left=2mm of z0] {copy for C};
+      \draw[black!60, |-|] ([yshift=3mm]t8.north west) -- node[memnote, above] {the result of \texttt{find}} ([yshift=3mm]t17.north east);
+      \node[cell] (s) at (4.0, -1.3) {8};
+      \node[cell] (e) at (9.0, -1.3) {18};
+      \node[memnote, left=1mm of s] {\texttt{found.start}};
+      \node[memnote, right=1mm of e] {\texttt{found.end}};
+      \draw[cfflow] (z8) -- (s);
+      \draw[cfflow] (z18) -- (e);
+      \draw[cfflow] (s) -- (t8);
+      \draw[cfflow] (e) -- (t18);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:interop:dates} The way of the two positions. They are found in the copy, and used in
+    the slice.}
+\end{figure}

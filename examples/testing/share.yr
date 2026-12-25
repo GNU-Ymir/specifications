@@ -1,0 +1,29 @@
+use std::io;
+
+class NoChild over Exception {
+    pub self () {}
+}
+
+fn share(sweets: i32, children: i32)-> i32
+    throws NoChild
+{
+    if children == 0 throw copy NoChild();
+    sweets / children
+}
+
+__test nobody {
+    let refused = {
+        share(12, 0);
+        false
+    } catch {
+        _: &NoChild => true
+    };
+
+    assert(refused, "zero children were accepted");
+}
+
+fn main()
+    throws NoChild
+{
+    println(share(12, 4));
+}

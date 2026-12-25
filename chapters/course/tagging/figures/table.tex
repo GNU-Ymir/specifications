@@ -1,0 +1,42 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=16mm, font=\ttfamily\footnotesize},
+      adr/.style={cell, fill=ymirfigaddr},
+      code/.style={cfstep, fill=ymirfighit, minimum width=46mm}]
+      \node[cell] (set) at (0, 0) {1};
+      \node[adr, below=0mm of set] (fun) {};
+      \node[adr, below=0mm of fun] (val) {};
+      \node[cflab, left=2mm of set] (sn) {\texttt{set}};
+      \node[cflab, left=2mm of fun] (fn) {\texttt{func}};
+      \node[cflab, left=2mm of val] (vn) {\texttt{value}};
+      \node[memframe, fit=(set) (val) (sn) (vn) (fn)] (glob) {};
+      \node[memtitle] at ([xshift=2mm]glob.north west) {COMMANDS};
+
+      \node[cell] (k1) at (4.8, -0.7) {"hello"};
+      \node[adr, right=0mm of k1] (v1) {};
+      \node[cell, below=0mm of k1] (k2) {"time"};
+      \node[adr, right=0mm of k2] (v2) {};
+      \node[memframe, fit=(k1) (v2)] (map) {};
+      \node[memtitle] at ([xshift=2mm]map.north west) {the map};
+
+      \node[code] (n) at (11.2, 0.55) {\textrm{\textit{creates an empty map}}};
+      \node[code] (g) at (11.2, -0.7) {greet: println("Hello!")};
+      \node[code] (t) at (11.2, -1.9) {tellTime: println(...)};
+      \draw[mempoint, rounded corners=3pt] (fun.center) -- ++(1.7, 0) |- (n.west);
+      \draw[mempoint] (val.center) -- (val.center -| map.west);
+      \draw[mempoint] (v1.center) -- (g.west);
+      \draw[mempoint, rounded corners=3pt] (v2.center) -- ++(1.4, 0) |- (t.west);
+
+      \node[memregion] (r) at (-0.4, 1.35) {global variables};
+      \node[memregion] at (5.6, 0 |- r.base) {heap};
+      \node[memregion] at (11.2, 0 |- r.base) {code};
+      \draw[memsep] (2.6, 1.6) -- (2.6, -2.4);
+      \draw[memsep] (8.2, 1.6) -- (8.2, -2.4);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:table} The table of Listing~\ref{lst:tagging:assistant} at the start
+    of \token{main}. Each entry contains the address of a function, which
+    \token{f()} jumps to.}
+\end{figure}

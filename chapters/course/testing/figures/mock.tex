@@ -1,0 +1,22 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[code/.style={rectangle, draw=black!60, inner sep=6pt,
+        align=center, font=\ttfamily\footnotesize, fill=ymirfigvalue,
+        minimum width=2.4cm, minimum height=0.8cm}]
+      \node[memnote, anchor=east] at (-1.8, 0) {\textit{gyllir run}};
+      \node[code] (g) at (0, 0) {greeting};
+      \node[code] (h) at (4.4, 0) {hour};
+      \node[code, fill=white] (c) at (8.8, 0) {the clock};
+      \draw[cfflow] (g) -- node[memnote, above] {calls} (h);
+      \draw[cfflow] (h) -- node[memnote, above] {reads} (c);
+
+      \node[memnote, anchor=east] at (-1.8, -1.6) {\textit{gyllir test}};
+      \node[code] (gt) at (0, -1.6) {greeting};
+      \node[code, fill=ymirfighit] (n) at (4.4, -1.6) {Nine};
+      \draw[cfflow] (gt) -- node[memnote, above] {calls} (n);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:testing:mock} The function \token{greeting} in the program, and in its
+    tests. It is the same code both times.}
+\end{figure}

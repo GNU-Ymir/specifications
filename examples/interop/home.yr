@@ -1,0 +1,19 @@
+use std::{conv, io};
+
+extern (C) fn getenv(name: *c8)-> *c8;
+
+fn variable(name: [c8])-> [c8]? {
+    let value = getenv(toStringZ(name));
+    if value == null return none;
+
+    unsafe { fromStringZ(value)? }
+}
+
+fn main() {
+    for name in ["USER", "FAVOURITE_COLOUR"] {
+        match variable(name) {
+            Ok(value: _) => println(name, " is ", value);
+            _            => println(name, " is not set");
+        }
+    }
+}

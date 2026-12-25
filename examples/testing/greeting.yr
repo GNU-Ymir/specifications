@@ -1,0 +1,28 @@
+use std::io;
+use std::time;
+use std::time::date;
+
+fn hour()-> i32 {
+    DateTime(Instant::now()).hour
+}
+
+fn greeting()-> [c8] {
+    match hour() {
+        5 .. 12  => "Good morning"
+        12 .. 18 => "Good afternoon"
+        18 .. 23 => "Good evening"
+        _        => "Good night"
+    }
+}
+
+__mock Nine for hour()-> i32 {
+    9
+}
+
+__test morning {
+    assert(greeting() == "Good morning");
+}
+
+fn main() {
+    println(greeting());
+}

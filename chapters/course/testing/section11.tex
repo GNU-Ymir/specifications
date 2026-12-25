@@ -1,0 +1,34 @@
+\ymirsectionbreak%
+\section{Which test to write}
+\label{sec:testing:when}
+
+Table~\ref{tab:testing:choice} sums up the tools of this chapter, and what the compiler makes of them.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Tool} & \ymirth{Suits} & \ymirth{Becomes} \\
+    \midrule
+    \token{\_\_test} & one situation, that deserves a name & a function \\
+    \token{@parameters} & several cases, known results & a generator of addresses \\
+    \token{in 0 ... 100} & a property, true for every value & a call of \token{points} \\
+    \token{\_\_mock} with a body & what must not happen in a test & a function that takes the name \\
+    \token{returns} & a different answer in each test & a delegate in a global \\
+    \token{calls} & a function without a result & a slice of tuples in a global \\
+    \textit{gyllir test -m} & looking for what was forgotten & a counter per line \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:testing:choice} The tools for testing.}
+\end{table}
+
+The simplest one is often the right one. Most functions compute a result from their
+parameters, and need neither a mock nor an interval.
+
+A mock has a cost. It is a promise about what the real function does, and nobody checks
+this promise. If the weather service starts answering in Fahrenheit, \token{Temperature} will
+continue to say 3, and the tests will pass. Replace what is outside the program, and leave
+the rest alone. A test that needs five mocks is rather a sign that the function does too many things.
+
+Lastly, when a mistake is found, begin with a test that fails because of it. The correction
+makes it pass, and the mistake cannot come back unnoticed.

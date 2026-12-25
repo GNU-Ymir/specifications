@@ -1,0 +1,104 @@
+\ymirsectionbreak%
+\section{Putting it together: the game of pig}
+\label{sec:testing:pig}
+
+\textit{Pig} is played with one die. At each turn, the player rolls it as many times as they
+like, and adds up the points. But if the die gives 1, the turn is over and all its points are lost. The first
+to reach 100 wins. A simple strategy is to stop at 20 points. How many turns does it take?
+
+The project has three modules. \token{dice} is the outside, and is one line long:
+
+\lstinputlisting[style=coloredverbatim, caption={The die, \textit{examples/testing/pig/src/dice.yr}}]{examples/testing/pig/src/dice.yr}
+
+\lstinputlisting[style=coloredverbatim, caption={The rules, \textit{examples/testing/pig/src/game.yr}}, label=lst:testing:game]{examples/testing/pig/src/game.yr}
+
+\lstinputlisting[style=coloredverbatim, caption={The program, \textit{examples/testing/pig/src/main.yr}}]{examples/testing/pig/src/main.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+100 points in 14 turns
+\end{lstlisting}
+
+The number changes at each run. Reading the output, nobody can tell whether the rules
+are respected.
+
+\subsection{The tests}
+
+\lstinputlisting[style=coloredverbatim, caption={The tests, \textit{examples/testing/pig/test/\_\_test\_\_.yr}}, label=lst:testing:pig]{examples/testing/pig/test/__test__.yr}
+
+Each line of \token{turns} tells a story: the score before the turn, the dice, and the points at
+the end. The four of them are chosen: stopping at exactly 20, losing everything, stopping since 100 is
+reached, and winning with one roll.
+
+The die must give the numbers of the list one after the other. Line~19 is the trick. A call is
+recorded before the function of \token{returns} runs, so \token{Die.calls.len} is 1 for the first roll, 2 for
+the second, and so on. Line~21 then checks the number of rolls. A player who rolls once too often
+goes past the end of the list, and the test fails there.
+
+\input{chapters/course/testing/figures/pig}
+
+The function of line~19 captures \token{dice}. Its block of the heap contains the slice, 24 bytes, and not the numbers, which stay
+where the generator put them.
+
+\token{stops}, line~24, calls the private function \token{goesOn} through \token{Game}, for
+each score and each number of points: 100 times 26 cases.
+
+\subsection{A mock in another directory}
+
+The mocks of the previous sections were written in the same file as the function they replace. Here \token{Die} is in
+\textit{test}, and \token{roll} in \textit{src}. The compiler has compiled \textit{src} first, without knowing that a mock would
+come. How can the call written in \token{turn} arrive in it?
+
+It leaves a door open. With \token{--funittest}, each function of the program is compiled as two:
+
+\begin{lstlisting}[style=lyilVerb, caption={L-YIL of \token{roll}, without the counters}]
+frame:  _Y4dice4roll6__realFZi32 ()-> i32 {
+    YI_1 = _Y3std4rand5utils7uniformNi32Fi32i32Zi32(1, 6);
+    YI_2 = YI_1;
+    return YI_2;
+}
+frame:  [weak] _Y4dice4rollFZi32 ()-> i32 {
+    return _Y4dice4roll6__realFZi32();
+}
+\end{lstlisting}
+
+The second does nothing but call the first. It is marked \token{weak}, a word meant for the linker, the tool that
+assembles the pieces of the executable: \textit{keep this function if there is no better one}. The mock is a function of the
+same name, without this mark. The linker finds both, keeps that of the mock, and every call of \token{roll} arrives there.
+
+\input{chapters/course/testing/figures/link}
+
+This also explains the rule of the single mock. Two functions without the mark and with the same name would leave the linker
+unable to choose, so the compiler refuses them first, with E4378.
+
+\subsection{What is missing}
+
+\begin{lstlisting}[style=bashVerb, escapechar=~, breaklines=true, breakindent=0pt]
+~\textcolor{teal!80}{alice@dev:\mtilde}~/pig$ gyllir test -m
+~\textit{(the lines of the compilation)}~
+  ~\textcolor{termgreen}{Executing}~ tests pig v0.1.0
+
+~\textcolor{termgreen}{\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}}~  100% 2604/2604
+~\textcolor{termgreen}{2604 tests}~: ~\textcolor{termgreen}{2604 passed}~, 0 failed in 102ms377~\ensuremath{\mu}~s
+===============================================================================
+                                   COVERAGE
+===============================================================================
+[~\textcolor{termred}{0\%}~][0/1] src/dice.yr
+  missing lines : 7
+[~\textcolor{termred}{53\%}~][7/13] src/game.yr | branches: [~\textcolor{termred}{66\%}~][2/3]
+  missing lines : 42-46, 49
+  half taken    : 44
+[~\textcolor{termred}{0\%}~][0/1] src/main.yr
+  missing lines : 9
+[~\textcolor{termgreen}{100\%}~][4/4] test/__test__.yr
+[~\textcolor{termred}{57\%}~] TOTAL:11/19
+[~\textcolor{termred}{66\%}~] BRANCHES 2/3
+===============================================================================
+\end{lstlisting}
+
+2604 tests pass, and nearly half of the lines of \textit{game.yr} have not been run. The large number is that of an
+interval, and it all goes to one small function. The report gives the missing
+lines, 42 to 49: this is \token{play}, which was forgotten. Exercise~8 repairs it.
+
+The two others are expected. \token{main} is not called, and the die is replaced. The latter is the price of the
+stand-in, and the reason to keep what it hides as short as possible: a single line, that one can check by
+reading it.

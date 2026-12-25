@@ -1,0 +1,31 @@
+use std::io;
+
+fn isPrime(n: i32)-> bool {
+    if n < 2 return false;
+    let mut i = 2;
+    while i * i <= n {
+        if n % i == 0 return false;
+        i += 1;
+    }
+
+    true
+}
+
+fn slowIsPrime(n: i32)-> bool {
+    let mut divisors = 0;
+    for i in 1 ... n {
+        if n % i == 0 {
+            divisors += 1;
+        }
+    }
+
+    divisors == 2
+}
+
+__test same(n: i32 in 0 ... 1000) {
+    assert(isPrime(n) == slowIsPrime(n), "the two versions disagree");
+}
+
+fn main() {
+    println(copy [n for n in 0 .. 30 if isPrime(n)]);
+}
