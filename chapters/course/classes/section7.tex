@@ -45,16 +45,23 @@ strongest: 8
 \token{introduce}, line~47, accepts any type that implements
 \token{Describe}, as in Section~\ref{sec:records:traits}. The compiler writes a
 version of it for each type it is called with, here three: \token{Coin},
-\token{Sword} and \token{Bow}. Each version knows its type, and the choice is
-made while compiling.
+\token{\&Sword} and \token{\&Bow}. In the version for \token{Coin}, the
+compiler knows the method, and calls it as a function: a record has no children,
+and no table. That is why a coin takes the 4 bytes of its \token{i32}, although
+it implements a trait. In the version for \token{\&Sword}, the object may be of
+a child of \token{Sword}, and \token{x.name()} is a virtual call
+(Section~\ref{sec:classes:representation}): in a class, the methods of a trait
+have their cells in the table, as the others do.
 
 \token{strongest}, line~51, accepts a slice of \token{\&Weapon}, which holds
 swords and bows together, line~65. There is a single version of the function,
 and the method \token{damage} that runs is chosen for each element, while the
-program runs. A trait cannot do that: a slice holds elements of one type, and
+program runs (Figure~\ref{fig:classes:versions}). A trait cannot do that: a slice holds elements of one type, and
 \token{[Coin(20), copy Sword()]} is refused with \errmsg{E4095}{incompatible
   types mut Coin and mut \&(mut Sword)}, though both implement
 \token{Describe}.
+
+\input{chapters/course/classes/figures/versions}
 
 \subsection{Choosing}
 

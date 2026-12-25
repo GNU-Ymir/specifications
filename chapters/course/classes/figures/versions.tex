@@ -1,0 +1,37 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[k/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum height=6mm, font=\ttfamily\footnotesize, fill=ymirfigvalue},
+      f/.style={k, fill=ymirfighit}]
+      \foreach \y/\n/\t in {0/coin/Coin(20), -1/sword/copy Sword(), -2/bow/copy Bow()} {
+        \node[k, minimum width=26mm] (\n) at (0, \y) {\t};
+        \node[f, minimum width=32mm] (i\n) at (4.2, \y) {};
+        \draw[cfflow] (\n.east) -- (i\n.west);
+      }
+      \node[font=\ttfamily\footnotesize] at (icoin) {introduce, Coin};
+      \node[font=\ttfamily\footnotesize] at (isword) {introduce, \&Sword};
+      \node[font=\ttfamily\footnotesize] at (ibow) {introduce, \&Bow};
+      \node[lifehead] at (2.1, 1.0) {a trait: three versions};
+
+      \node[f, minimum width=20mm] (st) at (8.4, -1.0) {strongest};
+      \node[memaddr] (e0) at (11.0, -0.65) {};
+      \node[memaddr, below=0mm of e0] (e1) {};
+      \node[memframe, fit=(e0)(e1)] (sl) {};
+      \node[memtitle] at ([xshift=0.5mm]sl.north west) {weapons};
+      \node[k, minimum width=28mm] (o0) at (15.0, -0.2) {Sword::damage};
+      \node[k, minimum width=28mm] (o1) at (15.0, -1.8) {Bow::damage};
+      \node[memnote] at (15.0, -1.0) {found in the table};
+      \draw[cfflow] (st.east) -- (sl.west);
+      \draw[mempoint, rounded corners=3pt] (e0.center) -- ++(1.4, 0) |- (o0.west);
+      \draw[mempoint, rounded corners=3pt] (e1.center) -- ++(1.4, 0) |- (o1.west);
+      \node[lifehead] at (11.8, 1.0) {a parent class: one version};
+      \draw[memsep] (6.8, 1.3) -- (6.8, -2.5);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:versions} The two functions of
+    Listing~\ref{lst:classes:armoury_main}. The compiler writes
+    \token{introduce} once per type. It writes \token{strongest} once, for every
+    weapon: the elements of the slice are addresses, of the same size whatever
+    they designate.}
+\end{figure}
