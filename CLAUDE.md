@@ -16,7 +16,8 @@ language. See `README.md` for layout and build commands.
   - `make check-format`: `tools/format_listings.py --check`; `make format` runs
     `ymirfmt --width 80` over `examples/` and the inline listings. Put
     `%% format: skip -- reason` above a listing it cannot parse, and indent that
-    one by four spaces by hand.
+    one by four spaces by hand. Sources that declare or call a macro are left
+    alone: `ymirfmt` 1.22.0 loses the indentation of their rules.
 - `make error-codes`: builds the separate `error_codes.pdf` (one page per
   compiler error code). `make gen-error-codes [BOOTSTRAP=path]` regenerates
   `chapters/appendix/codes/` from the compiler's `docs/errors/`. Those files are

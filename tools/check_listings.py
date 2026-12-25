@@ -59,7 +59,7 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 DECL_START = re.compile(
     r"^\s*(?:@\w+\s+)*"
     r"(?:pub|prv|prot)?\s*"
-    r"(?:fn|class|record|entity|enum|trait|mod|macro|def|static|lazy|extern|use|in|import|__test|aka)\b"
+    r"(?:fn|class|record|entity|enum|trait|tag|mod|macro|def|static|lazy|extern|use|in|import|__test|aka)\b"
     r"|^\s*impl\b.*\bfor\b"
 )
 # An attribute may sit alone on the line above the declaration it applies to.

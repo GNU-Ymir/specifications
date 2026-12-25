@@ -5,7 +5,8 @@
 A listing that is a fragment is formatted inside a function, and the LaTeX
 escapes of a listing are put back around the code they decorate. The listings of
 `chapters/appendix/codes/` are generated and left alone, as are the ones with a
-`%% format: skip` line above them.
+`%% format: skip` line above them, and the sources that declare or call a macro,
+whose rules `ymirfmt` does not indent.
 
 Usage:
     tools/format_listings.py [--check]
@@ -31,6 +32,7 @@ LISTING_RE = re.compile(
     r"(?P<body>.*?)(?=[ \t]*\\end\{lstlisting\})", re.S | re.M)
 WRAP_RE = re.compile(r"(\\\w+\{)(.*)(\})", re.S)
 TOKEN_RE = re.compile(r"\w+|\S")
+MACRO_RE = re.compile(r"^\s*(?:pub\s+)?macro\s+\w+\s*\{|\w#[\[({]", re.M)
 MASK = "\ue000"
 
 
@@ -136,7 +138,8 @@ def format_chapter(path, text):
     def replace(m):
         opts, body = m.group("opts") or "", m.group("body")
         style = re.search(r"style=(\w+)", opts)
-        if not style or style.group(1) not in STYLES or "%% format: skip" in m.group("above"):
+        if not style or style.group(1) not in STYLES or "%% format: skip" in m.group("above") \
+                or MACRO_RE.search(body):
             return m.group(0)
         line = text.count("\n", 0, m.start("begin")) + 1
         try:
@@ -163,7 +166,7 @@ def main():
     for path in sorted((ROOT / "examples").rglob("*.yr")) + chapters():
         rel, text = path.relative_to(ROOT), path.read_text()
         if path.suffix == ".yr":
-            new = ymirfmt(text)
+            new = text if MACRO_RE.search(text) else ymirfmt(text)
             where = [str(rel)] if new != text else []
         else:
             new, changes, errors = format_chapter(path, text)
