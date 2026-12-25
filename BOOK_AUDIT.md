@@ -37,6 +37,13 @@ make check BROKKR=/path/to/brokkr   # override the reference compiler
 
 ### Current numbers
 
+With brokkr 1.22.0, after Part I *Classes* was reworked with figures and the
+representation of an object (2026-12-25):
+
+```
+807/807 plain listings compile; 177/177 error demos fail as intended; 507 skipped.
+```
+
 With brokkr 1.22.0, after Part I *The standard library* (2026-12-25):
 
 ```

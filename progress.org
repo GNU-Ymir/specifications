@@ -26,7 +26,7 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    |  7 | Program structure                          | =chapters/course/modules=        | =chap:modules=        | drafted                 |
 | I    |  8 | Comprehensions                             | =chapters/course/comprehensions= | =chap:comprehensions= | drafted                 |
 | I    |  9 | Records                                    | =chapters/course/records=        | =chap:records=        | drafted 2026-12-05      |
-| I    | 10 | Classes                                    | =chapters/course/classes=        | =chap:classes=        | drafted 2026-12-05      |
+| I    | 10 | Classes                                    | =chapters/course/classes=        | =chap:classes=        | reworked 2026-12-25     |
 | I    | 11 | Enumerations                               | =chapters/course/enums=          | =chap:enums=          | drafted 2026-12-05      |
 | I    | 12 | Unions                                     | =chapters/course/unions=         | =chap:unions=         | split 2026-12-08        |
 | I    | 13 | Pattern matching                           | =chapters/course/patterns=       | =chap:patterns=       | drafted                 |
@@ -393,15 +393,17 @@ Eight, six of them programs in =examples/records/solutions/=.
 
 ** START Classes
 Classes and objects; records against classes point by point, =is=;
-inheritance, abstract classes, overriding; polymorphism; the substitution
+inheritance, abstract classes, overriding, the order of a construction; how an
+object is represented (header, method table, virtual call, =of=);
+polymorphism; the substitution
 principle; composition; traits or parent classes; the template method,
 observer and strategy patterns. Split from /Structures and custom types/ and
 /Designing with types/ on 2026-12-05; its sealed unions and its game of cards
-moved out on 2026-12-08.
+moved out on 2026-12-08. Reworked with figures on 2026-12-25.
 *** DONE List of content
 *** DONE Basic version
 *** DONE Exercises
-Six, four of them programs in =examples/classes/solutions/=.
+Seven, four of them programs in =examples/classes/solutions/=.
 *** TODO Editorial pass
 
 ** START Enumerations
