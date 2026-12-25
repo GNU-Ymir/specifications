@@ -40,7 +40,7 @@ fn parseLine(number: usize, line: [c8])-> ([c8], i32)
     throw copy BadLine(number, "no space between the name and the score");
 }
 
-fn readFile(name: [c8])-> [c8]
+fn readScores(name: [c8])-> [c8]
     throws FsError
 {
     let dmut file = File::open(Path(name));
@@ -55,7 +55,7 @@ fn readFile(name: [c8])-> [c8]
 fn main(args: [[c8]]) {
     let name = if args.len > 1us { args[1] } else { "scores.txt" };
     let text = {
-        readFile(name)
+        readScores(name)
     } catch {
         e: &FsError => {
             println("cannot read ", name, ": ", e);

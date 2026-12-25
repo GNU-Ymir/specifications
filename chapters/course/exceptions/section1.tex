@@ -47,7 +47,7 @@ how far the program got.
   halves of 12 and eight
     half of 12
     half of eight
-Panic in file "std/conv.yr", at line 1283, in function "std::conv::fromDigits!{i32, 10, [c8], c8, i32}::fromDigits" !!!
+Panic in file "midgard/std/conv/utils.yr", at line 118, in function "std::conv::utils::castFailure" !!!
 \end{lstlisting}
 
 The first call of \token{halves}, line~23, goes as any call does, and prints
@@ -83,7 +83,7 @@ therefore tells which exceptions can come out of it.
 \subsection{The stack trace}
 
 The message printed when the program stops gives the place where the exception
-was thrown: a line of the standard library, inside \token{to}. It does not say
+was thrown: a line of the standard library, in a function that \token{to} calls. It does not say
 which calls led there, and in a larger program the same \token{to} is called
 from many places. Compiled with \token{-g}, the debug version of the program
 records the calls that were waiting when the exception was thrown, and prints
@@ -93,28 +93,32 @@ them after the message. This list is the \textit{stack trace}.
 |\textcolor{teal!80}{alice@dev:\mtilde}|$ brokkr -g propagation.yr -o propagation
 |\textcolor{teal!80}{alice@dev:\mtilde}|$ ./propagation
 |\textit{(the first eight lines, as above)}|
-Panic in file "std/conv.yr", at line 1283, in function "std::conv::fromDigits!{i32, 10, [c8], c8, i32}::fromDigits" !!!
+Panic in file "midgard/std/conv/utils.yr", at line 118, in function "std::conv::utils::castFailure" !!!
 |\lstglyph{╭}|  Stack trace :
 |\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #1 in ??
 |\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{./propagation}|
-|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #2 in function |\textcolor{termyellow}{std::conv::fromDigits}|
-|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.18/std/conv.yr}|:1282
-|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #3 in function |\textcolor{termyellow}{std::conv::to}|
-|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.18/std/conv.yr}|:1176
-|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #4 in function |\textcolor{termyellow}{std::conv::to}|
-|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.18/std/conv.yr}|:1156
-|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #5 in function |\textcolor{termyellow}{propagation::half (...)}|
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #2 in ??
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{./propagation}|
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #3 in function |\textcolor{termyellow}{std::conv::utils::castFailure (...)}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/bootstrap/midgard/midgard/std/conv/utils.yr}|:118
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #4 in function |\textcolor{termyellow}{std::conv::fromDigits}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.22/std/conv.yr}|:1272
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #5 in function |\textcolor{termyellow}{std::conv::to}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.22/std/conv.yr}|:1176
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #6 in function |\textcolor{termyellow}{std::conv::to}|
+|\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/usr/include/ymir/1.22/std/conv.yr}|:1153
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #7 in function |\textcolor{termyellow}{propagation::half (...)}|
 |\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/propagation.yr}|:7
-|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #6 in function |\textcolor{termyellow}{propagation::halves (...)}|
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #8 in function |\textcolor{termyellow}{propagation::halves (...)}|
 |\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/propagation.yr}|:15
-|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #7 in function |\textcolor{termyellow}{propagation::main (...)}|
+|\lstglyph{╞}\lstglyph{═}| bt |\lstglyph{╕}| #9 in function |\textcolor{termyellow}{propagation::main (...)}|
 |\lstglyph{│}|     |\lstglyph{╘}\lstglyph{═}|> |\textcolor{termgreen}{/home/alice/propagation.yr}|:24
 |\lstglyph{╰}|
 \end{lstlisting}
 
 The trace starts with the most recent call, and each entry gives a function and
-the line where it was when the exception was thrown. The first four are inside
-the runtime and the standard library. From \#5 on, they are the lines of the
+the line where it was when the exception was thrown. The first six are inside
+the runtime and the standard library. From \#7 on, they are the lines of the
 program, the calls of Figure~\ref{fig:exceptions:unwinding} from the bottom
 up: \token{half} was on line~7, the call of \token{to}; \token{halves} on
 line~15, the call \token{half(b)}; \token{main} on line~24, the second call of

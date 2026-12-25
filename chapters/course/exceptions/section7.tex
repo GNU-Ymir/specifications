@@ -39,7 +39,7 @@ handled.
 
 \begin{itemize}
 \item \textit{The file cannot be read.} \token{File::open} and \token{readAll},
-  of the module \token{std::fs}, throw an \token{FsError}. \token{readFile} lets
+  of the module \token{std::fs}, throw an \token{FsError}. \token{readScores} lets
   it pass, and declares it, line~44: it does not know what the program wants
   to do without its file. \token{main} does, and catches it on line~60: it
   prints why, and stops with a \token{return}.
@@ -60,7 +60,7 @@ the reading.
 \subsection{The file is always closed}
 
 A file that a program opens must be closed, to give it back to the system.
-\token{readFile} closes it in an \token{exit} guard, line~49: whether
+\token{readScores} closes it in an \token{exit} guard, line~49: whether
 \token{readAll} returns the text or throws, the file is closed, and the guard
 says so. The message comes first in the output, since the file is read and
 closed before any line is parsed. A \token{File} also closes itself when its

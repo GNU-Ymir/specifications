@@ -25,7 +25,8 @@ The block of line~7 has three guards.
 \begin{itemize}
 \item \token{exit}, line~9, runs whenever the block ends: with a value, with an
   exception, or because of a \token{return} or a \token{break} inside it.
-\item \token{success}, line~11, runs only when the block ends normally.
+\item \token{success}, line~11, runs only when the block reaches its end: neither an
+  exception, nor a \token{return} or a \token{break} inside it.
 \item \token{failure}, line~13, runs only when an exception leaves the block.
 \end{itemize}
 
