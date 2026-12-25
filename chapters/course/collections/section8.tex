@@ -8,7 +8,7 @@ things:
 \begin{itemize}
 \item[a)] it prints the average of the class;
 \item[b)] it names the student with the best grade;
-\item[c)] it draws how the grades spread over four mentions, from A to D;
+\item[c)] it draws how the grades spread over four letters, from A to D;
 \item[d)] it answers questions: the user types a name, and the program gives
   the grade of that student.
 \end{itemize}
@@ -27,9 +27,9 @@ holds them.
   short.
 \item \textit{The grade of a name that may not be in the class.} An option,
   \token{i32?}.
-\item \textit{The number of students per mention.} A count per letter: a map,
+\item \textit{The number of students per letter.} A count for each one: a map,
   \token{[c8 => i32]}, filled as the students are gone through.
-\item \textit{The mentions, in order.} The map does not keep its keys in order,
+\item \textit{The letters, in order.} The map does not keep its keys in order,
   so the histogram goes through an array of the four letters.
 \end{itemize}
 
@@ -47,7 +47,7 @@ B ***
 C **
 D *
 Student (empty line to stop): Chloe
-Chloe got 18, mention A.
+Chloe got 18, letter A.
 Student (empty line to stop): Zoe
 There is no Zoe in this class.
 Student (empty line to stop):
@@ -74,13 +74,13 @@ habit costs little, and the programs of the course keep it from now on.
 \item \token{find}, on line~41, is the search of
   Section~\ref{sec:collections:options}, comparing names rather than numbers:
   \token{student.0 == name} compares two strings.
-\item \token{mention}, on line~55, turns a grade into a letter with a
+\item \token{letter}, on line~55, turns a grade into a letter with a
   \token{match} on ranges.
-\item \token{printHistogram}, on line~70, counts the students per mention with
+\item \token{printHistogram}, on line~70, counts the students per letter with
   the map of lines~71 to~78, built as the letters were counted in
   Listing~\ref{lst:collections:letters}. The loop of line~79 then goes through
   the letters in the order of an array, and prints one star per student. A
-  mention that no student got would have no entry in the map, and its line
+  letter that no student got would have no entry in the map, and its line
   would have no star.
 \item \token{main} declares the class on lines~91 to~100, takes the best
   student apart into two variables on line~102, and prints the report. The
@@ -92,4 +92,4 @@ The tuples of this program are anonymous: \token{student.1} is a grade only
 because the program says so, and the type \token{[([c8], i32)]} is written out
 four times. When a tuple stands for something with a name, a student, a date, a
 point, a type of its own can give it that name, and a name to each field. The
-course comes to such types in a later chapter.
+course comes to such types in Chapter~\ref{chap:records}.

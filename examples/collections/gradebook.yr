@@ -46,13 +46,13 @@ fn find(grades: [([c8], i32)], name: [c8])-> i32? {
 }
 
 /**
- * Turn a grade out of 20 into a mention.
+ * Turn a grade out of 20 into a letter.
  *
  * @params:
  *    - grade: the grade, from 0 to 20
- * @returns: the mention, from 'A' to 'D'
+ * @returns: the letter, from 'A' to 'D'
  */
-fn mention(grade: i32)-> c8 {
+fn letter(grade: i32)-> c8 {
     match grade {
         16 ... 20 => 'A'
         12 ... 15 => 'B'
@@ -62,7 +62,7 @@ fn mention(grade: i32)-> c8 {
 }
 
 /**
- * Print, for each mention, one star per student who got it.
+ * Print, for each letter, one star per student who got it.
  *
  * @params:
  *    - grades: the name and the grade of each student
@@ -70,7 +70,7 @@ fn mention(grade: i32)-> c8 {
 fn printHistogram(grades: [([c8], i32)]) {
     let dmut counts: [c8 => i32] = copy [];
     for student in grades {
-        let m = mention(student.1);
+        let m = letter(student.1);
         match counts[m] {
             Ok(n) => counts[m] = n + 1;
             Err() => counts[m] = 1;
@@ -110,7 +110,7 @@ fn main() {
             break;
         }
         match find(grades, wanted) {
-            Ok(g) => println(wanted, " got ", g, ", mention ", mention(g), ".");
+            Ok(g) => println(wanted, " got ", g, ", letter ", letter(g), ".");
             Err() => println("There is no ", wanted, " in this class.");
         }
     }
