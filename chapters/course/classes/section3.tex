@@ -48,6 +48,10 @@ write it, so that it shows.
 A child that is not abstract must give a body to each method without one.
 Without its \token{area}, \token{Circle} is refused with
 \errmsg{E4144}{class Circle is not abstract but has empty methods}.
+Figure~\ref{fig:classes:hierarchy} shows what each class writes, and what it
+receives.
+
+\input{chapters/course/classes/figures/hierarchy}
 
 \subsection{Overriding a method}
 
@@ -73,6 +77,34 @@ field method to override Shape::area ()-> f64}. The other way round, a field
 method cannot override a method that is not one (E4190): the two are not
 called with the same syntax, so one cannot stand in for the other.
 
+\subsection{Building a child}
+
+An object of a child holds the fields of its parent and its own, and both
+constructors take part in building it. The next program prints a line at each
+step.
+
+\lstinputlisting[style=coloredverbatim, caption={The order of a construction, \textit{examples/classes/building.yr}}, label=lst:classes:building]{examples/classes/building.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+the field _number
+the field _team
+the body of Employee: manager of team 3
+the body of Manager
+manager of team 3
+\end{lstlisting}
+
+The fields come first, those of the parent, set by its \token{with}, line~12,
+then those of the child, line~27. The bodies come next, in the same order,
+lines~14 and~29, as Figure~\ref{fig:classes:building} shows.
+
+\input{chapters/course/classes/figures/building}
+
+The third line of the output comes from the body of \token{Employee}, which
+calls \token{title}, line~14. The object being built is a manager, so the
+\token{title} of \token{Manager} runs, before the body of \token{Manager} has.
+It can read \token{\_team}, since every field has its value by then. What it
+cannot rely on is anything that the body of the child does.
+
 \subsection{One call, the method of the object}
 
 \lstinputlisting[style=coloredverbatim, firstline=50, firstnumber=50, caption={Shapes, the function \token{main}, \textit{examples/classes/shapes.yr}}, label=lst:classes:shapes_main]{examples/classes/shapes.yr}
@@ -94,7 +126,9 @@ type of \token{s} is \token{\&Shape}, but the method that runs is that of the
 object: the circle's for the circle, and the one of \token{Shape} for the
 rectangle, which is why the rectangle describes itself as ``a shape''. The
 choice is made when the program runs, for each object, since the compiler
-cannot know what a slice of shapes will hold. A function written for
+cannot know what a slice of shapes will hold.
+Section~\ref{sec:classes:representation} shows how the object tells. A function
+written for
 \token{\&Shape} therefore works for every shape, including those written after
 it.
 

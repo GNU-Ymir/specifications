@@ -1,0 +1,41 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      row/.style={memcell, minimum width=40mm, minimum height=6mm,
+        font=\ttfamily\footnotesize},
+      own/.style={row, fill=ymirfighit},
+      none/.style={row, fill=ymirfigalt},
+      kept/.style={row, fill=white, text=black!50, dashed}]
+      \node[none] (sa) at (0, 0) {area};
+      \node[own, below=0mm of sa] (sd) {describe};
+      \node[own, below=0mm of sd] (sl) {isLargerThan};
+      \node[memframe, fit=(sa)(sl)] (shape) {};
+      \node[memtitle] at ([xshift=2mm]shape.north west) {@abstract class Shape};
+      \node[memnote, right=3mm of sa] {no body};
+
+      \node[row] (cf) at (-3.4, -3.9) {\_radius};
+      \node[own, below=0mm of cf] (ca) {over area};
+      \node[own, below=0mm of ca] (cd) {over describe};
+      \node[kept, below=0mm of cd] (cl) {isLargerThan};
+      \node[memframe, fit=(cf)(cl)] (circle) {};
+      \node[memtitle] at ([xshift=2mm]circle.north west) {class Circle};
+
+      \node[row] (rf) at (3.4, -3.9) {width, height};
+      \node[own, below=0mm of rf] (ra) {over area};
+      \node[kept, below=0mm of ra] (rd) {describe};
+      \node[kept, below=0mm of rd] (rl) {isLargerThan};
+      \node[memframe, fit=(rf)(rl)] (rect) {};
+      \node[memtitle] at ([xshift=2mm]rect.north west) {class Rectangle};
+
+      \coordinate (bus) at ($(shape.south) + (0, -7mm)$);
+      \draw[thick, rounded corners=3pt] (circle.north) |- (bus);
+      \draw[thick, rounded corners=3pt] (rect.north) |- (bus);
+      \draw[cfflow] (bus) -- node[cflab, right=1mm, pos=0.4] {over} (shape.south);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:hierarchy} The classes of
+    \textit{examples/classes/shapes.yr}. In green, the methods whose body the
+    class writes; in red, the one that it leaves to its children; dashed, those
+    that a child inherits as they are.}
+\end{figure}

@@ -1,0 +1,40 @@
+use std::{conv, io};
+
+fn show(field: [c8], value: i32)-> i32 {
+    println("the field ", field);
+    value
+}
+
+class Employee {
+    let _number: i32;
+
+    pub self (number: i32)
+        with _number = show("_number", number)
+    {
+        println("the body of Employee: ", self.title());
+    }
+
+    pub fn title(self)-> [c8] {
+        "employee " ~ self._number.to![c8]()
+    }
+}
+
+class Manager over Employee {
+    let _team: i32;
+
+    pub self (number: i32, team: i32)
+        with super(number)
+        , _team = show("_team", team)
+    {
+        println("the body of Manager");
+    }
+
+    pub over title(self)-> [c8] {
+        "manager of team " ~ self._team.to![c8]()
+    }
+}
+
+fn main() {
+    let ada = copy Manager(12, 3);
+    println(ada.title());
+}
