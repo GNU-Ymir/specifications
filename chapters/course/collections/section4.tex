@@ -14,13 +14,19 @@ println(3 in week, " ", 9 in week); // true false
 
 let primes = copy [2, 3, 5, 7, 11, 13];
 let middle = 1 .. 4;
-println(primes[middle]); // [3, 5, 7]
+println(primes[middle.fst .. middle.scd]); // [3, 5, 7]
 \end{lstlisting}
 
 \token{.fst} and \token{.scd} are the first and the second bound of the range,
 and \token{.contains} says whether the second one belongs to it: it is
 \token{false} for a range written with \token{..}, and \token{true} for a range
 written with \token{...}, such as \token{week}.
+
+The brackets of a slice want a range written inside them, with \token{..}.
+\token{primes[middle]} is refused with \errmsg{E4433}{only a range written in the
+  index can index a value of type [i32]}: \token{middle} could have been written
+with \token{...}, and the brackets always leave the second bound out. The last line
+of the listing writes the two bounds instead.
 
 \subsection{Testing that a value is in a range}
 

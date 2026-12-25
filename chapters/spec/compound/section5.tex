@@ -285,9 +285,11 @@ println(b); // [1, 2]
   there will be no array overflow. The range must be ascending, i.e. the first
   value of the range must be less than the second value. This is also checked at
   compile time if possible. If the values of the range are not known at compile
-  time, then these checks are done at runtime. The \token{contains} field of the range
-  has no effect on the array access, and the \token{scd} value is always
-  considered not contained.
+  time, then these checks are done at runtime. The range must be written in the index,
+  with \token{..}, and its second bound is not contained. An inclusive range
+  \token{a ... b} is refused (E4432), and so is a range held by a variable or
+  returned by a call (E4433): write \token{a[r.fst .. r.scd]} for a range
+  \token{r}.
 
   If the range used to index the array is known at compile time, a new array
   value can be created. In that case the \token{copy} operator is no longer
