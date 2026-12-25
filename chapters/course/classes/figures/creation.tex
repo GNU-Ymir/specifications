@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \foreach \x/\owner/\balance/\style/\ostyle/\step in {
+        0/{}/{}/lifeempty/lifeempty/{1. \texttt{copy} reserves a block},
+        5.4/{"Alice"}/0/memhit/memhit/{2. the constructor fills it},
+        10.8/{"Alice"}/0/memcell/memcell/{3. the variable gets its address}} {
+        \node[memcell, \ostyle, sharp corners, minimum width=16mm] (owner) at (\x, 0) {\owner};
+        \node[cflab, left=2mm of owner] (ol) {\token{\_owner}};
+        \node[memcell, \style, sharp corners, minimum width=16mm, below=0mm of owner] (bal) {\balance};
+        \node[cflab, left=2mm of bal] (bl) {\token{\_balance}};
+        \node[memframe, fit=(ol)(bl)(owner)(bal)] (obj) {};
+        \node[memtitle] at ([xshift=2mm]obj.north west) {Account};
+        \node[memnote, font=\sffamily\footnotesize] (step) at ($(obj.north) + (0, 5mm)$) {\step};
+      }
+      \node[memaddr] (ptr) at (10.8, -2.4) {};
+      \node[cflab, left=2mm of ptr] {\token{account}};
+      \draw[mempoint, rounded corners=3pt] (ptr.center) -- ++(1.9, 0)
+        |- (obj.east);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:creation} The three steps of
+    \token{let dmut account = copy Account("Alice")}. The variable holds the
+    address of the object, and never the object itself.}
+\end{figure}

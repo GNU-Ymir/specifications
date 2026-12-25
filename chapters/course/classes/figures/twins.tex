@@ -1,0 +1,51 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}
+      \node[memcell] (aw) at (0, 0) {2};
+      \node[memcell, right=0mm of aw] (ah) {3};
+      \node[cflab, left=3mm of aw] (an) {\token{a}};
+      \node[memhit] (bw) at (0, -1.0) {10};
+      \node[memcell, right=0mm of bw] (bh) {3};
+      \node[cflab, left=3mm of bw] {\token{b}};
+      \node[memaddr] (pp) at (0, -2.2) {};
+      \node[cflab, left=3mm of pp] {\token{p}};
+      \node[memaddr] (qp) at (0, -3.2) {};
+      \node[cflab, left=3mm of qp] (qn) {\token{q}};
+      \node[memframe, fit=(an)(ah)(qn)(qp)] (main) {};
+      \node[memtitle] at ([xshift=2mm]main.north west) {main};
+      \node[memnote, anchor=west] at ([xshift=3mm]ah.east -| main.east) {two sizes};
+
+      \node[memhit] (fw) at (7.2, -2.35) {10};
+      \node[cflab, left=2mm of fw] (fl) {\token{width}};
+      \node[memcell, below=0mm of fw] (fh) {3};
+      \node[cflab, left=2mm of fh] (fhl) {\token{height}};
+      \node[memframe, fit=(fl)(fhl)(fw)(fh)] (one) {};
+      \node[memtitle] at ([xshift=2mm]one.north west) {Frame};
+      \node[memnote, below=1mm of one] {one frame, two names};
+
+      \node[memcell] (gw) at (11.4, -2.35) {10};
+      \node[cflab, left=2mm of gw] (gl) {\token{width}};
+      \node[memcell, below=0mm of gw] (gh) {3};
+      \node[cflab, left=2mm of gh] (ghl) {\token{height}};
+      \node[memframe, fit=(gl)(ghl)(gw)(gh)] (two) {};
+      \node[memtitle] at ([xshift=2mm]two.north west) {Frame};
+      \node[memnote, below=1mm of two] {\texttt{copy Frame(10, 3)}, another};
+
+      \draw[mempoint, rounded corners=3pt] (pp.center) -- ++(2.6, 0)
+        |- ($(one.west) + (0, 0.15)$);
+      \draw[mempoint, rounded corners=3pt] (qp.center) -- ++(2.6, 0)
+        |- ($(one.west) + (0, -0.15)$);
+
+      \node[memregion] (stack) at ($(main.north) + (0, 5mm)$) {stack};
+      \node[memregion] at (9.2, 0 |- stack.base) {heap};
+      \draw[memsep] (4.0, 0.9) -- (4.0, -4.1);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:twins} The values of
+    Listing~\ref{lst:classes:twins} at line~29. Each size is in its variable,
+    and \token{b.width = 10} changed one of the two. The frame is in the heap,
+    and \token{q.width = 10} changed the only one that \token{p} and \token{q}
+    name. The frame on the right has equal fields, but another address:
+    \token{is} compares the addresses.}
+\end{figure}

@@ -20,7 +20,8 @@ lines 12 and 16. \token{Square} must keep its sides equal, so it overrides both
 methods, lines 30 and 35, and each sets both sides. To set them, it calls the
 methods of its parent through \token{self.super}, the object seen as its
 parent: \token{self.super:.setWidth(width)}, line~31, runs the
-\token{setWidth} of \token{Rectangle}. Written \token{self:.setWidth(width)},
+\token{setWidth} of \token{Rectangle}, without going through the method table
+of the object (Section~\ref{sec:classes:representation}). Written \token{self:.setWidth(width)},
 the call would run the override again, which would call itself until the
 program crashes.
 Each class is correct on its own.
@@ -37,6 +38,9 @@ expected an area of 20, got 25
 \token{stretch}, written for rectangles, sets a width of 4, then a height of 5,
 lines 42 and 43, and expects an area of 20, which every rectangle gives. The
 square gives 25: it is a rectangle that does not behave as one.
+Figure~\ref{fig:classes:stretch} follows the two objects.
+
+\input{chapters/course/classes/figures/stretch}
 
 The fault is not in \token{stretch}, nor in \token{Square}: it is the
 inheritance itself. A rectangle promises that its width and height change
@@ -63,6 +67,18 @@ a \token{prv} width is refused with
 \errmsg{E3016}{\_width is private in this context}. A parent that keeps its
 fields \token{prv} and offers methods to its children can change its inside
 without breaking them.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\ymirth{A member declared} & \ymirth{The class} & \ymirth{Its children} & \ymirth{The rest of the program} \\
+\midrule
+\token{pub} & yes & yes & yes \\
+\token{prot}, or nothing & yes & yes & no \\
+\token{prv} & yes & no & no \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 A class that is not designed to be inherited from can say so, with
 \token{@final} on the line above it. Declared so, \token{Rectangle} would refuse

@@ -23,6 +23,9 @@ block, as a slice variable holds the address of its elements
 \token{\&Account}, the \token{\&} saying that it refers to an account kept
 elsewhere. The field \token{\_balance}, line~5, is declared with a value, so
 the constructor does not need to set it: every account starts at 0.
+Figure~\ref{fig:classes:creation} shows the steps.
+
+\input{chapters/course/classes/figures/creation}
 
 A block of the heap is never freed by the program. The garbage collector
 (Section~\ref{sec:mutability:stack_heap}) reuses the memory of an object once

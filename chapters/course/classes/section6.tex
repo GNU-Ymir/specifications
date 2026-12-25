@@ -6,7 +6,10 @@ A hero of a game fights with a sword, or a bow. A first design would make
 \token{SwordHero} and \token{BowHero} children of \token{Hero}. It breaks down
 quickly. A hero who changes weapon cannot change class. Add armour, light or
 heavy, and there are four classes, \token{SwordLightHero} and the others; add a
-mount, and there are eight. Each new choice multiplies the classes.
+mount, and there are eight. Each new choice multiplies the classes, as
+Figure~\ref{fig:classes:growth} shows.
+
+\input{chapters/course/classes/figures/growth}
 
 The hero \textit{has} a weapon; it \textit{is} not one. Giving the hero a field
 that holds its weapon, an object of a class of its own, is called
@@ -45,7 +48,14 @@ line~45 is refused with \errmsg{E4082}{left operand of type \&(Weapon) is
   immutable}. \token{equip} changes the hero, so it takes \token{mut self}, and
 \token{main} declares the hero \token{dmut} and calls it with \token{:.},
 line~66, as for any object that changes
-(Section~\ref{sec:classes:identity}).
+(Section~\ref{sec:classes:identity}). Figure~\ref{fig:classes:equip} shows the
+objects.
+
+\input{chapters/course/classes/figures/equip}
+
+The field holds the address of a weapon, not the weapon. It therefore has the
+same size for a sword and a bow, however many fields each has, which is what
+lets one replace the other.
 
 Armour and mounts would be two more fields, and two more small hierarchies: the
 number of classes grows by addition, not multiplication.

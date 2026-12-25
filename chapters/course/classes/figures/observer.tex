@@ -1,0 +1,32 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[sym/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum height=5.5mm, font=\ttfamily\footnotesize},
+      seen/.style={sym, fill=ymirfighit},
+      hidden/.style={sym, fill=ymirfigalt}]
+      \node[hidden, minimum width=46mm] (send) at (0, 0) {fn send(self, message: [c8]);};
+      \node[memframe, fit=(send), inner ysep=3mm] (notifier) {};
+      \node[memtitle] at ([xshift=2mm]notifier.north west) {@abstract class Notifier};
+      \node[memnote, below=1mm of notifier] {rarely changes};
+
+      \node[seen, minimum width=20mm] (alarm) at (-6.2, 0) {class Alarm};
+      \node[memnote, below=1mm of alarm] {knows only \texttt{send}};
+      \draw[cfflow] (alarm.east) -- node[cflab, above] {calls} (notifier.west);
+
+      \node[seen, minimum width=26mm] (screen) at (6.4, 0.9) {class Screen};
+      \node[seen, minimum width=26mm] (mail) at (6.4, 0) {class Mail};
+      \node[seen, minimum width=26mm, dashed, fill=white] (phone) at (6.4, -0.9) {class Phone};
+      \node[memnote, below=1mm of phone] {written later};
+      \coordinate (bus) at ($(notifier.east) + (12mm, 0)$);
+      \draw[thick, rounded corners=3pt] (screen.west) -| (bus);
+      \draw[thick, dashed, rounded corners=3pt] (phone.west) -| (bus);
+      \draw[thick] (mail.west) -- (bus);
+      \draw[cfflow] (bus) -- node[cflab, above] {over} (notifier.east);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:observer} Who depends on whom, in
+    \textit{examples/classes/alarm.yr}. Every arrow goes to \token{Notifier},
+    and none leaves it: neither side names the other, and \token{Phone} is added
+    without touching \token{Alarm}.}
+\end{figure}

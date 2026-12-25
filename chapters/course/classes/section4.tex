@@ -52,7 +52,10 @@ The design rests on a direction. \token{Alarm}, the part of the program that
 matters, depends on \token{Notifier}, a small abstract class that says what a
 notifier can do, and nothing of how. The details, \token{Screen} and
 \token{Mail}, depend on the same abstraction, and on nothing else of the alarm.
-The parts that change often hang on a part that rarely does.
+The parts that change often hang on a part that rarely does, as
+Figure~\ref{fig:classes:observer} shows.
+
+\input{chapters/course/classes/figures/observer}
 
 This is also what makes the alarm easy to test (Section~\ref{sec:modules:tests}):
 a test gives it a notifier written for the test, which records the messages

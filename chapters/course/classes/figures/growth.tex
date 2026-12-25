@@ -1,0 +1,37 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[k/.style={rectangle, draw=black!60, inner sep=3pt,
+        minimum height=6mm, font=\ttfamily\footnotesize, fill=ymirfigvalue}]
+      \node[k] (hero) at (0, 0) {Hero};
+      \foreach \n/\y in {SwordLightHero/-1.4, SwordHeavyHero/-2.2,
+        BowLightHero/-3.0, BowHeavyHero/-3.8} {
+        \node[k, fill=ymirfigalt, minimum width=32mm, anchor=west] (\n) at (0.6, \y) {\n};
+        \draw[thick] (\n.west) -- (0, \y);
+      }
+      \draw[cfflow] (0, -3.8) -- (hero.south);
+      \node[lifehead] at (1.6, 1.0) {is a};
+      \node[memnote] at (1.6, -4.6) {2 weapons $\times$ 2 armours};
+
+      \node[k] (h2) at (6.6, 0) {Hero};
+      \node[k] (w) at (9.6, -1.0) {Weapon};
+      \node[k] (a) at (13.0, -1.0) {Armour};
+      \draw[mempoint, rounded corners=3pt] (h2.east) -| (w.north);
+      \draw[mempoint, rounded corners=3pt] (h2.east) -| (a.north);
+      \foreach \n/\p/\x/\y in {Sword/w/9.6/-2.2, Bow/w/9.6/-3.0,
+        Light/a/13.0/-2.2, Heavy/a/13.0/-3.0} {
+        \node[k, fill=ymirfighit, minimum width=16mm, anchor=west] (\n) at (\x + 0.5, \y) {\n};
+        \draw[thick] (\n.west) -- (\x, \y);
+      }
+      \draw[cfflow] (9.6, -3.0) -- (w.south);
+      \draw[cfflow] (13.0, -3.0) -- (a.south);
+      \node[lifehead] at (10.6, 1.0) {has a};
+      \node[memnote] at (11.6, -4.6) {2 weapons $+$ 2 armours};
+      \draw[memsep] (5.1, 1.3) -- (5.1, -4.8);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:growth} Two weapons and two kinds of armour. With
+    inheritance, on the left, each combination is a class, and a third weapon
+    adds two. With composition, on the right, the hero holds one of each, and a
+    third weapon adds one.}
+\end{figure}

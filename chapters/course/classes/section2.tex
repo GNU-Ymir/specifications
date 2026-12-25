@@ -27,6 +27,9 @@ the value is kept in the variable, as an integer is. An object is built with
 \token{copy} in front of the call, line~25: the fields are kept in the heap, and
 the variable holds their address, which its type says: \token{\&Frame}. Each
 object costs an allocation, which a record never does.
+Figure~\ref{fig:classes:twins} shows both.
+
+\input{chapters/course/classes/figures/twins}
 
 \subsection{Assigning and passing}
 
@@ -78,6 +81,7 @@ its fields hold, and it changes over time while staying the same account.
 \midrule
 Built by its constructor & Built by \token{copy} and its constructor \\
 Kept in its variable, no allocation & Kept in the heap \\
+Its fields and nothing else & Its fields, after a header of 16 bytes \\
 Copied by an assignment & Shared by an assignment, \token{alias} for a \token{dmut} name \\
 Changed through a \token{mut} variable & Changed through a \token{dmut} variable \\
 The same when its fields are equal & The same only as itself, \token{is} \\
@@ -90,7 +94,9 @@ A fraction, a date, a point, a card & An account, a player, a file, a window \\
 
 The cost follows the choice. A record is copied whole, which is cheap for a few
 fields and expensive for many; a class costs an allocation and a pointer to
-follow, but is never copied. A large value that is rarely changed can still be a
+follow, but is never copied. Each object also carries the header that
+Section~\ref{sec:classes:representation} describes, which a record does not
+have. A large value that is rarely changed can still be a
 record, passed by \token{ref} where copies would cost
 (Section~\ref{sec:mutability:references}).
 
