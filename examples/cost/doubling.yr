@@ -1,0 +1,74 @@
+use std::{format, io, rand, time};
+use std::algorithm::sorting;
+
+fn total(values: [i32])-> i64 {
+    let mut sum = 0i64;
+    for v in values {
+        sum += cast!i64(v % 7);
+    }
+    sum
+}
+
+fn sorted(values: [i32])-> i64 {
+    cast!i64((copy values).sort()[0])
+}
+
+fn countEqual(values: [i32])-> i64 {
+    let mut count = 0i64;
+    for i in 0us .. values.len {
+        for j in i + 1us .. values.len {
+            if values[i] == values[j] {
+                count += 1i64;
+            }
+        }
+    }
+    count
+}
+
+/**
+ * Measure a function several times.
+ *
+ * @params:
+ *    - f: the function
+ *    - values: its argument
+ *    - check: receives the results, so that they are used
+ * @returns: the shortest time, in microseconds
+ */
+fn measure(f: fn ([i32])-> i64, values: [i32], ref mut check: i64)-> u64 {
+    let mut best = u64::max;
+    for _ in 0 .. 5 {
+        let start = Instant::now();
+        check += f(values);
+        let elapsed = (Instant::now() - start).allMicros;
+        if elapsed < best {
+            best = elapsed;
+        }
+    }
+    best
+}
+
+fn double(name: [c8], f: fn ([i32])-> i64, first: usize) {
+    let dmut rng = copy Random(1u64);
+    let mut n = first, mut previous = 0u64, mut check = 0i64;
+    println(name);
+    for _ in 0 .. 4 {
+        let values = copy [rng:.uniform(0, 1_000_000) for _ in 0us .. n];
+        let time   = measure(f, values, ref check);
+        print(format("{:>10} {:>8} us", n, time));
+        if previous != 0u64 {
+            print(format("  x {:.1}", cast!f64(time) / cast!f64(previous)));
+        }
+        println();
+        previous = time;
+        n *= 2us;
+    }
+    if check < 0i64 {
+        println(check);
+    }
+}
+
+fn main() {
+    double("total", &total, 1_000_000us);
+    double("sorted", &sorted, 100_000us);
+    double("countEqual", &countEqual, 2_000us);
+}

@@ -1,0 +1,14 @@
+use std::io;
+
+fn join(words: [[c8]])-> [c8] {
+    let mut text = "";
+    for w in words {
+        text ~= w;
+        text ~= " ";
+    }
+    text
+}
+
+fn main() {
+    println(join(copy ["the", "cost", "of", "a", "program"]));
+}

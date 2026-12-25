@@ -2,11 +2,75 @@
 \section{Best, worst and average case}
 \label{sec:cost:cases}
 
-The same function can be fast on one input and slow on another of the same size.
-This section will cover:
+The three functions of Listing~\ref{lst:cost:steps} always look at all their values. Many others stop as soon as they know the answer, and their
+cost depends on what the list contains.
+
+\lstinputlisting[style=coloredverbatim, caption={The steps of a search, \textit{examples/cost/search.yr}}, label=lst:cost:search]{examples/cost/search.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+first:  1
+last:   1000
+absent: 1000
+average: 500.5
+\end{lstlisting}
+
+The list has the same size in the four lines.
 
 \begin{itemize}
-\item a search that succeeds at once, or never;
-\item which of the three cases to announce;
-\item amortized cost: appending to an array that sometimes has to move.
+\item In the \textit{best case}, the value is the first one, and the search takes one step: $O(1)$.
+\item In the \textit{worst case}, it is the last one, or it is absent, and nothing can be skipped: $O(n)$.
+\item On \textit{average}, when each value is searched once, half of the list is read. A half is a constant factor, so this is $O(n)$ too.
 \end{itemize}
+
+\subsection{Which one to announce?}
+
+The worst case, unless the text says otherwise. It is a promise: whatever the data, the function will not be slower. The best case promises
+nothing, as nearly every search is instantaneous when it is lucky.
+
+The average is closer to what the user will feel, but it needs a hypothesis on the data. The one above supposes that the value is always present, and that
+each has the same chance of being searched. If most searches are for absent values, the real average is the worst case.
+
+The two can be far apart. The \token{sort} of the standard library is $O(n \log n)$ on average and $O(n^2)$ in the worst case, which is so rare
+that it is used everywhere. Section~\ref{sec:sorting:quick} shows a list that causes it. A map finds a key in $O(1)$ on average, and
+Section~\ref{sec:data_structures:hash} shows when it does not.
+
+\cautionbox{An unlikely case can become certain when someone looks for it. A server that receives data from strangers must
+  think of its worst case, because one of them may send it on purpose.}
+
+\subsection{A cost paid from time to time}
+
+Some operations are cheap nearly every time, and expensive now and then. Appending to a slice is one of them. When the block has room after the last
+element, \tokennolst{\mtildeascii{}=} writes one value. When it is full, a larger block is reserved, and all the elements move to it
+(Section~\ref{sec:mutability:sharing}). The function \token{capacity} tells how many elements the block can hold, and makes the moves visible:
+
+\lstinputlisting[style=coloredverbatim, caption={A thousand appends, \textit{examples/cost/room.yr}}, label=lst:cost:room]{examples/cost/room.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+append 1: room for 1, 0 moved
+append 2: room for 2, 1 moved
+append 3: room for 4, 3 moved
+append 5: room for 8, 7 moved
+append 9: room for 16, 15 moved
+append 17: room for 32, 31 moved
+append 33: room for 64, 63 moved
+append 65: room for 128, 127 moved
+append 129: room for 256, 255 moved
+append 257: room for 512, 511 moved
+append 513: room for 1024, 1023 moved
+\end{lstlisting}
+
+The worst case of one append is $O(n)$: number 513 moves 512 elements. It would be wrong to conclude that a thousand appends cost a thousand times that. The new
+block is twice as large as the old one, so each move pays for a long period of peace, twice as long as the previous one.
+
+\input{chapters/programming/cost/figures/room}
+
+In total, 1\,000 appends moved 1\,023 elements, about one per append. The cost of the whole series, divided by the number of operations, is called the \textit{amortized} cost. An
+append is $O(1)$ amortized, and a loop that builds a slice of $n$ elements with \tokennolst{\mtildeascii{}=} is $O(n)$.
+
+Amortized is not average. The average speaks of luck, and a bad draw is always possible. The amortized cost is certain: whatever the values, a
+thousand appends will never cost much more than a thousand. Only a program that cannot wait, even once, must worry about the append that moves
+everything. If it knows the final size, \token{reserve(ref values, 1\_000us)} makes the room in advance, and nothing moves any more.
+
+\warningbox{All this is true of an append. \tokennolst{values = values \mtildeascii{} [x]} is one too: the compiler sees that the result replaces the slice on
+  the left, and writes after its last element when there is room. But \tokennolst{values = values \mtildeascii{} [x] \mtildeascii{} [y]} joins three slices into a new one, and copies
+  everything, for a cost of $O(n)$ at each turn of the loop. Writing \tokennolst{\mtildeascii{}=} leaves no doubt.}

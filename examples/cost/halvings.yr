@@ -1,0 +1,16 @@
+use std::io;
+
+fn halvings(n: u64)-> u64 {
+    let mut rest = n, mut steps = 0u64;
+    while rest > 1u64 {
+        rest /= 2u64;
+        steps += 1u64;
+    }
+    steps
+}
+
+fn main() {
+    for n in [8u64, 1_000u64, 1_000_000u64, 1_000_000_000u64] {
+        println(n, ": ", halvings(n));
+    }
+}

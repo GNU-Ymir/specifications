@@ -1,0 +1,83 @@
+use std::{format, io, rand, time};
+use std::algorithm::sorting;
+
+fn byPairs(values: [i32])-> bool {
+    for i in 0us .. values.len {
+        for j in i + 1us .. values.len {
+            if values[i] == values[j] {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn bySorting(values: [i32])-> bool {
+    let sorted = (copy values).sort();
+    for i in 1us .. sorted.len {
+        if sorted[i - 1us] == sorted[i] {
+            return true;
+        }
+    }
+    false
+}
+
+fn byMap(values: [i32])-> bool {
+    let dmut seen: [i32 => ()] = copy [];
+    for v in values {
+        if v in seen {
+            return true;
+        }
+        seen[v] = ();
+    }
+    false
+}
+
+/**
+ * Measure a function on a list.
+ *
+ * @params:
+ *    - f: the function
+ *    - values: a list without duplicates
+ * @returns: the shortest of five times, in nanoseconds per call
+ */
+fn measure(f: fn ([i32])-> bool, values: [i32])-> u64 {
+    let calls = 1us + 20_000us / values.len;
+    let mut best = u64::max, mut found = false;
+    for _ in 0 .. 5 {
+        let start = Instant::now();
+        for _ in 0us .. calls {
+            found = f(values) || found;
+        }
+        let elapsed = (Instant::now() - start).allMicros;
+        if elapsed < best {
+            best = elapsed;
+        }
+    }
+    if found {
+        println("unexpected duplicate");
+    }
+    best * 1_000u64 / cast!u64(calls)
+}
+
+fn main() {
+    let dmut rng = copy Random(1u64);
+    println(
+        format("{:>8} {:>12} {:>12} {:>12}", "n", "pairs", "sorting", "map"),
+    );
+    for n in [10, 30, 100, 300, 1_000, 10_000, 100_000, 1_000_000] {
+        let values = rng:.shuffle(copy [i for i in 0 .. n]);
+        let pairs = if n <= 10_000 {
+            format("{}", measure(&byPairs, values))
+        } else {
+            "-"
+        };
+        println(format(
+            "{:>8} {:>12} {:>12} {:>12}",
+            n,
+            pairs,
+            measure(&bySorting, values),
+            measure(&byMap, values),
+        ));
+    }
+}

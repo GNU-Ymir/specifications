@@ -1,0 +1,25 @@
+use std::io;
+
+fn stepsToFind(values: [i32], wanted: i32)-> u64 {
+    let mut steps = 0u64;
+    for v in values {
+        steps += 1u64;
+        if v == wanted {
+            break;
+        }
+    }
+    steps
+}
+
+fn main() {
+    let values = copy [i for i in 1 ... 1_000];
+    println("first:  ", stepsToFind(values, 1));
+    println("last:   ", stepsToFind(values, 1_000));
+    println("absent: ", stepsToFind(values, 0));
+
+    let mut sum = 0u64;
+    for v in values {
+        sum += stepsToFind(values, v);
+    }
+    println("average: ", cast!f64(sum) / 1_000.0);
+}

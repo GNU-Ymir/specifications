@@ -1,0 +1,24 @@
+use std::io;
+
+fn isAnagram(a: [c8], b: [c8])-> bool {
+    if a.len != b.len {
+        return false;
+    }
+
+    let dmut counts = copy [0; 256us];
+    for i in 0us .. a.len {
+        counts[cast!u8(a[i])] += 1;
+        counts[cast!u8(b[i])] -= 1;
+    }
+
+    for c in counts if c != 0 {
+        return false;
+    }
+    true
+}
+
+fn main() {
+    println(isAnagram("listen", "silent")); // true
+    println(isAnagram("listen", "tinsel")); // true
+    println(isAnagram("letter", "settle")); // false
+}

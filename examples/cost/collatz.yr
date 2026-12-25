@@ -1,0 +1,45 @@
+use std::io;
+
+fn length(n: u64, ref mut steps: u64)-> u32 {
+    let mut x = n, mut len = 1u32;
+    while x != 1u64 {
+        x = if x % 2u64 == 0u64 { x / 2u64 } else { 3u64 * x + 1u64 };
+        len += 1u32;
+        steps += 1u64;
+    }
+    len
+}
+
+fn lengthKept(n: u64, known: [u32], ref mut steps: u64)-> u32 {
+    let mut x = n, mut len = 0u32;
+    while x >= n && x != 1u64 {
+        x = if x % 2u64 == 0u64 { x / 2u64 } else { 3u64 * x + 1u64 };
+        len += 1u32;
+        steps += 1u64;
+    }
+    len + known[x]
+}
+
+fn main() {
+    let limit = 1_000_000u64;
+    let mut best = 0u32, mut steps = 0u64;
+    for n in 1u64 ... limit {
+        let len = length(n, ref steps);
+        if len > best {
+            best = len;
+        }
+    }
+    println("computed again: ", best, " in ", steps, " steps");
+
+    let dmut known = copy [0u32; limit + 1u64];
+    known[1] = 1u32;
+    best = 0u32;
+    steps = 0u64;
+    for n in 2u64 ... limit {
+        known[n] = lengthKept(n, known, ref steps);
+        if known[n] > best {
+            best = known[n];
+        }
+    }
+    println("kept:           ", best, " in ", steps, " steps");
+}

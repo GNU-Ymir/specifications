@@ -1,0 +1,21 @@
+use std::io;
+
+fn bestWeek(steps: [i32])-> i32 {
+    let mut sum = 0;
+    for i in 0us .. 7us {
+        sum += steps[i];
+    }
+
+    let mut best = sum;
+    for i in 7us .. steps.len {
+        sum += steps[i] - steps[i - 7us];
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+
+fn main() {
+    println(bestWeek(copy [4, 6, 2, 9, 7, 3, 5, 8, 1, 10, 6]));
+}

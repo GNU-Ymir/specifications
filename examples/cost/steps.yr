@@ -1,0 +1,42 @@
+use std::io;
+
+fn total(values: [i32])-> i32 {
+    let mut sum = 0;
+    for v in values {
+        sum += v;
+    }
+    sum
+}
+
+fn spread(values: [i32])-> i32 {
+    let mut low = values[0], mut high = values[0];
+    for v in values if v < low {
+        low = v;
+    }
+    for v in values if v > high {
+        high = v;
+    }
+    high - low
+}
+
+fn closest(values: [i32])-> i32 {
+    let mut best = i32::max;
+    for i in 0us .. values.len {
+        for j in i + 1us .. values.len {
+            let gap = if values[i] > values[j] {
+                values[i] - values[j]
+            } else {
+                values[j] - values[i]
+            };
+            if gap < best {
+                best = gap;
+            }
+        }
+    }
+    best
+}
+
+fn main() {
+    let heights = copy [172, 158, 181, 165, 190, 169];
+    println(total(heights), " ", spread(heights), " ", closest(heights));
+}

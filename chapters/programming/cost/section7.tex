@@ -1,0 +1,186 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+How many steps does each of these functions count, for a given \token{n}? What is its growth?
+
+\begin{lstlisting}[style=coloredverbatim, caption=Three functions that count their steps]
+fn a(n: u64)-> u64 {
+    let mut steps = 0u64;
+    for _ in 0u64 .. n {
+        for _ in 0u64 .. 3u64 {
+            steps += 1u64;
+        }
+    }
+    steps
+}
+
+fn b(n: u64)-> u64 {
+    let mut steps = 0u64;
+    for _ in 0u64 .. n {
+        let mut rest = n;
+        while rest > 1u64 {
+            rest /= 2u64;
+            steps += 1u64;
+        }
+    }
+    steps
+}
+
+fn c(n: u64)-> u64 {
+    let mut steps = 0u64;
+    for _ in 0u64 .. n {
+        steps += 1u64;
+    }
+    for _ in 0u64 .. n {
+        for _ in 0u64 .. n {
+            steps += 1u64;
+        }
+    }
+    steps
+}
+\end{lstlisting}
+
+\exercise{2}
+Write these counts with the $O$ notation: $3n + 20$, $5n^2 + 1000n$, $n \log n + n$, $12$, $2^n + n^{10}$.
+
+\exercise{3}
+A program takes 3 seconds for 10\,000 values. How long will it take for 100\,000, if its cost is $O(1)$, $O(\log n)$, $O(n)$ or $O(n^2)$?
+
+\exercise{4}
+Three functions were measured, in milliseconds. What is the probable growth of each one?
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{rrrr}
+    \toprule
+    \ymirth{Size} & \ymirth{A} & \ymirth{B} & \ymirth{C} \\
+    \midrule
+    1\,000 & 12 & 5  & 30 \\
+    2\,000 & 24 & 20 & 31 \\
+    4\,000 & 49 & 81 & 33 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\exercise{5}
+A new computer is ten times faster than the old one. The old one could treat 1\,000 values in an hour. How many can the new one treat in the same time, if the cost
+of the program is $O(n)$, $O(n^2)$ or $O(2^n)$?
+
+\exercise{6}
+This function is correct, but very slow on 40\,000 words. Why? Change it.
+
+\begin{lstlisting}[style=coloredverbatim, caption=A slow way to join words]
+fn join(words: [[c8]])-> [c8] {
+    let mut text = "";
+    for w in words {
+        text = text ~ w ~ " ";
+    }
+    text
+}
+\end{lstlisting}
+
+\exercise{7}
+Suppose that a full slice moved to a block with room for 10 more elements, instead of twice as many. Write a program that counts the elements moved by $n$ appends, with
+both methods, for $n$ equal to 1\,000, 10\,000 and 100\,000. What is the amortized cost of an append in each case?
+
+\exercise{8}
+Write a function that says whether two values of a list, at different places, have a given sum. Its cost must be $O(n)$.
+
+\exercise{9}
+Two words are anagrams when they have the same letters, in another order: \textit{listen} and \textit{silent}. Write a function that recognises
+them in $O(n)$, without a map. What does it need in memory?
+
+\exercise{10}
+A slice contains the rain of each day, in millimetres. A program must answer thousands of questions like \textit{how much rain fell from day 120 to day 300?}
+Prepare the data once, in $O(n)$, so that each answer is $O(1)$.
+
+\exercise{11}
+A watch counts the steps of each day. Find the largest total over 7 consecutive days, with a cost that would not change if the period were 30 days.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\token{a} counts $3n$ steps, which is $O(n)$: the inner loop does not depend on \token{n}. In \token{b}, the inner loop is that of
+Listing~\ref{lst:cost:halvings}, made $n$ times: $O(n \log n)$. \token{c} counts $n + n^2$, which is $O(n^2)$.
+
+\exercise{2}
+$O(n)$, $O(n^2)$, $O(n \log n)$, $O(1)$ and $O(2^n)$. For the last one, $n^{10}$ is much larger at first, but the exponential catches up with it before $n = 60$.
+
+\exercise{3}
+\begin{itemize}
+\item $O(1)$: 3 seconds.
+\item $O(\log n)$: a little less than 4. The logarithm goes from 13.3 to 16.6.
+\item $O(n)$: 30 seconds.
+\item $O(n^2)$: 300 seconds, or 5 minutes.
+\end{itemize}
+
+\exercise{4}
+A doubles with the size, and is $O(n)$. It could also be $O(n \log n)$, which looks nearly the same on so few lines. B is multiplied by 4, and is $O(n^2)$. C hardly
+moves, and is $O(\log n)$, or even $O(1)$ if the difference is noise.
+
+\exercise{5}
+10\,000 values with $O(n)$. With $O(n^2)$, the size is multiplied by the square root of 10, which makes about 3\,160. With $O(2^n)$, it is $1\,000 + \log_2 10$, that is 1\,003 values. The worse
+the algorithm, the less a new machine brings.
+
+\exercise{6}
+\tokennolst{text \mtildeascii{} w \mtildeascii{} " "} joins three texts into a new one, and copies the old text into it. Each turn copies everything that was written before, and the total is
+quadratic. Two appends only write at the end.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/cost/solutions/join.yr}}]{examples/cost/solutions/join.yr}
+
+On 40\,000 words of four letters, the first version took 370 milliseconds, and this one less than one.
+
+\exercise{7}
+No slice is needed, as only the lengths matter.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/cost/solutions/room.yr}}]{examples/cost/solutions/room.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1000: 49500 1023
+10000: 4995000 16383
+100000: 499950000 131071
+\end{lstlisting}
+
+With 10 more places, there is a move every 10 appends, and each one is longer than the last. The total is about $n^2 / 20$, so an append costs $O(n)$ amortized. A larger constant, a thousand for example, would only delay the
+problem. With the double, the total stays below $2n$, and an append costs $O(1)$.
+
+\exercise{8}
+For each value \token{v}, the other one must be \token{target - v}. The map says at once whether it was met before. The value is added after the test, so that it is
+not paired with itself.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/cost/solutions/sum.yr}}]{examples/cost/solutions/sum.yr}
+
+\exercise{9}
+A \token{c8} has only 256 possible values, so a slice of 256 counters replaces the map. The first word adds, the second one subtracts, and all must be back to 0 at the end.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/cost/solutions/anagram.yr}}]{examples/cost/solutions/anagram.yr}
+
+The slice has the same size whatever the words, so the memory is $O(1)$. Sorting both words and comparing them would also work, in $O(n \log n)$.
+
+\exercise{10}
+\token{sums[i]} is the rain of the \token{i} first days. The rain between two days is the difference of two sums, as the length of a journey is the difference of two milestones.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 10, \textit{examples/cost/solutions/rain.yr}}]{examples/cost/solutions/rain.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[0, 3, 3, 15, 20, 20, 28, 29]
+25
+29
+\end{lstlisting}
+
+The slice \token{sums} costs $O(n)$ in memory, and is worth it from a few questions on.
+
+\exercise{11}
+Adding 7 values for each day would cost $7n$, and $30n$ for a month. But two consecutive weeks have six days in common. When the week moves by one day, one value enters and
+another leaves: two operations, whatever the length.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 11, \textit{examples/cost/solutions/window.yr}}]{examples/cost/solutions/window.yr}
+
+The program prints 43. The function expects at least 7 days, and stops with an index out of bounds if there are fewer.

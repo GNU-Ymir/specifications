@@ -1,0 +1,21 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=8mm, minimum height=7mm, font=\ttfamily\footnotesize}]
+      \foreach \o/\p in {0/a, 7.6/b}
+        \foreach \i in {0,...,3} \foreach \j in {0,...,5}
+          \node[cell] (\p\i\j) at (\o+0.8*\j, -0.95*\i) {};
+      \foreach \j [count=\n from 1] in {0,...,5} \node[cell, fill=ymirfighit] at (a0\j) {\n};
+      \foreach \j/\n in {0/7, 1/8} \node[cell, fill=ymirfighit] at (a1\j) {\n};
+      \foreach \i [count=\n from 1] in {0,...,3} \node[cell, fill=ymirfigalt] at (b\i0) {\n};
+      \foreach \i/\n in {0/5, 1/6, 2/7, 3/8} \node[cell, fill=ymirfigalt] at (b\i1) {\n};
+      \foreach \p in {a, b} \foreach \i in {0,...,3} {
+        \draw[ymirstring, very thick, rounded corners=1pt] ([xshift=-0.6mm, yshift=0.6mm]\p\i0.north west) rectangle ([xshift=0.6mm, yshift=-0.6mm]\p\i5.south east);}
+      \node[cflab] at (2, -3.75) {\texttt{byRows}: 8 values, 2 blocks fetched};
+      \node[cflab] at (9.6, -3.75) {\texttt{byColumns}: 8 values, 4 blocks, visited twice};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:cost:grid} The first eight values read by each function. The frame around a row is a block that the processor
+    fetches at once, shortened here to six values.}
+\end{figure}

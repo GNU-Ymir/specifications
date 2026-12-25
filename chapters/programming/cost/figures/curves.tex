@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[x=5mm, y=0.6mm, curve/.style={very thick, smooth, samples=60}]
+      \draw[black!12] foreach \y in {20,40,60,80,100} {(0, \y) -- (20, \y)};
+      \draw[thick, -Stealth] (0, 0) -- (21.5, 0) node[cflab, right] {$n$};
+      \draw[thick, -Stealth] (0, 0) -- (0, 110) node[cflab, above] {steps};
+      \foreach \x in {5,10,15,20} \node[memnote, below=0.5mm] at (\x, 0) {\x};
+      \foreach \y in {20,40,60,80,100} \node[memnote, left=0.5mm] at (0, \y) {\y};
+      \draw[curve, ymirwarning, domain=0:6.644] plot (\x, {pow(2, \x)});
+      \draw[curve, ymircaution, domain=0:10] plot (\x, {\x*\x});
+      \draw[curve, ymirtip, domain=1:20] plot (\x, {\x*ln(\x)/ln(2)});
+      \draw[curve, ymirnote, domain=0:20] plot (\x, \x);
+      \draw[curve, black!60, domain=1:20] plot (\x, {ln(\x)/ln(2)});
+      \node[cflab, text=ymirwarning, above] at (6.2, 101) {$2^n$};
+      \node[cflab, text=ymircaution, above] at (10.2, 101) {$n^2$};
+      \node[cflab, text=ymirtip, right] at (20.1, 86.4) {$n \log n$};
+      \node[cflab, text=ymirnote, right] at (20.1, 21) {$n$};
+      \node[cflab, text=black!60, right] at (20.1, 7) {$\log n$};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:cost:curves} Five ways to grow. A constant cost would be a flat line, at 1.}
+\end{figure}

@@ -1,0 +1,17 @@
+use std::io;
+
+fn countPairs(n: u64)-> u64 {
+    let mut steps = 0u64;
+    for i in 0u64 .. n {
+        for _ in i + 1u64 .. n {
+            steps += 1u64;
+        }
+    }
+    steps
+}
+
+fn main() {
+    for n in [6u64, 10u64, 100u64, 1_000u64, 10_000u64] {
+        println(n, " values: ", countPairs(n), " pairs");
+    }
+}

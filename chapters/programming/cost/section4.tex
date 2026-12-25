@@ -2,12 +2,72 @@
 \section{The cost in memory}
 \label{sec:cost:space}
 
-A program also spends memory, and one can often be traded for the other. This
-section will cover:
+Time is not the only thing that a program spends. The memory of a function is counted in the same way, with the same notation, and leaves out the
+input itself, which was there before the call.
 
 \begin{itemize}
-\item the memory of a function, from its arrays to the frames of its recursive
-  calls (Chapter~\ref{chap:layout});
-\item keeping results to avoid computing them again;
-\item why data read in order is faster to reach than data scattered in the heap.
+\item \token{total} keeps one integer, and \token{closest} a few. Whatever the list, this is $O(1)$.
+\item A function that works on a \token{copy} of its list needs $O(n)$, 4 bytes per element for a slice of \token{i32}.
+\item A table with a cell for each pair of values needs $O(n^2)$. For 100\,000 values, one byte per cell already makes 10 gigabytes.
 \end{itemize}
+
+Time can be waited for. When the memory is full, the program stops, or the system slows down so much that nobody waits.
+
+\subsection{Calls take memory too}
+
+A recursive function without any slice can still need a lot of memory. Each call that has not returned keeps its frame on the stack
+(Section~\ref{sec:layout:stack}). The function \token{factorial} of Section~\ref{sec:functions:recursion} has $n$ frames waiting when it reaches 0, so its cost in
+memory is $O(n)$, where a loop would need $O(1)$. And the stack is small: a recursion one million calls deep may well overflow it.
+
+What counts is the depth, and not the number of calls. \token{reach}, in Listing~\ref{lst:cost:balance}, makes 33 million calls for 24 weights,
+but never has more than 25 of them open at the same time.
+
+\subsection{Trading memory for time}
+
+Take a number. If it is even, halve it. If it is odd, multiply it by 3 and add 1. Then start again with the result. From 6, this gives 6, 3, 10, 5, 16, 8, 4, 2, 1. Nobody has ever found a number that
+does not end at 1, nor proved that there is none: this is the \textit{Collatz conjecture}. Which number below a million has the longest path, and how long is it?
+
+The direct method, \token{length}, follows the path of each number to its end. But the paths meet. The one of 12 starts with 6, and everything that follows is already known. The
+second method keeps the length of each path in a slice. As soon as a path goes below its starting point, the rest is read in the slice.
+
+\lstinputlisting[style=coloredverbatim, caption={The longest path, \textit{examples/cost/collatz.yr}}, label=lst:cost:collatz]{examples/cost/collatz.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+computed again: 525 in 131434424 steps
+kept:           525 in 5226260 steps
+\end{lstlisting}
+
+The answer is the same, with 25 times fewer steps. The price is a slice of a million \token{u32}, 4 megabytes. This is an excellent bargain. It is also the idea of the
+\token{Memo} of Section~\ref{sec:advanced_functions:pure}, and Section~\ref{sec:problem_solving:dynamic} makes a whole method of it.
+
+The exchange works in the other direction too. When the memory is short, a value can be computed again each time instead of being kept.
+
+\subsection{Near and far}
+\label{sec:cost:cache}
+
+One step may hide another inequality. The two functions below add the same 16 million numbers, with the same number of steps. Only the order of the loops
+differs.
+
+\lstinputlisting[style=coloredverbatim, caption={Two ways through a grid, \textit{examples/cost/grid.yr}}, label=lst:cost:grid]{examples/cost/grid.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true
+by rows:    5 ms
+by columns: 66 ms
+\end{lstlisting}
+
+The main memory is slow compared with the processor, which could make a few hundred operations while it waits for one value. So the processor keeps a copy of what
+it used recently in a small and fast memory of its own, the \textit{cache}. It never fetches a value alone, but a whole block, usually 64 bytes, in the hope that the
+neighbours will be needed soon.
+
+\input{chapters/programming/cost/figures/grid}
+
+Row by row, the hope is fulfilled: each block brings 16 values of 4 bytes, and they are all used at once. The processor even notices the regular walk, and fetches the next
+blocks in advance. Column by column, each step falls in another row, thus in another block. One value is used, and by the time the program comes back for its neighbour,
+the block has often been thrown away.
+
+This changes nothing in the $O$ notation, since both functions are $O(n)$ for $n$ cells. It is one of those constant factors that were dropped, and here it is worth 13. The rule to keep is
+simple: data that is contiguous and read in order is the fastest to reach. It explains why slices often beat structures that look cleverer, whose values are scattered in the heap. Chapter~\ref{chap:data_structures}
+comes back to it.
+
+\tipbox{In a grid, the loop on the rows goes outside, and the loop on the columns inside.}

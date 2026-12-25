@@ -1,0 +1,38 @@
+use std::{io, time};
+
+fn byRows(grid: [[i32]])-> i64 {
+    let mut sum = 0i64;
+    for i in 0us .. grid.len {
+        for j in 0us .. grid[0].len {
+            sum += cast!i64(grid[i][j]);
+        }
+    }
+    sum
+}
+
+fn byColumns(grid: [[i32]])-> i64 {
+    let mut sum = 0i64;
+    for j in 0us .. grid[0].len {
+        for i in 0us .. grid.len {
+            sum += cast!i64(grid[i][j]);
+        }
+    }
+    sum
+}
+
+fn main() {
+    let mut grid: [[i32]] = [];
+    for i in 0 .. 4_000 {
+        grid ~= [copy [i; 4_000us]];
+    }
+
+    let start   = Instant::now();
+    let rows    = byRows(grid);
+    let middle  = Instant::now();
+    let columns = byColumns(grid);
+    let end     = Instant::now();
+
+    println(rows == columns);
+    println("by rows:    ", (middle - start).allMillis, " ms");
+    println("by columns: ", (end - middle).allMillis, " ms");
+}

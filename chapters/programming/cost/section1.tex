@@ -1,12 +1,69 @@
 \section{Counting steps}
 \label{sec:cost:counting}
 
-The time a function takes depends on the machine, but the number of steps it
-takes does not. This section will count them on loops of
-Chapter~\ref{chap:control}:
+How long does a function take? The honest answer starts with \textit{it depends}: on the machine, on the compiler, on what else
+the computer is doing. The number of operations that the function asks for depends on none of this. It can be counted by reading the
+code, before running anything.
+
+Here are three questions about the heights of a few people: their total, the difference between the tallest and the shortest, and
+the smallest difference between two of them.
+
+\lstinputlisting[style=coloredverbatim, caption={Three questions about a list, \textit{examples/cost/steps.yr}}, label=lst:cost:steps]{examples/cost/steps.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1035 32 3
+\end{lstlisting}
+
+With six values, the three answers come at once. The interesting question is what happens with six thousand.
+
+\subsection{What is a step?}
+
+A \textit{step} is an operation whose price does not depend on the amount of data: an addition, a comparison, an assignment, reading \token{values[i]}. The
+body of the loop of \token{total}, on line~6, reads a value, adds it and stores the result. Is it one step, or three?
+
+It does not matter, as long as the choice stays the same. Counting three steps instead of one multiplies the result by three for every list, short or
+long, and tells nothing new about the function. The usual choice is to pick the operation that the function repeats the most, and to count only that one: here, the turns of the loop.
+
+What must not be missed is an operation that hides a loop. \token{copy values} is two words long, and copies each element.
+\token{v in values}, on a slice, may look at all of them. A call costs what the function called costs.
+
+\subsection{The size of the input}
+
+The count depends on the amount of data, called the \textit{size of the input} and written $n$. For a list, $n$ is the number of
+elements. For a text, it is the number of characters, and for a function that takes a number, often the number itself.
 
 \begin{itemize}
-\item what counts as one step, and why the exact price of a step matters little;
-\item the size of the input, usually written $n$;
-\item a loop, two loops one after the other, and two nested loops.
+\item \token{total} has one loop, which takes each value once: $n$ steps.
+\item \token{spread} has two loops, one after the other. The second starts when the first is finished, so their counts are added: $n + n$, or
+  $2n$ steps.
+\item \token{closest} has a loop inside another. For each turn of the outer one, the inner one runs again, from its beginning to its end.
 \end{itemize}
+
+\subsection{Nested loops}
+
+The inner loop of \token{closest} starts at \token{i + 1}, because the gap between Ann and Bob is also the gap between Bob and Ann. It takes 5 turns the
+first time, then 4, 3, 2, 1, and none at the end. Figure~\ref{fig:cost:pairs} shows one cell for each turn.
+
+\input{chapters/programming/cost/figures/pairs}
+
+The full square has $n \times n$ cells. Without the diagonal, $n \times (n - 1)$ remain, and the loops visit half of them:
+
+\[ \frac{n (n - 1)}{2} \]
+
+For 6 values, this makes 15. A counter in the place of the comparison confirms the formula, and shows what comes next:
+
+\lstinputlisting[style=coloredverbatim, caption={Counting the pairs, \textit{examples/cost/pairs.yr}}, label=lst:cost:pairs]{examples/cost/pairs.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+6 values: 15 pairs
+10 values: 45 pairs
+100 values: 4950 pairs
+1000 values: 499500 pairs
+10000 values: 49995000 pairs
+\end{lstlisting}
+
+Each line has ten times more values than the one before, from the second on, and about a hundred times more pairs. For 10\,000 values,
+\token{total} takes 10\,000 steps, and \token{closest} nearly 50 million. Both functions are short, and nothing in their appearance warns of it, except the
+second \token{for}.
+
+\tipbox{When a function seems slow, look at its loops first. Those that follow each other are added, those that are nested are multiplied.}

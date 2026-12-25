@@ -1,0 +1,18 @@
+use std::io;
+
+fn hasSum(values: [i32], target: i32)-> bool {
+    let dmut seen: [i32 => ()] = copy [];
+    for v in values {
+        if (target - v) in seen {
+            return true;
+        }
+        seen[v] = ();
+    }
+    false
+}
+
+fn main() {
+    let prices = copy [12, 45, 7, 30, 18];
+    println(hasSum(prices, 25)); // 7 + 18
+    println(hasSum(prices, 24)); // 12 is there only once
+}

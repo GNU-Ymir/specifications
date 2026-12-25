@@ -1,0 +1,23 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=8mm, minimum height=6mm, font=\ttfamily\scriptsize}]
+      \foreach \i in {0,...,5} {
+        \node[memnote] at (0.8*\i, 0.55) {\i};
+        \node[memnote] at (-0.65, -0.6*\i) {\i};
+        \foreach \j in {0,...,5} {
+          \ifnum\j>\i
+            \node[cell, fill=ymirfighit] at (0.8*\j, -0.6*\i) {};
+          \else
+            \node[cell, fill=white, draw=black!20] at (0.8*\j, -0.6*\i) {};
+          \fi}}
+      \node[cflab] at (2, 1) {\texttt{j}};
+      \node[cflab] at (-1.15, -1.5) {\texttt{i}};
+      \foreach \i/\t in {0/5 turns, 1/4 turns, 2/3 turns, 3/2 turns, 4/1 turn, 5/no turn}
+        \node[cflab, anchor=west] at (4.8, -0.6*\i) {\t};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:cost:pairs} The pairs that \token{closest} compares, for six values. Each green cell is one turn of the
+    inner loop.}
+\end{figure}

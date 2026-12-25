@@ -2,13 +2,116 @@
 \section{How a cost grows}
 \label{sec:cost:growth}
 
-This section will present the $O$ notation, which keeps from a count only the
-way it grows:
+Is a function of $2n$ steps better than one of $n + 50$? For 10 values, it is. For a thousand, it is not. And next to a function of
+$n^2 / 2$ steps, the two are nearly the same: with a million values, they take a second or less, and the third takes minutes. What
+separates programs is the way their cost grows.
 
-\begin{itemize}
-\item constant, logarithmic, linear, $n \log n$, quadratic and exponential
-  costs, each with a short function that has it;
-\item a figure of the curves, and a table of what each means for a thousand and
-  for a million values;
-\item why constant factors are dropped, and when they matter all the same.
-\end{itemize}
+\subsection{The \texorpdfstring{$O$}{O} notation}
+
+The notation $O(\ldots)$, read \textit{big O of}, keeps from a count only this growth. Two simplifications lead to it:
+
+\begin{enumerate}
+\item keep only the term that grows the fastest. In $n^2/2 - n/2$, for a million values, the first term is 500 billion and the second is half a
+  million, which nobody would notice;
+\item drop the constant factor. $n^2/2$ becomes $n^2$.
+\end{enumerate}
+
+So \token{closest} is $O(n^2)$, and \token{total} and \token{spread} are both $O(n)$. The notation says that, from some size on, the
+cost stays below $n^2$, or $n$, multiplied by some fixed number. That number is not given, since it depends on the machine and on what was called a step.
+
+A few growths are enough to describe nearly all programs.
+
+\subsection{Constant and logarithmic}
+
+$O(1)$ is a \textit{constant} cost: the size does not matter. Reading \token{values[i]} or \token{values.len} takes as long in a slice of a million elements as in a slice of ten.
+
+$O(\log n)$ is a \textit{logarithmic} cost. It appears when each step divides what remains by two:
+
+\lstinputlisting[style=coloredverbatim, caption={How many times can it be halved?, \textit{examples/cost/halvings.yr}}, label=lst:cost:halvings]{examples/cost/halvings.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+8: 3
+1000: 9
+1000000: 19
+1000000000: 29
+\end{lstlisting}
+
+The \textit{logarithm} of $n$ in base 2, $\log_2 n$, is the power to which 2 must be raised to obtain $n$. As $8 = 2^3$, its logarithm is 3. For the other
+numbers, the function gives it without its decimals. The result barely moves: a thousand times more data costs ten more steps. This is how a name is found in a paper
+dictionary, by opening it in the middle, then in the middle of the right half. Section~\ref{sec:sorting:binary} writes this search.
+
+\subsection{Linear, and a little more}
+
+$O(n)$ is a \textit{linear} cost: twice the data, twice the time. A function that must look at each value at least once cannot do better.
+
+$O(n \log n)$ has no common name, and is the cost of the good sorts, \token{sort} included in the usual case. Chapter~\ref{chap:sorting} explains where
+it comes from. As the logarithm is small, 20 for a million values, this cost is much closer to a linear one than to the next.
+
+\subsection{Quadratic}
+
+$O(n^2)$ is a \textit{quadratic} cost: twice the data, four times the time. Its usual sign is a loop inside another, both on the same data. It is
+fine for a hundred values, and hopeless for a million.
+
+Two nested loops are not always quadratic. If the inner one always takes 7 turns, for the days of a week, the cost is $7n$, which is $O(n)$. If the outer loop goes through
+$n$ clients and the inner one through $m$ products, the cost is $O(n \times m)$, and both sizes must be kept.
+
+\subsection{Exponential}
+
+Can some of these weights be put together to make exactly 7 kilograms? The function \token{reach} takes the first weight, or leaves it, and
+asks the same question about the others.
+
+\lstinputlisting[style=coloredverbatim, caption={Take it or leave it, \textit{examples/cost/balance.yr}}, label=lst:cost:balance]{examples/cost/balance.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+4 weights: false, 31 calls
+8 weights: false, 511 calls
+12 weights: false, 8191 calls
+16 weights: false, 131071 calls
+20 weights: false, 2097151 calls
+24 weights: false, 33554431 calls
+\end{lstlisting}
+
+All these weights are even, so no sum makes 7, and the function tries everything. Each call makes two others, and \textit{one} more weight doubles the work. This is
+$O(2^n)$, an \textit{exponential} cost. With 60 weights, a billion calls per second would need more than 70 years. A faster computer
+does not help: if it is twice as fast, it can treat one more weight. Chapters~\ref{chap:problem_solving} and~\ref{chap:heuristics} look
+for ways around.
+
+\subsection{The curves}
+
+Figure~\ref{fig:cost:curves} draws these growths together. With twenty values, the exponential has already left the picture. The constant and the logarithm
+stay at the bottom.
+
+\input{chapters/programming/cost/figures/curves}
+
+Table~\ref{tab:cost:times} turns them into time, for a machine that makes a billion steps per second, which is the right order for a simple loop
+today.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    \ymirth{Cost} & \ymirth{50 values} & \ymirth{A thousand} & \ymirth{A million} \\
+    \midrule
+    $O(1)$        & 1 ns     & 1 ns             & 1 ns \\
+    $O(\log n)$   & 6 ns     & 10 ns            & 20 ns \\
+    $O(n)$        & 50 ns    & 1 $\mu$s             & 1 ms \\
+    $O(n \log n)$ & 300 ns   & 10 $\mu$s            & 20 ms \\
+    $O(n^2)$      & 2.5 $\mu$s   & 1 ms             & 17 minutes \\
+    $O(2^n)$      & 13 days  & beyond the age of the universe & beyond the age of the universe \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:cost:times} Time taken at a billion steps per second. 1 ms is a thousandth of a second, 1 $\mu$s a millionth, 1 ns a billionth.}
+\end{table}
+
+The last column is the one to remember. Between 20 milliseconds and 17 minutes, there is no better machine and no better compiler. There is another algorithm.
+
+\subsection{When the constants matter}
+
+The dropped factor is real all the same. A function of $100n$ steps is slower than one of $n^2$ as long as $n$ is below 100, and most lists in
+most programs are short. This is why \token{sort} finishes its work with a simple quadratic sort, on ranges of fewer than 16 elements.
+
+The $O$ notation compares growths. Between two functions of the same growth, or on small data, only a measure can decide, and
+Section~\ref{sec:cost:measuring} makes some.
+
+\notebox{Strictly, $O$ is an upper bound: \token{total} is also $O(n^2)$, as someone who has 10 euros has less than 100. By custom, the smallest known bound is
+  given.}

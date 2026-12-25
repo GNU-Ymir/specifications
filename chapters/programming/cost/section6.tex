@@ -2,12 +2,80 @@
 \section{Putting it together: finding duplicates}
 \label{sec:cost:duplicates}
 
-The chapter will end with one question, whether a list holds the same value
-twice, answered by three programs:
+Does a list contain the same value twice? A shop asks it of its order numbers, a teacher of the names on a list, a game of the cards dealt. This section answers it in three ways, predicts
+what each one costs, and lets the clock decide.
+
+\subsection{Three ideas}
+
+\input{chapters/programming/cost/figures/duplicates}
 
 \begin{itemize}
-\item comparing every pair, sorting first, and remembering what was seen in a
-  map;
-\item the predicted cost of each, in time and in memory;
-\item the measures, and the size from which each one wins.
+\item \textit{Compare every pair.} This is the question translated word for word, with the two loops of \token{closest}.
+\item \textit{Sort first.} In a sorted list, equal values are neighbours. One loop is then enough, which compares each value with the one before it.
+\item \textit{Remember.} Go through the list once, and put each value in a map. If a value is already there, it has been seen before.
 \end{itemize}
+
+\lstinputlisting[style=coloredverbatim, caption={Three ways to find a duplicate, \textit{examples/cost/duplicates.yr}}, label=lst:cost:duplicates]{examples/cost/duplicates.yr}
+
+The map of \token{byMap} only needs keys, and its values are the empty tuple \token{()}: it is used as a set. \token{bySorting} works on a copy, on line~16, because the caller did not ask for
+its list to be put in order.
+
+\subsection{The predictions}
+
+The worst case is a list without duplicates, since no function can stop early.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{llll}
+    \toprule
+    \ymirth{Function} & \ymirth{Work} & \ymirth{Time} & \ymirth{Memory} \\
+    \midrule
+    \token{byPairs}   & $n(n-1)/2$ comparisons         & $O(n^2)$      & $O(1)$ \\
+    \token{bySorting} & a copy, a sort and a loop      & $O(n \log n)$ & $O(n)$ \\
+    \token{byMap}     & $n$ searches, $n$ insertions   & $O(n)$        & $O(n)$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:cost:duplicates} What the three functions should cost, with the usual behaviour of the sort and of the map.}
+\end{table}
+
+For \token{bySorting}, the costs of the three parts are added, $n + n \log n + n$, and only the largest remains. A sort hidden in a single
+word is still a sort.
+
+\subsection{The measures}
+
+Compiled with \token{-O3}, the program gives these times, in nanoseconds for one call:
+
+\begin{lstlisting}[style=bashVerb]
+       n        pairs      sorting          map
+      10           25          176          348
+      30          160          490         1068
+     100         2079         1412         3134
+     300        16522         5641        10805
+    1000       165904        21047        28095
+   10000     13700000       756000       252666
+  100000            -      9122000      2808000
+ 1000000            -    105495000     43487000
+\end{lstlisting}
+
+The end of the table follows the predictions. For a million values, the map needs 43 milliseconds and the sort 105. The pairs were not measured: from 10\,000 values to a million,
+their time is multiplied by about 10\,000, and 14 milliseconds become more than two minutes.
+
+The beginning says the opposite. With 10 values, the function with the worst growth is the best, by far. Its 45 comparisons are as simple as an operation can be, whereas the map must
+reserve memory, compute the place of each key, and move everything when it grows. These are the constant factors that the notation $O$ leaves out.
+
+Each function thus has its territory: the pairs for a few dozen values, the sort up to a few thousand, the map beyond. The borders move with the machine and with the type of the values, but their order remains.
+
+\subsection{And the memory?}
+
+The pairs need nothing. For a million values, the sort needs a copy of 4 megabytes. The map needs about 34, because it keeps free places, and information next to each key. On a small device, the sort could be the only possible choice of the two.
+
+\subsection{Which one to write?}
+
+The worst case is not the only one either. If the lists often contain duplicates, \token{byPairs} and \token{byMap} stop at the first one that they meet, and \token{bySorting} sorts everything
+before it starts to look.
+
+In most programs, \token{byMap} is the right answer. Losing 300 nanoseconds on a short list hurts nobody, and losing two minutes on a long one is a bug. The choice to avoid is \token{byPairs} with the comment \textit{the list will always be short}. Lists
+grow, and nobody comes back to read the comment.
+
+The chapter started with two programs, one that answers in a millisecond and the other in a week. The method to tell them apart fits in three lines: count the steps, keep the growth, and check with a clock. The next chapter applies it to
+the oldest problems of computing.

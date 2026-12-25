@@ -1,0 +1,20 @@
+use std::io;
+
+fn cumulate(rain: [i32])-> [i32] {
+    let dmut sums = copy [0; rain.len + 1us];
+    for i in 0us .. rain.len {
+        sums[i + 1us] = sums[i] + rain[i];
+    }
+    sums
+}
+
+fn between(sums: [i32], first: usize, last: usize)-> i32 {
+    sums[last + 1us] - sums[first]
+}
+
+fn main() {
+    let sums = cumulate(copy [3, 0, 12, 5, 0, 8, 1]);
+    println(sums);
+    println(between(sums, 2us, 5us)); // 12 + 5 + 0 + 8
+    println(between(sums, 0us, 6us)); // the whole week
+}

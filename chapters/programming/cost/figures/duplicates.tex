@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=8mm, minimum height=6mm, font=\ttfamily\footnotesize},
+      dup/.style={cell, fill=ymirfighit}]
+      \foreach \v [count=\i from 0] in {7,3,9,3,5} {
+        \node[cell] (a\i) at (0.8*\i, 0) {\v};
+        \node[cell] (c\i) at (11.4+0.8*\i, 0) {\v};}
+      \foreach \v [count=\i from 0] in {3,3,5,7,9} \node[cell] (b\i) at (5.7+0.8*\i, 0) {\v};
+      \node[dup] at (a1) {3}; \node[dup] at (a3) {3};
+      \node[dup] at (b0) {3}; \node[dup] at (b1) {3};
+      \node[dup] at (c3) {3};
+      \draw[cfflow, rounded corners=2pt] (a1.south) -- ++(0, -0.45) -| (a3.south);
+      \draw[cfflow, rounded corners=2pt] (b0.south) -- ++(0, -0.45) -| (b1.south);
+      \foreach \v [count=\i from 0] in {7,3,9} \node[cell] (s\i) at (11.4+0.8*\i, -1.5) {\v};
+      \node[dup] at (s1) {3};
+      \draw[cfflow, rounded corners=2pt] (c3.south) -- ++(0, -0.35) -| (s1.north);
+      \node[cflab, anchor=west] at (13.5, -1.5) {\texttt{seen}};
+      \node[cflab] at (1.6, -2.3) {every pair};
+      \node[cflab] at (7.3, -2.3) {sorted, then neighbours};
+      \node[cflab] at (13, -2.3) {already seen?};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:cost:duplicates} The same duplicate, found in three ways.}
+\end{figure}

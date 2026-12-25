@@ -1,0 +1,16 @@
+use std::io;
+use std::collection::slice;
+
+fn main() {
+    let mut values: [i64] = [];
+    let mut room = 0us, mut moved = 0us;
+    for i in 1 ... 1_000 {
+        let before = values.len;
+        values ~= [cast!i64(i)];
+        if values.capacity() != room {
+            room = values.capacity();
+            moved += before;
+            println("append ", i, ": room for ", room, ", ", moved, " moved");
+        }
+    }
+}

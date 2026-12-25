@@ -1,0 +1,29 @@
+use std::io;
+
+fn movedByTen(n: u64)-> u64 {
+    let mut room = 0u64, mut moved = 0u64;
+    for len in 0u64 .. n {
+        if len == room {
+            room += 10u64;
+            moved += len;
+        }
+    }
+    moved
+}
+
+fn movedByDoubling(n: u64)-> u64 {
+    let mut room = 1u64, mut moved = 0u64;
+    for len in 0u64 .. n {
+        if len == room {
+            room *= 2u64;
+            moved += len;
+        }
+    }
+    moved
+}
+
+fn main() {
+    for n in [1_000u64, 10_000u64, 100_000u64] {
+        println(n, ": ", movedByTen(n), " ", movedByDoubling(n));
+    }
+}
