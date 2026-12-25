@@ -121,12 +121,12 @@ concrete examples, exercises with solutions at the end of every chapter.
 | 22 | Compile-time execution | **drafted** 2026-12-24 | known values, functions run by the compiler (`cte f()`, `cte { }`), `cte assert` with a message and on string parameters, `cte if` on constants and around methods, `cte for` over ranges, arrays and tuples, `t.i`, what the compiler cannot run (E4256, E4364 to E4366); conditional compilation, a chapter of its own until 2026-12-24 (`#if`, `-fversion`, valued versions, Gyllir targets, `PACKAGE_VERSION`); a text with holes | mistakes found before the program runs |
 | 23 | Advanced functions | **drafted** 2026-12-24 | function values (`&` on methods and templates, `&?`), higher-order functions, functions as template parameters, composition, callbacks, pure functions and memoization, `reduce` in place of a loop, streams with `std::algorithm::iteration`; a log reader. Lambdas and closures are in *Functions* | a program as functions put together |
 | 24 | Reflection | **drafted** 2026-12-24 | `typeof`, `typeid`, the fields of a record and `__pragma!field`, a function for any record, `__pragma!compile`, signatures and `{fn F}`, methods called by name and their comments, `__typeinfo__`, the place of a line; settings read from a text | a function that adapts to a type it has never seen |
-| 25 | Tags | *missing*, placeholder 2026-12-23 | `tag` declarations, `#[...]`, reading them by reflection | |
-| 26 | Macros | *missing*, placeholder 2026-12-23 | `macro`, its rules, calls, macros against templates | |
-| 27 | Testing in depth | *missing*, placeholder 2026-12-23 | `__mock`, `@parameters`, tests over intervals, `@cases`, `@limit`, coverage | |
-| 28 | Calling C | *missing*, placeholder 2026-12-23 | `extern (C)`, pointers, `null`, `unsafe`, linking | |
-| 29 | The standard library | *missing*, placeholder 2026-12-23 | a visit of `std`, module by module | |
-| 30 | Contract programming | *missing*, placeholder 2026-12-23 | `requires`, `ensures`, `invariant`; integer overflow revisited; last for now, since it needs compile-time execution | promises the compiler reads |
+| 25 | Contract programming | **drafted** 2026-12-24, before *Tags* | `requires`, `ensures`, `old`, clauses refused by the compiler (E5014), integer overflow revisited; contracts of methods, constructors and overrides; what a clause may contain (`@nogc`); `invariant` of a loop, binary search; `-freport-obligations`, `gyllir verify`; contracts against options and exceptions; a waiting line | promises the compiler reads, and sometimes proves |
+| 26 | Tags | **drafted** 2026-12-24 | `tag` declarations and `#[...]` on fields, methods and types, their arguments read by reflection, functions registered at program start, code around a function, members added to a type, the tags of `std::config` and `std::pack`; a form that checks itself | a declaration that says more than its type |
+| 27 | Macros | **drafted** 2026-12-24 | `macro`, its body and its rules, expansion as pasted text (names that meet and `__uid`, priorities, code run twice), a notation for durations, repetitions and `#(for)`, named and recursive rules, `json#{}`, when to write a macro; a table of checks | a program that reads a notation of its own |
+| 28 | Testing in depth | *missing*, placeholder 2026-12-23 | `__mock`, `@parameters`, tests over intervals, `@cases`, `@limit`, coverage | |
+| 29 | Calling C | *missing*, placeholder 2026-12-23 | `extern (C)`, pointers, `null`, `unsafe`, linking | |
+| 30 | The standard library | *missing*, placeholder 2026-12-23 | a visit of `std`, module by module | |
 
 Two ordering notes from the first version of this plan still hold:
 

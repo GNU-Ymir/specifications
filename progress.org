@@ -41,12 +41,12 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 22 | Compile-time execution                     | =chapters/course/comptime=       | =chap:comptime=       | drafted 2026-12-24      |
 | I    | 23 | Advanced functions                         | =chapters/course/advanced_functions= | =chap:advanced_functions= | drafted 2026-12-24      |
 | I    | 24 | Reflection                                 | =chapters/course/reflection=     | =chap:reflection=     | drafted 2026-12-24      |
-| I    | 25 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | placeholder             |
-| I    | 26 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | placeholder             |
-| I    | 27 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
-| I    | 28 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
-| I    | 29 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
-| I    | 30 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | placeholder             |
+| I    | 25 | Contract programming                       | =chapters/course/contracts=      | =chap:contracts=      | drafted 2026-12-24      |
+| I    | 26 | Tags                                       | =chapters/course/tagging=        | =chap:tagging=        | drafted 2026-12-24      |
+| I    | 27 | Macros                                     | =chapters/course/metaprogramming= | =chap:metaprogramming= | drafted 2026-12-24      |
+| I    | 28 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | placeholder             |
+| I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | placeholder             |
+| I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | placeholder             |
 | II   | 31 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | introduction only       |
 | II   | 32 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | introduction only       |
 | II   | 33 | Data structures                            | =chapters/programming/data_structures= | =chap:data_structures= | introduction only       |
@@ -554,22 +554,38 @@ Lambdas and closures are taught by =sec:functions:lambdas=; =@unsafe= goes to /C
 ** START Reflection
 =chapters/course/reflection.tex=, =chap:reflection=. Drafted 2026-12-24 (brokkr 1.22.0).
 =typeof= and =typeid=, the fields of a record (=field_infos=, =__pragma!field=,
-=field_type=), a function that shows any value, =__pragma!compile= and =operator=,
+=field_type=, a name as template parameter, private fields and parents), a function that shows any value, lists and =Streamable= records included, =expand= on records and classes, =__pragma!compile= and =operator=,
 signatures and ={fn F}=, methods as commands and their comments (=method_infos=, =method=,
 =method_doc=), =__typeinfo__=, the place of a line, settings read into any record. Left out:
 =msg=, =vtable=, =unproxied=, =has_pointers=, =root_super= and =core::reflect=; the tag pragmas are left to /Tags/.
 
-** TODO Tags
-=chapters/course/tagging.tex=, =chap:tagging=. Placeholder page, added 2026-12-23.
-To cover: =tag= declarations, =#[...]=, reading them by reflection.
+** START Contract programming
+=chapters/course/contracts.tex=, =chap:contracts=. Drafted 2026-12-24 (brokkr 1.22.0, gyllir 1.23.0),
+moved before /Tags/. =requires=, =ensures= and =old=, violations refused by the compiler
+(E5014), integer overflow revisited, contracts of methods, constructors and overrides, what a clause
+may contain, =invariant= and a binary search, =-freport-obligations=, =gyllir verify= and the error of
+the middle of two numbers, contracts against options and exceptions, a waiting line. =gyllir verify= asking for an interval
+test (E5023), a pointer to /Testing in depth/. Left out: =proofs/= in a review. Counterpart: none yet.
 
-** TODO Macros
-=chapters/course/metaprogramming.tex=, =chap:metaprogramming=. Placeholder page, added 2026-12-23.
-To cover: =macro=, its rules, calls, macros against templates.
+** START Tags
+=chapters/course/tagging.tex=, =chap:tagging=. Drafted 2026-12-24 (brokkr 1.22.0).
+Tags on fields, with parameters, repeated, on methods and types (the =has_tag=, =tag= and =tags=
+pragmas), =self= to register functions, =fn apply= around a function (any signature, memoization,
+order of several tags, =untagged=), =record apply= and =enum apply=, =std::config= and =std::pack=,
+a form that checks itself. Left out: =yield apply= and =async apply=, =union apply= and =class apply=
+beyond a mention, template parameters of a tag (exercise 8 only).
+
+** START Macros
+=chapters/course/metaprogramming.tex=, =chap:metaprogramming=. Drafted 2026-12-24 (brokkr 1.22.0).
+=macro=, its rules and its body, expansion as pasted text (=__uid=, priorities, code run
+twice), several =self=, the built-in rules and their combinations, =skips=, the errors of a
+call, repetitions and =#(for)=, named and recursive rules, =json#{}=, macros against functions,
+templates, =cte= and tags, a table of checks. Left out: =__index=, =__token=, =__char=, =\#{=
+and =use= inside a macro.
 
 ** TODO Testing in depth
 =chapters/course/testing.tex=, =chap:testing=. Placeholder page, added 2026-12-23.
-To cover: =__mock=, =@parameters=, tests over intervals, =@cases=, =@limit=, coverage.
+To cover: =__mock=, =@parameters=, tests over intervals (promised by /Contract programming/, § Calling a solver), =@cases=, =@limit=, coverage.
 
 ** TODO Calling C
 =chapters/course/interop.tex=, =chap:interop=. Placeholder page, added 2026-12-23.
@@ -578,12 +594,6 @@ To cover: =extern (C)=, pointers, =null=, =unsafe=, linking.
 ** TODO The standard library
 =chapters/course/stdlib.tex=, =chap:stdlib=. Placeholder page, added 2026-12-23.
 To cover: a visit of =std=, module by module.
-
-** TODO Contract programming
-=chapters/course/contracts.tex=, =chap:contracts=. Placeholder page, added
-2026-12-23. =requires=, =ensures= and =invariant=; comes back to integer
-overflow, which cites it. Last of Part I for now: it needs compile-time
-execution. Counterpart: none yet.
 
 * Part II: Programming
 

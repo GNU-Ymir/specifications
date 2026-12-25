@@ -708,6 +708,16 @@ listings failed to link before the switch.
   to the caller when the call takes a variable and is the value of a block
   guarded by `catch`. `examples/exceptions/money.yr` shows it; the book prints
   the trace of `here.yr` instead, whose lines are right.
+- **Compiler issues noticed** (brokkr and ymirfmt 1.22.0, macros): a macro whose
+  body calls the macro itself without end crashes the compiler with a
+  segmentation fault, where a diagnostic is expected; and `ymirfmt` loses the
+  indentation of the rules of a `macro` and joins its closing braces (`}}`).
+  `tools/format_listings.py` leaves the sources with macros alone.
+- **Compiler issue noticed** (brokkr 1.22.0, contracts): with `-g`, the stack
+  trace of a broken `requires` gives the line of the clause to the caller,
+  where the line of the call is expected (`examples/contracts/share.yr` prints
+  `share::main` at line 4, not 11). The book says that the trace names the
+  caller, and does not print it.
 
 ## 2. Conflicts, drift and non-issues
 
