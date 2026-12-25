@@ -1,0 +1,19 @@
+use std::io;
+
+@data
+record Book {
+    let title: [c8];
+    let pages: i32;
+    let price: f64;
+}
+
+fn column {NAME: [c8], R} (rows: [R])-> [__pragma!field_type(R, NAME)] {
+    copy [__pragma!field(r, NAME) for r in rows]
+}
+
+fn main() {
+    let shelf = copy [Book("Emma", 474, 9.5), Book("Dracula", 418, 8.0)];
+    println(column!{"title"} (shelf));
+    println(column!{"pages"} (shelf));
+    println(column!{"price"} (shelf));
+}

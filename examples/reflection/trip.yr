@@ -1,0 +1,20 @@
+use std::io;
+
+@data
+record Trip {
+    let city: [c8];
+    let days: i32;
+    let price: f64;
+}
+
+fn row {record R} (r: R) {
+    for i, value in (expand r,) {
+        cte if i > 0us { print(", "); }
+        print(R::field_infos[i].name, " ", value);
+    }
+    println();
+}
+
+fn main() {
+    row(Trip("Oslo", 3, 240.5));
+}

@@ -1,0 +1,28 @@
+use std::io;
+
+@data
+record Point {
+    let x: i32;
+    let y: i32;
+}
+
+@data
+record Size {
+    let width: i32;
+    let height: i32;
+}
+
+fn draw(x: i32, y: i32, width: i32, height: i32) {
+    println(width, " x ", height, " at ", x, ", ", y);
+}
+
+fn main() {
+    let corner = Point(10, 20);
+    let size   = Size(300, 200);
+    draw(corner.x, corner.y, size.width, size.height);
+    draw(expand corner, expand size);
+    draw(expand corner, 50, 50);
+
+    let named = ("window", expand corner);
+    println(named);
+}

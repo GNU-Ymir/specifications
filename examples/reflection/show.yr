@@ -1,33 +1,31 @@
 use std::io;
 
 @data
-record Point {
-    let x: i32;
-    let y: i32;
+record Address {
+    let name: [c8];
+    let city: [c8];
 }
 
 @data
-record Line {
-    let from: Point;
-    let to: Point;
-    let color: [c8];
+record Parcel {
+    let from: Address;
+    let to: Address;
+    let weight: f64;
 }
 
-fn show {T} (value: T, depth: usize) {
+fn show {T} (path: [c8], value: T) {
     cte if template!{T} {record R} {
-        println(T::typeid);
         cte for i in 0us .. T::field_infos.len {
             def NAME = T::field_infos[i].name;
-            for _ in 0us .. depth + 1us { print("    "); }
-            print(NAME, ": ");
-            show(__pragma!field(value, NAME), depth + 1us);
+            show(path ~ "." ~ NAME, __pragma!field(value, NAME));
         }
     } else {
-        let _ = depth;
-        println(value);
+        println(path, " = ", value);
     }
 }
 
 fn main() {
-    show(Line(Point(1, 2), Point(3, 4), "red"), 0us);
+    let ann = Address("Ann", "Oslo");
+    let bob = Address("Bob", "Rome");
+    show("parcel", Parcel(ann, bob, 1.5));
 }

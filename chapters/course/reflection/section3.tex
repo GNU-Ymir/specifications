@@ -2,47 +2,107 @@
 \section{A function for any record}
 \label{sec:reflection:any}
 
-The loop of the previous section names \token{Book}. In a template, it can name a
-parameter, and serve every record. The next function prints a value of any type. A
-record is printed field by field, one per line, and a field that is a record is
-printed in the same way.
+A parcel has a sender, a receiver and a weight, and the two people are records too.
+\token{println} prints all of it on one line:
 
-\lstinputlisting[style=coloredverbatim, caption={A function that shows anything, \textit{examples/reflection/show.yr}}, label=lst:reflection:show]{examples/reflection/show.yr}
+\begin{lstlisting}[style=bashVerb]
+show::Parcel(show::Address(Ann, Oslo), show::Address(Bob, Rome), 1.500000)
+\end{lstlisting}
+
+Is Rome where the parcel comes from, or where it goes? The names of the fields would
+say it. The loop of Listing~\ref{lst:reflection:card} prints them, but only for a
+\token{Book}. In a template, the same loop goes through the fields of a type that it
+does not know.
+
+\subsection{Records inside a record}
+
+The fields of a parcel are not all printed in the same way. The weight is a number, and
+goes on a line. The sender is a record, and must be opened in its turn. This is the work
+of a recursive function (Section~\ref{sec:functions:recursion}): \token{show} calls
+itself with each field, and stops at the values that are not records.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that shows any record, \textit{examples/reflection/show.yr}}, label=lst:reflection:show]{examples/reflection/show.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-show::Line
-    from: show::Point
-        x: 1
-        y: 2
-    to: show::Point
-        x: 3
-        y: 4
-    color: red
+parcel.from.name = Ann
+parcel.from.city = Oslo
+parcel.to.name = Bob
+parcel.to.city = Rome
+parcel.weight = 1.5
 \end{lstlisting}
 
 \begin{itemize}
-\item Line~17 asks whether \token{T} is a record. If not, line~27 prints the value,
-  and this is where the recursion ends.
-\item Lines 19 to~24 go through the fields. The names \token{Point} and \token{Line}
-  do not appear in the function.
-\item On line~23, \token{show} calls itself with the field. This is not the same
-  function: in the first copy, the field is a \token{Point}, and the call is to the
-  version of \token{show} for a \token{Point}. The compiler makes the versions it
-  meets, here for \token{Line}, \token{Point}, \token{i32} and \token{[c8]}.
-\item \token{depth} is the number of steps to the right. Line~26 uses it in the
-  versions that would not (Section~\ref{sec:comptime:if}).
+\item Line~17 asks whether \token{T} is a record. If it is, lines 18 to~21 are the loop
+  of the previous section, with \token{T} in place of \token{Book}.
+\item Line~20 calls \token{show} with the value of the field. \token{path} is the way
+  that leads to a value, and each call adds a name to it: \token{"parcel"}, then
+  \token{"parcel.from"}, then \token{"parcel.from.name"}.
+\item Line~23 prints a value that is not a record, after its path. Nothing is called
+  there, and this is where the recursion ends.
 \end{itemize}
 
-A field added to \token{Line} is printed without touching \token{show}. That is the
-gain: the list of the fields is written once, in the record.
+The function does not contain the words \token{Parcel} and \token{Address}. A phone
+number added to \token{Address} is printed twice, once for each person, and
+\token{show} stays as it is.
 
-\token{println} works in the same way. A record that does not say how it is printed
-(Section~\ref{sec:records:traits}) appears as its name and the values of its public
-fields, and no part of the compiler is reserved for it: the standard library goes
-through \token{field\_infos}.
+\subsection{One version per type}
 
-\notebox{A function that only accepts records declares it:
-  \token{fn save \{record R\} (value: R)}. Called with an integer, it is refused with
-  the note \textit{i32 is not a record type}, which is about the call. With
-  \token{\{T\}} and no test, the error is inside the function, on
-  \token{T::field\_infos}: \textit{type i32 has no fields}.}
+\token{show} seems to call itself, but in this program the \token{show} that is called is
+never the one that calls. A parcel is given to the version for \token{Parcel}, which calls the version
+for \token{Address}, which calls the version for \token{[c8]}. The compiler makes a
+version for each type that it meets (Section~\ref{sec:generics:functions}), and
+Figure~\ref{fig:reflection:versions} shows the four of this program.
+
+\input{chapters/course/reflection/figures/versions}
+
+In each version, the \token{cte if} has kept one of its two blocks, and the
+\token{cte for} has become a list of calls. No version asks what a type is, or how many
+fields it has: these questions were answered during the compilation.
+
+\subsection{Lists, and values that hide their fields}
+
+A delivery van has a driver and a list of parcels, and the weight of a parcel is now a
+record of its own, with a private field. Given to the \token{show} above, the list would
+be printed on one line, since a slice is not a record. The weight would be worse: it
+\textit{is} a record, but \token{show} is outside the type, and sees no field in it
+(Section~\ref{sec:reflection:fields}). The version for \token{Weight} would have nothing
+to do with \token{path} and \token{value}, and the compiler refuses a parameter that is
+not used.
+
+Two changes are needed. A list is opened, as a record is, and a record that says how it is
+printed (Section~\ref{sec:records:traits}) is left closed.
+
+\lstinputlisting[style=coloredverbatim, caption={Lists and closed records, \textit{examples/reflection/van.yr}}, label=lst:reflection:van]{examples/reflection/van.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+van.driver = Ann
+van.parcels[0].city = Oslo
+van.parcels[0].weight = 1500 g
+van.parcels[1].city = Rome
+van.parcels[1].weight = 300 g
+\end{lstlisting}
+
+\begin{itemize}
+\item Line~30 opens a record, unless it implements \token{Streamable}, as
+  \token{Weight} does on line~10. Such a type has chosen its text, and line~40 prints
+  it.
+\item Line~35 opens a slice, whatever the type of its elements. A string is a slice of
+  characters, and must be set apart: without the second question, the driver would take
+  three lines, from \token{van.driver[0] = A} to \token{van.driver[2] = n}.
+\item The loop of line~36 is a \token{for}, and not a \token{cte for}. The number of
+  parcels is only known when the program runs, and this is not a problem, since they all
+  have the same type. The fields of a record do not, and need one line each.
+\end{itemize}
+
+A value of any other type goes to line~40. An array or a tuple is printed on one line, as
+\token{println} does. To open them as well, add a branch.
+
+\subsection{Records only}
+
+\token{show} takes any value. A function that has no use for an integer says so in its
+braces: \token{fn save \{record R\} (value: R)} is for records only.
+
+The difference is in the errors. \token{save(12)} is refused at the call, with the note
+\textit{i32 is not a record type}. With \token{\{R\}} alone, the compiler makes the
+version for \token{i32}, and finds the mistake inside: \textit{type i32 has no fields},
+on a line that the caller did not write.

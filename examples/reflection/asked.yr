@@ -1,0 +1,11 @@
+use std::io;
+
+fn next(n: i32)-> i32 {
+    println("next is called");
+    n + 1
+}
+
+fn main() {
+    println(typeof(next(1))::typeid);
+    println(next(1));
+}

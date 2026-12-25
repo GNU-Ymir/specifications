@@ -1,0 +1,28 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[fun/.style={rectangle, draw=black!60, inner sep=5pt,
+        align=left, font=\ttfamily\footnotesize, fill=ymirfigvalue}]
+      \node[fun, fill=ymirfighit] (p) at (0, 0) {%
+        show(path \mtilde{} ".from", value.from)\\
+        show(path \mtilde{} ".to", value.to)\\
+        show(path \mtilde{} ".weight", value.weight)};
+      \node[fun, anchor=north west] (a) at ($(p.north east) + (1.6, 0)$) {%
+        show(path \mtilde{} ".name", value.name)\\
+        show(path \mtilde{} ".city", value.city)};
+      \node[fun, anchor=north] (s) at ($(a.south) + (0, -1.5)$) {%
+        println(path, " = ", value)};
+      \node[fun, anchor=north] (f) at (p.south |- s.north) {%
+        println(path, " = ", value)};
+      \node[memnote, above=1mm of p] {for a \texttt{Parcel}};
+      \node[memnote, above=1mm of a] {for an \texttt{Address}};
+      \node[memnote, below=1mm of s] {for a \texttt{[c8]}};
+      \node[memnote, below=1mm of f] {for an \texttt{f64}};
+      \draw[cfflow] (p.east |- a.west) -- (a.west);
+      \draw[cfflow] (a.south) -- (s.north);
+      \draw[cfflow] (p.south) -- (f.north);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:reflection:versions} The four versions of \token{show} in
+    Listing~\ref{lst:reflection:show}, and which one calls which.}
+\end{figure}

@@ -1,0 +1,45 @@
+use std::io;
+
+class Animal {
+    pub let name: [c8];
+
+    pub self (name: [c8])
+        with name = name
+    {}
+}
+
+class Dog over Animal {
+    pub let age: i32;
+    let _chip: i32;
+
+    pub self (name: [c8], age: i32, chip: i32)
+        with super(name)
+        , age = age
+        , _chip = chip
+    {}
+
+    pub fn inside(self) {
+        for f in Dog::field_infos {
+            println("inside: ", f.name);
+        }
+        println("the chip is ", self._chip);
+    }
+}
+
+fn names {C} () {
+    cte if __pragma!has_super(C) {
+        names!{__pragma!super(C)} ();
+    }
+    for f in C::field_infos {
+        println(C::typeid, ": ", f.name);
+    }
+}
+
+fn main() {
+    for f in Dog::field_infos {
+        println("outside: ", f.name);
+    }
+    let rex = copy Dog("Rex", 4, 7731);
+    rex.inside();
+    names!{&Dog} ();
+}

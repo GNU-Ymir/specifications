@@ -1,29 +1,44 @@
 \section{The type of a value}
 \label{sec:reflection:typeof}
 
-\token{typeof} gives the type of an expression.
-Section~\ref{sec:collections:tuples} used it to name the types of the fields of a
-tuple, and left the explanation for later.
+\token{let price = 12.5;} does not say what \token{price} is. The compiler works it
+out, and so far it has kept the answer to itself, unless a mistake made it appear in
+an error message. \token{typeof} asks for it: \token{typeof(price)} is the type of
+\token{price}. Section~\ref{sec:collections:tuples} used it on the fields of a tuple,
+and left the explanation for later.
 
-\lstinputlisting[style=coloredverbatim, caption={Questions about types, \textit{examples/reflection/types.yr}}, label=lst:reflection:types]{examples/reflection/types.yr}
+\subsection{Seeing the type}
+
+The next program lets the compiler find every type, then prints what it found.
+
+\lstinputlisting[style=coloredverbatim, caption={The types that the compiler found, \textit{examples/reflection/types.yr}}, label=lst:reflection:types]{examples/reflection/types.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
-f64, 8 bytes
-([c8], i32, f64), 40 bytes
-12.5
+[c8]
+usize
+bool
 i32
-next is called
-2
+([c8], i32, f64), 40 bytes
 \end{lstlisting}
 
-\token{typeof(price)} is a type, and is written wherever a type is expected. On
-line~14, it declares a variable: \token{total} has the type of \token{price},
-whatever that is. If the prices become integers one day, the declaration
-follows.
+\token{typeof} takes any expression, and not only the name of a variable. On line~8,
+it says that a length is a \token{usize}. On line~10, it says that half of an
+\token{i32} is still an \token{i32}: \token{count / 2} is 1, and not 1.5.
 
-A type is not a value, and cannot be printed. Two colons after it ask for one of
-its properties, as \token{i32::max} does. Lines 11 and~12 ask for two that every
-type has:
+A type is not a value, and cannot be printed as it is:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@, caption=A type given as a value]
+use std::io;
+
+fn main() {
+    let price = 12.5;
+    println(@\hb{typeof}@(price)); // error
+}
+\end{lstlisting}
+
+The message is \errmsg{E4273}{expression produces a type, but is used as a value}. Two
+colons after a type ask for one of its properties, which is a value. \token{i32::max}
+is one, and every type has these two:
 
 \begin{itemize}
 \item \token{::typeid} is the name of the type, a string;
@@ -31,18 +46,60 @@ type has:
   (Section~\ref{sec:layout:sizes}).
 \end{itemize}
 
-\subsection{The expression is not evaluated}
-
-On line~18, the text \texttt{next is called} is not printed. The compiler reads
-\token{next(1)} to find its type, \token{i32}, and leaves the call out of the
-program. Line~19 makes the call, and the text appears.
-
-All the answers of this section are known while compiling. They cost nothing
-when the program runs, and can be given to \token{cte if} or \token{cte assert}
-(Chapter~\ref{chap:comptime}).
-
 \cautionbox{\token{::typeid} is made to be read by a person. To choose the code from
   a type, compare the type itself, with \token{template!}
   (Section~\ref{sec:generics:question}). The name of a record contains that of its
   module, and a test on the string \token{"shop::Book"} is false from the day the
   record moves to another file. Nothing says so.}
+
+\subsection{Writing a type without knowing it}
+
+\token{typeof(price)} is a type, and is written wherever a type is expected. This is
+of little use when the type is known: \token{f64} is shorter. In a template, it may
+have no other name.
+
+A folder of photos and a folder of movies both have a total size. The size of a photo
+is a \token{u32}, which stops a little above 4~billion bytes. A movie can be larger,
+so its size is a \token{u64}. One function should add up either, but what does it
+return? With \token{u32}, the movies are refused, as a \token{u64} cannot be added to
+a \token{u32}. A second parameter, as in \token{fn total \{T, S\} (files: [T])-> S},
+does not help, since no argument tells what \token{S} is
+(Section~\ref{sec:generics:explicit}). The answer is in the files themselves: the
+total has the type of their field \token{size}.
+
+\lstinputlisting[style=coloredverbatim, caption={A total whose type depends on the files, \textit{examples/reflection/folder.yr}}, label=lst:reflection:folder]{examples/reflection/folder.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5500000
+9000000000
+0
+\end{lstlisting}
+
+Line~15 says it as such: \token{total} returns the type of \token{files[0].size}. For
+the photos it is \token{u32}, and for the movies \token{u64}, which has room for the
+9~billion of the second result. Line~16 starts the sum with the initial value of that
+type, 0 for an integer. The day the size of a photo becomes a \token{u64}, the function
+follows, without a change.
+
+\subsection{The expression is not evaluated}
+
+The last call gives \token{total} an empty slice, which has no \token{files[0]}.
+Reading it would fail, and yet the result is 0: nothing reads it. The compiler looks at the expression to find its type, and leaves it
+out of the program.
+
+A function that prints something makes this visible.
+
+\lstinputlisting[style=coloredverbatim, caption={A call that is not made, \textit{examples/reflection/asked.yr}}, label=lst:reflection:asked]{examples/reflection/asked.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+i32
+next is called
+2
+\end{lstlisting}
+
+Line~9 names \token{next(1)} without calling it, and prints only \token{i32}. Line~10
+makes the call, and the text appears.
+
+All the answers of this section are therefore known while compiling. They cost nothing
+when the program runs, and can be given to \token{cte if} or \token{cte assert}
+(Chapter~\ref{chap:comptime}).

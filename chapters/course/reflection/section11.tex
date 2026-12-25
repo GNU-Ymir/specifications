@@ -1,0 +1,97 @@
+\ymirsectionbreak%
+\section{All the fields at once}
+\label{sec:reflection:expand}
+
+\token{expand} replaces a tuple with its fields, separated by commas
+(Section~\ref{sec:collections:expand}). It does the same with a record, whose type
+also says how many fields there are.
+
+\lstinputlisting[style=coloredverbatim, caption={The fields of a record as arguments, \textit{examples/reflection/window.yr}}, label=lst:reflection:window]{examples/reflection/window.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+300 x 200 at 10, 20
+300 x 200 at 10, 20
+50 x 50 at 10, 20
+(window, 10, 20)
+\end{lstlisting}
+
+Lines 22 and~23 are the same call: the compiler reads \token{expand corner} as
+\token{corner.x, corner.y}. As with a tuple, other arguments can stand beside it,
+line~24, and the fields can go into a tuple, line~26.
+
+\cautionbox{\token{expand} follows the order of the fields, and forgets their names. If
+  \token{height} is moved above \token{width} in \token{Size}, line~23 still compiles,
+  and the window is drawn with the two exchanged. Line~22 has no such weakness.}
+
+\subsection{A shorter loop}
+
+\token{(expand r,)}, with its comma, is a tuple of all the fields of \token{r}, and a
+\token{for} goes through a tuple. A function for any record can then do without
+\token{\_\_pragma!field}:
+
+\lstinputlisting[style=coloredverbatim, caption={A record on one line, \textit{examples/reflection/trip.yr}}, label=lst:reflection:trip]{examples/reflection/trip.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+city Oslo, days 3, price 240.5
+\end{lstlisting}
+
+On line~11, \token{value} is each field in turn, with its own type, and \token{i} its
+number. The number gives the name, line~13, since \token{field\_infos} lists the fields
+in the same order.
+
+This loop suits a function that reads the values of one record. The \token{cte for}
+over the numbers, with \token{\_\_pragma!field}, remains the way to choose a field by
+its name, or to take the same field in two records.
+
+\subsection{Which fields are given}
+
+They are those of \token{field\_infos} (Section~\ref{sec:reflection:fields}): the fields
+that the code around \token{expand} could write by name, and, for a class, those that
+it declares itself.
+
+\begin{lstlisting}[style=coloredverbatim, caption=Expanding an object, label=lst:reflection:expand_class]
+use std::io;
+
+class Animal {
+    pub let name: [c8];
+
+    pub self (name: [c8])
+        with name = name
+    {}
+}
+
+class Dog over Animal {
+    pub let age: i32;
+    let _chip: i32;
+
+    pub self (name: [c8], age: i32, chip: i32)
+        with super(name)
+        , age = age
+        , _chip = chip
+    {}
+
+    pub fn show(self) {
+        println((expand self,));
+    }
+}
+
+fn main() {
+    let rex = copy Dog("Rex", 4, 7731);
+    println((expand rex,));
+    rex.show();
+
+    let animal: &Animal = rex;
+    println((expand animal,));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+(4,)
+(4, 7731)
+(Rex,)
+\end{lstlisting}
+
+In \token{main}, the private field \token{\_chip} is left out, without an error. The
+method \token{show} is inside the class, and gets it. The name belongs to
+\token{Animal}, so neither has it. The last line has nothing else: the variable is an
+\token{\&Animal}, and the compiler goes by its type, even though the object is a dog.

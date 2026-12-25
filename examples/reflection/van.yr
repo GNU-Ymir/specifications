@@ -1,0 +1,50 @@
+use std::{conv, io, stream};
+
+record Weight {
+    let _grams: i32;
+
+    pub self (grams: i32)
+        with _grams = grams
+    {}
+
+    impl Streamable {
+        pub over toStream(self, dmut stream: &StringStream) {
+            stream:.write(self._grams, " g");
+        }
+    }
+}
+
+@data
+record Parcel {
+    let city: [c8];
+    let weight: Weight;
+}
+
+@data
+record Van {
+    let driver: [c8];
+    let parcels: [Parcel];
+}
+
+fn show {T} (path: [c8], value: T) {
+    cte if template!{T} {record R} && !template!{T} {U impl Streamable} {
+        cte for i in 0us .. T::field_infos.len {
+            def NAME = T::field_infos[i].name;
+            show(path ~ "." ~ NAME, __pragma!field(value, NAME));
+        }
+    } else cte if template!{T} {U of [V], V} && !template!{T} {U of [c8]} {
+        for i, item in value {
+            show(path ~ "[" ~ to![c8](i) ~ "]", item);
+        }
+    } else {
+        println(path, " = ", value);
+    }
+}
+
+fn main() {
+    let parcels = copy [
+        Parcel("Oslo", Weight(1500)),
+        Parcel("Rome", Weight(300)),
+    ];
+    show("van", Van("Ann", parcels));
+}

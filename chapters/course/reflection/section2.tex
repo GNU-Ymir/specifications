@@ -2,42 +2,68 @@
 \section{The fields of a record}
 \label{sec:reflection:fields}
 
-\token{field\_infos} is another property of a type. For a record, it is an array
-with one element per field, in the order of their declaration.
+A record is a list of fields, and the compiler has read that list. A program can ask
+for it, and then no longer needs a copy of it, one that someone must remember to
+change with the record.
+
+\subsection{The list}
+
+\token{field\_infos} is a property of a type, as \token{size} is. For a record, it is
+an array with one element per field, in the order of their declaration.
 
 \lstinputlisting[style=coloredverbatim, caption={The fields of a book, \textit{examples/reflection/book.yr}}, label=lst:reflection:book]{examples/reflection/book.yr}
 \vspace{-10pt}%
 \begin{lstlisting}[style=bashVerb]
+3 fields, 40 bytes
 title at 0, 24 bytes
 pages at 24, 4 bytes
 price at 32, 8 bytes
-Emma
-title = Emma, of type [c8]
-pages = 474, of type i32
-price = 9.5, of type f64
 \end{lstlisting}
 
-The loop of line~11 is an ordinary one, over an array of small records. Each has
+The loop of line~12 is an ordinary one, over an array of small records. Each has
 the \token{name} of a field, its \token{size}, and its \token{offset}, the distance
-in bytes from the start of the record to the field. The four bytes between the end
-of \token{pages} and the start of \token{price} are padding
-(Section~\ref{sec:layout:alignment}).
+in bytes from the start of the record to the field. The sizes add up to 36, and the
+record takes 40: the four bytes between the end of \token{pages} and the start of
+\token{price} are padding (Section~\ref{sec:layout:alignment}).
 
-This describes the type \token{Book}, and no book in particular. The next step is
-to read a field of a value when only its name is known.
+The program has no book. The list describes the type \token{Book}, and says what
+every book is made of, but not that one of them is called \textit{Emma}.
 
 \subsection{Reading a field by its name}
 
-\token{\_\_pragma!} followed by a name is a question to the compiler. Each question
-has its name, and Chapter~\ref{chap:comptime} met \token{version\_value}. On
-line~16, \token{\_\_pragma!field(emma, "title")} is \token{emma.title}: the compiler
-replaces the one with the other. The first argument is a value, and the second the
-name of a field.
+With a book and the name of a field, \token{\_\_pragma!field} gives the value:
+\token{\_\_pragma!field(emma, "title")} is \token{emma.title}. The word
+\token{\_\_pragma!} starts a question to the compiler, and what follows says which one.
+Chapter~\ref{chap:comptime} met another, \token{version\_value}.
 
-The replacement is done while compiling, so the name must be known at that moment,
-and must be the name of a field.
+Nobody would write \token{\_\_pragma!field(emma, "title")} in place of
+\token{emma.title}. The long form is for the day the name is not written there, but
+comes from elsewhere. A shop wants the list of its titles, then that of its prices,
+to add them up or to find the highest. These are two functions with a single
+difference, the name after the dot. That name can be a parameter of a template, as any
+known value can (Section~\ref{sec:generics:values}).
 
-\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=Two names that the compiler refuses]
+\lstinputlisting[style=coloredverbatim, caption={One field of every book, \textit{examples/reflection/column.yr}}, label=lst:reflection:column]{examples/reflection/column.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[Emma, Dracula]
+[474, 418]
+[9.5, 8]
+\end{lstlisting}
+
+On line~11, \token{NAME} is \token{"title"} for the first call, and the compiler reads
+\token{r.title}. For the second it reads \token{r.pages}. The type of the result
+changes too: a slice of strings, then of integers. \token{\_\_pragma!field\_type}, on
+line~10, gives the type of a field from the type of the record and a name. It is
+written where a type is expected, as \token{typeof} is. \token{column} does not mention
+\token{Book}, and works with the rows of any record.
+
+\subsection{The name must be known}
+
+The compiler replaces the question with the field, so it needs the name at that
+moment, and the field must exist.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=Two names that the compiler refuses, label=lst:reflection:refused]
 use std::io;
 
 @data
@@ -56,48 +82,74 @@ fn main() {
 \end{lstlisting}
 
 Line~11 is refused with \errmsg{E4019}{class \errhole{} has no field named
-  \errhole{}}, as \token{emma.price} would be. Line~13 is refused with
-\errmsg{E4256}{value of type \errhole{} is needed but unknown at compilation time}:
-\token{f} changes while the program runs.
+  \errhole{}}, as \token{emma.price} would be. A misspelled name is thus found before
+the program runs.
+
+Line~13 is refused with \errmsg{E4256}{value of type \errhole{} is needed but unknown
+  at compilation time}. \token{f} is a variable, which changes while the program runs.
+Even if the compiler followed its values, the line would have no meaning: on the first
+turn it would print a string, on the next an integer, and a line of code has only one
+type for each of its expressions.
 
 \subsection{Going through the fields}
 
-A second reason makes line~13 impossible. The title is a string, and the number of
-pages an integer. The same line of a \token{for} cannot be a string on its first
-turn and an integer on the next. A \token{cte for} has no such limit, since it
-makes one copy of its block per turn, each with its own types
-(Section~\ref{sec:comptime:for}).
+The way out is to have one line per field. \token{cte for} writes them: it makes one
+copy of its block per turn, each with its own types (Section~\ref{sec:comptime:for}).
 
-This is what lines 18 to~22 of Listing~\ref{lst:reflection:book} do:
+\lstinputlisting[style=coloredverbatim, caption={Every field of a book, \textit{examples/reflection/card.yr}}, label=lst:reflection:card]{examples/reflection/card.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+title = Emma, of type [c8]
+pages = 474, of type i32
+price = 9.5, of type f64
+\end{lstlisting}
 
 \begin{itemize}
-\item \token{i} is a known number, from 0 to the last field;
-\item line~19 calls \token{NAME} the name of field number \token{i}. A \token{def}
-  is known while compiling;
-\item line~20 reads the field that has this name.
+\item On line~12, \token{i} is the number of a field, from 0 to the last. It is known in
+  each copy.
+\item Line~13 calls \token{NAME} the name of that field. It is a \token{def}, and not a
+  \token{let}, so that it is known while compiling.
+\item Line~14 reads the field that has this name. \token{value} is a string in the first
+  copy, and an integer in the second.
 \end{itemize}
-
-Figure~\ref{fig:reflection:copies} shows the three copies. Nothing is searched when
-the program runs, and the result is the program that one would have written by
-hand.
 
 \input{chapters/course/reflection/figures/copies}
 
-These lines are the heart of the chapter: a \token{cte for} over the numbers of the
-fields, a \token{def} for the name, and \token{\_\_pragma!field} for the value. The
-programs that follow repeat them.
+Figure~\ref{fig:reflection:copies} shows the three copies. Nothing is searched when
+the program runs: what remains is the program that one would have written by hand. If
+\token{Book} receives a fourth field, the next compilation makes a fourth copy.
 
-\tipbox{When there is no value at hand, \token{\_\_pragma!field\_type(Book, "pages")} is
-  the type of the field, here \token{i32}. It is written where a type is expected, as
-  \token{typeof} is.}
+These three lines are the heart of the chapter: a \token{cte for} over the numbers, a
+\token{def} for the name, and \token{\_\_pragma!field} for the value. The programs that
+follow repeat them.
 
 \subsection{Private fields and parents}
 
-Reflection opens nothing that was closed. \token{field\_infos} lists only the fields
-that the code around it could write by name. In a method of a record, it includes the
-private fields. Outside, it does not, and a function that goes through the fields
-never meets them.
+The list does not always hold every field of an object. This dog has three: a name,
+which comes from \token{Animal}, an age, and the number of its chip, which is private.
 
-For a class, the list holds the fields that the class declares, without those of its
-parent. \token{\_\_pragma!super(\&Dog)} is the parent of \token{Dog}, as a type, and
-\token{\_\_pragma!has\_super(\&Dog)} says whether there is one.
+\lstinputlisting[style=coloredverbatim, caption={The fields of a dog, \textit{examples/reflection/kennel.yr}}, label=lst:reflection:kennel]{examples/reflection/kennel.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+outside: age
+inside: age
+inside: _chip
+the chip is 7731
+&(kennel::Animal): name
+&(kennel::Dog): age
+\end{lstlisting}
+
+Private fields are listed only where the code could write their name. The
+same loop finds one field in \token{main}, line~39, and two in a method of the class,
+line~22. Reflection opens nothing that was closed. A function that prints or saves any
+object, written outside its class, leaves its private fields out, and does not say so.
+
+The fields of the parent are not in the list of the class, which holds only
+what the class declares. \token{names} goes and gets them. On line~30,
+\token{\_\_pragma!has\_super(C)} says whether the class has a parent, and on line~31,
+\token{\_\_pragma!super(C)} is that parent, as a type. The function calls itself with
+it before it prints the fields of \token{C}, and stops at \token{Animal}, which has no
+parent. Both questions want the type of an object, \token{\&Dog} and not \token{Dog}.
+
+Only the list is concerned. \token{\_\_pragma!field(rex, "name")} is \token{rex.name},
+and reads the field of the parent without a detour.

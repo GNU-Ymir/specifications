@@ -135,6 +135,7 @@ can the compiler count the values?
     \ymirth{Value} & \ymirth{Expanded?} \\
     \midrule
     a tuple, an array & yes, the type gives the length \\
+    a record, an object & yes, its fields (Section~\ref{sec:reflection:expand}) \\
     a known string, as \token{"abc"} or \token{S} & yes, its characters are counted \\
     a part of known length, as \token{s[i .. i + 3us]} & yes, the bounds give the length \\
     a slice received as a parameter & no, E4257 \\

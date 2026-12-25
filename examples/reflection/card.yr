@@ -1,0 +1,17 @@
+use std::io;
+
+@data
+record Book {
+    let title: [c8];
+    let pages: i32;
+    let price: f64;
+}
+
+fn main() {
+    let emma = Book("Emma", 474, 9.5);
+    cte for i in 0us .. Book::field_infos.len {
+        def NAME = Book::field_infos[i].name;
+        let value = __pragma!field(emma, NAME);
+        println(NAME, " = ", value, ", of type ", typeof(value)::typeid);
+    }
+}

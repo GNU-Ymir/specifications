@@ -1,20 +1,14 @@
 use std::io;
 
-fn next(n: i32)-> i32 {
-    println("next is called");
-    n + 1
-}
-
 fn main() {
-    let price  = 12.5;
-    let basket = ("bread", 3, price);
-    println(typeof(price)::typeid, ", ", typeof(price)::size, " bytes");
-    println(typeof(basket)::typeid, ", ", typeof(basket)::size, " bytes");
+    let word  = "bread";
+    let count = 3;
+    let price = 12.5;
+    println(typeof(word)::typeid);
+    println(typeof(word.len)::typeid);
+    println(typeof(count > 2)::typeid);
+    println(typeof(count / 2)::typeid);
 
-    let mut total: typeof(price) = 0.0;
-    total += price;
-    println(total);
-
-    println(typeof(next(1))::typeid);
-    println(next(1));
+    let line = (word, count, price);
+    println(typeof(line)::typeid, ", ", typeof(line)::size, " bytes");
 }
