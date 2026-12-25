@@ -1,0 +1,60 @@
+\ymirsectionbreak%
+\section{Tags with values}
+\label{sec:tagging:values}
+
+A field of a record is named for the programmer: \token{km}, \token{runners}. The
+user should read \textit{Distance: 42 km}. Here, a note that is only present or absent
+is not enough, as it must contain a text.
+
+A tag has parameters, written as those of a function, and each use of the tag gives
+their values.
+
+\lstinputlisting[style=coloredverbatim, caption={A label for each field, \textit{examples/tagging/race.yr}}, label=lst:tagging:race]{examples/tagging/race.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+City: Oslo
+Distance: 42 km
+runners: 900
+\end{lstlisting}
+
+The arguments follow the rules of a call. \token{unit} has a default value, which line~7
+uses, and line~10 names it, with the arrow of Section~\ref{sec:functions:named_arguments}.
+A tag whose parameters all have a default value is written without parentheses.
+
+Line~21 reads the arguments back. \token{\_\_pragma!field\_tag} gives a small record, with
+one field for each parameter of the tag, and \token{note.text} is \token{"City"} in the
+first copy of the loop.
+
+The question of line~20 must come first. \token{runners} has no label, and to ask for it
+is an error: \errmsg{E4368}{\errhole{} carries 0 sites of tag \errhole{}, where a single
+  one was expected}. A \textit{site} is a place where the tag is written.
+
+\subsection{Values that the compiler knows}
+
+A tag is read while compiling, so its arguments must be known at that moment. A number,
+a text or a \token{def} is accepted. A variable is not, and the message is that of
+Section~\ref{sec:reflection:fields}, E4256. A missing argument, or one of the wrong
+type, is refused as in a call.
+
+\subsection{The same tag several times}
+
+The settings of Section~\ref{sec:reflection:settings} are read from a file, where each
+line has the name of a field. Section~\ref{sec:reflection:when} gave the price of this:
+if the field \token{cols} is renamed \token{width}, the files of the users are no longer
+understood. The record can remember the old names.
+
+\lstinputlisting[style=coloredverbatim, caption={A field that was renamed twice, \textit{examples/tagging/oldnames.yr}}, label=lst:tagging:oldnames]{examples/tagging/oldnames.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+100 x 40
+\end{lstlisting}
+
+Several tags are written between the same brackets, line~7, or each in its own
+\token{\#[...]}, one above the other. They can be different tags, or the same one with
+other arguments.
+
+\token{field\_tag} wants exactly one site, and would refuse \token{width}.
+\token{\_\_pragma!field\_tags}, with an \token{s}, gives all of them, in the order in
+which they are written. The \token{cte for} of line~14 makes one copy per old name. For
+\token{height}, which has none, it makes no copy, and only the comparison of line~18
+remains. No question is needed before it.

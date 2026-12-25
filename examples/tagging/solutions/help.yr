@@ -1,0 +1,47 @@
+use std::io;
+
+record Command {
+    pub let run: fn ()-> void;
+    pub let help: [c8];
+
+    pub self (run: fn ()-> void, help: [c8])
+        with run = run
+        , help = help
+    {}
+}
+
+lazy dmut COMMANDS: [[c8] => Command] = copy [];
+
+tag command(name: [c8], help: [c8] = "no help") {
+    pub self {F: fn ()-> void} () {
+        if name in COMMANDS {
+            println("warning: two commands are named ", name);
+        }
+        COMMANDS[name] = Command(F, help);
+    }
+}
+
+#[command("hello", help-> "says hello")]
+fn greet() {
+    println("Hello!");
+}
+
+#[command("time")]
+fn tellTime() {
+    println("It is time to work.");
+}
+
+#[command("help", help-> "prints this list")]
+fn printHelp() {
+    for name, command in COMMANDS {
+        println(name, ": ", command.help);
+    }
+}
+
+fn main() {
+    for word in ["hello", "help"] {
+        if let Ok(command) = COMMANDS[word] {
+            command.run();
+        }
+    }
+}

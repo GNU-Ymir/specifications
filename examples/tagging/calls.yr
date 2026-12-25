@@ -1,0 +1,19 @@
+use std::io;
+
+tag traced {
+    pub fn apply {F: fn (i32)-> i32} (n: i32)-> i32 {
+        println("called with ", n);
+        let result = F(n);
+        println("returns ", result);
+        result
+    }
+}
+
+#[traced]
+fn double(n: i32)-> i32 {
+    n * 2
+}
+
+fn main() {
+    println(double(4) + 1);
+}

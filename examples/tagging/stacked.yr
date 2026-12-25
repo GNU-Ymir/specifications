@@ -1,0 +1,28 @@
+use std::io;
+
+tag doubled {
+    pub fn apply {F: fn (i32)-> i32} (n: i32)-> i32 {
+        F(n) * 2
+    }
+}
+
+tag plus(amount: i32) {
+    pub fn apply {F: fn (i32)-> i32} (n: i32)-> i32 {
+        F(n) + amount
+    }
+}
+
+#[doubled, plus(1)]
+fn first(n: i32)-> i32 {
+    n
+}
+
+#[plus(1), doubled]
+fn second(n: i32)-> i32 {
+    n
+}
+
+fn main() {
+    println(first(10), " ", second(10));
+    println(__pragma!untagged(first)(10));
+}

@@ -1,0 +1,77 @@
+\ymirsectionbreak%
+\section{Functions that register themselves}
+\label{sec:tagging:register}
+
+An assistant answers to words: \textit{hello}, \textit{time}. This time each command is a
+function, not a method. Reflection can list the methods of a class, but
+not the functions of a program. The usual answer is a table, filled at the start of
+\token{main}:
+
+%% check: skip -- fragment, the functions are not shown
+\begin{lstlisting}[style=coloredverbatim]
+COMMANDS["hello"] = &greet;
+COMMANDS["time"] = &tellTime;
+\end{lstlisting}
+
+Each new command is then written in two places, and the day the second is
+forgotten, the command exists but nobody can call it. A tag can fill the table.
+
+\lstinputlisting[style=coloredverbatim, caption={Commands that register themselves, \textit{examples/tagging/assistant.yr}}, label=lst:tagging:assistant]{examples/tagging/assistant.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2 commands
+It is time to work.
+Hello!
+I cannot dance
+\end{lstlisting}
+
+The braces of the tag are no longer empty. They hold a constructor, \token{self}, which
+runs once for each site of the tag, when the program starts:
+
+\begin{itemize}
+\item its template parameter \token{F}, line~6, receives the tagged function: \token{greet}
+  for the site of line~11, \token{tellTime} for that of line~16;
+\item the parameters of the tag, here \token{name}, are visible everywhere in its braces;
+\item line~7 puts the function in the table, as \token{\&greet} would.
+\end{itemize}
+
+When \token{main} begins, the table is full. It names no command, and a new one is
+a function with its tag.
+
+\subsection{Which functions are accepted}
+
+\token{F: fn ()-> void} is a constraint, as in any template
+(Section~\ref{sec:advanced_functions:higher}). A function that takes an integer cannot
+go in the table, and the compiler says so at the tag:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A function of the wrong type]
+use std::io;
+
+lazy dmut COMMANDS: [[c8] => fn ()-> void] = copy [];
+
+tag command(name: [c8]) {
+    pub self {F: fn ()-> void} () {
+        COMMANDS[name] = F;
+    }
+}
+
+#[|\hb{command}|("volume")] // error
+fn setVolume(level: i32) {
+    println("volume ", level);
+}
+
+fn main() {
+    setVolume(8);
+    println(COMMANDS.len);
+}
+\end{lstlisting}
+
+The message is \errmsg{E4332}{tag \errhole{} does not apply to function \errhole{}}. A tag
+may have several constructors, one per kind of thing that it accepts.
+\token{pub self \{class C\} ()} is for classes, \token{pub self \{record R\} ()} for
+records, and \token{pub self ()}, without a parameter, for anything.
+
+\cautionbox{This code runs before \token{main}, and nothing in \token{main} shows it. Keep
+  it to a line that stores something. It has no parameters and cannot throw, E4338.
+  In a file, the sites are run from top to bottom, but do not rely on an order between
+  the files.}

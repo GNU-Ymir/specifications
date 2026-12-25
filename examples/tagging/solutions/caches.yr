@@ -1,0 +1,27 @@
+use std::io;
+
+tag memo(name: [c8]) {
+    lazy dmut KNOWN: [([c8], i32) => i32] = copy [];
+
+    pub fn apply {F: fn (i32)-> i32} (n: i32)-> i32 {
+        if let Ok(known) = KNOWN[(name, n)] { return known; }
+
+        let result = F(n);
+        KNOWN[(name, n)] = result;
+        result
+    }
+}
+
+#[memo("square")]
+fn square(n: i32)-> i32 {
+    n * n
+}
+
+#[memo("half")]
+fn half(n: i32)-> i32 {
+    n / 2
+}
+
+fn main() {
+    println(square(4), " ", half(4));
+}

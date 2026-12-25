@@ -1,0 +1,28 @@
+use std::io;
+
+tag label(text: [c8]) {}
+
+@data
+record Trip {
+    #[label("City")]
+    let city: [c8];
+
+    #[label("Days")]
+    let days: i32;
+
+    let price: f64;
+}
+
+fn show {record R} (value: R) {
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        cte if __pragma!field_has_tag(R, NAME, label) {
+            print(__pragma!field_tag(R, NAME, label).text, ": ");
+        }
+        println(__pragma!field(value, NAME));
+    }
+}
+
+fn main() {
+    show(Trip("Oslo", 3, 240.5));
+}

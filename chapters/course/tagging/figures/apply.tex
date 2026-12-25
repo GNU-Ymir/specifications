@@ -1,0 +1,24 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[code/.style={rectangle, draw=black!60, inner sep=6pt,
+        align=left, font=\ttfamily\footnotesize, fill=ymirfigvalue}]
+      \node[code] (m) at (0, 0) {double(4) + 1};
+      \node[code, fill=ymirfighit] (a) at (5.2, 0) {%
+        println("called with ", n);\\
+        let result = F(n);\\
+        println("returns ", result);\\
+        result};
+      \node[code] (f) at (10.2, 0) {n * 2};
+      \node[memnote, above=1mm of m] {\texttt{main}};
+      \node[memnote, above=1mm of a] {\texttt{apply}, under the name \texttt{double}};
+      \node[memnote, above=1mm of f] {\texttt{double} as written};
+      \draw[cfflow] ($(m.east) + (0, 0.15)$) -- node[memnote, above] {4} ($(a.west) + (0, 0.15)$);
+      \draw[cfflow] ($(a.west) + (0, -0.15)$) -- node[memnote, below] {8} ($(m.east) + (0, -0.15)$);
+      \draw[cfflow] ($(a.east) + (0, 0.15)$) -- node[memnote, above] {4} ($(f.west) + (0, 0.15)$);
+      \draw[cfflow] ($(f.west) + (0, -0.15)$) -- node[memnote, below] {8} ($(a.east) + (0, -0.15)$);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:tagging:apply} A call of the tagged function of
+    Listing~\ref{lst:tagging:calls}.}
+\end{figure}

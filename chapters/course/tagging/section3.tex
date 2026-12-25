@@ -1,0 +1,90 @@
+\ymirsectionbreak%
+\section{Tags on methods and types}
+\label{sec:tagging:methods}
+
+The music player of Section~\ref{sec:reflection:methods} made a command of each
+public method. It was short, and had two faults. A method could not be public without
+becoming a command, and the user had to type the name chosen by the programmer. With
+a tag, the class says which methods are commands, and under which name.
+
+\lstinputlisting[style=coloredverbatim, caption={Commands chosen by the class, \textit{examples/tagging/player.yr}}, label=lst:tagging:player]{examples/tagging/player.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+playing track 1
+playing track 2
+unknown command setTrack, try:
+  play: starts the music
+  next: goes to the following track
+  n: the same, shorter
+\end{lstlisting}
+
+\token{\_\_pragma!method\_tags}, line~30, is to methods what \token{field\_tags} is to
+fields. \token{forward} has two sites, and answers to two words. \token{setTrack} has
+none: it is public, its parameter would have made the first version fail to compile, and
+here it is simply not a command. \token{start} can be renamed without any effect on the
+user.
+
+\subsection{Tags on a type}
+
+A type can have a tag too, and so can a function. The questions then have no name to
+give, and are shorter: \token{\_\_pragma!has\_tag}, \token{\_\_pragma!tag} and
+\token{\_\_pragma!tags}.
+
+\begin{lstlisting}[style=coloredverbatim, caption=The table where a record is saved, label=lst:tagging:table]
+use std::io;
+
+tag table(name: [c8]) {}
+
+#[table("books")]
+@data
+record Book {
+    let title: [c8];
+}
+
+@data
+record Dog {
+    let name: [c8];
+}
+
+fn tableOf {record R} ()-> [c8] {
+    cte if __pragma!has_tag(R, table) {
+        __pragma!tag(R, table).name
+    } else {
+        R::typeid
+    }
+}
+
+fn main() {
+    println(tableOf!{Book} (), " ", Book("Emma").title);
+    println(tableOf!{Dog} (), " ", Dog("Rex").name);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+books Emma
+shop::Dog Rex
+\end{lstlisting}
+
+Table~\ref{tab:tagging:questions} gathers the nine questions. Each line has the same
+three: is the tag there, what does its only site say, what do all its sites say.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lllll}
+    \toprule
+    \ymirth{On\dots} & \ymirth{Arguments} & \ymirth{Present} & \ymirth{One site} & \ymirth{All sites} \\
+    \midrule
+    a type, a function & \token{(X, t)} & \token{has\_tag} & \token{tag} & \token{tags} \\
+    a field & \token{(T, N, t)} & \token{field\_has\_tag} & \token{field\_tag} & \token{field\_tags} \\
+    a method & \token{(T, N, t)} & \token{method\_has\_tag} & \token{method\_tag} & \token{method\_tags} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:tagging:questions} The questions about tags, each written after
+    \token{\_\_pragma!}. \token{N} is a name, and \token{t} a tag.}
+\end{table}
+
+\subsection{What cannot be tagged}
+
+Functions, classes, records, enumerations, unions, fields and methods can have tags. A
+global variable, a trait, a module, a \token{def}, a macro, a test or another tag cannot:
+\errmsg{E3044}{\errhole{} cannot be tagged}.

@@ -1,0 +1,57 @@
+\ymirsectionbreak%
+\section{The tags of the standard library}
+\label{sec:tagging:std}
+
+The standard library uses tags where a program would otherwise repeat itself. The module
+\token{std::config} turns a value into JSON or TOML, two formats that other programs
+can read.
+
+\lstinputlisting[style=coloredverbatim, caption={A book in JSON, \textit{examples/tagging/save.yr}}, label=lst:tagging:save]{examples/tagging/save.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+{"page_count": 474, "title": "Emma", "written_by": {"born": 1775, "name": "Jane Austen"}}
+\end{lstlisting}
+
+Nothing here is new:
+
+\begin{itemize}
+\item \token{serializable} is a tag with a \token{record apply}, which implements a trait
+  by going through the fields. \token{Author} has it too, and its fields are written
+  inside those of the book;
+\item its parameter \token{case}, line~12, is the way names are written in the file.
+  \token{pageCount} becomes \token{page\_count};
+\item \token{key}, line~18, is a note on a field, and gives its name in the file, as
+  \token{label} did.
+\end{itemize}
+
+\token{std::pack} has a pair of the same kind. \token{\#[packable]} gives a record a method
+\token{pack}, which makes a compact slice of bytes, and \token{unpack} reads it
+back. \token{\#[nopack]} leaves a field out.
+
+\begin{lstlisting}[style=coloredverbatim, caption=A record turned into bytes, label=lst:tagging:pack]
+use std::{io, pack};
+
+#[packable]
+@data
+record Score {
+    let name: [c8];
+    let points: i32;
+
+    #[nopack]
+    let selected: bool;
+}
+
+fn main()
+    throws UnpackError
+{
+    let bytes = Score("Ann", 12, true).pack();
+    println(unpack!{Score} (bytes));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+scores::Score(Ann, 12, false)
+\end{lstlisting}
+
+The field that was left out comes back with the initial value of its type. Before
+writing a tag for a common need, look for it in the library.

@@ -1,0 +1,31 @@
+use std::io;
+
+tag label(text: [c8], unit: [c8] = "") {}
+
+@data
+record Race {
+    #[label("City")]
+    let city: [c8];
+
+    #[label("Distance", unit-> " km")]
+    let km: i32;
+
+    let runners: i32;
+}
+
+fn show {record R} (value: R) {
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        let field = __pragma!field(value, NAME);
+        cte if __pragma!field_has_tag(R, NAME, label) {
+            let note = __pragma!field_tag(R, NAME, label);
+            println(note.text, ": ", field, note.unit);
+        } else {
+            println(NAME, ": ", field);
+        }
+    }
+}
+
+fn main() {
+    show(Race("Oslo", 42, 900));
+}

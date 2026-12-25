@@ -1,0 +1,36 @@
+use std::io;
+
+tag ignored {}
+
+tag comparable {
+    pub record apply {record R} {
+        pub fn sameAs(self, other: R)-> bool {
+            cte for i in 0us .. R::field_infos.len {
+                def NAME = R::field_infos[i].name;
+                cte if !__pragma!field_has_tag(R, NAME, ignored) {
+                    if __pragma!field(self, NAME)
+                       != __pragma!field(other, NAME) {
+                        return false;
+                    }
+                }
+            }
+            true
+        }
+    }
+}
+
+#[comparable]
+@data
+record Photo {
+    let name: [c8];
+    let size: i32;
+
+    #[ignored]
+    let opened: i32;
+}
+
+fn main() {
+    let beach = Photo("beach", 1200, 0);
+    println(beach.sameAs(Photo("beach", 1200, 7)));
+    println(beach.sameAs(Photo("beach", 1300, 0)));
+}

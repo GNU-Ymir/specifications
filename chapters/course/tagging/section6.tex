@@ -1,0 +1,77 @@
+\ymirsectionbreak%
+\section{Members added to a type}
+\label{sec:tagging:members}
+
+\token{println} prints a record without the names of its fields. A record chooses its
+own text by implementing \token{Streamable} (Section~\ref{sec:records:traits}), and the
+body of that method, with reflection, is the same for every record. It would still have
+to be copied into each of them.
+
+An \token{apply} can also be a record. What it declares is added to the record that has
+the tag.
+
+\lstinputlisting[style=coloredverbatim, caption={Records printed with their names, \textit{examples/tagging/people.yr}}, label=lst:tagging:people]{examples/tagging/people.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+name: Ann, city: Oslo
+name: Rex, age: 4
+\end{lstlisting}
+
+\begin{itemize}
+\item \token{record apply \{record R\}}, line~4, is for records, and \token{R} is the record
+  that has the tag.
+\item Lines 5 to~16 are written as they would be in the record. \token{self} is an
+  \token{Address} on line~20, and a \token{Dog} on line~27.
+\item After the tag, \token{Address} implements \token{Streamable}, and \token{println}
+  uses it.
+\end{itemize}
+
+An \token{apply} can add methods, fields, constructors and implementations of traits. It
+only adds: a method that the record already has is refused, and the parent of a class
+cannot be changed. As it is inside the type, it sees the private fields
+(Section~\ref{sec:reflection:fields}), which the function \token{show} did not.
+
+\subsection{Classes, enumerations and unions}
+
+A class has its own form, \token{pub class apply \{class C\}}. A tag that is for classes
+and for records contains the two, one after the other. Enumerations receive values, and
+unions receive types:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A value added to two enumerations, label=lst:tagging:unknown]
+use std::io;
+
+tag withUnknown {
+    pub enum apply {enum E}
+    | UNKNOWN = -1;
+}
+
+#[withUnknown]
+enum Color
+| RED   = 0
+| GREEN = 1;
+
+#[withUnknown]
+enum Size
+| SMALL = 10
+| LARGE = 20;
+
+fn main() {
+    println(Color::GREEN, " ", Color::UNKNOWN);
+    println(Size::LARGE, " ", Size::UNKNOWN);
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+1 -1
+20 -1
+\end{lstlisting}
+
+The new value is a true member of the enumeration. A \token{match} that must be complete
+has to deal with it, although it is not in the list that the reader sees.
+
+\subsection{Fields and methods only carry notes}
+
+An \token{apply} works on a whole declaration. \token{traced} cannot be put on a method or
+on a field: \errmsg{E4372}{tag \errhole{} declares apply overloads, a method cannot carry
+  it}. There, a tag is a note, as in the first sections, and it is up to the tag of the
+type to read it. Section~\ref{sec:tagging:form} does this.

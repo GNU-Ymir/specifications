@@ -1,0 +1,35 @@
+use std::io;
+
+tag formerly(name: [c8]) {}
+
+@data
+record Settings {
+    #[formerly("cols"), formerly("columns")]
+    let mut width: i32 = 80;
+
+    let mut height: i32 = 25;
+}
+
+fn isName {R, NAME: [c8]} (key: [c8])-> bool {
+    cte for old in __pragma!field_tags(R, NAME, formerly) {
+        if key == old.name { return true; }
+    }
+
+    key == NAME
+}
+
+fn set {record R} (ref mut r: R, key: [c8], value: i32) {
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        if isName!{R, NAME} (key) {
+            __pragma!field(r, NAME) = value;
+        }
+    }
+}
+
+fn main() {
+    let mut settings = Settings();
+    set(ref settings, "columns", 100);
+    set(ref settings, "height", 40);
+    println(settings.width, " x ", settings.height);
+}

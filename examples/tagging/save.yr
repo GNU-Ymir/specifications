@@ -1,0 +1,25 @@
+use std::io;
+use std::config;
+use std::config::json;
+
+#[serializable]
+@data
+record Author {
+    let name: [c8];
+    let born: i32;
+}
+
+#[serializable(case-> "snake_case")]
+@data
+record Book {
+    let title: [c8];
+    let pageCount: i32;
+
+    #[key("written_by")]
+    let author: Author;
+}
+
+fn main() {
+    let emma = Book("Emma", 474, Author("Jane Austen", 1775));
+    println(json::dump(emma.to!{&Config} ()));
+}

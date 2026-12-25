@@ -1,0 +1,28 @@
+use std::io;
+
+tag secret {}
+
+@data
+record Account {
+    let name: [c8];
+
+    #[secret]
+    let password: [c8];
+
+    let age: i32;
+}
+
+fn show {record R} (value: R) {
+    cte for i in 0us .. R::field_infos.len {
+        def NAME = R::field_infos[i].name;
+        cte if __pragma!field_has_tag(R, NAME, secret) {
+            println(NAME, " = (hidden)");
+        } else {
+            println(NAME, " = ", __pragma!field(value, NAME));
+        }
+    }
+}
+
+fn main() {
+    show(Account("Ann", "violet42", 31));
+}

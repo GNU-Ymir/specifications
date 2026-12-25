@@ -1,0 +1,37 @@
+use std::{io, stream};
+
+tag shown {
+    pub record apply {record R} {
+        impl Streamable {
+            pub over toStream(self, dmut stream: &StringStream) {
+                cte for i in 0us .. R::field_infos.len {
+                    def NAME = R::field_infos[i].name;
+                    cte if i > 0us { stream:.write(", "); }
+                    stream
+                        :.write(NAME)
+                        :.write(": ")
+                        :.write(__pragma!field(self, NAME));
+                }
+            }
+        }
+    }
+}
+
+#[shown]
+@data
+record Address {
+    let name: [c8];
+    let city: [c8];
+}
+
+#[shown]
+@data
+record Dog {
+    let name: [c8];
+    let age: i32;
+}
+
+fn main() {
+    println(Address("Ann", "Oslo"));
+    println(Dog("Rex", 4));
+}

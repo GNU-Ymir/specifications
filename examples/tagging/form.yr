@@ -1,0 +1,70 @@
+use std::{conv, io};
+
+tag between(min: i32, max: i32) {}
+
+tag length(min: usize, max: usize) {}
+
+fn describe {T} (name: [c8], min: T, max: T)-> [c8] {
+    name ~ " must be between " ~ min.to!{[c8]} () ~ " and " ~ max.to!{[c8]} ()
+}
+
+tag checked {
+    pub record apply {record R} {
+        pub fn errors(self)-> [[c8]] {
+            let mut result: [[c8]] = [];
+            cte for i in 0us .. R::field_infos.len {
+                def NAME = R::field_infos[i].name;
+                cte for rule in __pragma!field_tags(R, NAME, between) {
+                    let value = __pragma!field(self, NAME);
+                    if value < rule.min || value > rule.max {
+                        result ~= [describe(NAME, rule.min, rule.max)];
+                    }
+                }
+                cte for rule in __pragma!field_tags(R, NAME, length) {
+                    let len = __pragma!field(self, NAME).len;
+                    if len < rule.min || len > rule.max {
+                        result ~= [
+                            describe("length of " ~ NAME, rule.min, rule.max),
+                        ];
+                    }
+                }
+            }
+            result
+        }
+    }
+}
+
+#[checked]
+@data
+record Member {
+    #[length(3us, 12us)]
+    let name: [c8];
+
+    #[between(18, 120)]
+    let age: i32;
+
+    let city: [c8];
+}
+
+#[checked]
+@data
+record Booking {
+    #[between(1, 8)]
+    let seats: i32;
+
+    #[between(9, 22)]
+    let hour: i32;
+}
+
+fn report(title: [c8], errors: [[c8]]) {
+    println(title, ": ", errors.len, " mistakes");
+    for e in errors {
+        println("  ", e);
+    }
+}
+
+fn main() {
+    report("Ann", Member("Ann", 31, "Oslo").errors());
+    report("Al", Member("Al", 12, "Rome").errors());
+    report("booking", Booking(4, 23).errors());
+}

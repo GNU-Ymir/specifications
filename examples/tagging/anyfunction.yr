@@ -1,0 +1,23 @@
+use std::io;
+
+tag traced(label: [c8]) {
+    pub fn apply {F: fn (T)-> R, T..., R} (args: T)-> R {
+        println("call of ", label);
+        F(expand args)
+    }
+}
+
+#[traced("double")]
+fn double(n: i32)-> i32 {
+    n * 2
+}
+
+#[traced("join")]
+fn join(a: [c8], b: [c8])-> [c8] {
+    a ~ " " ~ b
+}
+
+fn main() {
+    println(double(4));
+    println(join("Ann", "Bob"));
+}

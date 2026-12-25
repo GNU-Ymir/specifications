@@ -1,0 +1,35 @@
+use std::io;
+
+tag skip {}
+
+@data
+record Book {
+    #[skip]
+    let id: i32;
+
+    let title: [c8];
+
+    #[skip]
+    let shelf: [c8];
+
+    let price: f64;
+}
+
+fn csv {record R} (rows: [R]) {
+    for row in rows {
+        let mut first = true;
+        cte for i in 0us .. R::field_infos.len {
+            def NAME = R::field_infos[i].name;
+            cte if !__pragma!field_has_tag(R, NAME, skip) {
+                if !first { print(","); }
+                first = false;
+                print(__pragma!field(row, NAME));
+            }
+        }
+        println();
+    }
+}
+
+fn main() {
+    csv(copy [Book(1, "Emma", "A3", 9.5), Book(2, "Dracula", "C1", 8.0)]);
+}

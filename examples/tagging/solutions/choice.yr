@@ -1,0 +1,35 @@
+use std::io;
+
+tag oneOf {N: usize} (names: [[c8]; N]) {}
+
+tag checked {
+    pub record apply {record R} {
+        pub fn errors(self)-> [[c8]] {
+            let mut result: [[c8]] = [];
+            cte for i in 0us .. R::field_infos.len {
+                def NAME = R::field_infos[i].name;
+                cte for rule in __pragma!field_tags(R, NAME, oneOf) {
+                    if __pragma!field(self, NAME) !in rule.names {
+                        result ~= [NAME ~ " is not a possible choice"];
+                    }
+                }
+            }
+            result
+        }
+    }
+}
+
+#[checked]
+@data
+record Shirt {
+    #[oneOf(["S", "M", "L"])]
+    let size: [c8];
+
+    #[oneOf(["red", "blue"])]
+    let color: [c8];
+}
+
+fn main() {
+    println(Shirt("M", "blue").errors());
+    println(Shirt("M", "green").errors());
+}

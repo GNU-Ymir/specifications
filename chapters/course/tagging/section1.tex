@@ -1,0 +1,69 @@
+\section{A note on a field}
+\label{sec:tagging:fields}
+
+The function \token{show} of Listing~\ref{lst:reflection:show} prints any record. Given
+the account of a user, it prints the password with the rest. The type of the field does
+not help, since a password is a \token{[c8]}, as a name is. \token{show} could leave out
+the field named \token{"password"}, but another record would call it \token{pin}, or
+\token{code}.
+
+The one who writes the record knows which field is secret. A tag lets them say so.
+
+\lstinputlisting[style=coloredverbatim, caption={A field that is not shown, \textit{examples/tagging/account.yr}}, label=lst:tagging:account]{examples/tagging/account.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+name = Ann
+password = (hidden)
+age = 31
+\end{lstlisting}
+
+There are three steps:
+
+\begin{itemize}
+\item line~3 declares the tag. \token{tag secret \{\}} creates a name, and nothing
+  else;
+\item line~9 puts it on a field, between \token{\#[} and \token{]};
+\item line~18 asks whether a field has it. \token{\_\_pragma!field\_has\_tag} takes the
+  type, the name of the field, and the tag. The answer is known while compiling, and
+  \token{cte if} can use it.
+\end{itemize}
+
+The rest is the loop of Section~\ref{sec:reflection:fields}. \token{show} knows neither
+\token{Account} nor \token{password}. It knows \token{secret}, and any record can use it.
+
+\subsection{A tag does nothing by itself}
+
+\token{secret} protects nothing. \token{println(account.password)} still prints the
+password, and so does a \token{show} that does not ask the question. This tag is a
+convention between the one who writes the record and the one who writes the function.
+The word means what the functions that read it make of it.
+
+A comment would be a convention too, but the compiler checks a tag. With the
+name misspelled, the program is refused:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A tag that does not exist]
+use std::io;
+
+tag secret {}
+
+@data
+record Account {
+    let name: [c8];
+
+    #[|\hb{secrte}|] // error
+    let password: [c8];
+}
+
+fn main() {
+    println(Account("Ann", "violet42").name);
+}
+\end{lstlisting}
+
+The message is \errmsg{E3027}{undefined symbol \errhole{}}, with the right spelling as a
+suggestion. In a comment, the mistake would be found on the day a password is printed.
+
+\subsection{Where the name is looked for}
+
+A tag is a declaration, as a function or a record is. It can be private or \token{pub},
+and another module reaches it with \token{use} (Section~\ref{sec:modules:use}), or by
+its full path, as in \token{\#[forms::secret]}.

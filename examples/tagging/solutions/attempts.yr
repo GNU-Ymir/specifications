@@ -1,0 +1,30 @@
+use std::io;
+
+tag retry(times: i32) {
+    pub fn apply {F: fn ()-> T?, T} ()-> T? {
+        for _ in 0 .. times {
+            if let Ok(value) = F() { return value?; }
+        }
+        none
+    }
+}
+
+lazy mut calls = 0;
+
+#[retry(3)]
+fn temperature()-> i32? {
+    calls += 1;
+    println("call ", calls);
+    if calls < 3 { none } else { (21)? }
+}
+
+#[retry(2)]
+fn pressure()-> i32? {
+    println("no answer");
+    none
+}
+
+fn main() {
+    println(temperature() ?? -1);
+    println(pressure() ?? -1);
+}

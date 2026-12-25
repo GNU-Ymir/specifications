@@ -1,0 +1,22 @@
+use std::io;
+
+tag memo {
+    lazy dmut KNOWN: [i32 => i64] = copy [];
+
+    pub fn apply {F: fn (i32)-> i64} (n: i32)-> i64 {
+        if let Ok(known) = KNOWN[n] { return known; }
+
+        let result = F(n);
+        KNOWN[n] = result;
+        result
+    }
+}
+
+#[memo]
+fn fibonacci(n: i32)-> i64 {
+    if n < 2 { cast!i64(n) } else { fibonacci(n - 1) + fibonacci(n - 2) }
+}
+
+fn main() {
+    println(fibonacci(80));
+}

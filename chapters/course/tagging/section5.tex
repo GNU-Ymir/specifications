@@ -1,0 +1,83 @@
+\ymirsectionbreak%
+\section{Code around a function}
+\label{sec:tagging:apply}
+
+To follow a program, one adds a \token{println} at the start of a function, and another
+before each \token{return}. Then the same in the next function, and everything must be
+removed afterwards. The tag \token{traced} does it from the outside.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that is followed, \textit{examples/tagging/calls.yr}}, label=lst:tagging:calls]{examples/tagging/calls.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+called with 4
+returns 8
+9
+\end{lstlisting}
+
+A function named \token{apply}, in a tag, takes the place of the function that is tagged.
+Its template parameter \token{F} is the function as it was written. On line~18,
+\token{double(4)} runs \token{apply}, which prints, calls the written function on line~6,
+prints again, and returns the result.
+
+\input{chapters/course/tagging/figures/apply}
+
+\token{main} and \token{double} contain no trace of this. Without line~12, the program
+is what it was.
+
+\subsection{Functions of any type}
+
+This \token{traced} is only for functions from \token{i32} to \token{i32}. For others,
+E4332 refuses it. A variadic template (Section~\ref{sec:generics:variadic}) accepts them
+all:
+
+\lstinputlisting[style=coloredverbatim, caption={A tag for any function, \textit{examples/tagging/anyfunction.yr}}, label=lst:tagging:anyfunction]{examples/tagging/anyfunction.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+call of double
+8
+call of join
+Ann Bob
+\end{lstlisting}
+
+On line~4, \token{T} is the list of the types of the parameters, and \token{R} the type
+of the result. Line~6 passes the arguments on, whatever their number.
+
+\subsection{Remembering the results}
+
+\token{apply} is free not to call \token{F}. Section~\ref{sec:advanced_functions:pure}
+wrote a class that remembers the results of a pure function. As a tag, it changes
+nothing for those who call the function.
+
+\lstinputlisting[style=coloredverbatim, caption={A function with a memory, \textit{examples/tagging/fibonacci.yr}}, label=lst:tagging:fibonacci]{examples/tagging/fibonacci.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+23416728348467685
+\end{lstlisting}
+
+Without line~15, this program would make some \(7.6 \times 10^{16}\) calls, and run for
+years. With it, each number is computed once. The name \token{fibonacci} means
+\token{apply} everywhere, even inside the function itself, on line~17: the recursive
+calls go through the memory too.
+
+\cautionbox{\token{KNOWN}, declared in the braces of the tag, exists once for the tag, and
+  not once for each function. With \token{\#[memo]} on two functions, the result of one
+  would be given to the other. Exercise~5 corrects it.}
+
+\subsection{Several tags}
+
+A function can have several tags of this kind. The one nearest to the function, the last
+one, is applied first, and the next goes around the result.
+
+\lstinputlisting[style=coloredverbatim, caption={The order of the tags, \textit{examples/tagging/stacked.yr}}, label=lst:tagging:stacked]{examples/tagging/stacked.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+22 21
+10
+\end{lstlisting}
+
+\token{\#[doubled, plus(1)]} is read as \token{doubled(plus(first))}: 10 becomes 11, then
+22. In the other order, 10 becomes 20, then 21.
+
+Line~27 shows how to reach the function as it was written.
+\token{\_\_pragma!untagged(first)} is \token{first} without any of its tags. A test
+may need it, to check the function apart from what surrounds it.

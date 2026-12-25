@@ -1,0 +1,59 @@
+\ymirsectionbreak%
+\section{Putting it together: checking a form}
+\label{sec:tagging:form}
+
+A site asks its members for a name and an age. The age must be between 18 and 120, and the
+name must have 3 to 12 letters. Written by hand, these rules are a list of \token{if},
+in a function that is far from the record, and each form has its own. This program writes
+each rule on its field.
+
+\lstinputlisting[style=coloredverbatim, caption={Forms that check themselves, \textit{examples/tagging/form.yr}}, label=lst:tagging:form]{examples/tagging/form.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ann: 0 mistakes
+Al: 2 mistakes
+  length of name must be between 3 and 12
+  age must be between 18 and 120
+booking: 1 mistakes
+  hour must be between 9 and 22
+\end{lstlisting}
+
+\subsection{How it works}
+
+Two kinds of tags work together:
+
+\begin{itemize}
+\item \token{between} and \token{length}, lines 3 and~5, are notes. They hold two limits, and
+  do nothing;
+\item \token{checked}, line~11, is on the record. It adds a method \token{errors}, which goes
+  through the fields, and reads the notes of each one.
+\end{itemize}
+
+The two inner loops, lines 17 and~23, are \token{cte for}. For \token{age}, the first makes
+one copy, with 18 and 120 in place of \token{rule.min} and \token{rule.max}, and the second
+makes none. This is what makes \token{.len} possible on line~24: the line is only
+compiled for the fields that have a length to check, and an \token{i32} never meets it. For
+\token{city}, which has no rule, nothing is left at all.
+
+The method \token{errors} of \token{Booking} is thus two \token{if}, as they would be written
+by hand. A form with other fields is a record with its tags, and no function has to
+change.
+
+\subsection{Rules in the wrong place}
+
+Nothing prevents \token{\#[between(1, 8)]} from being put on a \token{[c8]}. The program is
+then refused, since a string is not compared with an integer, but the error is on
+line~19, inside the tag. A \token{cte assert} with a message
+(Section~\ref{sec:comptime:assert}), placed at the start of the loop of line~17, says it
+in the words of the one who writes the form:
+
+%% check: skip -- fragment of the tag checked
+\begin{lstlisting}[style=coloredverbatim]
+cte assert(
+    template!{__pragma!field_type(R, NAME)} {T of i32},
+    "between is for integers, and not for " ~ NAME,
+);
+\end{lstlisting}
+
+A tag is often written by one person and used by many. The time spent on its messages is
+quickly regained.

@@ -1,0 +1,45 @@
+\ymirsectionbreak%
+\section{When to use a tag}
+\label{sec:tagging:when}
+
+Table~\ref{tab:tagging:kinds} sums up what the braces of a tag can hold.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{In the braces} & \ymirth{Effect} & \ymirth{When} \\
+    \midrule
+    nothing & a note, for the functions that read it & while compiling \\
+    \token{pub self \{F: ...\} ()} & runs once for each site & when the program starts \\
+    \token{pub fn apply \{F: ...\} (...)} & takes the place of the function & at each call \\
+    \token{pub record apply \{record R\}} & adds members to the type & while compiling \\
+    \token{lazy mut NAME: T = ...;} & a variable shared by all the sites & \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:tagging:kinds} The contents of a tag.}
+\end{table}
+
+A tag suits what is \textit{about} a declaration, and is not its work: its name in a file,
+the word that calls it, the limits of its value, the fact that it is followed or
+remembered.
+
+In other cases, something simpler does as well:
+
+\begin{itemize}
+\item a method that a type writes in its own way is a trait
+  (Section~\ref{sec:generics:traits}). A tag gives the same code to everyone;
+\item a value that changes while the program runs is a field. The arguments of a tag are
+  set by the compilation;
+\item code that is called in one place is a function, and the call shows it.
+\end{itemize}
+
+The last point is the price of tags. The reader of \token{double(4)} does not see that
+a text is printed, and the reader of \token{Address} does not see its \token{toStream}.
+All they have is the name of the tag, which must therefore say what it does:
+\token{traced}, \token{memo} and \token{shown} do, and \token{special} or \token{auto} would
+not.
+
+\tipbox{Start with a note, and a function that reads it. The code moves into the tag when
+  the function can no longer do the work: because it needs private fields, or
+  must run before \token{main}, or around each call.}

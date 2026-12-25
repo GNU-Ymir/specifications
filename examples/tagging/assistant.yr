@@ -1,0 +1,30 @@
+use std::io;
+
+lazy dmut COMMANDS: [[c8] => fn ()-> void] = copy [];
+
+tag command(name: [c8]) {
+    pub self {F: fn ()-> void} () {
+        COMMANDS[name] = F;
+    }
+}
+
+#[command("hello")]
+fn greet() {
+    println("Hello!");
+}
+
+#[command("time")]
+fn tellTime() {
+    println("It is time to work.");
+}
+
+fn main() {
+    println(COMMANDS.len, " commands");
+    for word in ["time", "hello", "dance"] {
+        if let Ok(f) = COMMANDS[word] {
+            f();
+        } else {
+            println("I cannot ", word);
+        }
+    }
+}
