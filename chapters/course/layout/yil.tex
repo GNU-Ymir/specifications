@@ -5,7 +5,7 @@ Ymir is a high level language: one statement of it can stand for a good many
 machine instructions. That is convenient to write and awkward to reason about,
 because the cost of a line -- how much memory it touches, how many times it
 copies a value -- is exactly what the high level form hides. C sits closer to the
-machine and is often used to make that cost visible; this chapter, and the second
+machine and is often used to make that cost visible; this chapter, and the third
 part of the book, use a language closer still.
 
 That language is YIL, the Ymir Intermediate Language, and it is what the compiler
@@ -29,9 +29,11 @@ simplified for readability: they keep the structure of what the compiler prints
 and drop some of the internal annotations it emits.
 
 \begin{lstlisting}[style=myilVerb, caption=M-YIL representation of \textit{hello.yr}]
-frame : [weak] std::io::println!{[c8]}::println (a(#8h) : [c8])-> void {
-    std::io::print (a(#8h));
-    std::io::putchar ('\n'c8);
+frame : [weak] std::io::println!{[c8]}::println (a(#f) : [c8])-> void {
+    std::io::utils::flockfile (std::io::utils::_yrt_stdout ());
+    std::io::print (a(#f));
+    std::io::utils::putc ('\n'c8, std::io::utils::_yrt_stdout ());
+    std::io::utils::funlockfile (std::io::utils::_yrt_stdout ());
     <unit-value>
 }
 frame : hello::main ()-> void {
@@ -41,18 +43,26 @@ frame : hello::main ()-> void {
 \end{lstlisting}
 
 \begin{lstlisting}[style=lyilVerb, caption=L-YIL representation of \textit{hello.yr}]
-frame :  [weak] _Y3std2io7printlnNS2c8FS2c8Zv (let a(#1) : (len-> u64, ptr-> *(u8)))-> void {
+frame :  [weak] _Y3std2io7printlnNS2c8FS2c8Zv (let a(#1) : (len-> u64, ptr-> *(u8), blk_info-> *(void)))-> void {
+    YI_1 = _yrt_stdout();
+    flockfile(YI_1);
     _Y3std2io5printFS2c8Zv(a(#1));
-    putchar(10);
+    YI_2 = _yrt_stdout();
+    YI_3 = putc(10, YI_2);
+    YI_4 = _yrt_stdout();
+    funlockfile(YI_4);
 }
 frame :  _Y5hello4mainFZv ()-> void {
-    _Y3std2io7printlnNS2c8FS2c8Zv((len-> 12, ptr-> "Hello World!"));
+    _Y3std2io7printlnNS2c8FS2c8Zv((len-> 12, ptr-> "Hello World!", blk_info-> 0));
 }
 frame :  main (let argc(#1) : u32, let argv(#2) : *(void))-> i32 {
     _yrt_run_main(argc(#1), argv(#2), &_Y5hello4mainFZv);
     return 0;
 }
 \end{lstlisting}
+
+One line of Ymir hid all this. \token{flockfile} and \token{funlockfile} reserve the
+output while the line is written, so that two threads do not mix theirs.
 
 Nobody writes YIL. The compiler produces it, and nothing reads it back: there is
 no tool that turns its printed form into an executable. It is a window onto the
@@ -61,13 +71,12 @@ window, writing out a set of intermediate files, of which \textit{.ydump-sem}
 holds the M-YIL and \textit{.ydump-yil} the L-YIL of the source file compiled.
 
 \begin{lstlisting}[style=bashVerb, escapechar=@+]
-@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ gyc -fdump-ymir hello.yr -o hello
+@+\textcolor{teal!80}{alice@dev:\mtilde}@+$ brokkr -fdump-ymir hello.yr -o hello
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ls
 @+\textcolor{green!70!black}{hello}@+
 hello.yr
 hello.yr.ydump-decls.1
 hello.yr.ydump-decls.2
-hello.yr.ydump-opt
 hello.yr.ydump-sem
 hello.yr.ydump-yil
 \end{lstlisting}
