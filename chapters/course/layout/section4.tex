@@ -43,11 +43,10 @@ The array is two assignments in the frame: no call, nothing in the heap. The
 slice starts as an array in the frame too, then \token{\_yrt\_dup\_slice}, a
 function of the runtime of Ymir, reserves a block of the heap and copies the
 four elements of 4 bytes into it. The object is reserved by
-\token{\_yrt\_alloc\_class}, which receives the address of the \textit{virtual
-  table} of \token{Box}, \token{\_Y2al3BoxVT}: the table of the methods of the
-class, which each object keeps, and through which a call such as
-\token{s.area()} of Section~\ref{sec:classes:inheritance} finds the method of the
-child class. The constructor then fills the fields.
+\token{\_yrt\_alloc\_class}, which receives the address of the virtual table of
+\token{Box}, \token{\_Y2al3BoxVT} (Section~\ref{sec:classes:representation}):
+it reads there the size of the object, and writes that address at the start of
+the block. The constructor then fills the fields.
 
 Reserving a block of the heap is a call into the runtime, which must find room,
 and costs much more than the few instructions of a frame. A loop that builds a

@@ -44,6 +44,9 @@ is 0 here, for elements that are not in the heap yet.
 
 A map, and an object of a class, are an address, 8 bytes on a 64-bit machine:
 the variable holds where the map or the object is, and the rest is in the heap.
+\token{T::size}, for a class \token{T}, is the size of the object, and
+\token{(\&T)::size} that of the variable
+(Section~\ref{sec:classes:representation}).
 That is why an assignment shares them: it copies 8 bytes, the address, and not
 what is at that address.
 
