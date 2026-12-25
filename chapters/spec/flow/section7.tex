@@ -213,6 +213,8 @@ is complete when one of the following holds:
 \item an arm fits every value -- \token{\_}, or a binding whose type, if
   written, is the type of the value -- and has no guard, or a guard known at
   compile time to hold;
+\item the value is an integer, a character or a \token{bool}, and the arms cover
+  every value of its type;
 \item the value is an enumeration, and the arms cover every member;
 \item the value is a union, and the arms cover every member;
 \item the value is an option, and the arms cover the option holding a value,
@@ -220,11 +222,19 @@ is complete when one of the following holds:
   with \token{Err()}.
 \end{itemize}
 
+An arm over an integer, a character or a \token{bool} covers the values that its
+pattern and its guard accept. The guard counts only through comparisons
+(\token{<}, \token{<=}, \token{>}, \token{>=}, \token{==}, \token{!=}) between the
+matched value, or the variable bound to it, and a value known at compile time,
+joined by \token{\&\&}, \token{||} and \token{!}. An arm whose guard is of another
+form, such as a call, covers nothing.
+
 An arm with a guard, or whose pattern tests the fields of the member it names,
-does not cover that member. Any other value -- a scalar, a \token{bool}
-included, a tuple, a slice, an object -- is covered only by an arm that fits
-every value: arms \token{true} and \token{false} do not make a \token{match}
-complete, nor do arms naming the subclasses of a class, whose hierarchy is open.
+does not cover that member. Any other value -- a floating-point number, a tuple,
+a slice, an object -- is covered only by an arm that fits every value: the
+comparisons of a floating-point number all fail on NaN, and arms naming the
+subclasses of a class do not make a \token{match} complete, since its hierarchy
+is open.
 An arm that follows the point at which the match is complete can never be
 selected, and is an error (E4259).
 

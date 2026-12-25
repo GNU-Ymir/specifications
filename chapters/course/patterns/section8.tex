@@ -42,8 +42,8 @@ fn parse(text: [c8])-> i32 {
 
 fn size(n: i32)-> [c8] {
     match n {
-        x if x < 10  => "small",
-        x if x >= 10 => "large",
+        x if x < 10 => "small",
+        x if x > 10 => "large",
     }
 }
 
@@ -93,9 +93,9 @@ and falls to \token{[0, \_...]}, which also fits a slice of one element.
 \token{[12, 3]} fits \token{[a, b]}, but not its guard, and 12 is not a digit.
 
 \exercise{2}
-The pattern of \token{parse} may fail, and needs an \token{else}. The two guards
-of \token{size} cover every integer, but the compiler does not run guards, and
-the last arm must be \token{\_}. Last, the pattern of the \token{if let} of
+The pattern of \token{parse} may fail, and needs an \token{else}. The two arms
+of \token{size} forget the number 10, which the compiler names in a note. With
+\token{\_}, the last arm takes all that is left. Last, the pattern of the \token{if let} of
 \token{main} always fits, and a \token{let} is enough.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=Solution for exercise 2]

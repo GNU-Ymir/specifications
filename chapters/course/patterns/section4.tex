@@ -15,6 +15,9 @@ A \token{match} is complete as soon as one of the following holds.
 \begin{itemize}
 \item An arm without a guard has a pattern that fits everything, \token{\_} or
   a name.
+\item The value is an integer, a character or a \token{bool}, and the arms cover all
+  its values. The compiler counts the values and the ranges of the patterns, and the
+  guards that compare the value with a known one, as \token{x > 0}.
 \item The value is an option, and its arms include \token{Ok(n)}, with a
   pattern that fits every value, and \token{Err()}.
 \item The value is a member of an enumeration, and every member has an arm.
@@ -35,15 +38,13 @@ silently, perhaps wrongly.
 green red
 \end{lstlisting}
 
-\subsection{What does not}
+The arms of the next function cover every integer: zero, the numbers above it, and
+those below. It needs no \token{\_} either. Without its last arm, it would be refused,
+and the note would name the values left out, \token{i32::min ... -1}.
 
-The compiler does not run the guards to decide: an arm with a guard may always
-fail, so it counts for nothing. The next function covers every integer, but the
-compiler cannot see it.
-
-\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+\begin{lstlisting}[style=coloredverbatim]
 fn sign(n: i32)-> [c8] {
-    @\hb{match}@ n { // error
+    match n {
         0          => "zero",
         x if x > 0 => "positive",
         x if x < 0 => "negative",
@@ -51,13 +52,28 @@ fn sign(n: i32)-> [c8] {
 }
 \end{lstlisting}
 
+\subsection{What does not}
+
+The compiler does not run the guards to decide. It reads the comparisons with a
+known value, joined by \token{\&\&}, \token{||} or \token{!}, and nothing more: a
+guard that computes, calls a function, or compares the value with a variable
+counts for nothing. The next function covers every integer, but the compiler
+cannot see it.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=@]
+fn parity(n: i32)-> [c8] {
+    @\hb{match}@ n { // error
+        x if x % 2 == 0 => "even",
+        x if x % 2 != 0 => "odd",
+    }
+}
+\end{lstlisting}
+
 It is refused with \errmsg{E4406}{the pattern matching over i32 is not
   complete}. The last arm needs no guard: by the time it is tried,
-\token{x < 0} is all that is left, and
-\token{\_ => "negative"} says so. The same holds for a \token{bool}, whose two
-arms \token{true} and \token{false} are values, and do not make the
-\token{match} complete either: an \token{if} is the better choice for a
-\token{bool}.
+only the odd numbers are left, and \token{\_ => "odd"} says so. Guards on an
+\token{f64} never count, even \token{x >= 0.0} and \token{x < 0.0}: the value
+\token{NaN} fails both.
 
 \subsection{Arms that are never tried}
 
