@@ -1,0 +1,102 @@
+\section{Code instead of a value}
+\label{sec:metaprogramming:show}
+
+To understand a program that goes wrong, one prints values. The line is always the same:
+the expression as a text, then the expression itself.
+
+%% check: skip -- fragment
+\begin{lstlisting}[style=coloredverbatim]
+println("price * count + 5 = ", price * count + 5);
+\end{lstlisting}
+
+Everything is written twice, and the day one half is changed without the other, the
+program lies. No function can help, since it would only receive 41. A macro can.
+
+\lstinputlisting[style=coloredverbatim, caption={An expression and its value, \textit{examples/metaprogramming/show.yr}}, label=lst:metaprogramming:show]{examples/metaprogramming/show.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+price * count + 5 = 41
+count > 2 = true
+"Ann".len = 3
+\end{lstlisting}
+
+A macro is declared with \token{macro}, and called with its name followed by
+\tokennolst{\#\{}, the code it receives, and a closing brace. The declaration has two
+parts:
+
+\begin{itemize}
+\item on line~4, after \token{self}, the \textit{rule} says what the macro accepts.
+  \token{\_\_expr} is any expression, and \token{code} is the name given to what was
+  read. \token{skips (" ")} allows spaces around it;
+\item on line~5, between \tokennolst{\#\{} and \tokennolst{\}}, the \textit{body} is the
+  code to produce. \tokennolst{\#(code)} is replaced by what was read, letter for letter.
+\end{itemize}
+
+For the call of line~13, the compiler continues as if the programmer had written this:
+
+%% check: skip -- what a call becomes
+\begin{lstlisting}[style=coloredverbatim]
+{
+    println("""price * count + 5 = """, price * count + 5);
+}
+\end{lstlisting}
+
+This replacement is called the \textit{expansion} of the macro. It takes place while
+compiling, and the program that runs contains no trace of \token{show}.
+
+\subsection{A text inside a text}
+
+The body is filled in before the compiler reads it as Ymir. A string is no obstacle,
+and \tokennolst{\#(code)} is replaced between the quotes too. This is how the code
+becomes a text.
+
+The three quotes of line~5 are there for the call of line~15. The expression contains
+quotes of its own, and in a string with single ones, \token{"} would have closed it too
+early.
+
+\subsection{Where a macro can be called}
+
+A call is an expression. It can be a line of its own, as here, or a part of a larger one.
+It cannot stand outside a function, so a macro cannot declare a function or a record.
+Adding members to a type is the work of a tag (Section~\ref{sec:tagging:members}).
+
+A macro is private unless it is declared \token{pub}, and another module reaches it with
+\token{use}, as a function.
+
+\subsection{Braces, parentheses or brackets}
+
+\tokennolst{\#\{ \}}, \tokennolst{\#( )} and \tokennolst{\#[ ]} are equivalent, and the macro
+does not know which one was used. The choice is made for the reader:
+\tokennolst{\#\{ \}} suits lines of code, \tokennolst{\#( )} a call that looks like that of a
+function, and \tokennolst{\#[ ]} a list of values.
+
+It also matters when the content has a sign that is opened and never closed, or the
+reverse. The compiler looks for the end of the call by counting the signs of the pair in use, and
+those of the two other pairs are ordinary characters:
+
+\begin{lstlisting}[style=coloredverbatim, caption=Contents that are not balanced, label=lst:metaprogramming:pairs]
+use std::io;
+
+macro text {
+    self (all=(__any)*) #{
+        println("#(all)")
+    }
+}
+
+fn main() {
+    text#{from 0 to 5 [ excluded};
+    text#[a block ends with }];
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+from 0 to 5 [ excluded
+a block ends with }
+\end{lstlisting}
+
+\token{\_\_any} is any character, and the star repeats it. Between
+\tokennolst{\#\{} and \tokennolst{\}}, the second text would end at its own brace, too early.
+
+The same is true in the declaration. The body can be written between any of the three pairs,
+and so can a hole: \tokennolst{\#(code)}, \tokennolst{\#\{code\}} and \tokennolst{\#[code]} are
+the same. This book writes bodies with braces and holes with parentheses.

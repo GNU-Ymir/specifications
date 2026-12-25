@@ -1,0 +1,25 @@
+use std::io;
+
+macro seconds {
+    self (parts=(p=part)+) skips (" ") #{
+        0 #(for i in parts) { + #(i::p) }
+    }
+
+    fn part(n=__literal "h") skips (" ") #{
+        #(n) * 3600
+    }
+
+    fn part(n=__literal "min") skips (" ") #{
+        #(n) * 60
+    }
+
+    fn part(n=__literal "s") skips (" ") #{
+        #(n)
+    }
+}
+
+fn main() {
+    println(seconds#{ 1 h 30 min });
+    println(seconds#{ 2 min 5 s });
+    println(seconds#{ 20 s });
+}

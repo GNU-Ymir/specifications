@@ -1,0 +1,16 @@
+use std::io;
+
+macro area {
+    self (w=__expr "by" h=__expr) skips (" " | "\n") #{
+        (#(w)) * (#(h))
+    }
+}
+
+fn main() {
+    let margin = 1;
+    println(area#{ 4 by 5 });
+    println(area#{ 4 + margin by 5 + margin });
+    println(area#{
+        2 by 3
+    });
+}

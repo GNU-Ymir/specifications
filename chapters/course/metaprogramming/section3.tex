@@ -1,0 +1,109 @@
+\ymirsectionbreak%
+\section{A notation of one's own}
+\label{sec:metaprogramming:rules}
+
+A program that handles durations is full of numbers such as 105 or 150, and nobody
+sees that they mean 1~h~45 and 2~h~30. The rule of a macro can accept the
+usual notation.
+
+\lstinputlisting[style=coloredverbatim, caption={Durations in minutes, \textit{examples/metaprogramming/delay.yr}}, label=lst:metaprogramming:delay]{examples/metaprogramming/delay.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+150
+105
+180
+\end{lstlisting}
+
+\begin{itemize}
+\item The macro has two rules, each with its own \token{self} and its own body. The
+  compiler tries both, and takes the one that accepts the call. If two rules accept the
+  same call, it refuses to choose, and stops.
+\item On line~8, \token{(...)?} surrounds a part that may be absent.
+\item On line~9, \tokennolst{\#(for r in rest) \{ ... \}} writes its content once if the
+  part is there, and not at all otherwise. \token{r::m} is the \token{m} that was read
+  inside \token{rest}.
+\end{itemize}
+
+The second call becomes \token{1 * 60 + 45}. The third becomes \token{3 * 60}.
+
+\subsection{What a rule can read}
+
+A text between quotes is read as it is. The rest is described by names that begin with
+two underscores, of which Table~\ref{tab:metaprogramming:rules} gives the most useful.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Rule} & \ymirth{Reads} & \ymirth{Examples} \\
+    \midrule
+    \token{\_\_expr} & an expression & \token{a + 1}, \token{f(3) > 2} \\
+    \token{\_\_operand} & an expression without operators around it & \token{f(3)}, \token{(a + 1)} \\
+    \token{\_\_literal} & a value written as such & \token{12}, \token{'c'}, \token{"Ann"} \\
+    \token{\_\_str} & a string & \token{"Ann"} \\
+    \token{\_\_ident} & a name & \token{price} \\
+    \token{\_\_key} & a keyword of Ymir & \token{while}, \token{null} \\
+    \token{\_\_word} & a single word or sign, of any kind & \token{price}, \token{while}, \token{+} \\
+    \token{\_\_any} & a single character & \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:metaprogramming:rules} The rules that every macro knows.}
+\end{table}
+
+They are combined with a few signs:
+
+\begin{itemize}
+\item \token{A B} reads \token{A}, then \token{B};
+\item \token{(A | B)} reads \token{A}, or else \token{B}. The first that succeeds is
+  taken;
+\item \token{(A)?} reads it once or not at all, \token{(A)*} any number of times, and
+  \token{(A)+} at least once;
+\item \token{\_\_ident["left" | "right"]} reads one of these names, and no other.
+\end{itemize}
+
+\cautionbox{\token{\_\_expr} takes all it can. After it, the rule needs a word or a sign
+  that cannot continue an expression, such as a comma, a semicolon or \token{"by"}. In
+  \token{(a=\_\_expr "+" b=\_\_expr)}, the first \token{\_\_expr} reads \token{1 + 2}
+  whole, and nothing is left for the rest of the rule.}
+
+\subsection{Spaces}
+
+A rule sees every character. Without \token{skips}, \token{2 : 30} would be refused,
+because of the space in front of the colon. \token{skips (" ")} accepts spaces between
+the parts, and \tokennolst{skips (" " | "\textbackslash{}n")}, used from the next section on,
+accepts ends of lines too.
+
+\subsection{A call that no rule accepts}
+
+Suppose that the second call says \texttt{mn} in place of \texttt{min}:
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true]
+|\textcolor{termred}{Error}|[E4110] : validation of macro call failed
+ --> delay.yr:(15,20)
+15  |\lstglyph{┃}|     println(minutes|\textcolor{termyellow}{\#\{}| 1 h 45 mn });
+    |\lstglyph{╋}|                    ^^  |\textcolor{termteal}{note: }|in validation of macro constructor
+    |\lstglyph{┃}|                     |\lstglyph{┣}\lstglyph{━}| |\textcolor{termred}{error: }|macro call with "|\textcolor{termyellow}{h\ 45\ mn\ }|" does not match the rule "|\textcolor{termyellow}{":"}|"
+    |\lstglyph{┃}|                     |\lstglyph{┣}\lstglyph{━}| |\textcolor{termteal}{note: }|in validation of macro constructor
+    |\lstglyph{┃}|                     |\lstglyph{┗}\lstglyph{━}| |\textcolor{termred}{error: }|macro validation is not complete, some tokens remain unassociated
+======
+45 mn
+======
+ --> delay.yr:(4,5)
+ 4  |\lstglyph{┃}|     |\textcolor{termyellow}{self}| (h=__literal ":" m=__literal) skips (" ") #{
+    |\lstglyph{╋}|     ----  |\textcolor{termteal}{note: }|defined here
+   ...
+ 8  |\lstglyph{┃}|     |\textcolor{termyellow}{self}| (h=__literal "h" rest=(m=__literal "min")?) skips (" ") #{
+    |\lstglyph{╋}|     ----  |\textcolor{termteal}{note: }|defined here
+    |\lstglyph{┃}|
+    = when validating |\textcolor{termyellow}{delay::main}| -- (delay.yr:(13,4))
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}|
+\end{lstlisting}
+
+There is one error for each rule, in the order of the declarations. The first
+rule wanted a colon and met \texttt{h}. It is not the one we meant, and is ignored. The second
+rule read \texttt{1 h}, and its optional part did not match. The rule was then complete, with
+\texttt{45 mn} left over.
+
+The mistake is found while compiling. If \token{minutes} were a function that receives
+the text \token{"1 h 45 mn"}, it would be found when the program runs, as those of the
+settings of Section~\ref{sec:reflection:settings} are.

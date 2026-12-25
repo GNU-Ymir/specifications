@@ -1,0 +1,14 @@
+use std::io;
+use std::config::json;
+
+fn main() {
+    let title = "Emma";
+    let book = json#{
+        "title": title,
+        "pages": 400 + 74,
+        "author": { "name": "Jane Austen", "born": 1775 },
+        "words": ["novel", "classic"]
+    };
+
+    println(json::dump(book));
+}

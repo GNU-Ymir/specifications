@@ -1,0 +1,25 @@
+use std::io;
+
+fn largestOf {T} (values: [T])-> T {
+    let mut result = values[0];
+    for v in values {
+        if v > result {
+            result = v;
+        }
+    }
+
+    result
+}
+
+macro largest {
+    self (values=(__expr ("," __expr)*)) skips (" " | "\n") #{
+        largestOf(copy [#(values)])
+    }
+}
+
+fn main() {
+    let a = 4;
+    println(largest#[a, 9, a * 2]);
+    println(largest#[1.5, 0.5]);
+    println(largest#[a, largest#[3, 5]]);
+}

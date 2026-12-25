@@ -1,14 +1,26 @@
 \chapter{Macros}
 \label{chap:metaprogramming}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+A function receives values. In \token{println(price * 2)}, the multiplication is done
+first, and \token{println} is given 24. It cannot know that the number comes from
+\token{price}, nor that it was multiplied by 2.
 
-A macro writes code. It is given a piece of source text, and the compiler puts in
-its place the code the macro produces. This chapter will cover:
+A \textit{macro} receives the code itself, before anything is computed, and answers with
+other code, which the compiler puts in its place. It can then do what a function cannot:
+print an expression as it was written, change the variables that it is given, or read a
+notation that is not Ymir at all, such as \token{2 h 30 min}.
 
-\begin{itemize}
-\item declaring a macro, with \token{macro}, and calling it;
-\item the rules that say what text a macro accepts;
-\item when a function or a template is the better choice.
-\end{itemize}
+This chapter goes from a macro of one line to a small language of our own. It also shows
+what a macro costs, and why it is the last tool to reach for.
+
+\minitoc%
+
+\input{chapters/course/metaprogramming/section1}
+\input{chapters/course/metaprogramming/section2}
+\input{chapters/course/metaprogramming/section3}
+\input{chapters/course/metaprogramming/section4}
+\input{chapters/course/metaprogramming/section5}
+\input{chapters/course/metaprogramming/section6}
+\input{chapters/course/metaprogramming/section7}
+\input{chapters/course/metaprogramming/section8}
+\input{chapters/course/metaprogramming/section9}

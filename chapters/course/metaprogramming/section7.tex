@@ -1,0 +1,40 @@
+\ymirsectionbreak%
+\section{When to write a macro}
+\label{sec:metaprogramming:when}
+
+The last chapters have given several ways to write code once.
+Table~\ref{tab:metaprogramming:choice} puts them in the order in which to try them.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{Tool} & \ymirth{Receives} & \ymirth{Suits} \\
+    \midrule
+    a function & values & almost everything \\
+    a template (Chapter~\ref{chap:generics}) & values and types & the same work for several types \\
+    \token{cte} (Chapter~\ref{chap:comptime}) & known values & what can be computed or checked early \\
+    a tag (Chapter~\ref{chap:tagging}) & a declaration & a note, or code around a declaration \\
+    a macro & source code & a text to keep, or a notation \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:metaprogramming:choice} From a function to a macro.}
+\end{table}
+
+A macro is the most powerful of them, and the one that helps the least:
+
+\begin{itemize}
+\item its parameters have no types. A function says that it wants an \token{i32}, whereas a
+  macro accepts any expression, and the error comes later, in the middle of the code it wrote;
+\item it is only checked when it is called, as a template is. A mistake in a rule that no
+  call uses stays unnoticed;
+\item the reader has to learn it. \token{swap\#\{ a, b \}} is clear, but a page written in a
+  notation known by its author alone is not.
+\end{itemize}
+
+There remain the cases where nothing else works: the code is wanted as a text
+(\token{show}), the names themselves are the data (\token{prices}), or a notation makes a
+long list easier to read and to check (\token{guide}, \token{json}).
+
+\tipbox{Keep the macro thin. It reads the notation, and calls a function with what it has
+  found. The function has types, can be tested alone, and its errors are easy to read.}

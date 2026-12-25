@@ -1,0 +1,43 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+        read/.style={rectangle, draw=black!60, inner sep=5pt, align=left,
+          font=\ttfamily\footnotesize, fill=ymirfigvalue},
+        got/.style={rectangle, draw=black!60, inner sep=4pt, align=left,
+          font=\ttfamily\footnotesize, fill=ymirfighit, anchor=north},
+        down/.style={cfflow, rounded corners=3pt}]
+      \node[read] (self) at (0, 0) {%
+        forward 5;\\
+        repeat 2 \{ right; forward 3; \}};
+      \node[got] (selfg) at (self.south) {orders: 2 elements};
+
+      \node[read] (fwd) at (-4, -3.1) {forward 5;};
+      \node[got] (fwdg) at (fwd.south) {n = 5};
+      \node[read] (rep) at (3, -3.1) {repeat 2 \{ right; forward 3; \}};
+      \node[got] (repg) at (rep.south) {n = 2, orders: 2 elements};
+
+      \node[read] (right) at (0.3, -6.2) {right;};
+      \node[read] (fwdb) at (5.7, -6.2) {forward 3;};
+      \node[got] (fwdbg) at (fwdb.south) {n = 3};
+
+      \node[memnote, above=1mm of self] {\texttt{self}, line 25};
+      \node[memnote, anchor=south east] at ($(fwd.north) + (-1.5mm, 1mm)$)
+        {\texttt{order}, line 30};
+      \node[memnote, anchor=south west] at ($(rep.north) + (1.5mm, 1mm)$)
+        {\texttt{order}, line 38};
+      \node[memnote, anchor=south east] at ($(right.north) + (-1.5mm, 1mm)$)
+        {\texttt{order}, line 34};
+      \node[memnote, anchor=south west] at ($(fwdb.north) + (1.5mm, 1mm)$)
+        {\texttt{order}, line 30};
+
+      \draw[down] ([xshift=-3mm]selfg.south) -- ++(0, -0.6) -| (fwd.north);
+      \draw[down] ([xshift=3mm]selfg.south) -- ++(0, -0.6) -| (rep.north);
+      \draw[down] ([xshift=-3mm]repg.south) -- ++(0, -0.6) -| (right.north);
+      \draw[down] ([xshift=3mm]repg.south) -- ++(0, -0.6) -| (fwdb.north);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:metaprogramming:reading} The way down: which rule of
+    Listing~\ref{lst:metaprogramming:robot} reads which part of the call, and,
+    below each text, the names that the rule gives to what it read.}
+\end{figure}

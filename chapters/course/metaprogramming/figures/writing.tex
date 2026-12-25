@@ -1,0 +1,45 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+        code/.style={rectangle, draw=black!60, inner sep=5pt, align=left,
+          font=\ttfamily\footnotesize, fill=ymirfigvalue},
+        up/.style={cfflow, rounded corners=3pt}]
+      \newcommand{\pasted}[1]{\colorbox{ymirfighit}{\strut#1}}
+      \setlength{\fboxsep}{0pt}
+      \node[code] (self) at (0, 0) {%
+        \strut let dmut robot = copy Robot();\\
+        \pasted{robot:.forward(5);}\\
+        \pasted{for \_ in 0 .. 2 \{ ... \}}};
+
+      \node[code] (fwd) at (-4, -3.4) {robot:.forward(5);};
+      \node[code] (rep) at (3, -3.4) {%
+        \strut for \_ in 0 .. 2 \{\\
+        \ \ \ \ \pasted{robot:.right();}\\
+        \ \ \ \ \pasted{robot:.forward(3);}\\
+        \strut\}};
+
+      \node[code] (right) at (0.3, -6.6) {robot:.right();};
+      \node[code] (fwdb) at (5.7, -6.6) {robot:.forward(3);};
+
+      \node[memnote, above=1mm of self] {\texttt{self}, line 25};
+      \node[memnote, below=1mm of fwd] {\texttt{order}, line 30};
+      \node[memnote, anchor=west] at ($(rep.east) + (1mm, 0)$)
+        {\texttt{order}, line 38};
+      \node[memnote, below=1mm of right] {\texttt{order}, line 34};
+      \node[memnote, below=1mm of fwdb] {\texttt{order}, line 30};
+
+      \draw[up] (fwd.north) |- ($(self.south) + (-3mm, -0.7)$)
+        -- ([xshift=-3mm]self.south);
+      \draw[up] (rep.north) |- ($(self.south) + (3mm, -0.7)$)
+        -- ([xshift=3mm]self.south);
+      \draw[up] (right.north) |- ($(rep.south) + (-3mm, -0.6)$)
+        -- ([xshift=-3mm]rep.south);
+      \draw[up] (fwdb.north) |- ($(rep.south) + (3mm, -0.6)$)
+        -- ([xshift=3mm]rep.south);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:metaprogramming:writing} The way back up: the code that
+    each rule writes. The coloured lines are not in the body of the rule. They
+    come from the rules below, through \tokennolst{\#(i::o)}.}
+\end{figure}

@@ -1,0 +1,229 @@
+\ymirsectionbreak%
+\section{Rules with a name}
+\label{sec:metaprogramming:named}
+
+A robot obeys three orders: go forward, turn right, and repeat other orders. The last one
+contains orders, among which there may be another \texttt{repeat}. A rule written in one piece
+cannot describe that. It must be able to use itself.
+
+\lstinputlisting[style=coloredverbatim, caption={The language of a robot, \textit{examples/metaprogramming/robot.yr}}, label=lst:metaprogramming:robot]{examples/metaprogramming/robot.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+at 5 0
+at 5 3
+at 2 3
+\end{lstlisting}
+
+The rest of this section follows this call from the text to the code. The program only
+prints three positions, but the four rules of the macro have worked to obtain them, one of
+them twice.
+
+\subsection{What a named rule is}
+
+A \token{fn} inside a macro is a rule with a name. It is not a function: it has no types,
+and nothing calls it when the program runs. It has the same two parts as \token{self}:
+
+\begin{itemize}
+\item what it reads, between parentheses. The rule of line~30 reads the word
+  \texttt{forward}, a number that it names \token{n}, and a semicolon;
+\item the code it writes, between \tokennolst{\#\{} and \tokennolst{\}}. For
+  \texttt{forward 5;}, it writes \token{robot:.forward(5);}.
+\end{itemize}
+
+It is used by its name, as \token{\_\_expr} is. On line~25, \token{o=order} means: read an
+order here, and call it \token{o}. There are three rules \token{order}, as there would be
+three overloads of a function, and the compiler takes the one that accepts the text. The word
+that each begins with tells them apart.
+
+There is one difference with \token{\_\_expr}, and everything else follows from it. With
+\token{code=\_\_expr}, \tokennolst{\#(code)} is the text that was \textit{read}. With
+\token{o=order}, \tokennolst{\#(i::o)} is the code that the rule \textit{wrote}. The word
+\texttt{forward} has disappeared, and a method call has taken its place.
+
+\subsection{The way down: who reads what}
+
+The compiler begins with \token{self}, which has to read the whole call. The star of line~25
+asks for as many orders as possible, and there are two: \texttt{forward 5;}, and the
+\texttt{repeat} with everything between its braces. The second is read by the rule of
+line~38, which has a star of its own, and asks for orders in turn.
+Figure~\ref{fig:metaprogramming:reading} shows the text that each rule receives.
+
+\input{chapters/course/metaprogramming/figures/reading}
+
+The rule of line~30 appears twice, once with \token{n} equal to 5, and once with \token{n}
+equal to 3. Each use of a rule has its own names, as each call of a function has its own
+parameters.
+
+\subsection{The way back up: who writes what}
+
+Each rule then replaces the holes of its body. The three simple orders contain no other
+order, and their code is ready at once:
+
+\begin{center}
+  \begin{tabular}{llll}
+    \toprule
+    \ymirth{Text read} & \ymirth{Rule} & \ymirth{Name} & \ymirth{Code written} \\
+    \midrule
+    \texttt{forward 5;} & line~30 & \token{n} is \texttt{5} & \token{robot:.forward(5);} \\
+    \texttt{right;} & line~34 & & \token{robot:.right();} \\
+    \texttt{forward 3;} & line~30 & \token{n} is \texttt{3} & \token{robot:.forward(3);} \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+The rule \texttt{repeat} needs the last two. Its body, lines~39 to~41, is this:
+
+%% format: skip -- holes of a macro
+%% check: skip -- fragment, the body of a rule
+\begin{lstlisting}[style=coloredverbatim]
+for _ in 0 .. #(n) {
+    #(for i in orders) { #(i::o) }
+}
+\end{lstlisting}
+
+The two \token{for} have nothing in common. The first is a loop of the program. It is
+copied into the result, and will run twice. The second is a loop of the macro. It goes
+through the two orders that were read, writes the code of each, and disappears.
+
+The compiler replaces \tokennolst{\#(n)} by \texttt{2}. In the loop of the macro,
+\tokennolst{\#(i::o)} is first \token{robot:.right();}, then \token{robot:.forward(3);}. The
+rule has written:
+
+%% check: skip -- what a rule writes
+\begin{lstlisting}[style=coloredverbatim]
+for _ in 0 .. 2 {
+    robot:.right();
+    robot:.forward(3);
+}
+\end{lstlisting}
+
+These four lines are the \token{o} of the second order of \token{self}. The one of the first
+order is \token{robot:.forward(5);}. The loop of line~27 writes one after the other, under
+the declaration of line~26, and the call has become:
+
+%% check: skip -- what a call becomes
+\begin{lstlisting}[style=coloredverbatim]
+let dmut robot = copy Robot();
+robot:.forward(5);
+for _ in 0 .. 2 {
+    robot:.right();
+    robot:.forward(3);
+}
+\end{lstlisting}
+
+Figure~\ref{fig:metaprogramming:writing} has the same shape as the previous one, with the
+arrows reversed. The text went down and was cut into pieces, and the code goes up and is
+put together.
+
+\input{chapters/course/metaprogramming/figures/writing}
+
+\subsection{A rule that uses itself}
+
+The rule of line~38 is an \token{order} that contains some \token{order}. This is a
+recursion, as in a function that calls itself. It ends because the text does: what is
+between the braces is always shorter than the whole, and \texttt{forward} and \texttt{right}
+contain no other order.
+
+Nothing has to be added to write a \texttt{repeat} inside another:
+
+%% check: skip -- fragment, the macro is not shown
+\begin{lstlisting}[style=coloredverbatim]
+guide#{
+    repeat 2 {
+        repeat 3 { forward 1; }
+        right;
+    }
+};
+\end{lstlisting}
+
+The rule is used twice, once for each \texttt{repeat}. The inner one writes a loop, which
+the outer one places in its own:
+
+%% check: skip -- what a call becomes
+\begin{lstlisting}[style=coloredverbatim]
+let dmut robot = copy Robot();
+for _ in 0 .. 2 {
+    for _ in 0 .. 3 {
+        robot:.forward(1);
+    }
+    robot:.right();
+}
+\end{lstlisting}
+
+\subsection{What a rule can see}
+
+The names given by a rule belong to it. The \token{n} of a \texttt{repeat} is unknown to the
+orders between its braces, and a rule that reads a \texttt{forward} does not give its
+\token{n} to the rule that uses it. The only thing that goes from one rule to another is the
+code that was written.
+
+The variable \token{robot} seems to break this law, since \token{self} declares it on line~26
+and the rules of \texttt{forward} and \texttt{right} use it. It is not a name of the macro, however, but a piece of the text
+that they write. The compiler looks for \token{robot} once everything is put together, and
+then, the declaration is indeed above the calls.
+
+\subsection{When an order is wrong}
+
+\token{guide} is a small language, and an order that does not exist, a missing semicolon or
+a brace that is not closed stops the compilation. The message needs some practice. Here,
+\texttt{right} was replaced by \texttt{left}, which no rule knows:
+
+\begin{lstlisting}[style=bashVerb, escapechar=@, breaklines=true]
+@\textcolor{termred}{Error}@[E4110] : validation of macro call failed
+ --> robot.yr:(46,10)
+46  @\lstglyph{┃}@     guide@\textcolor{termyellow}{\#\{}@
+    @\lstglyph{╋}@          ^^  @\textcolor{termteal}{note: }@in validation of macro constructor
+    @\lstglyph{┃}@           @\lstglyph{┗}\lstglyph{━}@ @\textcolor{termred}{error: }@macro validation is not complete, some tokens remain unassociated
+==================
+repeat 2 {
+        left;
+        forward 3;
+    }
+
+==================
+ --> robot.yr:(25,5)
+25  @\lstglyph{┃}@     @\textcolor{termyellow}{self}@ (orders=(o=order)*) skips (" " | "\n") #{
+    @\lstglyph{╋}@     ----  @\textcolor{termteal}{note: }@defined here
+    @\lstglyph{┃}@
+    = when validating @\textcolor{termyellow}{robot::main}@ -- (robot.yr:(45,4))
+    @\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}@
+\end{lstlisting}
+
+The compiler shows the whole \texttt{repeat}, and not the line of \texttt{left}.
+Figure~\ref{fig:metaprogramming:reading} explains why. The rule of line~38 finds an order
+that it cannot read where it wants a closing brace, so it refuses its text, all of it. The
+star of \token{self} then stops after \texttt{forward 5;}, and the rest is left over. The
+mistake is therefore somewhere in the first order of the text shown, and not always at its
+beginning.
+
+\cautionbox{Two rules of the same name must not accept the same text. With a fourth rule
+  \token{order("forward" n=\_\_expr ";")}, the order \texttt{forward 5;} would suit two rules,
+  and the compiler would refuse the call. To accept any expression, replace the
+  \token{\_\_literal} of line~30 by \token{\_\_expr}.}
+
+\subsection{A rule that writes nothing}
+
+A named rule may end with a semicolon in place of its body. It checks a text and writes
+nothing, which suits a word that is there for the reader only:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A polite macro]
+use std::io;
+
+macro say {
+    self (polite word=__str) skips (" ") #{
+        println(#(word));
+    }
+
+    fn polite(("please" | "kindly")?) skips (" ");
+}
+
+fn main() {
+    say#{ please "hello" };
+    say#{ "bye" };
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+hello
+bye
+\end{lstlisting}

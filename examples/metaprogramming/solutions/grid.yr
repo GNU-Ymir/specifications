@@ -1,0 +1,20 @@
+use std::io;
+
+macro grid {
+    self (rows=(cells=(v=__operand)+ ";")+) skips (" " | "\n") #{
+        copy [#(for row in rows) {
+            copy [#(for c in row::cells) { #(c::v), }],
+        }]
+    }
+}
+
+fn main() {
+    let numbers: [[i32]] = grid#{
+        1 2 3;
+        4 5 6;
+    };
+
+    for row in numbers {
+        println(row);
+    }
+}

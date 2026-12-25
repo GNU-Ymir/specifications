@@ -1,0 +1,111 @@
+\ymirsectionbreak%
+\section{What the expansion does to the caller}
+\label{sec:metaprogramming:expansion}
+
+The code of a macro runs in the middle of the function that calls it. It sees the
+variables of that function, and can change them, which is another thing that a function
+does not do.
+
+\lstinputlisting[style=coloredverbatim, caption={Two variables that trade their values, \textit{examples/metaprogramming/swap.yr}}, label=lst:metaprogramming:swap]{examples/metaprogramming/swap.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Bob Ann
+\end{lstlisting}
+
+The rule reads a name, a comma, and another name. \token{\_\_ident} is a name, and what is
+between quotes, here the comma, must be found as it is. An expression would make no sense
+here, since line~6 assigns to \token{a}, and \token{\_\_ident} refuses
+\token{swap\#\{ 1, 2 \}}.
+
+\input{chapters/course/metaprogramming/figures/expansion}
+
+\subsection{Names that meet}
+
+\tokennolst{\#(\_\_uid)} is a number that the compiler changes at each expansion.
+\token{kept\_\#(\_\_uid)} is therefore a name that nobody else has. With the plain name
+\token{kept}, the macro works until it meets a caller who has a variable
+\token{kept} too:
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true]
+|\textcolor{termred}{Error}| : during finalization of macro content:
+====================
+    let kept = kept;
+kept = other;
+other = kept;
+
+====================
+ --> swap.yr:(15,9)
+15  |\lstglyph{┃}|     swap|\textcolor{termyellow}{\#\{}| kept, other };
+    |\lstglyph{╋}|         ^^
+ --> swap.yr:(1,10)
+ 1  |\lstglyph{┃}| {    let |\textcolor{termyellow}{kept}| = kept;
+    |\lstglyph{╋}|          ----  |\textcolor{termred}{error: }|declaration of |\textcolor{termyellow}{kept}| shadows another declaration
+   ...
+ 4  |\lstglyph{┃}|     |\textcolor{termyellow}{self}| (a=__ident "," b=__ident) skips (" ") #{
+    |\lstglyph{╋}|     ----  |\textcolor{termteal}{note: }|defined here
+   ...
+12  |\lstglyph{┃}|     let mut |\textcolor{termyellow}{kept}| = "Ann";
+    |\lstglyph{╋}|             ----  |\textcolor{termteal}{note: }|defined here
+    |\lstglyph{┃}|
+    = when validating |\textcolor{termyellow}{swap::main}| -- (swap.yr:(11,4))
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}|
+\end{lstlisting}
+
+The compiler shows the code that the macro produced, between the lines of \texttt{=}, and
+this is the first thing to read. The message under it gives the position \texttt{(1,10)}
+in that code, not in the file. The rest gives the places in the file: the call, the
+macro, and the other \token{kept}.
+
+In the other direction, there is nothing to fear. The expansion is a block, and what it
+declares disappears at its end. The caller never sees \token{kept}.
+
+\subsection{Code that is pasted}
+
+A macro pastes code, and does not compute it. This macro looks right, and is wrong
+twice:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A square that is not one, label=lst:metaprogramming:square]
+use std::io;
+
+macro square {
+    self (code=__expr) skips (" ") #{
+        #(code) * #(code)
+    }
+}
+
+fn ask()-> i32 {
+    println("asked");
+    4
+}
+
+fn main() {
+    println(square#{ 1 + 2 });
+    println(square#{ ask() });
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5
+asked
+asked
+16
+\end{lstlisting}
+
+The square of 3 is not 5. The first expansion is \token{1 + 2 * 1 + 2}, where the
+multiplication is done first. In the second, \token{ask()} is pasted twice, and called
+twice. If it read a file or took a payment, the error would be a serious one.
+
+Both have the same remedy, which is to compute the expression once, in a variable:
+
+%% format: skip -- holes of a macro
+%% check: skip -- fragment, the body of a macro
+\begin{lstlisting}[style=coloredverbatim]
+let value_#(__uid) = #(code);
+value_#(__uid) * value_#(__uid)
+\end{lstlisting}
+
+When an expression is used only once, parentheses are enough, as in
+\tokennolst{(\#(code)) * 2}.
+
+\tipbox{\token{square} should be a function. It needs the value, and not the code,
+  and a function has neither of the two faults.}

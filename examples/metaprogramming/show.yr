@@ -1,0 +1,16 @@
+use std::io;
+
+macro show {
+    self (code=__expr) skips (" ") #{
+        println("""#(code) = """, #(code));
+    }
+}
+
+fn main() {
+    let price = 12;
+    let count = 3;
+
+    show#{ price * count + 5 };
+    show#{ count > 2 };
+    show#{ "Ann".len };
+}

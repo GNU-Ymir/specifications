@@ -1,0 +1,15 @@
+use std::io;
+
+macro unless {
+    self (condition=__expr "do" action=__expr) skips (" " | "\n") #{
+        if !(#(condition)) {
+            #(action);
+        }
+    }
+}
+
+fn main() {
+    for age in [12, 31] {
+        unless#{ age < 18 || age > 120 do println(age, " can enter") };
+    }
+}

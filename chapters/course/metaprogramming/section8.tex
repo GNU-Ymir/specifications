@@ -1,0 +1,46 @@
+\ymirsectionbreak%
+\section{Putting it together: a table of checks}
+\label{sec:metaprogramming:checks}
+
+The tests of Section~\ref{sec:modules:tests} stop at the first \token{assert} that fails.
+While writing a function, one would rather see a table: what was tried, what it gave, and
+what was expected. This program reads such a table.
+
+\lstinputlisting[style=coloredverbatim, caption={A table of checks, \textit{examples/metaprogramming/checks.yr}}, label=lst:metaprogramming:checks]{examples/metaprogramming/checks.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+ok     total(3, 4) gives 12
+WRONG  total(3, 4) + 1 gives 13, not 14
+ok     total(0, 4) fails
+WRONG  total(2, 4) does not fail
+ok     initial("Ann") gives A.
+\end{lstlisting}
+
+\subsection{How it works}
+
+\begin{itemize}
+\item \token{self}, line~12, accepts one line or more, and writes the code of each.
+\item The first rule \token{line} reads \texttt{gives}, a word of ours, between two
+  expressions. It uses the first of them twice, as a text and as code. The code itself is
+  pasted once, so the function is called once.
+\item It gives everything to \token{report}, line~3, an ordinary template. The comparison
+  and the display are there, and not in the macro.
+\item The second rule reads \texttt{fails}. Its expression is run in a block with a
+  \token{catch}. If line~22 throws, the program goes to line~25, and otherwise line~23
+  says that something is missing.
+\end{itemize}
+
+A function could not do the work of the second rule so simply. \token{total(0, 4)} would
+be computed before the call, and the exception thrown before the function begins. The macro
+places the expression where it wants, here inside the \token{catch}.
+
+\subsection{The compiler still checks}
+
+The code of a macro is compiled like any other. If a line says
+\token{total(3, 4) gives "12"}, the call of \token{report} is refused, since \token{found} and
+\token{wanted} must have the same type \token{T}. \token{initial("Bob") fails} is refused
+too: \token{initial} never throws, and the message is \textit{nothing to catch}.
+
+These errors are shown in the code that the macro wrote, and the whole table is printed
+above them. This is the price announced in the previous section, and the reason why
+\token{line} is so short.

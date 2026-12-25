@@ -1,0 +1,29 @@
+\ymirsectionbreak%
+\section{A macro of the standard library}
+\label{sec:metaprogramming:json}
+
+Section~\ref{sec:tagging:std} turned a record into JSON. Many programs only need to send a
+few values once, and a record for that is a lot of work. The library has a macro whose rules
+are those of JSON.
+
+\lstinputlisting[style=coloredverbatim, caption={A text in JSON, \textit{examples/metaprogramming/library.yr}}, label=lst:metaprogramming:library]{examples/metaprogramming/library.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true]
+{"author": {"born": 1775, "name": "Jane Austen"}, "pages": 474, "title": "Emma", "words": ["novel", "classic"]}
+\end{lstlisting}
+
+The content looks like a file, but the values are expressions of the program:
+\token{title} is the variable of line~5, and the sum of line~8 is computed. The result is
+the same kind of value that \token{json::parse} builds from a text, and
+\token{json::dump} writes it.
+
+The macro is written with nothing more than what this chapter has shown. A rule \token{dict}
+reads the braces, a rule \token{array} the brackets, and each uses the other, as
+\token{order} used itself.
+
+\subsection{Text or macro?}
+
+The same content in a string, given to \token{json::parse}, would be checked when the
+program runs. In the macro, a forgotten colon or brace is an error of compilation. The
+macro is for what is written in the program, and \token{parse} for what comes from outside:
+a file, or the answer of a server.

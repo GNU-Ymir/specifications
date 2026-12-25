@@ -1,0 +1,58 @@
+use std::io;
+
+fn report {T} (code: [c8], found: T, wanted: T) {
+    if found == wanted {
+        println("ok     ", code, found);
+    } else {
+        println("WRONG  ", code, found, ", not ", wanted);
+    }
+}
+
+macro check {
+    self (lines=(l=line)+) skips (" " | "\n") #{
+        #(for i in lines) { #(i::l) }
+    }
+
+    fn line(code=__expr "gives" wanted=__expr ";") skips (" " | "\n") #{
+        report("""#(code) gives """, #(code), #(wanted));
+    }
+
+    fn line(code=__expr "fails" ";") skips (" " | "\n") #{
+        {
+            #(code);
+            println("""WRONG  #(code) does not fail""");
+        } catch {
+            _ => println("""ok     #(code) fails""");
+        }
+    }
+}
+
+class PriceError over Exception {
+    pub self () {}
+}
+
+fn total(price: i32, count: i32)-> i32
+    throws PriceError
+{
+    if price <= 0 {
+        throw copy PriceError();
+    }
+
+    price * count
+}
+
+fn initial(name: [c8])-> [c8] {
+    name[0us .. 1us] ~ "."
+}
+
+fn main()
+    throws PriceError
+{
+    check#{
+        total(3, 4) gives 12;
+        total(3, 4) + 1 gives 14;
+        total(0, 4) fails;
+        total(2, 4) fails;
+        initial("Ann") gives "A.";
+    };
+}

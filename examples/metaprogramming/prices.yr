@@ -1,0 +1,27 @@
+use std::io;
+
+macro prices {
+    self (lines=(name=__ident price=__expr ";")*) skips (" " | "\n") #{
+        let dmut result: [[c8] => i32] = copy [];
+        #(for line in lines) {
+            result["#(line::name)"] = #(line::price);
+        }
+        alias result
+    }
+}
+
+fn main() {
+    let small = 3;
+    let shop = prices#{
+        bread small;
+        cheese 12;
+        cake small * 5;
+    };
+
+    println(shop.len, " products");
+    for name in ["cake", "bread", "milk"] {
+        if let Ok(price) = shop[name] {
+            println(name, ": ", price);
+        }
+    }
+}

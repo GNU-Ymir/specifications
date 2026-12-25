@@ -1,0 +1,71 @@
+\ymirsectionbreak%
+\section{Any number of lines}
+\label{sec:metaprogramming:repeat}
+
+A shop has a list of prices, in a map. To fill it, each line repeats the name of the map,
+the brackets and the quotes. The next macro only asks for what changes from one line to the
+next.
+
+\lstinputlisting[style=coloredverbatim, caption={The prices of a shop, \textit{examples/metaprogramming/prices.yr}}, label=lst:metaprogramming:prices]{examples/metaprogramming/prices.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+3 products
+cake: 15
+bread: 3
+\end{lstlisting}
+
+The star of line~4 repeats the group in front of it, a name, a price and a semicolon, as
+long as it finds one. \token{lines} is then a list, and the loop of line~6 writes its
+content for each of its elements. The expansion is:
+
+%% check: skip -- what a call becomes
+\begin{lstlisting}[style=coloredverbatim]
+let dmut result: [[c8] => i32] = copy [];
+result["bread"] = small;
+result["cheese"] = 12;
+result["cake"] = small * 5;
+alias result
+\end{lstlisting}
+
+The last line has no semicolon, so it is the value of the block, and the value of the
+call. \token{bread} is not a variable. It is a word, which line~7 places between quotes,
+while \token{small} is pasted as code, and is the variable of line~14.
+
+\subsection{Two kinds of loops}
+
+\tokennolst{\#(for ... in ...)} is not a loop of the program. It runs while compiling, and
+writes lines one after the other, as \token{cte for} does
+(Section~\ref{sec:comptime:for}). It goes through what the rule has read, and nothing
+else.
+
+Inside it, only the name of the loop is known. \tokennolst{\#(line::price)} is accepted,
+but a name read outside of the group is not:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A name from outside the loop]
+use std::io;
+
+macro multiples {
+    self (n=__literal ":" list=(v=__literal)+) skips (" ") #{
+        #(for i in list) {
+            println(#(i::v) * #(|\hb{n}|)); // error
+        }
+    }
+}
+
+fn main() {
+    multiples#{ 3: 1 2 5 };
+}
+\end{lstlisting}
+
+The message is \textit{undefined symbol n}, under E4110. The remedy is a variable,
+declared before the loop with \token{let factor = \#(n);}, and used in it. It must have a
+plain name, as \token{result} has: \token{\_\_uid} is another number inside the loop.
+
+\subsection{Counting and choosing}
+
+\tokennolst{\#(lines::\_\_len)} is the number of elements that were read.
+\tokennolst{\#(lines[0]::name)} is the name of the first, and
+\tokennolst{\#(lines[\$-1]::name)} that of the last. \tokennolst{\#(lines)}, without a
+loop, writes back everything that the group has read, but not the spaces that were skipped:
+\token{bread small;} comes back as \token{breadsmall;}. It is only useful when a sign, such
+as a comma, separates the parts.

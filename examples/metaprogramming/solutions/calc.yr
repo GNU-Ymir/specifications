@@ -1,0 +1,21 @@
+use std::io;
+
+macro calc {
+    self (v=sum) skips (" ") #{
+        #(v)
+    }
+
+    fn sum(first=product rest=("plus" v=product)*) skips (" ") #{
+        (#(first) #(for i in rest) { + #(i::v) })
+    }
+
+    fn product(first=__operand rest=("times" v=__operand)*) skips (" ") #{
+        (#(first) #(for i in rest) { * #(i::v) })
+    }
+}
+
+fn main() {
+    let count = 4;
+    println(calc#{ 2 plus 3 times count });
+    println(calc#{ 2 times 3 plus count times 5 plus 1 });
+}

@@ -1,0 +1,62 @@
+use std::io;
+
+class Robot {
+    let mut _x: i32  = 0;
+    let mut _y: i32  = 0;
+    let mut _dx: i32 = 1;
+    let mut _dy: i32 = 0;
+
+    pub self () {}
+
+    pub fn forward(mut self, steps: i32) {
+        self._x += self._dx * steps;
+        self._y += self._dy * steps;
+        println("at ", self._x, " ", self._y);
+    }
+
+    pub fn right(mut self) {
+        let old = self._dx;
+        self._dx = -self._dy;
+        self._dy = old;
+    }
+}
+
+macro guide {
+    self (orders=(o=order)*) skips (" " | "\n") #{
+        let dmut robot = copy Robot();
+        #(for i in orders) { #(i::o) }
+    }
+
+    fn order("forward" n=__literal ";") skips (" " | "\n") #{
+        robot:.forward(#(n));
+    }
+
+    fn order("right" ";") skips (" " | "\n") #{
+        robot:.right();
+    }
+
+    fn order("left" ";") skips (" " | "\n") #{
+        for _ in 0 .. 3 {
+            robot:.right();
+        }
+    }
+
+    fn order("say" text=__str ";") skips (" " | "\n") #{
+        println(#(text));
+    }
+
+    fn order("repeat" n=__literal "{" orders=(o=order)* "}") skips (" " | "\n") #{
+        for _ in 0 .. #(n) {
+            #(for i in orders) { #(i::o) }
+        }
+    }
+}
+
+fn main() {
+    guide#{
+        forward 2;
+        left;
+        forward 1;
+        say "done";
+    };
+}

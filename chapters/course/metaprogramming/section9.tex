@@ -1,0 +1,201 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does this program print? Write the expansion of each call first, then check your
+answer by running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+macro add {
+    self (a=__expr "and" b=__expr) skips (" ") #{
+        #(a) + #(b)
+    }
+}
+
+macro first {
+    self (a=__expr "," b=__expr) skips (" ") #{
+        println("#(b) is not computed");
+        #(a)
+    }
+}
+
+fn ask()-> i32 {
+    println("asked");
+    4
+}
+
+fn main() {
+    let n = 5;
+    println(add#{ 2 and 3 } * 2);
+    println(add#{ n * 2 and ask() });
+    println(first#{ n, ask() });
+}
+\end{lstlisting}
+
+\exercise{2}
+Write a macro \token{unless}, which runs a call when a condition is false, as in
+\token{unless\#\{ age < 18 do enter() \}}. The condition may be any expression, including
+\token{age < 18 || age > 120}.
+
+\exercise{3}
+The following program should print 20, 30 and 6. It contains four errors. Find them, and
+correct them. The compiler does not show them all at once, and accepts one of them.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+macro area {
+    self (w=__expr "by" h=__expr) #{
+        #(w) * #(height)
+    }
+}
+
+fn main() {
+    let margin = 1;
+    println(area#{ 4 by 5 });
+    println(area#{ 4 + margin by 5 + margin });
+    println(area#{ 2 x 3 });
+}
+\end{lstlisting}
+
+\exercise{4}
+Write a macro \token{seconds}, which accepts hours, minutes and seconds, of which some may be
+absent: \token{1 h 30 min}, \token{2 min 5 s}, \token{20 s}. An empty call must be
+refused. One named rule per unit is enough.
+
+\exercise{5}
+Write a macro \token{largest} that gives the largest of its values, whatever their number,
+as in \tokennolst{largest\#[a, 9, a * 2]}. The macro should only build a slice, and leave the
+work to a function. What does it bring, compared with the function alone?
+
+\exercise{6}
+Teach two orders to the robot of Listing~\ref{lst:metaprogramming:robot}: \texttt{left}, and
+\texttt{say} followed by a string, which prints it.
+
+\exercise{7}
+Write a macro \token{grid} for a table of numbers, with a semicolon at the end of each row,
+and nothing between the numbers. Its value is a \token{[[i32]]}.
+
+%% check: skip -- fragment, the macro is not shown
+\begin{lstlisting}[style=coloredverbatim]
+let numbers: [[i32]] = grid#{
+    1 2 3;
+    4 5 6;
+};
+\end{lstlisting}
+
+\exercise{8}
+Write a macro \token{calc} that computes with words: \token{calc\#\{ 2 plus 3 times 4 \}} is
+14, since multiplications are done first. Use one rule for the sums, and one for the products,
+each putting parentheses around what it writes.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\begin{lstlisting}[style=bashVerb]
+10
+asked
+14
+ask() is not computed
+5
+\end{lstlisting}
+
+The first expansion is the block \token{\{ 2 + 3 \}}. Its value is computed before the
+multiplication, so the result is 10, and not 8. The danger is with what goes into a macro, not
+with what comes out of it. In the last call, \token{ask()} is only pasted in a string, and is
+never called.
+
+\exercise{2}
+The parentheses around the condition are needed. Without them, \token{!} would only apply to
+\token{age}.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 2, \textit{examples/metaprogramming/solutions/unless.yr}}]{examples/metaprogramming/solutions/unless.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+31 can enter
+\end{lstlisting}
+
+\exercise{3}
+\begin{itemize}
+\item the rule of line~4 has no \token{skips}, and refuses the space in front of
+  \texttt{by};
+\item line~5 uses \token{height}, whereas the rule reads \token{h};
+\item line~13 says \texttt{x} in place of \texttt{by};
+\item line~5 has no parentheses. This is the error that the compiler accepts:
+  \token{4 + 1 * 5 + 1} is 10, and not 30.
+\end{itemize}
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/metaprogramming/solutions/errors.yr}}]{examples/metaprogramming/solutions/errors.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+20
+30
+6
+\end{lstlisting}
+
+\exercise{4}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/metaprogramming/solutions/seconds.yr}}]{examples/metaprogramming/solutions/seconds.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+5400
+125
+20
+\end{lstlisting}
+
+This version accepts the units in any order, and the same one twice. To impose the order,
+\token{self} would read three optional parts, as Listing~\ref{lst:metaprogramming:delay}
+does.
+
+\exercise{5}
+The function would do, with \token{largestOf(copy [a, 9, a * 2])}. The macro only saves the
+brackets and the \token{copy}. It does refuse an empty list while compiling, which the
+function cannot do.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/metaprogramming/solutions/largest.yr}}]{examples/metaprogramming/solutions/largest.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+9
+1.5
+5
+\end{lstlisting}
+
+\exercise{6}
+Turning left is turning right three times, and the class does not change.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/metaprogramming/solutions/talking.yr}}]{examples/metaprogramming/solutions/talking.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+at 2 0
+at 2 -1
+done
+\end{lstlisting}
+
+\exercise{7}
+A group is repeated inside another one, and so is a loop. \token{\_\_expr} would not do for the
+numbers: for a row such as \texttt{1 -2}, it would read a subtraction.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/metaprogramming/solutions/grid.yr}}]{examples/metaprogramming/solutions/grid.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[1, 2, 3]
+[4, 5, 6]
+\end{lstlisting}
+
+\exercise{8}
+A sum is made of products, and a product of operands. The order of the operations comes from the
+rules, and the parentheses keep it in the code they write.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/metaprogramming/solutions/calc.yr}}]{examples/metaprogramming/solutions/calc.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+14
+27
+\end{lstlisting}

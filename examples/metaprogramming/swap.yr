@@ -1,0 +1,17 @@
+use std::io;
+
+macro swap {
+    self (a=__ident "," b=__ident) skips (" ") #{
+        let kept_#(__uid) = #(a);
+        #(a) = #(b);
+        #(b) = kept_#(__uid);
+    }
+}
+
+fn main() {
+    let mut first  = "Ann";
+    let mut second = "Bob";
+
+    swap#{ first, second };
+    println(first, " ", second);
+}
