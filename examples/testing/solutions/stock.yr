@@ -6,8 +6,8 @@ fn order(product: [c8], count: i32) {
 
 fn refill(stock: [([c8], i32)]) {
     for line in stock {
-        if line._1 < 5 {
-            order(line._0, 20 - line._1);
+        if line.1 < 5 {
+            order(line.0, 20 - line.1);
         }
     }
 }

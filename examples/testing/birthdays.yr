@@ -33,7 +33,7 @@ __test one_mail_each {
     wish(FRIENDS, (14, 3));
     assert(Mail.calls.len == 2us);
     assert(Mail.calls[0] == ("Ann", "Happy birthday!"));
-    assert(Mail.calls[1]._0 == "Cleo");
+    assert(Mail.calls[1].0 == "Cleo");
 }
 
 __test ordinary_day {

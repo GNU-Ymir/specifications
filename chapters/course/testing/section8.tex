@@ -13,7 +13,7 @@ to Bob: Happy birthday!
 
 The mock of line~29 has an empty body, so the tests send nothing. But it remembers. \token{Mail.calls}
 is a slice with one tuple for each call, in order, which holds the arguments. The test
-checks that there were two, on line~34, then looks at them. On line~36, \token{.\_0} is the
+checks that there were two, on line~34, then looks at them. On line~36, \token{.0} is the
 first argument of the second call.
 
 \token{ordinary\_day} checks that nobody is disturbed without a reason. It is easily forgotten, and
