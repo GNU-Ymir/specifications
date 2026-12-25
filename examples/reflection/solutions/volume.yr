@@ -25,7 +25,7 @@ fn run {class C} (dmut object: C, command: [c8], number: i32) {
             } else {
                 __pragma!method(alias object, NAME)(number);
             }
-            return {};
+            return;
         }
     }
     println("unknown command ", command);

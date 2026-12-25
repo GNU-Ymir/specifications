@@ -37,7 +37,7 @@ fn run {class C} (dmut object: C, command: [c8]) {
         def NAME = __pragma!method_infos(C)[i].name;
         if command == NAME {
             __pragma!method(alias object, NAME)();
-            return {};
+            return;
         }
     }
 

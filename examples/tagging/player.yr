@@ -30,7 +30,7 @@ fn run {class C} (dmut object: C, word: [c8]) {
         cte for site in __pragma!method_tags(C, METHOD, command) {
             if word == site.name {
                 __pragma!method(alias object, METHOD)();
-                return {};
+                return;
             }
         }
     }

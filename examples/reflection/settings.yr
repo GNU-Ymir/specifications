@@ -36,7 +36,7 @@ fn set {record R} (ref mut r: R, key: [c8], text: [c8]) {
             } else {
                 println(key, ": '", text, "' is not a correct value");
             }
-            return {};
+            return;
         }
     }
     println("no setting is named ", key);
