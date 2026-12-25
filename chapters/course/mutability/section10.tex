@@ -50,7 +50,7 @@ and one column further right.
 A board is a slice of rows, and a row a slice of booleans, \token{true} for a
 living cell: a \token{[[bool]]}. \token{parse} builds it from a picture, one
 string per row, where \tokennolst{'\#'} stands for a living cell. \token{main} gives
-it the picture as a slice, hence the \token{copy} of line~80.
+it the picture as a slice, hence the \token{copy} of line~81.
 
 Each row is built by appending to \token{row}, declared \token{dmut} on
 line~13 since the program will change its cells. Line~17 appends the row to the
@@ -71,7 +71,8 @@ last is the first. Line~38 adds \token{rows} before going back one row, and
 takes the remainder of the division by \token{rows}, which brings the result
 back between 0 and \token{rows - 1}. The iterators \token{di} and \token{dj} go
 from 0 to 2, and are \token{usize} as well, with the suffix \token{us}, since
-Ymir does not mix integer types in an operation.
+Ymir does not mix integer types in an operation
+(Section~\ref{sec:collections:slices}).
 
 \subsection{The next generation, in place}
 

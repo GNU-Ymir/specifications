@@ -187,5 +187,5 @@ with the \token{\&} that the type of a class always takes.
 
 The braces around a single parameter can be left out, \token{Stack!i32}, but only
 at one level. \token{Stack!Stack!i32} is refused with
-\errmsg{E2009}{read !, but expected ;}: in \token{A!B!C}, nothing would say
+\errmsg{E2007}{unexpected !}: in \token{A!B!C}, nothing would say
 whether \token{C} belongs to \token{B} or to \token{A!B}, and Ymir does not guess.

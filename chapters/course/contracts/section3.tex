@@ -37,7 +37,7 @@ name for the same elements (Section~\ref{sec:mutability:sharing}), which the fun
 
 The balance is never negative. This is the invariant of \token{Account}, in the sense of
 Section~\ref{sec:records:contracts}, and it is not written as such anywhere. It follows from
-the contracts: the constructor asks for a positive balance, on line~9, \token{withdraw}
+the contracts: the constructor asks for a balance of at least 0, on line~8, \token{withdraw}
 never takes more than there is, and the field is private.
 
 The \token{requires} of a constructor is checked before the fields have a value, so it can only

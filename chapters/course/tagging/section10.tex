@@ -150,9 +150,9 @@ value, at most a given number of times, as in \token{\#[retry(3)]}. It must acce
 functions without parameters that return an option of any type.
 
 \exercise{6}
-Put \token{\#[memo]}, from Listing~\ref{lst:tagging:fibonacci}, on two functions from
-\token{i32} to \token{i32}: the square of a number, and its half. Observe the results for
-the same number, then correct the tag.
+Change \token{memo}, from Listing~\ref{lst:tagging:fibonacci}, so that it accepts the
+functions from \token{i32} to \token{i32}. Then put it on two of them: the square of a number, and its half. Observe the results for
+the same number, then correct the tag again.
 
 \exercise{7}
 Give the assistant of Listing~\ref{lst:tagging:assistant} a command \texttt{help}, which
@@ -247,7 +247,7 @@ no answer
 \end{lstlisting}
 
 \exercise{6}
-With the first version, the half of 4 is 16: the memory has a result for 4, and it is that
+When only the types are changed, the half of 4 is 16: the memory has a result for 4, and it is that
 of the square. The key must also say which function is meant. A parameter of the tag gives
 its name.
 
@@ -280,7 +280,7 @@ false
 
 \exercise{9}
 The length \token{N} of the array is found from the list. The program shows this rule
-alone, and its loop takes place beside the two others.
+alone, and its loop goes next to the two others.
 
 \lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/tagging/solutions/choice.yr}}]{examples/tagging/solutions/choice.yr}
 \vspace{-10pt}%

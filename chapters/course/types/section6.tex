@@ -40,7 +40,7 @@ Some characters cannot be typed inside a literal: a line break would end the
 line, and a quote would end the literal. These are written as escape sequences
 instead, always introduced by a backslash. Ymir accepts the ones below, and all
 of them except \tokennolst{\textbackslash{}u\{code\}} -- whose width depends on
-the code point it names -- fit in a single UTF-8 character.
+the code point it names -- fit in a single \token{c8}.
 
 \begin{center}
   \begin{tabular}{ll}
@@ -77,9 +77,9 @@ it costs in memory depends on which symbols are in it.
 
 A string literal is a run of symbols between double quotes, \token{"}. Its type
 is written in brackets, and reads as an array of characters: \token{\[c8\]} is a
-UTF-8 string of any length, \token{\[c16; 5\]} a UTF-16 string of exactly five.
+UTF-8 string of any length, \token{\[c16; 5\]} a UTF-16 string of exactly five \token{c16}.
 The notation states the encoding and the length constraint in one place. Arrays
-and slices are the subject of a later chapter; all that matters here is that both
+and slices are the subject of Chapter~\ref{chap:collections}; all that matters here is that both
 store their elements consecutively in memory.
 
 String literals take suffixes too -- \token{s8}, \token{s16} and \token{s32} --
@@ -162,12 +162,13 @@ println(utf32_str.len); // 8, or 8 * 4 => 32 bytes
 \notebox{ For all these encoding reasons, it becomes clear why the character
   \emoji{slightly-smiling-face} cannot be represented using a single \token{c8}. In fact, the
   length of \token{"🙂"} is reported as 4, since UTF‑8 requires four bytes to
-  encode this symbol. Encoding is not a trivial topic. It will be explored in
-  greater detail in a later chapter. What is important to understand here is
+  encode this symbol. Encoding is not a trivial topic. It is explored in
+  greater detail in Section~\ref{sec:scalars:char_type}. What is important to understand here is
   that the apparent length of a string does not always correspond to the number
   of characters it contains. When in doubt, converting the string into UTF‑32
-  will reveal the true character count, as UTF‑32 consistently encodes each
-  character with a fixed length of four bytes. }
+  gives the number of code points, as UTF‑32 encodes each of them with a fixed
+  length of four bytes. It is the number of characters in most texts, but not in
+  all: some accented letters are made of two code points, the letter and its accent. }
 
 \begin{lstlisting}[style=coloredverbatim, label=lst:types:converting_encoding, caption=String encoding conversion, escapechar=@]
 use std::conv; // to import 'to'

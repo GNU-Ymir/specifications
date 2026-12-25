@@ -309,6 +309,9 @@ named after it, the file is not named \textit{stats.yr}: the module
 mean 13.6, from 9 to 18
 \end{lstlisting}
 
+The length goes through an \token{i32} before it becomes an \token{f64}, because a
+\token{usize} cannot be cast to an \token{f64} directly.
+
 The test \token{several\_values} writes \token{(-2)?} with parentheses:
 \token{-2?} would apply the \token{?} to 2, before the minus sign. The name
 \token{Summary} is declared \token{pub}, as the function that returns it, so

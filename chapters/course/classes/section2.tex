@@ -4,8 +4,10 @@
 
 A record and a class are declared the same way, with fields, constructors,
 methods, methods read as fields (Section~\ref{sec:records:field_methods}),
-private members and traits, and everything
-Chapter~\ref{chap:records} said about privacy and contracts holds for both. They
+hidden members and traits, and what
+Chapter~\ref{chap:records} said about privacy and contracts holds for both, with one
+difference: a member of a class declared without \token{pub} is also visible to the
+classes that inherit from it (Section~\ref{sec:classes:substitution}). Above all, they
 differ in what their values are, and that difference shows wherever a value is
 created, assigned, compared or changed. The next program makes a record and a
 class of the same two fields, and treats them the same way.

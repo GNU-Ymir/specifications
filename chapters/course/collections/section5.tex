@@ -90,7 +90,7 @@ if let Ok(i) = find(primes, n) {
 }
 \end{lstlisting}
 
-Since Ymir 1.16, the opposite case has a form of its own. \token{let Ok(i) =
+The opposite case has a form of its own. \token{let Ok(i) =
   o else \{ ... \};} declares \token{i} when the option holds a value, and runs
 the block after \token{else} otherwise. That block must leave, with
 \token{return}, \token{break} or \token{continue}, since the lines after the

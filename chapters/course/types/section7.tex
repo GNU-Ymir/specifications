@@ -33,9 +33,9 @@ them is new: each rewrites into the three basic ones.
 \vspace{-5pt}%
 \item Implication: $x \rightarrow y = \lnot x \lor y$.
 \vspace{-5pt}%
-\item Bidirectional implication : $x \leftrightarrow y = (\lnot x \lor y) \land (x \lor \lnot y)$ 
+\item Bidirectional implication: $x \leftrightarrow y = (\lnot x \lor y) \land (x \lor \lnot y)$ 
 \vspace{-5pt}
-\item Exclusive disjunction (or XOR) : $x \oplus y = (x \land \lnot y) \lor (\lnot x \land y)$
+\item Exclusive disjunction (or XOR): $x \oplus y = (x \land \lnot y) \lor (\lnot x \land y)$
 \end{itemize}
 \vspace{-5pt}%
 
@@ -49,8 +49,9 @@ nothing about $y$ and holds either way, because implication runs one way only:
 the truth of $y$ tells us nothing about $x$. Read as English, $\lnot x \lor y$
 sounds like a different claim; row for row, it is the same one.
 
-Ymir provides none of the three. The primary operators already express them, and
-a language gains nothing by spelling them out.
+Ymir has no operator for implication, which the primary operators already express.
+The two others need nothing new: between two \token{bool}, \token{==} is the
+bidirectional implication, and \token{!=} the exclusive disjunction.
 
 \subsection{Laws on Boolean operators}
 
@@ -152,7 +153,7 @@ operator needs its right operand for one value of \token{x} only.
 \token{assert} stops the program when its condition is \token{false}. A
 function that calls it has to say so, with \token{throws AssertError} between
 its parameters and its body, as on line~7. Until
-Chapter~\ref{chap:error} explains why, treat that line as part of the formula.
+Chapter~\ref{chap:exceptions} explains why, treat that line as part of the formula.
 
 So the commutativity that Boolean algebra guarantees does not survive contact
 with Ymir. The \emph{value} of \token{a && b} and \token{b && a} is the same; what

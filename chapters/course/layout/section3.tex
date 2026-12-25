@@ -6,7 +6,8 @@ The processor reads memory fastest when a value of 8 bytes starts at an address
 that is a multiple of 8, a value of 4 bytes at a multiple of 4, and so on. Some
 processors cannot read a misplaced value at all. The compiler therefore
 \textit{aligns} each field of a record or a tuple: it places it at an offset
-that is a multiple of its size, and leaves unused bytes, called
+that is a multiple of its size, or of the size of its largest part for a slice, a
+tuple or a record, and leaves unused bytes, called
 \textit{padding}, where it must.
 
 \token{Mixed}, in Listing~\ref{lst:layout:sizes}, holds a \token{u8}, an

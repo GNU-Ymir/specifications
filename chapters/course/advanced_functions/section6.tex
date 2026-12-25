@@ -61,8 +61,9 @@ two, or go back. The rule of the account, meanwhile, is a pure function, which a
 test calls without any bank around it.
 
 \token{fold} is \token{reduce} without a starting value. It starts with the first
-element, and returns an option, since a slice may be empty:
-\token{values.fold(|a, b| => a + b)} is \token{Ok(120)} here.
+element, and returns an option, since a slice may be empty. In the function
+\token{total} above, where \token{values} was \token{[100, -30, 50]},
+\token{values.fold(|a, b| => a + b)} would be \token{Ok(120)}.
 
 \subsection{When a loop is better}
 

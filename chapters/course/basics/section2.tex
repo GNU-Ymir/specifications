@@ -75,7 +75,9 @@ follows one layout throughout:
   \token{\{\}} delimit;
 \item spaces around binary operators;
 \item no space before \token{()} or \token{[]}, which attach to the name in front
-  of them, as in \token{foo(a, b, c)};
+  of them, as in \token{foo(a, b, c)}. The exceptions are the parentheses that
+  follow a closing brace, as in \token{read!\{[c8]\} ()}, and those of a function
+  type, as in \token{fn (i32)-> i32};
 \item no space before the colon that introduces a type, one space after it, as in
   \token{fn foo(a: i32)-> i32}.
 \end{itemize}
@@ -93,6 +95,7 @@ Listing~\ref{lst:basics:arbitrary_layout}, saved in a file named
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ ymirfmt layout.yr
 @+\textcolor{teal!80}{alice@dev:\mtilde}@+$ cat layout.yr
 use std::io;
+fn bar() { println("Called bar"); }
 fn foo() {
     println("Called foo");
     bar();

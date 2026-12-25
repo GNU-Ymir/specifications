@@ -28,8 +28,9 @@ four free processors, the program takes about a quarter of the time of a single
 thread; the \textit{time} command of the terminal measures it, in its line
 \textit{real}.
 
-The parts do not all take the same time: the larger numbers take longer to test,
-and the last part finishes after the third in the output above. The order of the
+The parts do not end in the order in which they started: in the output above, the
+last one, from 1500000, finishes before the third. The larger numbers take longer to
+test, but the system also decides when each thread runs. The order of the
 lines changes from one run to the next; the total does not.
 
 \subsection{The shared progress}

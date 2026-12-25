@@ -103,7 +103,10 @@ An array is not a slice, so it needs a \token{copy} too before it is passed to
 
 Line~12 divides an \token{i32} by a length, which is a \token{usize}. Ymir does
 not mix integer types in an operation, and would refuse \token{sum(values) /
-  values.len}. \token{cast!i32(x)} converts \token{x} to an \token{i32}: as in
+  values.len}. A literal adapts to the other operand, so \token{values.len == 0} and
+\token{values.len + 1} are accepted; \token{0us} and \token{1us}, where the suffix
+\token{us} stands for \token{usize}, say the same thing explicitly.
+\token{cast!i32(x)} converts \token{x} to an \token{i32}: as in
 \token{read!i32}, the \token{!i32} names the type wanted. A \token{usize} can hold
 numbers too large for an \token{i32}, but the lengths of this book stay far
 below two billion, where the conversion would go wrong.
@@ -166,7 +169,7 @@ Section~\ref{sec:collections:copy}.
 \subsection{Several elements at once}
 \label{sec:collections:several_indices}
 
-Since Ymir 1.11, the brackets also accept several indices, separated by commas:
+The brackets also accept several indices, separated by commas:
 \token{days[5, 6, 7]} is an array of the three elements at those indices, in
 that order. And a part of an array or a slice whose elements can change can be
 assigned at once, from an array or a slice of the same length.

@@ -61,7 +61,7 @@ variables, follows every address they hold, then every address in the blocks
 reached, and marks each block it reaches. A block that nothing reaches can never
 be read again, and its memory is reused.
 
-Since Ymir 1.11, the collector is \textit{concurrent}: it marks the blocks while
+The collector is \textit{concurrent}: it marks the blocks while
 the program goes on running, instead of stopping it for the whole marking. The
 program could then move an address from a block not yet marked into one already
 marked, and the collector would miss it. To prevent it, the compiler adds a

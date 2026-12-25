@@ -52,9 +52,11 @@ to~12 do. The boxes are a picture and nothing more -- no such object exists at
 run time -- but it is the right picture for everything in this chapter.
 
 A box that is never opened is probably a mistake. When a variable is declared and
-never read, the compiler prints a warning:
-\errmsg[Warning]{E4038}{the symbol \errhole{} was declared but never used}. The
-listings of this chapter print what they declare, and so avoid it.
+never read, the compiler reports it:
+\errmsg[Warning]{E4038}{the symbol \errhole{} was declared but never used}. With
+the commands used so far, this warning is enough for the program not to be
+produced. The option \token{-g}, which Section~\ref{sec:modules:gyllir}
+presents, lets it pass. The listings of this chapter print what they declare, and so avoid it.
 
 The type sits between \token{:} and \token{=} in the declaration, and it is
 optional: the compiler infers the shape of the box from the first value put in
@@ -64,7 +66,7 @@ of that shape go in afterwards.
 By default, the value in a box cannot be replaced: the four variables above keep
 the value they were declared with. To declare a variable whose value can change,
 write \token{mut} after \token{let}. Such a variable is called \textit{mutable},
-and the others \textit{immutable}.
+and the others \textit{immutable}, or \textit{constants}.
 
 Replacing the contents of a mutable variable is the job of \token{=}. The
 assignment holds only if both sides have the same type.

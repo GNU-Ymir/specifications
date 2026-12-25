@@ -9,7 +9,8 @@ A parcel has a sender, a receiver and a weight, and the two people are records t
 show::Parcel(show::Address(Ann, Oslo), show::Address(Bob, Rome), 1.500000)
 \end{lstlisting}
 
-Is Rome where the parcel comes from, or where it goes? The names of the fields would
+The weight is 1.5: inside a record, \token{println} always writes a float with six
+decimals. The rest is less clear. Is Rome where the parcel comes from, or where it goes? The names of the fields would
 say it. The loop of Listing~\ref{lst:reflection:card} prints them, but only for a
 \token{Book}. In a template, the same loop goes through the fields of a type that it
 does not know.

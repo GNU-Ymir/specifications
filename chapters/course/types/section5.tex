@@ -18,7 +18,8 @@ A floating-point literal is two runs of digits with a \token{.} between them and
 no spaces anywhere. Underscores may separate digits, as in an integer literal.
 Both parts are required: \token{10.0} is a literal, \token{10.} is not.
 
-A literal with no suffix is an \token{f64}. The suffixes are \token{f} for
+A literal with no suffix is an \token{f64}, unless another type is expected, as in
+\token{let y: f32 = 3.1415;}. The suffixes are \token{f} for
 \token{f32}, \token{d} for \token{f64}, \token{l} for \token{f80} and \token{r}
 for \token{fsize} -- the initials of \textit{float}, \textit{double},
 \textit{long double} and \textit{real}, the names these widths have carried

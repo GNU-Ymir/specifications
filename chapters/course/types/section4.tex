@@ -22,7 +22,12 @@ are ignored.
 
 A literal with nothing else attached is an \token{i32}. A suffix names another
 type: \token{12u8} is an 8-bit unsigned value, \token{12i64} a 64-bit signed
-one.
+one, and \token{12us} a \token{usize}.
+
+A literal without a suffix also adapts to the type that is expected of it, as long
+as its value fits: \token{let x: u8 = 250;} needs no suffix. This holds for any
+value that the compiler knows, and only for those. Two variables whose values are
+computed when the program runs must have the same type to be added or compared.
 
 \notebox{
   More advanced integer literals can be written in octal, hexadecimal,

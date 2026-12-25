@@ -40,7 +40,7 @@ back to 0. Figure~\ref{fig:contracts:queue} shows the slice during the program.
 
 The caller can always check before calling, with \token{isFull} and \token{isEmpty}. These two
 methods are \token{@nogc}, which the clauses need, and \token{main} calls them too, on
-lines 51 and~57. The rules of the class and the way to respect them have the same names.
+lines 51 and~57. The rules of the record and the way to respect them have the same names.
 
 The body of each method is now simple. It handles no special case, since the
 contract has excluded them.

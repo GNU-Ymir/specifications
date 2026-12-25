@@ -34,8 +34,10 @@ heap, whatever its number of entries.
 Line~11 builds a map from each word to its number of occurrences. The value of
 each pair is computed by \token{occurrences}, which is itself a comprehension:
 it keeps the words equal to the one it looks for, and returns how many there
-are. The parentheses around the comprehension of line~4 are needed to read the
-length of its result rather than of \token{word}.
+are. The parentheses around the comprehension of line~4 are needed because
+\token{copy} applies to everything that follows it, \token{.len} included
+(Section~\ref{sec:mutability:postfix}): with them, the copy is made first, and its
+length is read next.
 
 The words that appear several times give several pairs, all with the same key
 and the same value, and the map keeps one. The program counts the occurrences of

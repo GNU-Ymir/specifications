@@ -42,7 +42,10 @@ fn isPrime(n: i32)-> bool {
     if n < 2 {
         return false;
     }
-    for d in 2 .. n if d * d <= n {
+    for d in 2 .. n {
+        if d * d > n {
+            break;
+        }
         if n % d == 0 {
             return false;
         }

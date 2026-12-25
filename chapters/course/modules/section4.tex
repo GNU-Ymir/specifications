@@ -55,8 +55,8 @@ after it. \token{type} says what the project produces: an \token{executable},
 which has a \token{main} and runs, or a \token{library}, a set of modules other
 projects use, whose root is \textit{src/\_\_lib\_\_.yr}. \token{libraries}
 lists the libraries written in C that the program is linked with, empty as long
-as it calls only Ymir code. How a program calls a function written in C is
-presented later.
+as it calls only Ymir code. Chapter~\ref{chap:interop} shows how a program calls
+a function written in C.
 
 The table \token{[compiler]} names the compiler that builds the project, and
 Gyllir refuses a manifest without it. There are two ways to fill it:
@@ -214,8 +214,8 @@ home directory.
 The manifest of the library says \token{type = "library"}: Gyllir builds an
 archive, \textit{libthermo.a}, that other packages link, and no executable. Its
 root declares one public module, named after the package, as \token{std} is.
-\textit{thermo.yr} is Listing~\ref{lst:modules:convert}, whose first line is
-now \token{in thermo;}.
+\textit{thermo.yr} is Listing~\ref{lst:modules:convert}, which now
+declares its name on line~4, with \token{in thermo;}, after its comment.
 
 \lstinputlisting[style=tomlVerb, caption={The manifest of the library, \textit{examples/modules/thermo/gyllir.toml}}]{examples/modules/thermo/gyllir.toml}
 
@@ -239,6 +239,7 @@ The versions of a library are the tags of its repository, \token{1.0.0} or
 \token{>=1.0.0} accepts, and builds the library at that version. Gyllir
 writes the exact version it chose in a file \textit{gyllir.lock}, so that the
 next build uses the same one, even if the library has had a new version since.
+\textit{gyllir update} chooses again, and rewrites this file.
 
 \subsubsection*{A library of the same machine}
 
