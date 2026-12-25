@@ -1,0 +1,152 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+Follow by hand the binary search of Listing~\ref{lst:sorting:binary} on its ten rooms, for 60, and then for 5. Which values are read?
+
+\exercise{2}
+This search is right for each of the three values of the list \token{[3, 8, 14]}. For 9, the program never stops. Why?
+
+\begin{lstlisting}[style=coloredverbatim, caption=A search that may never end]
+fn search(values: [i32], wanted: i32)-> bool {
+    let mut low = 0us, mut high = values.len;
+    while low < high {
+        let middle = low + (high - low) / 2us;
+        if values[middle] == wanted {
+            return true;
+        } else if values[middle] < wanted {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    false
+}
+\end{lstlisting}
+
+\exercise{3}
+In a sorted list of marks, how many times does 15 appear? Write a function that answers in $O(\log n)$, even if all the marks are 15.
+
+\exercise{4}
+Finding the smallest value takes $n - 1$ comparisons, and finding the largest as many. Write a function that finds both with about $3n/2$ comparisons instead of $2n$. (\textit{Hint: take the values two by two.})
+
+\exercise{5}
+Sort \token{[5, 1, 4, 2]} by hand with the insertion sort. Write the list after each turn, and count the comparisons.
+
+\exercise{6}
+Two sorted lists contain the members of two clubs, as numbers. Write a function that returns those who belong to both, in $O(n + m)$, without a map. Neither list contains the same number twice.
+
+\exercise{7}
+Parcels must be sent by boat, in the order of the list. The boat makes one trip per day, and cannot carry more than its capacity. What is the smallest capacity that is enough to send everything in a given number of days? (\textit{Hint:
+  there is no sorted list here, but if a boat is large enough, so is any larger one.})
+
+\exercise{8}
+Which of these functions can be given to \token{sort}, for records with a \token{name} and an \token{age}? For the others, which rule do they break?
+
+%% format: skip -- four expressions, not a program
+%% check: skip
+\begin{lstlisting}[style=coloredverbatim, caption=Four comparisons]
+|a, b| => a.name.len < b.name.len
+|a, b| => a.age >= b.age
+|a, b| => a.age < b.age || a.name < b.name
+|a, b| => a.age > b.age
+\end{lstlisting}
+
+\exercise{9}
+Two people rank the same five films. To compare their tastes, one counts the \textit{inversions}: the pairs of films that they put in opposite orders. If the films are numbered in the order of the first person, these are the pairs of the second list where the larger number comes first. Counting them with two loops is
+$O(n^2)$. Change the merge sort so that it counts them in $O(n \log n)$.
+
+\exercise{10}
+The median is the value in the middle of the sorted list. Sorting everything to read a single value is a waste. After a partition, on which side is the median? Write a function that only continues on that side. What is its usual cost?
+
+\exercise{11}
+Dates have a day, a month and a year. Sort a list of them without any comparison between two dates, by putting them into boxes, one per day, then one per month, then one per year. Why must the day come first?
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+For 60, the values read are 41, 75 and 60, which is found in 3 steps. For 5, they are 41, 14, 8 and 3. Then \token{low} and \token{high} are both 1, and the value is absent. By the way, 1 is where 5 should be inserted.
+
+\exercise{2}
+At some point, \token{low} is 1 and \token{high} is 2. The middle is 1, and 8 is smaller than 9, so \token{low} becomes 1, which it already was. Nothing changes any more. The part that remains must lose at least one value at each turn, and \token{middle} was already read:
+\token{low = middle + 1us} is the right line.
+
+The three values of the list were found before this could happen. A test of a search must always include absent values: smaller than all, larger than all, and between two others.
+
+\exercise{3}
+The first 15 is at the position of 15, and the first value after the last 15 is at the position of 16. Their difference is the count. Two binary searches are still $O(\log n)$.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/sorting/solutions/occurrences.yr}}]{examples/sorting/solutions/occurrences.yr}
+
+The program prints \token{3 1 0}. Finding one 15 and then walking left and right would be $O(n)$ when all the marks are 15.
+
+\exercise{4}
+Two values are first compared with each other. Only the smaller one can be the new smallest, and only the larger one the new largest. This makes 3 comparisons for 2 values, instead of 4.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/sorting/solutions/extremes.yr}}]{examples/sorting/solutions/extremes.yr}
+
+When the length is odd, the loop starts at 1, since the first value is already in both variables. The list must not be empty.
+
+\exercise{5}
+\token{[1, 5, 4, 2]} after 1 comparison, \token{[1, 4, 5, 2]} after 2 more, and \token{[1, 2, 4, 5]} after 3 more, 6 in total.
+
+\exercise{6}
+This is the loop of the merge. The smaller of the two numbers cannot be in the other list, whose next numbers are all larger, so it is skipped. When they are equal, both lists advance.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/sorting/solutions/common.yr}}]{examples/sorting/solutions/common.yr}
+
+The program prints \token{[5, 13, 21]}.
+
+\exercise{7}
+For a given boat, \token{trips} counts the days by loading as much as possible each time. When the capacity grows, the answer changes only once from \textit{too small} to \textit{large enough}, and a binary search finds the place. The boat must at least carry the heaviest parcel, and
+never needs to carry more than all of them.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/sorting/solutions/boat.yr}}]{examples/sorting/solutions/boat.yr}
+
+The program prints \token{200 100 90 50}. With $s$ the total weight, the cost is $O(n \log s)$. The binary search is not about lists. It works for every question whose answer changes only once.
+
+\exercise{8}
+The first and the last are correct. With the first, names of the same length are equal for the sort, which is allowed. The second breaks the first rule, as two people of the same age each come before the other. So does the third break the second rule: Ann, 40, comes before Bob, 30, by the name, and Bob
+before Ann by the age.
+
+\exercise{9}
+When the merge takes a value from the right list, all those that remain in the left one are larger, and were before it. They make as many inversions, counted in one addition.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 9, \textit{examples/sorting/solutions/inversions.yr}}]{examples/sorting/solutions/inversions.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[1, 2, 3, 4, 5] to [1, 2, 3, 4, 5]: 0
+[2, 1, 3, 5, 4] to [1, 2, 3, 4, 5]: 2
+[5, 4, 3, 2, 1] to [1, 2, 3, 4, 5]: 10
+\end{lstlisting}
+
+The number of inversions is also the number of times that the insertion sort moves a value.
+
+\exercise{10}
+The cut says how many values are on the left. If the rank is smaller, the median is there. Otherwise it is on the right, and the values on the left are subtracted from its rank.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 10, \textit{examples/sorting/solutions/median.yr}}]{examples/sorting/solutions/median.yr}
+
+The program prints 19 and 5. With good cuts, the lengths are $n$, $n/2$, $n/4$ and so on, whose sum is below $2n$. The usual cost is $O(n)$, and the worst is $O(n^2)$, as for the quick sort. This method is called \textit{quickselect}.
+
+\exercise{11}
+Each box is a slice, which keeps the dates themselves, in the order in which they arrive. The sort is thus stable, and this is what makes the method work. The last pass puts the years in order, and inside a year, leaves the dates as the pass before had put them, by month. If the day came last, it would destroy the order
+of the months.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 11, \textit{examples/sorting/solutions/dates.yr}}]{examples/sorting/solutions/dates.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2023 12 1
+2023 12 5
+2024 1 17
+2024 3 2
+2024 3 17
+\end{lstlisting}
+
+This is the \textit{radix sort}. It also sorts integers, digit by digit, starting with the units.

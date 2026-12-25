@@ -1,0 +1,20 @@
+use std::io;
+
+fn countingSort(marks: [i32], highest: i32)-> [i32] {
+    let dmut counts = copy [0us; cast!usize(highest) + 1us];
+    for m in marks {
+        counts[m] += 1us;
+    }
+
+    let mut result: [i32] = [];
+    for m, count in counts {
+        for _ in 0us .. count {
+            result ~= [cast!i32(m)];
+        }
+    }
+    result
+}
+
+fn main() {
+    println(countingSort(copy [12, 7, 15, 9, 15, 11, 7, 15], 20));
+}

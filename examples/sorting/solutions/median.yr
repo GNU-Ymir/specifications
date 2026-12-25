@@ -1,0 +1,43 @@
+use std::io;
+
+fn partition(dmut values: [i32], pivot: i32)-> usize {
+    let mut i = 0us, mut j = values.len - 1us;
+    loop {
+        while values[i] < pivot {
+            i += 1us;
+        }
+        while values[j] > pivot {
+            j -= 1us;
+        }
+        if i >= j {
+            break i;
+        }
+        let old = values[i];
+        values[i] = values[j];
+        values[j] = old;
+        i += 1us;
+        j -= 1us;
+    }
+}
+
+fn ranked(dmut values: [i32], rank: usize)-> i32 {
+    if values.len == 1us {
+        return values[0us];
+    }
+
+    let cut = partition(alias values, values[values.len / 2us]);
+    if rank < cut {
+        ranked(alias values[0us .. cut], rank)
+    } else {
+        ranked(alias values[cut .. $], rank - cut)
+    }
+}
+
+fn median(values: [i32])-> i32 {
+    ranked(alias copy values, values.len / 2us)
+}
+
+fn main() {
+    println(median(copy [42, 7, 19, 3, 25]));
+    println(median(copy [5, 5, 1, 5, 9, 5, 0]));
+}

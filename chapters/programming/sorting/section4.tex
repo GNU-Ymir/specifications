@@ -2,11 +2,48 @@
 \section{Merge sort}
 \label{sec:sorting:merge}
 
-Merging two sorted lists is easy, and that is enough to sort any list. This
-section will cover:
+Two piles of exam papers are on a desk, each in alphabetical order. Making a single sorted pile of them is easy: look at the top of both piles, take the one that comes first, and start again. No paper is ever looked at
+twice for nothing.
 
-\begin{itemize}
-\item the merge, and the recursion around it;
-\item why the cost is $n \log n$, drawn as a tree of calls;
-\item the memory it needs in exchange.
-\end{itemize}
+\subsection{The merge}
+
+This is the function \token{merge} below. Each turn of its loop moves one value to the result, and never comes back to it. When one of the lists is finished, the rest of the other follows, on lines~17 and~18. For two lists of $n$ values in total, the cost is
+$O(n)$.
+
+\lstinputlisting[style=coloredverbatim, caption={The merge sort, \textit{examples/sorting/merge.yr}}, label=lst:sorting:merge]{examples/sorting/merge.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[2, 3, 4, 5, 6, 9, 12]
+[3, 5, 9, 10, 27, 38, 43, 82]
+\end{lstlisting}
+
+\subsection{From the merge to the sort}
+
+The merge needs two sorted lists, and there is only one, in disorder. \token{mergeSort} cuts it in two, sorts each half, and merges them. How does it sort a half? By calling itself.
+
+It looks like cheating, but the recursion has a floor (Section~\ref{sec:functions:recursion}). The halves are shorter and shorter, and a list of one value, or none, is already sorted. Line~24 returns it as it is. Everything else is done by the merges, on the way back.
+
+\input{chapters/programming/sorting/figures/merge}
+
+\subsection{Where \texorpdfstring{$n \log n$}{n log n} comes from}
+
+Figure~\ref{fig:sorting:merge} is read by levels. On each green level, the merges are of different sizes, but together they move each of the $n$ values once: $n$ steps per level.
+
+How many levels are there? As many as the times that $n$ can be halved before reaching 1, which is $\log_2 n$. Three for 8 values, twenty for a million. The total is
+
+\[ n \times \log_2 n \]
+
+For a million values, this is 20 million steps, instead of the 250 billion of the insertion sort. The content of the list has almost no influence. The cost is $O(n \log n)$ in the best case and in the worst, and this regularity is the great quality of the merge sort.
+
+This way of working, cutting a problem into smaller ones of the same kind, is called \textit{divide and conquer}. Section~\ref{sec:problem_solving:divide} uses it for other problems.
+
+\subsection{The price in memory}
+
+The values cannot be merged in their own place, since the result would overwrite those that were not read yet. Each merge thus writes into a new slice. The last one needs room for $n$ values, and the cost in memory is $O(n)$.
+
+The slices given to the recursive calls cost nothing. \token{values[0us .. middle]} is a part of the same elements, and not a copy (Section~\ref{sec:mutability:sharing}).
+
+This version is written to be read. It reserves a new slice for each merge, a million of them for a million values, and Section~\ref{sec:sorting:race} shows what it pays for that. A more careful one reserves a single slice at the beginning,
+and moves the values back and forth between the two.
+
+\notebox{A merge only looks at the beginning of its two lists. They can be files, larger than the memory, read little by little. This is how data that does not fit in a computer is sorted: piece by piece, and then with merges.}

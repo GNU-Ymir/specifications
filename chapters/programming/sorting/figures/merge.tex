@@ -1,0 +1,19 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=8mm, minimum height=6mm, font=\ttfamily\footnotesize},
+      done/.style={cell, fill=ymirfighit}]
+      % each level: the values, its groups being \g cells long
+      \foreach \vals/\g/\s [count=\r from 0] in {{38,27,43,3,9,82,10,5}/8/cell, {38,27,43,3,9,82,10,5}/4/cell, {38,27,43,3,9,82,10,5}/2/cell,
+        {38,27,43,3,9,82,10,5}/1/cell, {27,38,3,43,9,82,5,10}/2/done, {3,27,38,43,5,9,10,82}/4/done, {3,5,9,10,27,38,43,82}/8/done}
+        \foreach \v [count=\i from 0] in \vals {
+          \pgfmathsetmacro{\x}{0.8*\i + 0.4*(floor(\i/\g) - (8/\g-1)/2)}
+          \node[\s] at (\x, -0.95*\r) {\v};}
+      \foreach \a/\b in {0.3/-3.15, -3.5/-6} \draw[thick, black!60] (7.6, \a) -- ++(0.2, 0) |- (7.6, \b);
+      \node[cflab, anchor=west, align=left] at (8, -1.42) {cut in two, 3 times};
+      \node[cflab, anchor=west, align=left] at (8, -4.75) {merge: 3 levels,\\each moves 8 values};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:sorting:merge} The merge sort of eight values. The work is done in the green levels, on the way back from the calls.}
+\end{figure}

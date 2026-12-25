@@ -1,0 +1,17 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=9mm, minimum height=6mm, font=\ttfamily\footnotesize}]
+      \foreach \v [count=\i from 0] in {2,7,9,4,3} \node[cell] (a\i) at (0.9*\i, 0) {\v};
+      \node[cell, fill=ymirfighit] at (a3) {4};
+      \foreach \v [count=\i from 0] in {2,4,7,9,3} \node[cell] (b\i) at (0.9*\i, -2) {\v};
+      \node[cell, fill=ymirfighit] at (b1) {4};
+      \draw[cfflow, rounded corners=2pt] (a1.south) -- ++(0, -0.35) -| ([xshift=-1mm]b2.north);
+      \draw[cfflow, rounded corners=2pt] (a2.south) -- ++(0, -0.35) -| ([xshift=-1mm]b3.north);
+      \node[cflab, anchor=west] at (4.6, 0) {the first three are in order, 4 is the next card};
+      \node[cflab, anchor=west] at (4.6, -2) {9 and 7 have moved, 4 takes the free place};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:sorting:insertion} One turn of the insertion sort.}
+\end{figure}

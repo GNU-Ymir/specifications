@@ -1,0 +1,42 @@
+use std::io;
+
+fn search(values: [i32], wanted: i32, ref mut steps: i32)-> usize? {
+    let mut low = 0us, mut high = values.len;
+    while low < high {
+        steps += 1;
+        let middle = low + (high - low) / 2us;
+        if values[middle] == wanted {
+            return (middle)?;
+        } else if values[middle] < wanted {
+            low = middle + 1us;
+        } else {
+            high = middle;
+        }
+    }
+    none
+}
+
+fn main() {
+    let rooms     = copy [3, 8, 14, 19, 27, 41, 52, 60, 75, 88];
+    let mut steps = 0;
+    println(search(rooms, 27, ref steps), " in ", steps, " steps");
+
+    steps = 0;
+    println(search(rooms, 30, ref steps), " in ", steps, " steps");
+
+    steps = 0;
+    println(search([], 27, ref steps), " in ", steps, " steps");
+
+    let many      = copy [2 * i for i in 0 .. 1_000_000];
+    let mut worst = 0;
+    for i in 0 .. 1_000_000 {
+        steps = 0;
+        if let Err() = search(many, 2 * i, ref steps) {
+            println(i, " is lost");
+        }
+        if steps > worst {
+            worst = steps;
+        }
+    }
+    println("a million values: ", worst, " steps at most");
+}

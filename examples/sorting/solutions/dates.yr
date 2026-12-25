@@ -1,0 +1,37 @@
+use std::io;
+
+@data
+record Date {
+    let year: i32;
+    let month: i32;
+    let day: i32;
+}
+
+fn sortBy(dates: [Date], key: fn (Date)-> i32, highest: i32)-> [Date] {
+    let dmut boxes: [[Date]] = copy [[]; cast!usize(highest) + 1us];
+    for d in dates {
+        boxes[key(d)] ~= [d];
+    }
+
+    let mut result: [Date] = [];
+    for box in boxes {
+        result ~= box;
+    }
+    result
+}
+
+fn main() {
+    let dates = copy [
+        Date(2024, 3, 17),
+        Date(2023, 12, 5),
+        Date(2024, 1, 17),
+        Date(2023, 12, 1),
+        Date(2024, 3, 2),
+    ];
+    let byDay   = sortBy(dates, |d| => d.day, 31);
+    let byMonth = sortBy(byDay, |d| => d.month, 12);
+    let byYear  = sortBy(byMonth, |d| => d.year - 2000, 99);
+    for d in byYear {
+        println(d.year, " ", d.month, " ", d.day);
+    }
+}

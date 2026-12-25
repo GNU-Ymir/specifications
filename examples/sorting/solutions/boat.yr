@@ -1,0 +1,41 @@
+use std::io;
+
+fn trips(parcels: [i32], capacity: i32)-> i32 {
+    let mut count = 1, mut load = 0;
+    for p in parcels {
+        if load + p > capacity {
+            count += 1;
+            load = 0;
+        }
+        load += p;
+    }
+    count
+}
+
+fn smallestBoat(parcels: [i32], days: i32)-> i32 {
+    let mut low = 0, mut high = 0;
+    for p in parcels {
+        high += p;
+        if p > low {
+            low = p;
+        }
+    }
+
+    while low < high {
+        let middle = low + (high - low) / 2;
+        if trips(parcels, middle) > days {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    low
+}
+
+fn main() {
+    let parcels = copy [30, 20, 50, 10, 40, 30, 20];
+    for days in [1, 2, 3, 7] {
+        print(smallestBoat(parcels, days), " ");
+    }
+    println();
+}

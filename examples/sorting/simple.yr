@@ -1,0 +1,59 @@
+use std::{format, io, rand};
+
+fn exchange(dmut values: [i32], i: usize, j: usize) {
+    let old = values[i];
+    values[i] = values[j];
+    values[j] = old;
+}
+
+fn selectionSort(dmut values: [i32])-> u64 {
+    let mut steps = 0u64;
+    for i in 0us .. values.len {
+        let mut smallest = i;
+        for j in i + 1us .. values.len {
+            steps += 1u64;
+            if values[j] < values[smallest] {
+                smallest = j;
+            }
+        }
+        exchange(alias values, i, smallest);
+    }
+    steps
+}
+
+fn insertionSort(dmut values: [i32])-> u64 {
+    let mut steps = 0u64;
+    for i in 1us .. values.len {
+        let card      = values[i];
+        let mut place = i;
+        while place > 0us {
+            steps += 1u64;
+            if values[place - 1us] <= card {
+                break;
+            }
+            values[place] = values[place - 1us];
+            place -= 1us;
+        }
+        values[place] = card;
+    }
+    steps
+}
+
+fn show(name: [c8], values: [i32]) {
+    let selection = selectionSort(alias copy values);
+    let insertion = insertionSort(alias copy values);
+    println(format("{:<9} {:>10} {:>10}", name, selection, insertion));
+}
+
+fn main() {
+    let dmut hand = copy [7, 2, 9, 4, 3];
+    insertionSort(alias hand);
+    println(hand);
+
+    let dmut rng = copy Random(1u64);
+    let sorted   = copy [i for i in 0 .. 1_000];
+    println(format("{:<9} {:>10} {:>10}", "", "selection", "insertion"));
+    show("random", rng:.shuffle(copy sorted));
+    show("sorted", sorted);
+    show("reversed", copy [999 - i for i in 0 .. 1_000]);
+}

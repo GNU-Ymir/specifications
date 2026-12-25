@@ -2,11 +2,75 @@
 \section{Quick sort}
 \label{sec:sorting:quick}
 
-This section will present the sort that the standard library uses:
+The merge sort cuts without thinking, and works when it puts the pieces together. The \textit{quick sort}, invented by Tony Hoare around 1960, does the opposite. It works while cutting: small values on the left, large ones on the right. Once each side is sorted, there
+is nothing left to do, since they are already in the right order.
+
+\subsection{The partition}
+
+Small and large need a reference. One of the values is chosen for this, the \textit{pivot}. Two positions then walk towards each other. \token{i} starts from the left and stops on a value that is not smaller than the pivot, \token{j} starts from the right and stops on one that is not
+larger. Both are on the wrong side, or equal to the pivot. They are exchanged, and the walk goes on until the two positions meet.
+
+\input{chapters/programming/sorting/figures/partition}
+
+\lstinputlisting[style=coloredverbatim, caption={The quick sort, with three ways to choose, \textit{examples/sorting/quick.yr}}, label=lst:sorting:quick]{examples/sorting/quick.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[3, 1, 2, 5] [7, 9, 8, 6]
+[1, 2, 3, 5, 6, 7, 8, 9]
+pivot     random   sorted
+last       14566   501498
+middle     14014    10975
+median     13092    10975
+\end{lstlisting}
+
+The first line of the output is the end of Figure~\ref{fig:sorting:partition}. Neither side is sorted, but no value will ever have to cross the cut again.
+
+A partition reads each value about once, so it costs $O(n)$. Everything happens in the slice, without any copy. The only memory used is that of the calls that are waiting.
+
+\cautionbox{The stops on equal values look useless, as they exchange 5 with 5. They matter. In a list with many equal values, they bring the cut near the middle. With \token{<=} on
+  line~14, \token{i} would run through all of them, and could even leave the slice.}
+
+\subsection{A good and a bad pivot}
+
+If each pivot falls in the middle of its values, the two sides have the same size, and the levels are those of the merge sort: $O(n \log n)$. A random list does not give such luck every time, but it gives it often enough. The
+table shows 14\,014 comparisons for 1\,000 values in random order, only a quarter more than the 10\,975 of the perfect cuts.
+
+The first line of the table tells another story. When the pivot is the last value of a sorted list, it is the largest. The cut leaves $n - 1$ values on one side, and one on the other. The next call has the same bad luck, and there are $n$ levels instead of $\log n$. The cost
+becomes $n + (n - 1) + (n - 2) + \ldots$, about $n^2/2$. The sort is quadratic, and on the most ordinary list there is.
+
+The remedy is to choose better.
 
 \begin{itemize}
-\item the pivot, and the partition around it;
-\item a bad pivot, and the quadratic worst case;
-\item the median of three values, and insertion sort on small ranges, as in the
-  standard library.
+\item \token{middle} takes the value in the middle of the slice, which is perfect for a sorted list.
+\item \token{median} looks at three values, the first, the middle and the last, and keeps the one that is between the two others. Three bad draws are rarer than one, and the random list also gains a little.
 \end{itemize}
+
+\subsection{The sort of the standard library}
+
+\token{sort} is this program, with the median of three, and one more idea. A quick sort ends with a crowd of tiny calls, on two, three or five values, and each costs a choice of pivot and two calls. Below 16 values, \token{sort} stops cutting, and finishes with an insertion sort.
+
+\subsection{The list that defeats it}
+\label{sec:sorting:killer}
+
+The median of three makes the worst case unlikely, but does not remove it. Somewhere among all the possible lists, there is one for which the three values are always among the smallest. The next program finds it, by letting the sort build it.
+
+The idea comes from Douglas McIlroy, in 1999. \token{sort} never sees the values, it only asks which of two comes first. The class \token{Adversary} answers these questions, and has not chosen the values yet. An undecided value counts as very large. When
+two of them are compared, one must be decided: it receives the smallest number still free, so 0, then 1, then 2. The class guesses which of the two is the future pivot, by remembering the last undecided value that it was asked about, and decides that one. The pivot is thus always small, and the cuts are always bad.
+
+\lstinputlisting[style=coloredverbatim, caption={A list made to be slow, \textit{examples/sorting/killer.yr}}, label=lst:sorting:killer]{examples/sorting/killer.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+     n     random     killer
+  1000      11513     253415
+  2000      24722    1006915
+  4000      54474    4013915
+  8000     125319   16027915
+\end{lstlisting}
+
+The object sorts positions, and not values. When the sort is finished, the answers that it gave make an ordinary list, returned by \token{values}. Line~57 then sorts this list with an honest comparison, which only counts. In the first column, the comparisons slightly more than
+double. In the second, they are multiplied by 4 each time.
+
+No one meets such a list by accident. But a site that sorts what strangers send to it could receive one, and a list of a million values would take minutes instead of a tenth of a second. The defence is simple: shuffle the list before sorting it, with a \token{Random} whose seed is not
+known. The slow list still exists, but nobody can tell which one it is.
+
+\notebox{Some libraries count the levels of the recursion, and when there are too many, finish with another sort that is never quadratic. This mixture is called \textit{introsort}.}

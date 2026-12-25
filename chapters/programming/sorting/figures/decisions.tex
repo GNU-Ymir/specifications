@@ -1,0 +1,26 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      ask/.style={memcell, fill=ymirfigaddr, minimum width=15mm, minimum height=7mm, font=\ttfamily\footnotesize},
+      order/.style={memcell, fill=ymirfighit, minimum width=15mm, minimum height=7mm, font=\ttfamily\footnotesize}]
+      \node[ask] (r) at (6, 0) {a < b?};
+      \node[ask] (l) at (2.4, -1.6) {b < c?};
+      \node[ask] (m) at (9.6, -1.6) {a < c?};
+      \node[order] (abc) at (0.6, -3.2) {a b c};
+      \node[ask] (lr) at (4.2, -3.2) {a < c?};
+      \node[order] (bac) at (7.8, -3.2) {b a c};
+      \node[ask] (mr) at (11.4, -3.2) {b < c?};
+      \node[order] (acb) at (3.2, -4.8) {a c b};
+      \node[order] (cab) at (5.2, -4.8) {c a b};
+      \node[order] (bca) at (10.4, -4.8) {b c a};
+      \node[order] (cba) at (12.4, -4.8) {c b a};
+      \foreach \p/\y/\n in {r/l/m, l/abc/lr, m/bac/mr, lr/acb/cab, mr/bca/cba} {
+        \draw[cfflow, rounded corners=2pt] (\p.west) -| (\y.north);
+        \draw[cfflow, rounded corners=2pt] (\p.east) -| (\n.north);}
+      \node[memnote, above=0.3mm] at (3.8, 0) {yes};
+      \node[memnote, above=0.3mm] at (8.2, 0) {no};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:sorting:decisions} All the ways to sort three values. The answer \textit{yes} goes to the left.}
+\end{figure}

@@ -1,0 +1,79 @@
+use std::{format, io, rand};
+use std::algorithm::sorting;
+
+/**
+ * Answers the comparisons of a sort, and decides the values as late as possible.
+ */
+class Adversary {
+    let dmut _values: [i32];
+    let mut _decided: i32 = 0;
+    let mut _suspect: i32 = 0;
+
+    pub self (n: i32)
+        with _values = copy [n for _ in 0 .. n]
+    {}
+
+    fn decide(mut self, i: i32) {
+        self._values[i] = self._decided;
+        self._decided += 1;
+    }
+
+    pub fn before(mut self, a: i32, b: i32)-> bool {
+        let unknown = cast!i32(self._values.len);
+        if self._values[a] == unknown && self._values[b] == unknown {
+            self:.decide(if a == self._suspect { a } else { b });
+        }
+
+        if self._values[a] == unknown {
+            self._suspect = a;
+        } else if self._values[b] == unknown {
+            self._suspect = b;
+        }
+        self._values[a] < self._values[b]
+    }
+
+    pub fn values(self)-> [i32] {
+        copy self._values
+    }
+}
+
+class Counter {
+    let mut _count: u64 = 0u64;
+
+    pub self () {}
+
+    pub fn before(mut self, a: i32, b: i32)-> bool {
+        self._count += 1u64;
+        a < b
+    }
+
+    pub fn count(self)-> u64 {
+        self._count
+    }
+}
+
+fn comparisons(values: [i32])-> u64 {
+    let dmut counter = copy Counter();
+    sort(copy values, &counter:.before);
+    counter.count()
+}
+
+fn killer(n: i32)-> [i32] {
+    let dmut adversary = copy Adversary(n);
+    sort(copy [i for i in 0 .. n], &adversary:.before);
+    adversary.values()
+}
+
+fn main() {
+    let dmut rng = copy Random(1u64);
+    println(format("{:>6} {:>10} {:>10}", "n", "random", "killer"));
+    for n in [1_000, 2_000, 4_000, 8_000] {
+        let random = rng:.shuffle(copy [i for i in 0 .. n]);
+        println(format(
+            "{:>6} {:>10} {:>10}",
+            n,
+            comparisons(random),
+            comparisons(killer(n)),
+        ));
+    }
+}

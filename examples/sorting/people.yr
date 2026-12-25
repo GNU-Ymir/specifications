@@ -1,0 +1,35 @@
+use std::io;
+use std::algorithm::sorting;
+
+@data
+record Runner {
+    let name: [c8];
+    let seconds: i32;
+}
+
+fn show(runners: [Runner]) {
+    for r in runners {
+        print(r.name, " ", r.seconds, "  ");
+    }
+    println();
+}
+
+fn before(a: Runner, b: Runner)-> bool {
+    if a.seconds != b.seconds {
+        a.seconds < b.seconds
+    } else {
+        a.name < b.name
+    }
+}
+
+fn main() {
+    let runners = copy [
+        Runner("Lea", 312),
+        Runner("Tom", 298),
+        Runner("Ana", 312),
+        Runner("Max", 305),
+    ];
+    show(sort(copy runners, |a, b| => a.name < b.name));
+    show(sort(copy runners, |a, b| => a.seconds > b.seconds));
+    show(sort(copy runners, &before));
+}

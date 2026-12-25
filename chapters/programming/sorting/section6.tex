@@ -2,14 +2,82 @@
 \section{Choosing an order}
 \label{sec:sorting:choosing}
 
-This section will sort real values, records rather than integers, with
-\token{sort}:
+Programs rarely sort integers. They sort runners, files or invoices, and there are several good orders for the same list. The second argument of \token{sort} is the function that decides.
+
+\lstinputlisting[style=coloredverbatim, caption={Three orders for a race, \textit{examples/sorting/people.yr}}, label=lst:sorting:people]{examples/sorting/people.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ana 312  Lea 312  Max 305  Tom 298  
+Lea 312  Ana 312  Max 305  Tom 298  
+Tom 298  Max 305  Ana 312  Lea 312  
+\end{lstlisting}
+
+The function receives two values, and says whether the first must come \textit{before} the second. Exchanging \token{<} and \token{>} reverses the order. \token{before}, on line~17, uses two criteria: the time, and then the name for the runners who arrived together.
+
+\subsection{What the comparison must respect}
+
+The sort believes everything that this function says, so the answers must fit together.
 
 \begin{itemize}
-\item the function that says which of two values comes first, and what it must
-  respect;
-\item stable sorts, which keep equal values in their order, and why \token{sort}
-  is not one of them;
-\item why no sort based on comparisons does better than $n \log n$, and counting
-  sort, which compares nothing.
+\item A value does not come before itself.
+\item If \token{a} comes before \token{b}, then \token{b} does not come before \token{a}.
+\item If \token{a} comes before \token{b}, and \token{b} before \token{c}, then \token{a} comes before \token{c}.
 \end{itemize}
+
+The usual error is to write \token{<=} instead of \token{<}, which breaks the first rule. The program compiles, and works on small tests. On twenty equal values, it leaves the slice:
+
+\begin{lstlisting}[style=coloredverbatim, caption=A comparison that breaks the first rule]
+use std::io;
+use std::algorithm::sorting;
+
+fn main() {
+    let scores = copy [5 for _ in 0 .. 20];
+    println(sort(copy scores, |a, b| => a <= b)); // panics
+}
+\end{lstlisting}
+
+The partition looks for a value that does not come before the pivot, and relies on the pivot itself to stop. Here, nothing stops it.
+
+\subsection{Equal, but not the same}
+
+Twenty pupils are in alphabetical order, from A to T, and are sorted by age. In what order are those who are 10?
+
+\lstinputlisting[style=coloredverbatim, caption={What becomes of equal values?, \textit{examples/sorting/stable.yr}}, label=lst:sorting:stable]{examples/sorting/stable.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+ 10:ASDPGMJ 11:TQNKHEB 12:LIOFRC
+ 10:ADGJMPS 11:BEHKNQT 12:CFILOR
+\end{lstlisting}
+
+Both lines are sorted by age. In the first one, made by \token{sort}, the alphabetical order is lost: the partition exchanges values that are far apart, without looking at those they jump over. In the second, made by a merge sort, it is intact.
+
+A sort that keeps equal values in their original order is \textit{stable}. The merge sort is stable thanks to a detail, on line~21: when the two values are equal, the one from the left list goes first. With the question asked the other way round, it would not
+be. The insertion sort is stable as well, because a card stops as soon as it meets an equal one. Selection and quick sorts are not.
+
+With a sort that is not stable, the solution is the one of \token{before} in Listing~\ref{lst:sorting:people}: put everything that matters into the comparison.
+
+\subsection{The limit of comparisons}
+
+$O(n \log n)$ for the merge, $O(n \log n)$ for the quick sort. Can another idea do better?
+
+Not with comparisons. Three values can be in $3 \times 2 \times 1 = 6$ different orders, and the sort must find which one it has. Each comparison has two possible answers, so it separates the orders into two groups. Two comparisons can tell apart $2 \times 2 = 4$ cases at most,
+which is not enough for 6. Some lists will need a third.
+
+\input{chapters/programming/sorting/figures/decisions}
+
+For $n$ values, there are $n!$ orders, the product of all the numbers from 1 to $n$, and at least $\log_2(n!)$ comparisons are needed in the worst case. This number grows as $n \log n$. For 1\,000 values, it is about 8\,530, and no sort that compares, known or still to be invented, will always do
+with fewer.
+
+\subsection{Sorting without comparing}
+
+The limit has an exit: do not compare. The marks of an exam go from 0 to 20. It is enough to count how many papers have each mark, and to write the result from these counts.
+
+\lstinputlisting[style=coloredverbatim, caption={The counting sort, \textit{examples/sorting/counting.yr}}, label=lst:sorting:counting]{examples/sorting/counting.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[7, 7, 9, 11, 12, 15, 15, 15]
+\end{lstlisting}
+
+No line compares two marks. The value is used as an index, and says itself where it goes. For $n$ values between 0 and $k$, the cost of this \textit{counting sort} is $O(n + k)$, in time, and $O(n + k)$ in memory with the result.
+
+It asks for more than the other sorts: values that are integers, not negative, and not too large. For four numbers around a billion, it would reserve a billion counters. And the original values are lost, since only their number is kept. Exercise~11 lifts this last limit.

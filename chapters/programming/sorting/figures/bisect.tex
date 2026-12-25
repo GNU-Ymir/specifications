@@ -1,0 +1,19 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=9mm, minimum height=6mm, font=\ttfamily\footnotesize},
+      gone/.style={cell, fill=white, draw=black!20, text=black!35}]
+      \foreach \i in {0,...,9} \node[memnote] at (0.9*\i, 0.55) {\i};
+      \foreach \lo/\hi/\mid [count=\r from 0] in {0/10/5, 0/5/2, 3/5/4} {
+        \foreach \v [count=\i from 0] in {3,8,14,19,27,41,52,60,75,88} {
+          \pgfmathtruncatemacro{\inside}{and(\i>=\lo, \i<\hi)}
+          \ifnum\inside=1 \node[cell] at (0.9*\i, -\r) {\v}; \else \node[gone] at (0.9*\i, -\r) {\v}; \fi
+          \ifnum\i=\mid \ifnum\r=2 \node[cell, fill=ymirfighit] at (0.9*\i, -\r) {\v}; \else \node[cell, fill=ymirfigalt] at (0.9*\i, -\r) {\v}; \fi \fi}}
+      \node[cflab, anchor=west] at (9, 0) {41 is too large: \texttt{high = 5}};
+      \node[cflab, anchor=west] at (9, -1) {14 is too small: \texttt{low = 3}};
+      \node[cflab, anchor=west] at (9, -2) {found, at position 4};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:sorting:bisect} Searching for 27. The coloured cell is the one in the middle, and the pale cells are ruled out.}
+\end{figure}

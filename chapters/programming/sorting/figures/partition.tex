@@ -1,0 +1,20 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      cell/.style={memcell, minimum width=9mm, minimum height=6mm, font=\ttfamily\footnotesize},
+      low/.style={cell, fill=ymirfighit}, high/.style={cell, fill=ymirfigalt}]
+      \foreach \v [count=\i from 0] in {6,9,2,7,5,1,8,3} \node[cell] (a\i) at (0.9*\i, 0) {\v};
+      \foreach \v/\s [count=\i from 0] in {3/low,9/cell,2/cell,7/cell,5/cell,1/cell,8/cell,6/high} \node[\s] (b\i) at (0.9*\i, -1.4) {\v};
+      \foreach \v/\s [count=\i from 0] in {3/low,1/low,2/cell,7/cell,5/cell,9/high,8/high,6/high} \node[\s] (c\i) at (0.9*\i, -2.8) {\v};
+      \foreach \v/\s [count=\i from 0] in {3/low,1/low,2/low,5/low,7/high,9/high,8/high,6/high} \node[\s] (d\i) at (0.9*\i, -4.2) {\v};
+      \foreach \p/\i/\j in {a/0/7, b/1/5, c/3/4} {
+        \draw[thick, Stealth-Stealth, shorten >=1pt, shorten <=1pt, rounded corners=2pt] (\p\i.south) -- ++(0, -0.35) -| (\p\j.south);}
+      \node[cflab, anchor=west] at (7, 0) {6 and 3 exchanged};
+      \node[cflab, anchor=west] at (7, -1.4) {9 and 1 exchanged, 8 was in its place};
+      \node[cflab, anchor=west] at (7, -2.8) {7 and 5 exchanged, 2 was in its place};
+      \node[cflab, anchor=west] at (7, -4.2) {\texttt{i} and \texttt{j} have crossed: cut at 4};
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:sorting:partition} The partition around the pivot 5. Green values are at most 5, red ones at least 5.}
+\end{figure}

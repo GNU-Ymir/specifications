@@ -1,10 +1,42 @@
 \section{Searching a list}
 \label{sec:sorting:linear}
 
-This section will start from the search that assumes nothing about the list:
+A hotel keeps the list of its occupied rooms, in the order of the arrivals. Is room 8 taken? Nothing in the list says where to
+look, so there is only one way: start at the beginning, and compare.
 
-\begin{itemize}
-\item going through the elements one by one, and its linear cost;
-\item searching for a value or for a condition, with \token{find};
-\item the smallest and the largest element.
-\end{itemize}
+\lstinputlisting[style=coloredverbatim, caption={Three searches, \textit{examples/sorting/linear.yr}}, label=lst:sorting:linear]{examples/sorting/linear.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(3) Err()
+Ok(2)
+Ok(1) Err()
+\end{lstlisting}
+
+The function \token{search} returns a position, in an option, since the value may be absent (Section~\ref{sec:exceptions:options}). This is the
+\textit{linear search}, whose steps were counted in Section~\ref{sec:cost:cases}: one in the best case, $n$ in the worst, half of that on
+average when the value is there. It is $O(n)$.
+
+\subsection{Searching for a condition}
+
+Often, the value itself is not known, only what it must satisfy: the first room above the second floor, the first client without an address. \token{searchBy}
+is the same loop, with a function in the place of the comparison (Section~\ref{sec:advanced_functions:higher}). On line~38, it finds the first room whose number is greater than 20.
+
+\subsection{The smallest}
+
+\token{smallest} cannot stop early. As long as one value has not been read, it could be the smallest. The function makes $n - 1$ comparisons, for every list.
+
+Could a cleverer function make fewer? No, and the reason is a tournament. In each comparison, one of the two values loses, by being the larger. The smallest is known when all the others
+have lost at least once. With $n - 1$ losers to find, and one loser per comparison, $n - 1$ comparisons are needed.
+
+Such an argument is worth more than a good program. It speaks about all the programs, including those that nobody has written yet, and says that the search for a better one is over. Section~\ref{sec:sorting:choosing}
+finds a similar limit for the sorts.
+
+The empty list has no smallest value, which is why this function returns an option too. Forgetting this case is the most common error in this kind of loop.
+
+\subsection{In the standard library}
+
+\token{std::algorithm::searching} has both searches under one name, \token{find}, with a value or a function. \token{rfind} starts from the end, \token{any} only says whether there is one, and
+\token{count} says how many. The smallest is given by \token{minBy}, in \token{std::algorithm::iteration} (Section~\ref{sec:stdlib:algorithms}).
+
+\tipbox{A linear search is not a bad search. On a few dozen values, or for a question asked once, nothing is simpler, and little is faster. It becomes a
+  problem when it is inside another loop.}

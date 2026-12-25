@@ -1,0 +1,40 @@
+use std::io;
+
+fn search(values: [i32], wanted: i32)-> usize? {
+    for i, v in values {
+        if v == wanted {
+            return (i)?;
+        }
+    }
+    none
+}
+
+fn searchBy(values: [i32], test: dg (i32)-> bool)-> usize? {
+    for i, v in values {
+        if test(v) {
+            return (i)?;
+        }
+    }
+    none
+}
+
+fn smallest(values: [i32])-> usize? {
+    if values.len == 0us {
+        return none;
+    }
+
+    let mut best = 0us;
+    for i in 1us .. values.len {
+        if values[i] < values[best] {
+            best = i;
+        }
+    }
+    (best)?
+}
+
+fn main() {
+    let rooms = copy [14, 3, 27, 8, 41, 19];
+    println(search(rooms, 8), " ", search(rooms, 9));
+    println(searchBy(rooms, |r| => r > 20));
+    println(smallest(rooms), " ", smallest([]));
+}

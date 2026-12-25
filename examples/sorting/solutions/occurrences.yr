@@ -1,0 +1,29 @@
+use std::io;
+
+fn position(values: [i32], x: i32)-> usize {
+    let mut low = 0us, mut high = values.len;
+    while low < high {
+        let middle = low + (high - low) / 2us;
+        if values[middle] < x {
+            low = middle + 1us;
+        } else {
+            high = middle;
+        }
+    }
+    low
+}
+
+fn occurrences(values: [i32], x: i32)-> usize {
+    position(values, x + 1) - position(values, x)
+}
+
+fn main() {
+    let marks = copy [7, 9, 11, 12, 15, 15, 15, 18];
+    println(
+        occurrences(marks, 15),
+        " ",
+        occurrences(marks, 7),
+        " ",
+        occurrences(marks, 10),
+    );
+}

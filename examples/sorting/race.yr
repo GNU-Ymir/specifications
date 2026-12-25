@@ -1,0 +1,187 @@
+use std::{format, io, rand, time};
+use std::algorithm::{comparison, sorting};
+use std::collection::slice;
+
+fn insertionSort(dmut values: [i32]) {
+    for i in 1us .. values.len {
+        let card      = values[i];
+        let mut place = i;
+        while place > 0us && values[place - 1us] > card {
+            values[place] = values[place - 1us];
+            place -= 1us;
+        }
+        values[place] = card;
+    }
+}
+
+fn mergeSort(values: [i32])-> [i32] {
+    if values.len < 2us {
+        return values;
+    }
+
+    let half              = values.len / 2us;
+    let left              = mergeSort(values[0us .. half]);
+    let right             = mergeSort(values[half .. $]);
+    let mut result: [i32] = [];
+    let mut i = 0us, mut j = 0us;
+    reserve(ref result, values.len);
+    while i < left.len && j < right.len {
+        if right[j] < left[i] {
+            result ~= [right[j]];
+            j += 1us;
+        } else {
+            result ~= [left[i]];
+            i += 1us;
+        }
+    }
+    result ~= left[i .. $];
+    result ~= right[j .. $];
+    result
+}
+
+fn quickSort(dmut values: [i32]) {
+    if values.len < 16us {
+        insertionSort(alias values);
+        return;
+    }
+
+    let a = values[0us], b = values[values.len / 2us], c = values[$ - 1us];
+    let pivot = max(min(a, b), min(max(a, b), c));
+    let mut i = 0us, mut j = values.len - 1us;
+    loop {
+        while values[i] < pivot {
+            i += 1us;
+        }
+        while values[j] > pivot {
+            j -= 1us;
+        }
+        if i >= j {
+            break;
+        }
+        let old = values[i];
+        values[i] = values[j];
+        values[j] = old;
+        i += 1us;
+        j -= 1us;
+    }
+    quickSort(alias values[0us .. i]);
+    quickSort(alias values[i .. $]);
+}
+
+fn countingSort(values: [i32])-> [i32] {
+    let mut highest = 0;
+    for v in values if v > highest {
+        highest = v;
+    }
+
+    let dmut counts = copy [0us; cast!usize(highest) + 1us];
+    for v in values {
+        counts[v] += 1us;
+    }
+
+    let mut result: [i32] = [];
+    reserve(ref result, values.len);
+    for v, count in counts {
+        for _ in 0us .. count {
+            result ~= [cast!i32(v)];
+        }
+    }
+    result
+}
+
+/**
+ * @returns: whether `after` is sorted, and contains the values of `before`
+ */
+fn isSortOf(after: [i32], before: [i32])-> bool {
+    if after.len != before.len {
+        return false;
+    }
+    for i in 1us .. after.len if after[i] < after[i - 1us] {
+        return false;
+    }
+
+    let dmut counts: [i32 => i32] = copy [];
+    for v in before {
+        counts[v] = (counts[v] ?? 0) + 1;
+    }
+    for v in after {
+        counts[v] = (counts[v] ?? 0) - 1;
+    }
+    for _, count in counts if count != 0 {
+        return false;
+    }
+    true
+}
+
+fn insertion(values: [i32])-> [i32] {
+    let dmut result = copy values;
+    insertionSort(alias result);
+    result
+}
+
+fn quick(values: [i32])-> [i32] {
+    let dmut result = copy values;
+    quickSort(alias result);
+    result
+}
+
+fn library(values: [i32])-> [i32] {
+    (copy values).sort()
+}
+
+fn race(name: [c8], sorter: fn ([i32])-> [i32], lists: [[i32]]) {
+    print(format("{:<10}", name));
+    for values in lists {
+        let mut best = u64::max;
+        for _ in 0 .. 5 {
+            let start  = Instant::now();
+            let result = sorter(values);
+            best = min(best, (Instant::now() - start).allMicros);
+            if !isSortOf(result, values) {
+                panic;
+            }
+        }
+        print(format(" {:>9}", best));
+    }
+    println();
+}
+
+fn makeLists(n: i32)-> [[i32]] {
+    let dmut rng    = copy Random(1u64);
+    let sorted      = copy [i for i in 0 .. n];
+    let dmut nearly = copy sorted;
+    for _ in 0 .. n / 100 {
+        nearly[rng:.uniform(0, n - 1)] = rng:.uniform(0, n - 1);
+    }
+
+    copy [
+        rng:.shuffle(copy sorted),
+        sorted,
+        copy [n - i for i in 0 .. n],
+        nearly,
+        copy [rng:.uniform(0, 9) for _ in 0 .. n],
+    ]
+}
+
+fn main() {
+    for n in [10_000, 1_000_000] {
+        let lists = makeLists(n);
+        println(n, " values");
+        println(format(
+            "{:<10} {:>9} {:>9} {:>9} {:>9} {:>9}",
+            "",
+            "random",
+            "sorted",
+            "reversed",
+            "nearly",
+            "ten",
+        ));
+        if n <= 10_000 {
+            race("insertion", &insertion, lists);
+        }
+        race("merge", &mergeSort, lists);
+        race("quick", &quick, lists);
+        race("library", &library, lists);
+        race("counting", &countingSort, lists);
+    }
+}

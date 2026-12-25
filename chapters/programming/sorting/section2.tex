@@ -2,13 +2,73 @@
 \section{Searching a sorted list}
 \label{sec:sorting:binary}
 
-In a sorted list, one comparison rules out half of what is left. This section
-will cover:
+Someone thinks of a number between 1 and 100, and answers only \textit{higher} or \textit{lower}. Nobody who wants to win starts with 1. The good first
+question is 50, because either answer rules out half of the numbers.
+
+A sorted list allows the same game. If the value in the middle is too large, all those on its right are too large as well, and there is no need to read them. This is the
+\textit{binary search}.
+
+\lstinputlisting[style=coloredverbatim, caption={The binary search, \textit{examples/sorting/binary.yr}}, label=lst:sorting:binary]{examples/sorting/binary.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Ok(4) in 3 steps
+Err() in 3 steps
+Err() in 0 steps
+a million values: 20 steps at most
+\end{lstlisting}
+
+The variables \token{low} and \token{high} mark the part of the list that is still possible. It goes from \token{low}, included, to \token{high}, excluded, as in the range \token{low .. high}.
+Figure~\ref{fig:sorting:bisect} follows the first search.
+
+\input{chapters/programming/sorting/figures/bisect}
+
+Each step halves what remains, so the cost is $O(\log n)$. The last line of the program checks it: among a million values, no search needs more than 20 steps, where the linear search needs
+500\,000 on average.
+
+\subsection{Three easy mistakes}
+
+The idea takes one sentence. The code is famous for being wrong, because of details that a quick test does not show.
 
 \begin{itemize}
-\item binary search, step by step on a figure;
-\item the mistakes it invites, on the bounds of the range and on the empty list;
-\item what stays true at each turn of the loop, and why that proves the search
-  right;
-\item \token{findSorted}.
+\item \textit{The bounds.} With \token{high} excluded, the first value of \token{high} is \token{values.len}, the loop runs while \token{low < high}, and a value too large gives \token{high = middle}. Another
+  convention includes \token{high}: it starts at \token{values.len - 1us}, runs while \token{low <= high}, and continues with \token{middle - 1us}. Both are correct. A mixture of the two is not.
+\item \textit{The empty list.} In the second convention, \token{values.len - 1us} has no meaning when the length is 0, since a \token{usize} is never negative. And \token{middle - 1us} has the same problem when \token{middle} is 0,
+  for a value smaller than all the others. The convention of Listing~\ref{lst:sorting:binary} never subtracts 1, and avoids both.
+\item \textit{The middle.} \token{(low + high) / 2us} can overflow on an enormous list. Line~7 computes the distance first, as Section~\ref{sec:contracts:verify} explained.
 \end{itemize}
+
+A fourth one is left to Exercise~2.
+
+\subsection{What stays true}
+
+How can one be sure that the function is right, without trying all the lists? By finding a sentence that is true at the beginning of each turn:
+
+\begin{quote}
+  If the wanted value is in the list, it is between \token{low}, included, and \token{high}, excluded.
+\end{quote}
+
+This is an \textit{invariant} (Section~\ref{sec:contracts:invariant}). Three checks are enough.
+
+\begin{enumerate}
+\item \textit{It is true at the start}, since the part is the whole list.
+\item \textit{Each turn keeps it true.} If \token{values[middle]} is too small, so are all the values before it, because the list is sorted. Starting again after \token{middle} loses nothing. The other case is similar.
+\item \textit{It gives the answer at the end.} The loop stops when \token{low} and \token{high} are equal. Nothing is left between them, so the value is not in the list.
+\end{enumerate}
+
+It remains to show that the loop does end. \token{middle} is always at least \token{low} and less than \token{high}. Thus \token{middle + 1us} is greater than \token{low}, and \token{middle} is smaller than \token{high}: the part
+loses at least one value at each turn.
+
+The second check is the only one that uses the order of the list. On a list that is not sorted, the function does not fail, it lies. It may answer \token{Err()} for a value that is there.
+
+\subsection{The place of a value}
+
+When a value appears several times, \token{search} finds one of them, and not always the first. The function \token{position} of Listing~\ref{lst:contracts:search} is more precise. It does not stop when it meets the value, but goes on
+until it finds the first element that is not smaller. It answers other questions too: where to insert a value so that the list stays sorted, or how many values are below a limit.
+
+\subsection{Is it worth sorting?}
+
+The list must be sorted first, and sorting costs $O(n \log n)$, much more than one linear search. For a single question, it is a waste. For a million values, the sort takes about 20 million steps, the price of some 40 linear searches. Beyond that, sorting wins, and
+the more questions there are, the more it wins.
+
+In the standard library, the binary search is \token{findSorted}. It uses the second convention above, and in version \ymirversion{} it falls into its two traps: it panics on an empty slice, and on a value smaller than all the
+others. These two cases must be tested before the call.

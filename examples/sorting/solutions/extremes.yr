@@ -1,0 +1,23 @@
+use std::io;
+
+fn extremes(values: [i32])-> (i32, i32) {
+    let mut lowest = values[0us], mut highest = values[0us];
+    let mut i = values.len % 2us;
+    while i < values.len {
+        let a = values[i], b = values[i + 1us];
+        let (small, large) = if a < b { (a, b) } else { (b, a) };
+        if small < lowest {
+            lowest = small;
+        }
+        if large > highest {
+            highest = large;
+        }
+        i += 2us;
+    }
+    (lowest, highest)
+}
+
+fn main() {
+    println(extremes(copy [14, 3, 27, 8, 41, 19, 22]));
+    println(extremes(copy [5, 9]));
+}

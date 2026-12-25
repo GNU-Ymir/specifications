@@ -1,0 +1,53 @@
+use std::io;
+use std::algorithm::sorting;
+
+@data
+record Pupil {
+    let name: c8;
+    let age: i32;
+}
+
+fn mergeSort(pupils: [Pupil], before: fn (Pupil, Pupil)-> bool)-> [Pupil] {
+    if pupils.len < 2us {
+        return pupils;
+    }
+
+    let middle              = pupils.len / 2us;
+    let left                = mergeSort(pupils[0us .. middle], before);
+    let right               = mergeSort(pupils[middle .. $], before);
+    let mut result: [Pupil] = [];
+    let mut i = 0us, mut j = 0us;
+    while i < left.len && j < right.len {
+        if before(right[j], left[i]) {
+            result ~= [right[j]];
+            j += 1us;
+        } else {
+            result ~= [left[i]];
+            i += 1us;
+        }
+    }
+    result ~ left[i .. $] ~ right[j .. $]
+}
+
+fn younger(a: Pupil, b: Pupil)-> bool {
+    a.age < b.age
+}
+
+fn show(pupils: [Pupil]) {
+    let mut age = 0;
+    for p in pupils {
+        if p.age != age {
+            print(" ", p.age, ":");
+            age = p.age;
+        }
+        print(p.name);
+    }
+    println();
+}
+
+fn main() {
+    let names = "ABCDEFGHIJKLMNOPQRST";
+    let pupils = copy [Pupil(names[i], 10 + cast!i32(i * 7us % 3us)) for i in 0us .. names.len];
+    show(sort(copy pupils, &younger));
+    show(mergeSort(pupils, &younger));
+}

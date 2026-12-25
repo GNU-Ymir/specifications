@@ -2,10 +2,53 @@
 \section{Two simple sorts}
 \label{sec:sorting:simple}
 
-This section will present the sorts most people do by hand with a set of cards:
+Give someone a hand of cards, and ask them to put it in order. Most people do one of two things. Some look for the smallest card, put it on the left, look for the next one, and so on. Others
+pick up the cards one by one, and slide each into its place among those they already hold.
+
+The first method is the \textit{selection sort}, met in Section~\ref{sec:mutability:copies}. The second is the \textit{insertion sort}. Here are both. They return the number of comparisons they have made.
+
+\lstinputlisting[style=coloredverbatim, caption={Two sorts for a hand of cards, \textit{examples/sorting/simple.yr}}, label=lst:sorting:simple]{examples/sorting/simple.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[2, 3, 4, 7, 9]
+           selection  insertion
+random        499500     255018
+sorted        499500        999
+reversed      499500     499500
+\end{lstlisting}
+
+\subsection{Selection}
+
+At the turn \token{i}, the first \token{i} values are the smallest of the list, in their final order. The inner loop looks for the smallest of the others, and line~19 puts it after them.
+
+The two loops are those of the pairs of Section~\ref{sec:cost:counting}, and the count is the same, $n(n-1)/2$. The content of the list changes nothing: a list that is already sorted costs as much as any other. The sort is $O(n^2)$,
+in the best case as in the worst. In exchange, it makes very few exchanges, one per turn.
+
+\subsection{Insertion}
+
+At the turn \token{i}, the first \token{i} values are in order among themselves, but smaller ones may still arrive. The next value is picked up, on line~27. Those that are larger move one place to the right, and it goes into the hole.
+
+\input{chapters/programming/sorting/figures/insertion}
+
+Here, the list matters.
 
 \begin{itemize}
-\item selection sort and insertion sort;
-\item their quadratic cost, and the input on which insertion sort is linear;
-\item sorting in place, or into a new list.
+\item Already sorted, each card is compared with its neighbour, and stays. $n - 1$ comparisons are enough: $O(n)$.
+\item Reversed, each card must go to the far left, past all the others. This is the worst case, $n(n-1)/2$ again.
+\item In a random order, a card goes past half of the others on average. This makes about $n^2/4$, half of the worst case, and still $O(n^2)$.
 \end{itemize}
+
+A list that is \textit{nearly} sorted is the case to remember. If no value is further than 5 places from where it should be, each card only goes past a few neighbours, and the cost is $O(n)$. Lists like this are common: a sorted
+list to which a few values were added, or yesterday's ranking with today's points.
+
+\subsection{Why keep a quadratic sort?}
+
+For a million values, $n^2/4$ is 250 billion comparisons, several minutes. For ten values, it is 25, in a loop so simple that nothing beats it. The sorts of the next sections are for long lists, and they call the insertion sort when they
+reach short ones.
+
+\subsection{In place, or in a new list}
+
+Both functions sort \textit{in place}: they move the values inside the list that they receive, and need no other memory than a few variables, $O(1)$. The original order is lost, and it is the caller who makes a copy to keep it, as \token{show} does on
+lines~43 and~44.
+
+A sort may also leave its argument alone, and return a new list. It then needs $O(n)$ in memory. The next one is of this kind.

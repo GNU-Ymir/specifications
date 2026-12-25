@@ -2,10 +2,76 @@
 \section{Putting it together: a race between sorts}
 \label{sec:sorting:race}
 
-The chapter will end with a program that runs every sort on the same lists:
+This chapter has written five sorts, and has predicted what each one costs. The last program runs four of them on the same lists, with the \token{sort} of the standard library. The selection sort stays out, as it never does better than the insertion sort.
+
+\subsection{The lists}
+
+A random list alone would hide half of the chapter. The race has five, made by \token{makeLists}: \textit{random}, \textit{sorted}, \textit{reversed}, \textit{nearly} sorted, where one value out of a hundred was replaced, and \textit{ten}, whose values are random but
+only go from 0 to 9.
+
+\subsection{The referee}
+
+A fast sort that gives a wrong list wins nothing. After each run, \token{isSortOf} checks the result.
+
+Checking that it is sorted is not enough. A function that returns zeros everywhere would pass. The result must also contain the same values as the original, each as many times. The function counts them in a map: it adds one for each value of the original, subtracts one for each value of the
+result, and everything must be back to 0.
+
+This check knows nothing of the way the list was sorted, and works for all the sorts. It is outside the measured time, as line~139 stops the clock before.
+
+\lstinputlisting[style=coloredverbatim, caption={A race between sorts, \textit{examples/sorting/race.yr}}, label=lst:sorting:race]{examples/sorting/race.yr}
+
+\token{quickSort} is here in its complete form, with the median of three, on line~49, and the insertion sort below 16 values. The sorts that work in place receive a copy, whose cost is counted with theirs, so that all the functions have the same type.
+
+\subsection{The results}
+
+Compiled with \token{-O3}, the program gives these times, in microseconds:
+
+\begin{lstlisting}[style=bashVerb]
+10000 values
+              random    sorted  reversed    nearly       ten
+insertion       8217         6     15867       102      6994
+merge           1723       825       832       922      1262
+quick            493        41        42       210       192
+library          822       121       123       583       329
+counting          48        46        46        48        39
+1000000 values
+              random    sorted  reversed    nearly       ten
+merge         234133    138337    132086    134877    148635
+quick          67433      5273      5373     21513     19539
+library       106150     16291     17169     63675     36926
+counting        6534      5100      5639      6136      6778
+\end{lstlisting}
 
 \begin{itemize}
-\item random, sorted, reversed and nearly sorted lists;
-\item a table of the times, set against the costs predicted;
-\item a check, after each sort, that the result is sorted and has lost nothing.
+\item \textit{The insertion sort} follows its three cases exactly: nearly nothing on the sorted list, the worst on the reversed one, half of the worst on the random one. On the nearly sorted list, it beats all the others that compare. For a million random values, 100 times more, it
+  would need 10\,000 times longer, about 80 seconds. This is why it does not take part.
+\item \textit{The merge sort} is the most regular, but the slowest of the fast ones. It pays for its new slices.
+\item \textit{The quick sort} wins among the sorts that compare. It works in place, and walks through contiguous values, which the cache likes (Section~\ref{sec:cost:cache}). On the sorted list, its cuts are perfect and it exchanges almost nothing.
+\item \textit{The library} uses the same algorithm, and takes more time. It sorts any type, in any order, and calls a function for each comparison, where \token{quickSort} has a \token{<} on integers.
+\item \textit{The counting sort} is far ahead, and has almost no equal on these lists, which are made for it: integers, all smaller than their number.
 \end{itemize}
+
+From 10\,000 to 1\,000\,000 values, the times of the merge and quick sorts on the random list are multiplied by about 136. For $n \log n$, the prediction is $100 \times 20 / 13.3$, or 150. For the counting sort, the prediction is 100, and the measure 136: its counters no longer fit in the fastest cache.
+
+\subsection{Which one to choose?}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lllll}
+    \toprule
+    \ymirth{Sort} & \ymirth{Usual} & \ymirth{Worst} & \ymirth{Memory} & \ymirth{Stable} \\
+    \midrule
+    selection & $O(n^2)$      & $O(n^2)$      & $O(1)$      & no \\
+    insertion & $O(n^2)$, $O(n)$ if nearly sorted & $O(n^2)$ & $O(1)$ & yes \\
+    merge     & $O(n \log n)$ & $O(n \log n)$ & $O(n)$      & yes \\
+    quick     & $O(n \log n)$ & $O(n^2)$      & $O(\log n)$ & no \\
+    counting  & $O(n + k)$    & $O(n + k)$    & $O(n + k)$  & not applicable \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:sorting:choice} The five sorts of the chapter. $k$ is the largest value.}
+\end{table}
+
+In a real program, the answer is \token{sort}. It is tested, it accepts every type, and a tenth of a second for a million values is rarely what makes a program slow. The others are for the cases where a measure, or a need, says otherwise: a merge sort when equal values must keep their order, a counting sort for a huge
+number of small integers.
+
+What remains useful every day is not the code of these sorts. It is the ideas behind them: cut in two, keep a sentence true, look for the worst list, ask whether better is even possible. The next chapter applies them to the way the data itself is arranged.

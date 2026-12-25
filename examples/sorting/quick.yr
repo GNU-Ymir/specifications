@@ -1,0 +1,80 @@
+use std::{format, io, rand};
+use std::algorithm::comparison;
+
+fn exchange(dmut values: [i32], i: usize, j: usize) {
+    let old = values[i];
+    values[i] = values[j];
+    values[j] = old;
+}
+
+fn partition(dmut values: [i32], pivot: i32, ref mut steps: u64)-> usize {
+    let mut i = 0us, mut j = values.len - 1us;
+    loop {
+        steps += 2u64;
+        while values[i] < pivot {
+            i += 1us;
+            steps += 1u64;
+        }
+        while values[j] > pivot {
+            j -= 1us;
+            steps += 1u64;
+        }
+        if i >= j {
+            break i;
+        }
+        exchange(alias values, i, j);
+        i += 1us;
+        j -= 1us;
+    }
+}
+
+fn last(values: [i32])-> i32 {
+    values[$ - 1us]
+}
+
+fn middle(values: [i32])-> i32 {
+    values[values.len / 2us]
+}
+
+fn median(values: [i32])-> i32 {
+    let a = values[0us], b = middle(values), c = last(values);
+    max(min(a, b), min(max(a, b), c))
+}
+
+fn quickSort(dmut values: [i32], choose: fn ([i32])-> i32, ref mut steps: u64) {
+    if values.len < 2us {
+        return;
+    }
+
+    let cut = partition(alias values, choose(values), ref steps);
+    quickSort(alias values[0us .. cut], choose, ref steps);
+    quickSort(alias values[cut .. $], choose, ref steps);
+}
+
+fn show(name: [c8], choose: fn ([i32])-> i32, lists: [[i32]]) {
+    print(format("{:<7}", name));
+    for values in lists {
+        let mut steps = 0u64;
+        quickSort(alias copy values, choose, ref steps);
+        print(format(" {:>8}", steps));
+    }
+    println();
+}
+
+fn main() {
+    let dmut hand = copy [6, 9, 2, 7, 5, 1, 8, 3];
+    let mut steps = 0u64;
+    let cut       = partition(alias hand, 5, ref steps);
+    println(hand[0us .. cut], " ", hand[cut .. $]);
+    quickSort(alias hand, &middle, ref steps);
+    println(hand);
+
+    let dmut rng = copy Random(1u64);
+    let sorted   = copy [i for i in 0 .. 1_000];
+    let random   = rng:.shuffle(copy sorted);
+    let lists    = copy [random, sorted];
+    println(format("{:<7} {:>8} {:>8}", "pivot", "random", "sorted"));
+    show("last", &last, lists);
+    show("middle", &middle, lists);
+    show("median", &median, lists);
+}
