@@ -1,6 +1,6 @@
 use std::{conv, io};
 
-record Meters {
+record Metres {
     pub let value: i32;
 
     pub self (value: i32)
@@ -21,7 +21,7 @@ record Meters {
 }
 
 fn main() {
-    let height = Meters(25);
+    let height = Metres(25);
     println("height: " ~ height.to![c8]());
     println(height.to!f64() / 2.0);
     println(height);

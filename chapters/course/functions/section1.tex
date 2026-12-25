@@ -114,7 +114,7 @@ The compiler says \errmsg{E4156}{from is a value parameter, and cannot be used a
   a lvalue},
 an \textit{lvalue} being something that can stand on the left of an assignment.
 A function that needs a value it can change declares a variable of its own,
-initialized from the parameter.
+initialised from the parameter.
 
 \begin{lstlisting}[style=coloredverbatim, escapechar=@, caption=A mutable copy of a parameter]
 use std::io;
@@ -133,7 +133,7 @@ fn main() {
 \end{lstlisting}
 
 A parameter follows the other rules of variables, too. One that the body never
-reads is reported by a warning, as an unused variable is
+reads is reported by the compiler, as an unused variable is
 (Section~\ref{sec:types:variable_declaration}). A parameter that must exist
 without being read, because every call passes an argument for it, is named
 \token{\_}, and the value passed for it is ignored. A name that starts and ends

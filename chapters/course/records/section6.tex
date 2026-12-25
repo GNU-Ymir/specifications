@@ -67,14 +67,14 @@ give a number a type of its own, makes that mistake impossible.
 2.6 m: true
 \end{lstlisting}
 
-A \token{Meters} and a \token{Feet}, lines 4 and 9, both hold an \token{f64},
+A \token{Metres} and a \token{Feet}, lines 4 and 9, both hold an \token{f64},
 but they are two types. \token{passesUnder}, line~17, asks for a height in
-meters, and a height in feet must be converted first, with \token{toMeters},
+metres, and a height in feet must be converted first, with \token{toMetres},
 line~24. Forgetting to convert is refused:
 
 \begin{lstlisting}[style=coloredverbatimError]
 @data
-record Meters {
+record Metres {
     let value: f64;
 }
 
@@ -83,7 +83,7 @@ record Feet {
     let value: f64;
 }
 
-fn passesUnder(height: Meters)-> bool {
+fn passesUnder(height: Metres)-> bool {
     height.value < 4.0
 }
 
@@ -93,7 +93,7 @@ fn main() {
 \end{lstlisting}
 
 The compiler says \errmsg{E4226}{the call operator is not defined for
-  \errhole{}}, and its note, \textit{incompatible types \dots Meters and \dots
+  \errhole{}}, and its note, \textit{incompatible types \dots Metres and \dots
   Feet}, gives the reason. Such a \textit{wrapper type} costs nothing when the
 program runs: a record of one \token{f64} is stored as the \token{f64} itself,
 as a \token{Point} is stored as its two fields
@@ -101,8 +101,8 @@ as a \token{Point} is stored as its two fields
 numbers of the same type mean different things, a price and a quantity, an
 identifier of a student and one of a course.
 
-The field of a \token{@data} wrapper is public, so \token{Meters(truck.value)}
-still compiles, and still takes feet for meters. A wrapper does not forbid the
+The field of a \token{@data} wrapper is public, so \token{Metres(truck.value)}
+still compiles, and still takes feet for metres. A wrapper does not forbid the
 mistake; it makes it impossible to write by accident, since the conversion must
 be spelled out where it happens. A wrapper whose conversions must be right,
 such as an amount of money, keeps its field private, as

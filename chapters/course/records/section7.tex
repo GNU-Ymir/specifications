@@ -36,7 +36,7 @@ Total: 14.45, loyalty discount: 0.72
 
 \token{Money}, line~3, is a wrapper type (Section~\ref{sec:records:patterns})
 around a number of cents, an \token{i64}, so that an amount cannot be mixed up
-with the number of items bought, an \token{i64} as well. Unlike \token{Meters},
+with the number of items bought, an \token{i64} as well. Unlike \token{Metres},
 its field is private, and so is the constructor that takes a number of cents,
 line~10: no code outside the type can turn a count into an amount. A program
 builds an amount with the named constructor \token{Money::zero()}, line~6, or
