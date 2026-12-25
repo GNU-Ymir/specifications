@@ -1,0 +1,14 @@
+use std::io;
+
+fn doubleFirst(dmut values: [i32])
+    requires values.len > 0us
+    ensures values[0] == old(values[0]) * 2, values.len == old(values.len)
+{
+    values[0] *= 2;
+}
+
+fn main() {
+    let dmut values = copy [4, 8, 15];
+    doubleFirst(alias values);
+    println(values);
+}

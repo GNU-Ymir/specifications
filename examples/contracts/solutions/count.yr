@@ -1,0 +1,20 @@
+use std::io;
+
+fn countAbove(values: [i32], limit: i32)-> usize
+    ensures r => r <= values.len
+{
+    let mut count = 0us;
+    let mut i     = 0us;
+    while i < values.len invariant i <= values.len, count <= i {
+        if values[i] > limit {
+            count += 1us;
+        }
+        i += 1us;
+    }
+
+    count
+}
+
+fn main() {
+    println(countAbove(copy [12, 3, 40, 8], 10));
+}

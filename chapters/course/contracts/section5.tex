@@ -1,0 +1,102 @@
+\ymirsectionbreak%
+\section{What stays true in a loop}
+\label{sec:contracts:invariant}
+
+A loop is harder to read than the rest of a function, because its variables change at
+each turn. The best way to understand it is to look for what does not change.
+
+This program adds the numbers from 1 to \token{n}. A known formula gives the same sum
+directly, \(n(n + 1)/2\), and serves as a promise.
+
+\lstinputlisting[style=coloredverbatim, caption={A sum and its invariant, \textit{examples/contracts/sum.yr}}, label=lst:contracts:sum]{examples/contracts/sum.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+10 5050
+\end{lstlisting}
+
+\token{sum} and \token{i} both change, but one sentence is true at each turn:
+\textit{sum contains the total of the numbers from 1 to i}. This is an \textit{invariant} of the
+loop, and line~9 writes it between the header and the body, after \token{invariant}. The
+clauses follow the rules of the previous section.
+
+It is checked before the first turn, then at the end of each turn. At the first check,
+\token{i} and \token{sum} are 0, and the sentence is true, although nothing has been added yet.
+Table~\ref{tab:contracts:sum} gives the next ones, for \token{sumTo(4)}.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrrr}
+    \toprule
+    \ymirth{Check} & \ymirth{\texttt{i}} & \ymirth{\texttt{sum}} & \ymirth{\texttt{i * (i + 1) / 2}} \\
+    \midrule
+    before the loop & 0 & 0 & 0 \\
+    after turn 1 & 1 & 1 & 1 \\
+    after turn 2 & 2 & 3 & 3 \\
+    after turn 3 & 3 & 6 & 6 \\
+    after turn 4 & 4 & 10 & 10 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:contracts:sum} The invariant of Listing~\ref{lst:contracts:sum}. The last
+    two columns are always equal.}
+\end{table}
+
+When the loop ends, \token{i < n} is false and the invariant \token{i <= n} is true, so
+\token{i} is \token{n}. Put into the sentence, this gives the promise of the function:
+\token{sum} is the total of the numbers from 1 to \token{n}. The invariant is what
+connects the loop to the result.
+
+\subsection{An error that the invariant shows}
+
+The two lines of the loop are easily written in the wrong order.
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A loop that adds the wrong numbers]
+use std::io;
+
+fn sumTo(n: i32)-> i32
+    requires n >= 0, n <= 1000
+{
+    let mut sum = 0;
+    let mut i   = 0;
+    while i < n invariant i <= n, |\hb{sum == i * (i + 1) / 2}| { // error
+        sum += i;
+        i += 1;
+    }
+
+    sum
+}
+
+fn main() {
+    println(sumTo(4));
+}
+\end{lstlisting}
+
+This loop adds the numbers from 0 to \token{n - 1}. The compiler compares the invariant with
+what one turn does, and answers without running anything:
+\errmsg{E5016}{the clause invariant sum == i * (i + 1) / 2 is always false after an iteration
+  of the loop}.
+
+\subsection{Searching in a sorted slice}
+
+To find a word in a dictionary, one opens it in the middle, sees whether the word is before or
+after, and does the same with the half that remains. This is the \textit{binary search}. It is
+fast, and famous for the errors it invites.
+
+\lstinputlisting[style=coloredverbatim, caption={The position of a year, \textit{examples/contracts/search.yr}}, label=lst:contracts:search]{examples/contracts/search.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2
+4
+5
+\end{lstlisting}
+
+\token{position} returns the place of the first element that is not smaller than
+\token{x}. The last answer, 5, means that all the years are before 2024, so the result can be
+the length of the slice, and no more: this is the promise of line~4.
+
+The part that remains goes from \token{low} to \token{high}, excluded. The invariant says that
+these limits never cross, and never leave the slice. It is the answer to the questions that
+make this function difficult, such as whether to write \token{middle} or
+\token{middle + 1us} on lines 11 and~13.
+
+\notebox{\token{for} and \token{loop} accept an invariant as well. \token{cte for} does not,
+  since no loop is left in the program (E4431).}

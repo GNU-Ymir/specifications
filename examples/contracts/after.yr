@@ -1,0 +1,21 @@
+use std::io;
+
+fn position(values: [i32], x: i32)-> usize
+    ensures r => r <= values.len
+{
+    let mut i = 0us;
+    while i < values.len && values[i] < x {
+        i += 1us;
+    }
+
+    i
+}
+
+fn yearAfter(years: [i32], x: i32)-> i32 {
+    let i = position(years, x);
+    years[i]
+}
+
+fn main() {
+    println(yearAfter(copy [1889, 1931, 1973], 1900));
+}

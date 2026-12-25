@@ -1,0 +1,22 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[node distance=12mm]
+      \node[cfterm] (call) {call};
+      \node[cftest, right=of call] (req) {requires};
+      \node[cfstep, right=of req] (body) {body};
+      \node[cftest, right=of body] (ens) {ensures};
+      \node[cfterm, right=of ens] (ret) {return};
+      \node[cfstep, fill=ymirfigalt, below=8mm of req] (caller) {stop: the caller\\is wrong};
+      \node[cfstep, fill=ymirfigalt, below=8mm of ens] (callee) {stop: the function\\is wrong};
+      \draw[cfflow] (call) -- (req);
+      \draw[cfflow] (req) -- node[cflab, above] {true} (body);
+      \draw[cfflow] (body) -- (ens);
+      \draw[cfflow] (ens) -- node[cflab, above] {true} (ret);
+      \draw[cfflow] (req) -- node[cflab, right] {false} (caller);
+      \draw[cfflow] (ens) -- node[cflab, right] {false} (callee);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:contracts:call} The two checks of a call. The clause that fails
+    tells which side to correct.}
+\end{figure}

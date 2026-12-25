@@ -1,0 +1,33 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+        cell/.style={rectangle, draw=black!60, minimum width=9mm, minimum height=7mm,
+          fill=ymirfigvalue, font=\ttfamily\footnotesize},
+        gone/.style={cell, fill=white, text=black!35},
+        next/.style={cell, fill=ymirfighit}]
+      \node[next] (a0) at (0, 0) {1};
+      \node[cell] (a1) at (0.9, 0) {2};
+      \node[cell] (a2) at (1.8, 0) {3};
+      \node[memnote, above=1mm of a1] {after 3 \texttt{push}};
+      \node[memnote, below=1mm of a1] {\texttt{\_first} 0, \texttt{\_len} 3};
+
+      \node[gone] (b0) at (4.8, 0) {1};
+      \node[next] (b1) at (5.7, 0) {2};
+      \node[cell] (b2) at (6.6, 0) {3};
+      \node[memnote, above=1mm of b1] {after \texttt{pop}};
+      \node[memnote, below=1mm of b1] {\texttt{\_first} 1, \texttt{\_len} 2};
+
+      \node[cell] (c0) at (9.6, 0) {4};
+      \node[next] (c1) at (10.5, 0) {2};
+      \node[cell] (c2) at (11.4, 0) {3};
+      \node[memnote, above=1mm of c1] {after \texttt{push(4)}};
+      \node[memnote, below=1mm of c1] {\texttt{\_first} 1, \texttt{\_len} 3};
+
+      \draw[cfflow] ($(a2.east) + (0.2, 0)$) -- ($(b0.west) + (-0.2, 0)$);
+      \draw[cfflow] ($(b2.east) + (0.2, 0)$) -- ($(c0.west) + (-0.2, 0)$);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:contracts:queue} Three places for more than three people. The person
+    served next is in green, and the number 4 takes the place that number 1 has left.}
+\end{figure}

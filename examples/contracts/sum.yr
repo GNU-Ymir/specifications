@@ -1,0 +1,19 @@
+use std::io;
+
+fn sumTo(n: i32)-> i32
+    requires n >= 0, n <= 1000
+    ensures r => r == n * (n + 1) / 2
+{
+    let mut sum = 0;
+    let mut i   = 0;
+    while i < n invariant i <= n, sum == i * (i + 1) / 2 {
+        i += 1;
+        sum += i;
+    }
+
+    sum
+}
+
+fn main() {
+    println(sumTo(4), " ", sumTo(100));
+}

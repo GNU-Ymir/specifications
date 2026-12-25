@@ -1,0 +1,65 @@
+\section{What a function asks}
+\label{sec:contracts:requires}
+
+\token{share} gives the same number of sweets to each child. It asks two things of its
+callers: at least one child, and no negative number of sweets.
+
+\lstinputlisting[style=coloredverbatim, caption={A function that states what it needs, \textit{examples/contracts/share.yr}}, label=lst:contracts:share]{examples/contracts/share.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true, breakindent=0pt]
+3 each
+4 each
+Contract violated in file "share.yr", at line 4, in function "share::share": requires children > 0
+\end{lstlisting}
+
+\token{requires}, on line~4, comes between the prototype and the body. It is followed by
+conditions, separated by commas, which must all be true when the function is called. They
+are the \textit{preconditions} of the function. If one of them is false, the body does not
+start, and the program stops with a message that contains the condition.
+
+The message names \token{share}, since the condition is written there, but the fault is in
+\token{main}, which gave zero children. A broken \token{requires} is always a mistake of
+the caller. When a function is called from many places, the option \token{-g} adds the stack
+trace (Section~\ref{sec:exceptions:propagation}), which tells who called.
+
+When the function has a \token{throws}, \token{requires} is written after it.
+
+\subsection{A mistake found by the compiler}
+
+In the loop, \token{children} takes its values while the program runs. When the
+compiler can tell that a condition is false, it does not wait:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A call that can never be right]
+use std::io;
+
+fn share(sweets: i32, children: i32)-> i32
+    requires children > 0, sweets >= 0
+{
+    sweets / children
+}
+
+fn main() {
+    println(share|\hb{(12, 0)}|); // error
+}
+\end{lstlisting}
+
+The message is \errmsg{E5014}{the clause requires children > 0 of \errhole{} is always
+  false here}. Each condition of a contract is called a \textit{clause}, a word that comes
+from the contracts signed on paper.
+
+\subsection{Why not an \texttt{assert}}
+
+The same check can be an \token{assert} at the start of the body. There are three
+differences:
+
+\begin{itemize}
+\item \token{requires} is in the declaration. The caller reads it with the types of the
+  parameters, and does not have to open the body;
+\item the compiler uses it, as the example above shows, and as Section~\ref{sec:contracts:proofs}
+  shows further;
+\item \token{assert} throws an exception, which the function must declare, and which can be
+  caught. A broken contract is a bug of the program, and cannot be caught.
+\end{itemize}
+
+\token{assert} is still the right tool in the middle of a function, for a value that is
+neither an argument nor the result.

@@ -1,0 +1,55 @@
+use std::io;
+
+@nogc
+fn gcd(a: i32, b: i32)-> i32 {
+    if b == 0 { if a < 0 { -a } else { a } } else { gcd(b, a % b) }
+}
+
+@nogc
+fn divisor(num: i32, den: i32)-> i32
+    requires den != 0
+{
+    if den < 0 { -gcd(num, den) } else { gcd(num, den) }
+}
+
+record Fraction {
+    let _num: i32;
+    let _den: i32;
+
+    pub self (num: i32, den: i32)
+        with _num = num / divisor(num, den)
+        , _den = den / divisor(num, den)
+        requires den != 0
+        ensures self._den > 0, gcd(self._num, self._den) == 1
+    {}
+
+    @nogc
+    pub fn isZero(self)-> bool {
+        self._num == 0
+    }
+
+    pub fn inverse(self)-> Fraction
+        requires !self.isZero()
+    {
+        Fraction(self._den, self._num)
+    }
+
+    pub fn show(self) {
+        println(self._num, "/", self._den);
+    }
+}
+
+fn main() {
+    let third = Fraction(2, -6);
+    third.show();
+    third.inverse().show();
+
+    for num in [4, 0] {
+        let fraction = Fraction(num, 5);
+        if fraction.isZero() {
+            println("no inverse");
+        } else {
+            fraction.inverse().show();
+        }
+    }
+}

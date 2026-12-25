@@ -1,0 +1,46 @@
+\ymirsectionbreak%
+\section{Putting it together: a waiting line}
+\label{sec:contracts:queue}
+
+A counter serves people in the order in which they arrive, and the room has a limited number
+of places. The next program keeps the line in a slice whose length never changes. When the
+end of the slice is reached, the next person takes the first place, if it is free again.
+
+\lstinputlisting[style=coloredverbatim, caption={A waiting line with a limited number of places, \textit{examples/contracts/queue.yr}}, label=lst:contracts:queue]{examples/contracts/queue.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true, breakindent=0pt]
+serving 1
+serving 2
+serving 3
+serving 4
+serving 5
+Contract violated in file "queue.yr", at line 38, in function "queue::Queue!{i32}::Queue::pop": requires !self.isEmpty ()
+\end{lstlisting}
+
+\subsection{How it works}
+
+\token{\_first} is the place of the person served next, and \token{\_len} the number of
+people. The remainder of the division, on lines 33 and~42, brings the place after the last one
+back to 0. Figure~\ref{fig:contracts:queue} shows the slice during the program.
+
+\input{chapters/course/contracts/figures/queue}
+
+\subsection{What the contract says}
+
+\begin{itemize}
+\item Without a place, the remainder would be a division by zero. The constructor asks for one
+  at least, on line~10.
+\item \token{push} on a full line would write over the first person, and nothing would show
+  it. This is the worst kind of error, and line~30 stops it.
+\item \token{pop} on an empty line would serve someone who has already left. The last line of
+  \token{main} makes this mistake.
+\item \token{push} promises one person more, and \token{pop} one person less. After a
+  \token{pop}, there is a free place, which \token{main} uses on line~54.
+\end{itemize}
+
+The caller can always check before calling, with \token{isFull} and \token{isEmpty}. These two
+methods are \token{@nogc}, which the clauses need, and \token{main} calls them too, on
+lines 51 and~57. The rules of the class and the way to respect them have the same names.
+
+The body of each method is now simple. It handles no special case, since the
+contract has excluded them.

@@ -1,0 +1,47 @@
+\ymirsectionbreak%
+\section{When to write a contract}
+\label{sec:contracts:when}
+
+A contract is for the mistakes of programmers. It does not replace the other ways of saying
+that something went wrong. The question to ask is \textit{whose fault is it}, and
+Table~\ref{tab:contracts:when} gives the answers.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \ymirth{What went wrong} & \ymirth{Example} & \ymirth{Tool} \\
+    \midrule
+    the caller made a mistake & zero children & \token{requires} \\
+    the function made a mistake & a percentage of 107 & \token{ensures}, \token{invariant} \\
+    nobody, there is no answer & a name absent from a list & an option \\
+    the world outside & a file that was deleted & an exception \\
+    \bottomrule
+  \end{tabular}
+  \caption{\label{tab:contracts:when} The tool depends on who is at fault.}
+\end{table}
+
+A text typed by a user belongs to the last two lines. A user who types \texttt{0} children has
+not written the program, and must not see it stop. The program checks the text first, with an
+\token{if}, and calls \token{share} afterwards. The contract then says that this check
+exists, and stops the program on the day someone removes it.
+
+\subsection{Useful clauses}
+
+\begin{itemize}
+\item The clauses of \token{requires} are the easiest to write, and find the most mistakes.
+  They come first.
+\item An \token{ensures} that repeats the body, such as \token{r => r == sweets / children},
+  has the same errors as the body. A limit, or a link between the result and the arguments, is
+  shorter, and says something else.
+\item A clause may say only a part of the truth. \token{position} does not promise that the
+  position is the right one, but that it is in the slice, and this is what the caller
+  needs to use it safely.
+\end{itemize}
+
+\subsection{The cost}
+
+A check that is not proven is made at each call, in the release build too. An addition or a
+comparison costs almost nothing. A clause that calls a function which goes through a
+slice costs as much as this function, each time, and belongs in a unit test
+(Section~\ref{sec:modules:tests}).

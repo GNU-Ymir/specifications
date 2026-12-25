@@ -1,0 +1,29 @@
+use std::io;
+
+record Room {
+    let mut _free: i32;
+
+    pub self (seats: i32)
+        with _free = seats
+        requires seats > 0
+    {}
+
+    @nogc
+    pub fn isFull(self)-> bool {
+        self._free == 0
+    }
+
+    pub fn book(mut self, seats: i32)
+        requires !self.isFull(), seats > 0, seats <= self._free
+        ensures self._free == old(self._free) - seats
+    {
+        self._free -= seats;
+    }
+}
+
+fn main() {
+    let mut room = Room(10);
+    room:.book(4);
+    room:.book(6);
+    println(room.isFull());
+}

@@ -1,0 +1,11 @@
+use std::io;
+
+fn last(values: [i32])-> i32
+    requires values.len > 0us
+{
+    values[values.len - 1us]
+}
+
+fn main() {
+    println(last(copy [4, 8, 15]));
+}

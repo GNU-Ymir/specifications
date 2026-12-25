@@ -1,0 +1,32 @@
+use std::io;
+
+class Price {
+    pub self () {}
+
+    pub fn reduced(self, cents: i32)-> i32
+        requires cents >= 0
+        ensures r => r >= 0, r => r <= cents
+    {
+        cents
+    }
+}
+
+class Coupon over Price {
+    let _value: i32;
+
+    pub self (value: i32)
+        with super()
+        , _value = value
+        requires value > 0
+    {}
+
+    pub over reduced(self, cents: i32)-> i32 {
+        cents - self._value
+    }
+}
+
+fn main() {
+    let coupon: &Price = copy Coupon(500);
+    println(coupon.reduced(1200));
+    println(coupon.reduced(300));
+}

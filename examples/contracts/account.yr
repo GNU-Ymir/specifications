@@ -1,0 +1,29 @@
+use std::io;
+
+record Account {
+    let mut _balance: i32;
+
+    pub self (initial: i32)
+        with _balance = initial
+        requires initial >= 0
+    {}
+
+    pub fn balance(self)-> i32 {
+        self._balance
+    }
+
+    pub fn withdraw(mut self, amount: i32)
+        requires amount > 0, amount <= self._balance
+        ensures self._balance == old(self._balance) - amount
+    {
+        self._balance -= amount;
+    }
+}
+
+fn main() {
+    let mut account = Account(100);
+    for amount in [30, 50, 40] {
+        account:.withdraw(amount);
+        println(amount, " taken, ", account.balance(), " left");
+    }
+}

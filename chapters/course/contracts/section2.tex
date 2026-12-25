@@ -1,0 +1,64 @@
+\ymirsectionbreak%
+\section{What a function promises}
+\label{sec:contracts:ensures}
+
+A contract has two sides. \token{ensures} states the promises of the function about its
+result, its \textit{postconditions}.
+
+\lstinputlisting[style=coloredverbatim, caption={A percentage between 0 and 100, \textit{examples/contracts/percent.yr}}, label=lst:contracts:percent]{examples/contracts/percent.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true, breakindent=0pt]
+75 %
+Contract violated in file "percent.yr", at line 5, in function "percent::percent": ensures r => r >= 0
+\end{lstlisting}
+
+The result has no name in the function, and the clause gives it one: \token{r => r >= 0}
+reads \textit{the result, called r, is at least 0}. The name is free, but it cannot be that
+of a parameter. Each clause names the result again, or does without it if it does not need it.
+
+The clauses are checked each time the function returns, whether by \token{return} or at the
+end of its body. A function that ends with an exception has no result, and
+promises nothing. Figure~\ref{fig:contracts:call} shows both checks.
+
+\input{chapters/course/contracts/figures/call}
+
+\subsection{The overflow is found}
+\label{sec:contracts:overflow}
+
+The second call of Listing~\ref{lst:contracts:percent} asks nothing strange: 30 million out
+of 40 million is 75~\%. The arguments respect the \token{requires}, so the fault is in the
+function. \token{part * 100} is 3 billion, and an \token{i32} stops a little above 2 billion.
+This is the overflow of Section~\ref{sec:types:integer_overflow}, and the multiplication gives
+a negative number.
+
+Without the contract, the program would print a wrong percentage, and continue. The
+contract does not prevent the overflow. It stops the program at the function where it
+happened, before the wrong number goes anywhere else.
+
+There are two ways to repair the function. The first is to ask for less, and to refuse the
+numbers that are too large:
+
+%% format: skip -- a header without its body
+%% check: skip -- fragment, the header of a function
+\begin{lstlisting}[style=coloredverbatim]
+fn percent(part: i32, total: i32)-> i32
+    requires total > 0, part >= 0, part <= total, part <= i32::max / 100
+    ensures r => r >= 0, r => r <= 100
+\end{lstlisting}
+
+The limit is computed with a division, which cannot overflow. \token{part * 100 <= i32::max}
+would be wrong, as the clause itself would overflow, and always be true. With this
+header, the call with 30 million is refused by the compiler, which knows the value of \token{part}.
+
+The second way is to keep the promise for all the numbers, with a multiplication made on 64
+bits:
+
+\lstinputlisting[style=coloredverbatim, caption={A percentage without overflow, \textit{examples/contracts/percent\_wide.yr}}, label=lst:contracts:percent_wide]{examples/contracts/percent_wide.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+75 %
+75 %
+\end{lstlisting}
+
+The second is better here: 30 million is a reasonable number, and the callers have nothing to
+think about. The first suits a function whose large arguments make no sense anyway.

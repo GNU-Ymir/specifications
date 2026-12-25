@@ -1,0 +1,65 @@
+use std::io;
+
+record Queue {T} {
+    let dmut _places: [T];
+    let mut _first: usize = 0us;
+    let mut _len: usize   = 0us;
+
+    pub self (dmut places: [T])
+        with _places = alias places
+        requires places.len > 0us
+        ensures self.isEmpty()
+    {}
+
+    @nogc
+    pub fn len(self)-> usize {
+        self._len
+    }
+
+    @nogc
+    pub fn isEmpty(self)-> bool {
+        self._len == 0us
+    }
+
+    @nogc
+    pub fn isFull(self)-> bool {
+        self._len == self._places.len
+    }
+
+    pub fn peek(self, rank: usize)-> T
+        requires rank < self.len()
+    {
+        self._places[(self._first + rank) % self._places.len]
+    }
+
+    pub fn push(mut self, value: T)
+        requires !self.isFull()
+        ensures self._len == old(self._len) + 1us
+    {
+        self._places[(self._first + self._len) % self._places.len] = value;
+        self._len += 1us;
+    }
+
+    pub fn pop(mut self)-> T
+        requires !self.isEmpty()
+        ensures self._len == old(self._len) - 1us, !self.isFull()
+    {
+        let value = self._places[self._first];
+        self._first = (self._first + 1us) % self._places.len;
+        self._len -= 1us;
+        value
+    }
+}
+
+fn main() {
+    let dmut queue = Queue!{i32} (copy [0; 3us]);
+    for ticket in 1 ... 3 {
+        queue:.push(ticket);
+    }
+    println("serving ", queue:.pop());
+    queue:.push(4);
+
+    for rank in 0us .. queue.len() {
+        println(rank, " before ticket ", queue.peek(rank));
+    }
+}

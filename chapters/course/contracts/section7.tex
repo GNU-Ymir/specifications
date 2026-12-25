@@ -1,0 +1,131 @@
+\ymirsectionbreak%
+\section{Calling a solver}
+\label{sec:contracts:verify}
+
+Some programs do nothing but answer questions of logic. They are called \textit{solvers}. A
+solver receives \textit{can these conditions all be true, and this one false?}, and looks for the
+values that do it. If there are none, the last condition is proven. \textit{gyllir verify}
+gives a solver, Z3, all that the compiler left without an answer.
+
+Z3 is not a part of Ymir. It is a free program, under the MIT license, born at Microsoft
+Research and used by many other tools of verification. Its sources are at
+\url{https://github.com/Z3Prover/z3}, and its authors present it in an article:
+Leonardo de Moura and Nikolaj Bjørner, \textit{Z3: An Efficient SMT Solver}, TACAS 2008,
+Springer, pages 337 to 340 (\href{https://doi.org/10.1007/978-3-540-78800-3_24}{doi:10.1007/978-3-540-78800-3\_24}).
+Gyllir only writes the questions, runs Z3, and reads its answers. Z3 is installed with Gyllir.
+
+\subsection{A famous error}
+
+The binary search needs the middle of two numbers. Here is the obvious way to
+compute it, in a small project named \textit{middle}:
+
+\lstinputlisting[style=coloredverbatim, caption={The middle of two numbers, \textit{examples/contracts/middle.yr}}, label=lst:contracts:middle]{examples/contracts/middle.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+15
+\end{lstlisting}
+
+The tests of such a function all pass. The solver works on the release build, which must be made
+first:
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true, breakindent=0pt]
+|\textcolor{teal!80}{alice@dev:\mtilde}|/middle$ gyllir build --release
+|\textit{(the lines of the build)}|
+|\textcolor{teal!80}{alice@dev:\mtilde}|/middle$ gyllir verify
+  |\textcolor{termgreen}{Verifying}| target middle of middle v0.1.0
+  |\textcolor{termgreen}{Solving}| 2 queries of target middle with z3 4.13.3
+  |\textcolor{termgreen}{Proven}| 1 of the 2 goals of target middle, 1 not proven
+|\textcolor{termred}{Error}|[E5020] : the solver finds values failing the clause |\textcolor{termyellow}{ensures r => r >= low}| of |\textcolor{termyellow}{main::middle}|
+ --> src/main.yr:(5,20)
+ 5  |\lstglyph{┃}|     ensures r => r |\textcolor{termyellow}{>=}| low, r => r <= high
+    |\lstglyph{╋}|                    ^^
+    |\lstglyph{┃}|
+    = |\textcolor{termteal}{note: }|with |\textcolor{termyellow}{low}| = |\textcolor{termyellow}{1}|
+    = |\textcolor{termteal}{note: }|with |\textcolor{termyellow}{high}| = |\textcolor{termyellow}{2147483647}|
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}|
+  |\textcolor{termred}{Error}| target 'middle' of 'middle': the solver finds values failing obligations of the target
+\end{lstlisting}
+
+The solver gives two numbers, 1 and 2147483647, which respect the \token{requires} and
+break the \token{ensures}. Their sum is too large for an \token{i32}: the overflow of
+Section~\ref{sec:contracts:overflow} again.
+
+This error was in the binary search of the library of Java for nine years, until 2006. It
+stayed hidden because it needs a table of more than a billion elements. The correct formula computes the
+distance first, which cannot be too large, and Listing~\ref{lst:contracts:search} used it on
+line~9: \token{low + (high - low) / 2}.
+
+\subsection{A program without doubts}
+
+\token{position}, in Listing~\ref{lst:contracts:search}, had two goals that the compiler left:
+the access \token{values[middle]}, and the invariant \token{low <= high}. In a project named
+\textit{search}:
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true, breakindent=0pt]
+|\textcolor{teal!80}{alice@dev:\mtilde}|/search$ gyllir verify
+  |\textcolor{termgreen}{Verifying}| target search of search v0.1.0
+  |\textcolor{termgreen}{Solving}| 2 queries of target search with z3 4.13.3
+  |\textcolor{termgreen}{Proven}| 2 of the 2 goals of target search, 0 not proven
+  |\textcolor{termgreen}{Compiling}| search of search v0.1.0
+  |\textcolor{termgreen}{Compiling}| target search for search v0.1.0
+  |\textcolor{termgreen}{Compiling}| object file search.a from YIL bytecodes
+  |\textcolor{termgreen}{Produced}| executable file search
+\end{lstlisting}
+
+Everything is proven. \token{position} never goes out of its slice, whatever the slice and
+the year, and no test could say as much. Gyllir then builds the program again without these
+checks, so that the safest program is also the fastest.
+
+The answers are kept in a directory \textit{proofs}, which is committed with the sources. The next
+time, the solver only runs for the functions that have changed.
+
+\subsection{What the solver does not say}
+
+A proof is about the clauses, and only them. \token{position} is proven to stay inside the
+slice, not to find the right year. If a promise is not written, nobody checks it.
+\token{sumTo}, in Listing~\ref{lst:contracts:sum}, says more. Its \token{ensures} describes the whole
+result, and the solver proves it, with the help of the invariant.
+
+\subsection{When a test is asked for}
+
+The solver can also give no answer, when the program is too complex for it, or when a loop has
+no invariant, or one that is too weak. This function computes the integer part of a square
+root, and its loop has no invariant:
+
+\lstinputlisting[style=coloredverbatim, caption={A square root, \textit{examples/contracts/root.yr}}, label=lst:contracts:root]{examples/contracts/root.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+7
+\end{lstlisting}
+
+In a project named \textit{root}, once the release build is made, \textit{gyllir verify} does
+not find an error, nor a proof. It asks for a test, and writes it:
+
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true, breakindent=0pt]
+|\textcolor{teal!80}{alice@dev:\mtilde}|/root$ gyllir verify
+  |\textcolor{termgreen}{Verifying}| target root of root v0.1.0
+  |\textcolor{termgreen}{Solving}| 1 queries of target root with z3 4.13.3
+  |\textcolor{termgreen}{Proven}| 0 of the 1 goals of target root, 1 not proven
+|\textcolor{termyellow}{Warning}|[E5023] : no interval test reaches the clause |\textcolor{termyellow}{ensures r => r * r <= x}| of |\textcolor{termyellow}{main::root}|
+ --> src/main.yr:(5,24)
+ 5  |\lstglyph{┃}|     ensures r => r * r |\textcolor{termyellow}{<=}| x
+    |\lstglyph{╋}|                        ^^
+    |\lstglyph{┃}|
+    = |\textcolor{termteal}{note: }|the solver neither proves nor refutes it for certain
+    = |\textcolor{termteal}{note: }|add the test |\textcolor{termyellow}{\_\_test (x: i32 in 0i32 ... 10000i32) \{ root (x); \}}|
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}|
+|\textit{(the lines of the build)}|
+\end{lstlisting}
+
+The test of the last note has a parameter, \token{x}, and an \textit{interval} of values for it,
+which comes from the \token{requires}. \textit{gyllir test} calls it with values
+of this interval, one after the other. It contains no \token{assert}, since the
+\token{ensures} is checked at each call. Chapter~\ref{chap:testing} presents these tests.
+
+Once the test is in the program and has passed, \textit{gyllir verify} no longer gives the
+warning. It still says \texttt{0 of the 1 goals}, because a test is not a proof: it only speaks of
+the values it has tried. The check therefore stays in the program. If \token{root} is
+changed, the test must be run again.
+
+An invariant is the better answer when one can be found, since it can lead to a proof. The test is
+for the other cases.

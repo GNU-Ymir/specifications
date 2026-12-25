@@ -1,0 +1,66 @@
+\ymirsectionbreak%
+\section{Contracts of methods}
+\label{sec:contracts:methods}
+
+A method can have a contract as well, and its clauses can read the fields of the object.
+
+\lstinputlisting[style=coloredverbatim, caption={An account that is never overdrawn, \textit{examples/contracts/account.yr}}, label=lst:contracts:account]{examples/contracts/account.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true, breakindent=0pt]
+30 taken, 70 left
+50 taken, 20 left
+Contract violated in file "account.yr", at line 16, in function "account::Account::withdraw": requires amount <= self._balance
+\end{lstlisting}
+
+\subsection{The value before the call}
+
+\token{withdraw} returns nothing. Its work is to change the balance, and its promise is about
+this change: the new balance is the old one, less the amount. \token{old}, on line~17, gives
+the value that an expression had when the function was called. It exists in \token{ensures}
+only. In a \token{requires}, nothing has changed yet, and in the rest of the program
+\token{old} is a name like any other.
+
+What \token{old} keeps is a copy. For a slice, it would only be a second
+name for the same elements (Section~\ref{sec:mutability:sharing}), which the function has changed. The compiler refuses it, with \errmsg{E4430}{old cannot capture the borrowing type
+  \errhole{}}. The elements themselves can be kept, one by one:
+
+\lstinputlisting[style=coloredverbatim, caption={The old value of an element, \textit{examples/contracts/double.yr}}, label=lst:contracts:double]{examples/contracts/double.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+[8, 8, 15]
+\end{lstlisting}
+
+\token{old(values[0])} is an \token{i32}, and \token{old(values.len)} a \token{usize}.
+\token{old(values)[0]} is refused.
+
+\subsection{The invariant of a type}
+
+The balance is never negative. This is the invariant of \token{Account}, in the sense of
+Section~\ref{sec:records:contracts}, and it is not written as such anywhere. It follows from
+the contracts: the constructor asks for a positive balance, on line~9, \token{withdraw}
+never takes more than there is, and the field is private.
+
+The \token{requires} of a constructor is checked before the fields have a value, so it can only
+read the parameters. \token{self} is refused there: \errmsg{E4429}{self is built by the
+  constructor, it has no value on entry}. An \token{ensures} may read it, since the object is
+then complete.
+
+\subsection{Parents, children and traits}
+
+Section~\ref{sec:classes:substitution} asked that a child class keep the promises of its
+parent. A contract makes the program check it.
+
+\lstinputlisting[style=coloredverbatim, caption={A coupon that breaks the promise of its parent, \textit{examples/contracts/shop.yr}}, label=lst:contracts:shop]{examples/contracts/shop.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, breaklines=true, breakindent=0pt]
+700
+Contract violated in file "shop.yr", at line 8, in function "shop::Coupon::reduced": ensures r => r >= 0
+\end{lstlisting}
+
+\token{Coupon} has no contract on \token{reduced}. It inherits the one of \token{Price}, and with
+a coupon of 5 euros, an article of 3 euros would have a negative price. The code that
+receives a \token{\&Price} can trust the promise, whatever the class of the object.
+
+A method declared with \token{over} cannot write clauses of its own. Neither can the
+methods of a trait: a contract there would have to hold for all the types that implement
+it.

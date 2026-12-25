@@ -1,0 +1,19 @@
+use std::io;
+
+fn power(base: i32, exponent: i32)-> i32
+    requires base >= 1, base <= 10, exponent >= 0, exponent <= 9
+    ensures r => r >= 1
+{
+    let mut result = 1;
+    let mut i      = 0;
+    while i < exponent invariant i <= exponent, result >= 1 {
+        result *= base;
+        i += 1;
+    }
+
+    result
+}
+
+fn main() {
+    println(power(2, 9), " ", power(10, 9), " ", power(7, 0));
+}

@@ -1,0 +1,210 @@
+\ymirsectionbreak%
+
+\section*{Exercises}
+\markright{\MakeUppercase{Exercises}}%
+\exercise{1}
+What does this program print, and which clause stops it? Is the fault in \token{main} or in the
+function? Check your answer by running it.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+fn half(n: i32)-> i32
+    requires n % 2 == 0
+    ensures r => r * 2 == n
+{
+    println("half of ", n);
+    n / 2
+}
+
+fn grow(ref mut n: i32)
+    requires n >= 0
+    ensures n > old(n)
+{
+    println("grow ", n);
+    n *= 2;
+}
+
+fn main() {
+    for start in [3, 0] {
+        let mut n = start;
+        grow(ref n);
+        println(half(n));
+    }
+}
+\end{lstlisting}
+
+\exercise{2}
+For each of these functions, choose between \token{requires}, an option and an exception for
+the case that goes wrong.
+
+\begin{enumerate}
+\item The square root of a number, given a negative number.
+\item The age of a person, looked up by name in a list.
+\item The text of a file, given its name.
+\item The day after a date, given a month between 1 and 12.
+\item The number typed by a user, given the text typed.
+\end{enumerate}
+
+\exercise{3}
+The following program should book seats in a room, and print \token{true}. Its contracts
+contain four errors. Find them, and correct them. The compiler does not show them all at
+once, and accepts one of them.
+
+\begin{lstlisting}[style=coloredverbatimError, caption=Ymir program with errors]
+use std::io;
+
+record Room {
+    let mut _free: i32;
+
+    pub self (seats: i32)
+        with _free = seats
+        requires self._free > 0
+    {}
+
+    pub fn isFull(self)-> bool {
+        self._free == 0
+    }
+
+    pub fn book(mut self, seats: i32)
+        requires !self.isFull(), seats <= self._free
+        ensures r => self._free == old(self._free) - seats
+    {
+        self._free -= seats;
+    }
+}
+
+fn main() {
+    let mut room = Room(10);
+    room:.book(4);
+    room:.book(6);
+    println(room.isFull());
+}
+\end{lstlisting}
+
+\exercise{4}
+Correct the function of Listing~\ref{lst:contracts:middle}, and call it with 1 and
+\token{i32::max}. If you make a project of it, \textit{gyllir verify} can prove your
+version.
+
+\exercise{5}
+Write a function \token{countAbove}, which counts the elements of a slice of \token{i32} that are
+greater than a limit. Promise that the count is not more than the length of the slice, and
+give the loop an invariant, so that \token{-freport-obligations} reports nothing.
+
+\exercise{6}
+Write a function \token{power} that multiplies \token{base} by itself \token{exponent} times, for a
+base between 1 and 10. Choose the limits of the exponent, so that the result always fits in
+an \token{i32}. Which calls are refused, although their result would fit?
+
+\exercise{7}
+The fraction of Listing~\ref{lst:records:fraction} checks its preconditions with
+\token{panic}. Give it a contract: what the constructor and \token{inverse} ask, and what the
+constructor promises. The caller must be able to know whether a fraction can be
+inverted.
+
+\exercise{8}
+Add a method \token{peek} to the line of Listing~\ref{lst:contracts:queue}. It gives the person at a
+given rank without removing anyone, and rank 0 is the person served next. Print the
+whole line after a few calls of \token{push} and \token{pop}.
+
+\vfill%
+\pagebreak
+
+\forceevenpage{}
+
+\section*{Solutions}
+\markright{\MakeUppercase{Solutions}}%
+\exercise{1}
+\begin{lstlisting}[style=bashVerb, breaklines=true, breakindent=0pt]
+grow 3
+half of 6
+3
+grow 0
+Contract violated in file "promises.yr", at line 13, in function "promises::grow": ensures n > old(n)
+\end{lstlisting}
+
+The fault is in \token{grow}. It accepts 0, and twice 0 is not more than 0. Either its
+\token{requires} is \token{n > 0}, or its \token{ensures} is \token{n >= old(n)}. The second
+turn never reaches \token{half}.
+
+\exercise{2}
+\begin{enumerate}
+\item \token{requires}: the caller can compare the number with 0 before the call.
+\item An option: a name can be absent, and nobody is at fault.
+\item An exception: the file is outside the program. A check before the call would not
+  suffice, since the file can be deleted just after.
+\item \token{requires}: a month of 13 is a mistake of the program.
+\item An option or an exception, but not \token{requires}: the caller cannot know in advance
+  whether the text is a number, without doing the work of the function.
+\end{enumerate}
+
+\exercise{3}
+\begin{itemize}
+\item the \token{requires} of the constructor, line~8, reads \token{self}, which has no value
+  yet. It must read \token{seats};
+\item \token{isFull}, line~11, is called in a clause, and must be \token{@nogc};
+\item \token{book} returns nothing, and the clause of line~17 cannot name its result;
+\item nothing says that \token{seats} is positive in \token{book}. The compiler accepts this one:
+  booking \token{-3} seats would add three seats to the room.
+\end{itemize}
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 3, \textit{examples/contracts/solutions/room.yr}}]{examples/contracts/solutions/room.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+true
+\end{lstlisting}
+
+\exercise{4}
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 4, \textit{examples/contracts/solutions/middle.yr}}]{examples/contracts/solutions/middle.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+15 1073741824
+\end{lstlisting}
+
+\exercise{5}
+Two clauses are needed. \token{count <= i} connects the count to the loop, and
+\token{i <= values.len} connects the loop to the slice.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 5, \textit{examples/contracts/solutions/count.yr}}]{examples/contracts/solutions/count.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+2
+\end{lstlisting}
+
+\exercise{6}
+The largest base is 10, and \(10^9\) fits in an \token{i32}, but \(10^{10}\) does not. The exponent goes
+from 0 to 9. \token{power(2, 20)} is refused, although it is only about a million. A simple rule
+that refuses a little too much is often better than an exact one that nobody can read.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 6, \textit{examples/contracts/solutions/power.yr}}]{examples/contracts/solutions/power.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+512 1000000000 1
+\end{lstlisting}
+
+\exercise{7}
+\token{gcd} and \token{divisor} are used in the clauses, or by functions that are, and become
+\token{@nogc}. The promise of the constructor is the invariant of the type: the denominator is positive,
+and the fraction is reduced. \token{isZero} lets the caller ask before inverting.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 7, \textit{examples/contracts/solutions/fraction.yr}}]{examples/contracts/solutions/fraction.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+-1/3
+-3/1
+5/4
+no inverse
+\end{lstlisting}
+
+\exercise{8}
+\token{len} is \token{@nogc}, and the clause can call it.
+
+\lstinputlisting[style=coloredverbatim, caption={Solution for exercise 8, \textit{examples/contracts/solutions/peek.yr}}]{examples/contracts/solutions/peek.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+serving 1
+0 before ticket 2
+1 before ticket 3
+2 before ticket 4
+\end{lstlisting}

@@ -1,0 +1,13 @@
+use std::io;
+
+fn percent(part: i32, total: i32)-> i32
+    requires total > 0, part >= 0, part <= total
+    ensures r => r >= 0, r => r <= 100
+{
+    cast!i32(cast!i64(part) * 100i64 / cast!i64(total))
+}
+
+fn main() {
+    println(percent(3, 4), " %");
+    println(percent(30_000_000, 40_000_000), " %");
+}

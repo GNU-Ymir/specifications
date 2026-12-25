@@ -1,0 +1,17 @@
+use std::io;
+
+fn root(x: i32)-> i32
+    requires x >= 0, x <= 10_000
+    ensures r => r * r <= x
+{
+    let mut r = 0;
+    while (r + 1) * (r + 1) <= x {
+        r += 1;
+    }
+
+    r
+}
+
+fn main() {
+    println(root(50));
+}

@@ -1,21 +1,27 @@
 \chapter{Contract programming}
 \label{chap:contracts}
 
-\cautionbox{This chapter is not written yet. This page holds its place, and says
-  what it will cover.}
+A function that divides sweets between children cannot work with zero children. A
+function that computes a percentage should never answer 107. The programmer knows it when
+writing them, and the program does not say it anywhere: the first function crashes, the
+second gives a wrong number, and the mistake that led there is somewhere else.
 
-Section~\ref{sec:records:contracts} presented the contract of a type: what it
-promises, and what it asks for in return. That contract was written in comments
-and in checks made by hand. This chapter will show how to write it in the
-declaration of a function, where the compiler reads it:
+Section~\ref{sec:records:contracts} called these promises a \textit{contract}, and kept it
+with checks written by hand. This chapter writes the contract in the declaration of the
+function. The program then checks it by itself, and stops at the first broken promise,
+with the text of the promise. Even better, the compiler reads it too: some mistakes are
+refused before the program runs, and some promises are proven, once and for all. The idea
+comes from the language Eiffel, in 1986, where it was named \textit{design by contract}.
 
-\begin{itemize}
-\item \token{requires} states a precondition, what a function asks of its
-  arguments;
-\item \token{ensures} states a postcondition, what a function promises about its
-  result;
-\item \token{invariant} states what stays true at every iteration of a loop.
-\end{itemize}
+\minitoc%
 
-It will come back to integer overflow
-(Section~\ref{sec:types:integer_overflow}), which a precondition can rule out.
+\input{chapters/course/contracts/section1}
+\input{chapters/course/contracts/section2}
+\input{chapters/course/contracts/section3}
+\input{chapters/course/contracts/section4}
+\input{chapters/course/contracts/section5}
+\input{chapters/course/contracts/section6}
+\input{chapters/course/contracts/section7}
+\input{chapters/course/contracts/section8}
+\input{chapters/course/contracts/section9}
+\input{chapters/course/contracts/section10}

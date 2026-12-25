@@ -1,0 +1,25 @@
+use std::io;
+
+fn position(values: [i32], x: i32)-> usize
+    ensures r => r <= values.len
+{
+    let mut low  = 0us;
+    let mut high = values.len;
+    while low < high invariant low <= high, high <= values.len {
+        let middle = low + (high - low) / 2us;
+        if values[middle] < x {
+            low = middle + 1us;
+        } else {
+            high = middle;
+        }
+    }
+
+    low
+}
+
+fn main() {
+    let years = copy [1889, 1931, 1973, 1998, 2010];
+    println(position(years, 1973));
+    println(position(years, 2000));
+    println(position(years, 2024));
+}

@@ -1,0 +1,53 @@
+\ymirsectionbreak%
+\section{What a clause may contain}
+\label{sec:contracts:clauses}
+
+A clause only looks. A program that respects its contracts must do the same thing with
+or without them, so the compiler refuses the clauses that could change something:
+
+\begin{itemize}
+\item an assignment, or a call that changes a variable:
+  \errmsg{E4420}{the contract clause cannot modify \errhole{}};
+\item a call that may throw an exception:
+  \errmsg{E4421}{the contract clause cannot throw \errhole{}};
+\item anything that reserves memory on the heap, a concatenation for example.
+\end{itemize}
+
+For the last reason, the functions called in a clause must be marked \token{@nogc}
+(Section~\ref{sec:layout:heap}). It is easy to forget:
+
+\begin{lstlisting}[style=coloredverbatimError, escapechar=|, caption=A function that may use the heap]
+use std::io;
+
+fn isEven(n: i32)-> bool {
+    n % 2 == 0
+}
+
+fn half(n: i32)-> i32
+    requires |\hb{isEven(n)}| // error
+{
+    n / 2
+}
+
+fn main() {
+    println(half(12));
+}
+\end{lstlisting}
+
+The message is \errmsg{E4422}{the contract clause cannot call \errhole{}, which is not nogc}.
+\token{isEven} does not use the heap, but it does not say so. With \token{@nogc} above its
+declaration, the program compiles.
+
+\subsection{Clauses the caller can check}
+
+A \token{requires} is a rule for the caller, who must be able to respect it. When it is about a
+private field, the caller cannot see it. \token{Account} has a public method \token{balance}
+for this reason: before a withdrawal, the caller can compare.
+
+\subsection{Functions without a contract}
+
+A generator and an \token{async} function do not run when they are called, but
+later, and in several steps. There is no moment to check a contract, and it is
+refused: \errmsg{E4427}{a contract is written on a function returning normally, not on
+  \errhole{}}. A function without a body cannot have one either, unless it is an abstract
+method, whose contract is checked in the classes that write it.

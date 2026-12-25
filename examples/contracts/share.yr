@@ -1,0 +1,13 @@
+use std::io;
+
+fn share(sweets: i32, children: i32)-> i32
+    requires children > 0, sweets >= 0
+{
+    sweets / children
+}
+
+fn main() {
+    for children in [4, 3, 0] {
+        println(share(12, children), " each");
+    }
+}

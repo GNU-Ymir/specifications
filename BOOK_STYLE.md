@@ -112,9 +112,9 @@ thresholds (`\ymirlstkeepwhole`, `\ymirlstkeephead`, `\ymirlstkeeptail`) instead
 Part I    basics  types  control  functions  collections  mutability  modules
           comprehensions  records  classes  enums  unions  patterns  operators
           exceptions  entities  generators  layout  async  concurrency
-          generics  comptime  advanced_functions  reflection  tagging
-          metaprogramming
-          testing  interop  stdlib  contracts
+          generics  comptime  advanced_functions  reflection  contracts
+          tagging  metaprogramming
+          testing  interop  stdlib
 Part II   cost  sorting  data_structures  problem_solving  graphs  heuristics
           design  design_patterns  parsing  formats  parallelism  networks
           distributed

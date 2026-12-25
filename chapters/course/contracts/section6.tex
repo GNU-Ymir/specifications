@@ -1,0 +1,95 @@
+\ymirsectionbreak%
+\section{What the compiler can prove}
+\label{sec:contracts:proofs}
+
+A check that runs costs a little time, and finds a mistake late, on the day the wrong value
+arrives. When the compiler can prove that a clause is always true, the check has no use, and it
+removes it. When it can prove that the clause is always false, the program is refused, as in
+Section~\ref{sec:contracts:requires}. In all the other cases, the check stays, and nothing is
+said.
+
+The option \token{-freport-obligations} makes it say so. The clauses are the
+\textit{obligations} of the program, and so are the accesses to the elements of a slice, whose
+index is checked at each access. This function returns the last element of a slice:
+
+\begin{lstlisting}[style=coloredverbatim, caption=The last element]
+use std::io;
+
+fn last(values: [i32])-> i32 {
+    values[values.len - 1us]
+}
+
+fn main() {
+    println(last(copy [4, 8, 15]));
+}
+\end{lstlisting}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true, breakindent=0pt]
+|\textcolor{teal!80}{alice@dev:\mtilde}|$ brokkr -freport-obligations last.yr -o last
+|\textcolor{termyellow}{Warning}|[E5018] : the compiler cannot prove the access in bounds
+ --> last.yr:(4,11)
+ 4  |\lstglyph{┃}|     values|\textcolor{termyellow}{[}|values.len - 1us]
+    |\lstglyph{╋}|           ^
+    |\lstglyph{┃}|
+    = |\textcolor{termteal}{note: }|nothing relates |\textcolor{termyellow}{values.len - 1}| to |\textcolor{termyellow}{values.len}|
+    = |\textcolor{termteal}{note: }|goal: |\textcolor{termyellow}{values.len - 1 < values.len}|
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}|
+\end{lstlisting}
+
+The last line is the \textit{goal}, what should be proven: the index is less than the length. It
+seems obvious, and is false for an empty slice. Its length is 0, and \token{0us - 1us} is an
+overflow, which gives an enormous index. The function thus asks something of its callers, and the
+report has found it.
+
+\lstinputlisting[style=coloredverbatim, caption={The last element, with its precondition, \textit{examples/contracts/last.yr}}, label=lst:contracts:last]{examples/contracts/last.yr}
+
+The report is now empty. Inside \token{last}, the slice has at least one element, and the access
+needs no check. The question has moved to the caller, where the compiler knows the
+answer: the slice of \token{main} has three elements. Nothing is left to check while
+the program runs, and the function is safer than before.
+
+\subsection{Clauses that help each other}
+
+The promise of a function is known by those who call it.
+
+\lstinputlisting[style=coloredverbatim, caption={The first year after another, \textit{examples/contracts/after.yr}}, label=lst:contracts:after]{examples/contracts/after.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb, escapechar=|, breaklines=true, breakindent=0pt]
+|\textcolor{teal!80}{alice@dev:\mtilde}|$ brokkr -freport-obligations after.yr -o after
+|\textcolor{termyellow}{Warning}|[E5018] : the compiler cannot prove the access in bounds
+ --> after.yr:(16,10)
+16  |\lstglyph{┃}|     years|\textcolor{termyellow}{[}|i]
+    |\lstglyph{╋}|          ^
+    |\lstglyph{┃}|
+    = |\textcolor{termteal}{note: }|known here: |\textcolor{termyellow}{after::position(years, x) <= years.len}| (ensures of after::position, line 15)
+    = |\textcolor{termteal}{note: }|known here: |\textcolor{termyellow}{i == after::position(years, x)}| (line 15)
+    = |\textcolor{termteal}{note: }|goal: |\textcolor{termyellow}{i < years.len}|
+    |\lstglyph{┗}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}\lstglyph{━}|
+\end{lstlisting}
+
+The \token{ensures} of \token{position} gives \token{i <= years.len}, and the access needs
+\token{i < years.len}. The two lines differ by one character, and this character is a real
+mistake: with 2024, no year comes after, and the program stops. An option is the right
+answer here, since nobody is at fault:
+
+%% check: skip -- fragment of yearAfter
+\begin{lstlisting}[style=coloredverbatim]
+fn yearAfter(years: [i32], x: i32)-> i32? {
+    let i = position(years, x);
+    if i < years.len { years[i]? } else { none }
+}
+\end{lstlisting}
+
+The \token{if} gives the missing fact, and the report is empty again.
+
+\subsection{What it cannot prove}
+
+The compiler compares two values and the distance between them: \token{i < n}, or
+\token{low <= middle + 1us}. It does not go through multiplications or
+divisions. On Listing~\ref{lst:contracts:percent_wide}, it reports both clauses of
+\token{ensures}, though they are true. A report is not an error, but a list of what remains to be
+seen by other means.
+
+\tipbox{While the right clause is being looked for, \token{ensures none} or
+  \token{invariant none} keeps its place. The program compiles as if there were nothing, and
+  the report gives what is known at this place, and which goals depend on it.}

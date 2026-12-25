@@ -1,0 +1,12 @@
+use std::io;
+
+fn middle(low: i32, high: i32)-> i32
+    requires low >= 0, low <= high
+    ensures r => r >= low, r => r <= high
+{
+    (low + high) / 2
+}
+
+fn main() {
+    println(middle(10, 20));
+}
