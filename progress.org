@@ -47,8 +47,8 @@ book documents Ymir 1.18.3 and its compiler =brokkr= (=BOOK_AUDIT.md= § 1.14).
 | I    | 28 | Testing in depth                           | =chapters/course/testing=        | =chap:testing=        | drafted 2026-12-25      |
 | I    | 29 | Calling C                                  | =chapters/course/interop=        | =chap:interop=        | drafted 2026-12-25      |
 | I    | 30 | The standard library                       | =chapters/course/stdlib=         | =chap:stdlib=         | drafted 2026-12-25      |
-| II   | 31 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | introduction only       |
-| II   | 32 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | introduction only       |
+| II   | 31 | The cost of a program                      | =chapters/programming/cost=      | =chap:cost=           | drafted 2026-12-25      |
+| II   | 32 | Searching and sorting                      | =chapters/programming/sorting=   | =chap:sorting=        | drafted 2026-12-25      |
 | II   | 33 | Data structures                            | =chapters/programming/data_structures= | =chap:data_structures= | introduction only       |
 | II   | 34 | Recursion and problem solving              | =chapters/programming/problem_solving= | =chap:problem_solving= | introduction only       |
 | II   | 35 | Graphs                                     | =chapters/programming/graphs=    | =chap:graphs=         | introduction only       |
@@ -98,7 +98,8 @@ uses.
 ** TODO TOC
 ** START A part on programming in general
 Part II since 2026-12-24, the specification becoming Part III. Structure and
-introductions landed; the sections are placeholders (=BOOK_PLAN.md=).
+introductions landed; /The cost of a program/ and /Searching and sorting/ are drafted, and the sections of the
+other chapters are placeholders (=BOOK_PLAN.md=).
 ** DONE Split the book in two parts
 CLOSED: [2026-08-09 Sun]
 Part I (white) is the course, and Part III (grey) is the specification. The
@@ -622,39 +623,48 @@ programming/), the options =sub= and lists of =ArgumentParser=. Counterpart: =ch
 Programming beyond the language, with Ymir and its standard library (=BOOK_PLAN.md=,
 "A part on programming in general"). Added 2026-12-24: every chapter has its
 introduction, and a placeholder for each section that says what it will cover.
-Exercises and their solutions come with the text. No specification counterpart.
+Exercises and their solutions come with the text, and the drafted chapters have
+their own. No specification counterpart.
 
 ** START The cost of a program
-=chapters/programming/cost.tex=, =chap:cost=.
-*** TODO Counting steps
+=chapters/programming/cost.tex=, =chap:cost=. Drafted 2026-12-25 (brokkr 1.22.0), with 5
+figures, 11 exercises and the programs of =examples/cost/=. The times shown were
+measured on one machine, with =-O3=.
+*** START Counting steps
 =section1.tex=, =sec:cost:counting=.
-*** TODO How a cost grows
+*** START How a cost grows
 =section2.tex=, =sec:cost:growth=.
-*** TODO Best, worst and average case
+*** START Best, worst and average case
 =section3.tex=, =sec:cost:cases=.
-*** TODO The cost in memory
+*** START The cost in memory
 =section4.tex=, =sec:cost:space=.
-*** TODO Measuring with a clock
+*** START Measuring with a clock
 =section5.tex=, =sec:cost:measuring=.
-*** TODO Putting it together: finding duplicates
+*** START Putting it together: finding duplicates
 =section6.tex=, =sec:cost:duplicates=.
+*** START Exercises
+=section7.tex=.
 
 ** START Searching and sorting
-=chapters/programming/sorting.tex=, =chap:sorting=.
-*** TODO Searching a list
+=chapters/programming/sorting.tex=, =chap:sorting=. Drafted 2026-12-25 (brokkr 1.22.0), with 5
+figures, 11 exercises and the programs of =examples/sorting/=. The times of the race were
+measured on one machine, with =-O3=. Left out: heap sort, waiting for the heaps of /Data structures/.
+*** START Searching a list
 =section1.tex=, =sec:sorting:linear=.
-*** TODO Searching a sorted list
+*** START Searching a sorted list
 =section2.tex=, =sec:sorting:binary=.
-*** TODO Two simple sorts
+*** START Two simple sorts
 =section3.tex=, =sec:sorting:simple=.
-*** TODO Merge sort
+*** START Merge sort
 =section4.tex=, =sec:sorting:merge=.
-*** TODO Quick sort
+*** START Quick sort
 =section5.tex=, =sec:sorting:quick=.
-*** TODO Choosing an order
+*** START Choosing an order
 =section6.tex=, =sec:sorting:choosing=.
-*** TODO Putting it together: a race between sorts
+*** START Putting it together: a race between sorts
 =section7.tex=, =sec:sorting:race=.
+*** START Exercises
+=section8.tex=.
 
 ** START Data structures
 =chapters/programming/data_structures.tex=, =chap:data_structures=.

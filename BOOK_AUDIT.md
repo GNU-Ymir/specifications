@@ -37,6 +37,18 @@ make check BROKKR=/path/to/brokkr   # override the reference compiler
 
 ### Current numbers
 
+With brokkr 1.22.0, after Part II *Searching and sorting* (2026-12-25):
+
+```
+846/846 plain listings compile; 177/177 error demos fail as intended; 508 skipped.
+```
+
+With brokkr 1.22.0, after Part II *The cost of a program* (2026-12-25):
+
+```
+827/827 plain listings compile; 177/177 error demos fail as intended; 507 skipped.
+```
+
 With brokkr 1.22.0, after Part I *Classes* was reworked with figures and the
 representation of an object (2026-12-25):
 
@@ -846,6 +858,10 @@ confirmed by direct test. All are now fixed in the book.
 12. **Only a range written in the index, with `..`, takes a part of an array or a
     slice** (E4432, E4433). Fixed in `course/collections/section4.tex` and
     `spec/compound/section5.tex`: `a[r.fst .. r.scd]` for a range `r`.
+13. **`a = a ~ x` is an append**, compiled as `a ~= x`: it writes in the room left
+    in the block. A chain, `a = a ~ x ~ y`, and a concatenation stored elsewhere,
+    `let b = a ~ x`, make a new slice each time. Fixed in
+    `programming/cost/section3.tex` and exercise 6 of `section7.tex`.
 
 Also a compiler bug (1.22.0): a mock without a body of a function returning a
 `dmut` value, such as `__mock Read for std::fs::readFile;`, is refused with E4045

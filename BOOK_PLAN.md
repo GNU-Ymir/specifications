@@ -478,7 +478,8 @@ solutions come with the text.
 - **Left out**: operating systems, databases and SQL, cryptography, graphics,
   machine learning.
 - **Pages.** White, without thumb tabs, like Part I: both are courses.
-- **To write first**: `cost`, `sorting`, `data_structures`, `graphs`, which
+- **Drafted**: `cost` and `sorting` (2026-12-25).
+- **To write first**: `data_structures`, `graphs`, which
   depend only on drafted chapters of Part I.
 
 ## Proposed: a chapter on debugging with GDB

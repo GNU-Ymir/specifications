@@ -182,7 +182,8 @@ Part I, Learning Ymir:
 6. Memory, mutability and references
 
 Part II, Programming: thirteen chapters on algorithms, design, concurrency and
-networks, whose sections are placeholders; see `progress.org`.
+networks. The first two, on the cost of a program and on searching and sorting, are
+drafted, and the sections of the others are placeholders; see `progress.org`.
 
 Part III, Language specification:
 
