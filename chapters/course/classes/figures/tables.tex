@@ -1,0 +1,73 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      c/.style={minimum height=6mm, font=\ttfamily\footnotesize},
+      slot/.style={memcell, c, minimum width=38mm},
+      own/.style={slot, fill=ymirfighit},
+      stepno/.style={circle, draw=black!60, fill=white, inner sep=1.2pt,
+        font=\sffamily\scriptsize\bfseries}]
+      \node[memaddr] (s0) at (-1.2, -0.6) {};
+      \node[cflab, left=2mm of s0] (s0l) {\token{[0]}};
+      \node[memaddr, below=0mm of s0] (s1) {};
+      \node[cflab, left=2mm of s1] (s1l) {\token{[1]}};
+      \node[memframe, fit=(s0l)(s0)(s1)] (slice) {};
+      \node[memtitle] at ([xshift=2mm]slice.north west) {shapes};
+
+      \node[memaddr, c] (ct) at (4.4, 0) {};
+      \node[cflab, left=2mm of ct] (ctl) {\textit{table}};
+      \node[memaddr, c, below=0mm of ct] (cl) {};
+      \node[cflab, left=2mm of cl] {\textit{lock}};
+      \node[memcell, c, below=0mm of cl] (cr) {1.0};
+      \node[cflab, left=2mm of cr] (crl) {\token{\_radius}};
+      \node[memframe, fit=(crl)(ct)(cr)] (circle) {};
+      \node[memtitle] at ([xshift=2mm]circle.north west) {Circle};
+
+      \node[memaddr, c] (rt) at (4.4, -4.0) {};
+      \node[cflab, left=2mm of rt] {\textit{table}};
+      \node[memaddr, c, below=0mm of rt] (rl) {};
+      \node[cflab, left=2mm of rl] {\textit{lock}};
+      \node[memcell, c, below=0mm of rl] (rw) {2.0};
+      \node[cflab, left=2mm of rw] {\token{width}};
+      \node[memcell, c, below=0mm of rw] (rh) {3.0};
+      \node[cflab, left=2mm of rh] (rhl) {\token{height}};
+      \node[memframe, fit=(rhl)(rt)(rh)] (rect) {};
+      \node[memtitle] at ([xshift=2mm]rect.north west) {Rectangle};
+
+      \foreach \y/\n/\area/\desc/\dstyle in {
+        0/ctab/Circle::area/Circle::describe/own,
+        -4.0/rtab/Rectangle::area/Shape::describe/slot} {
+        \node[slot, fill=ymirfigaddr] (\n0) at (11.6, \y) {};
+        \node[cflab, left=2mm of \n0] {\textit{description}};
+        \node[slot, below=0mm of \n0] (\n1) {\textrm{\textit{none}}};
+        \node[own, below=0mm of \n1] (\n2) {\area};
+        \node[\dstyle, below=0mm of \n2] (\n3) {\desc};
+        \node[slot, below=0mm of \n3] (\n4) {Shape::isLargerThan};
+        \node[cflab, left=2mm of \n1] {\textit{destructor}};
+        \node[cflab, left=2mm of \n2] {\token{area}};
+        \node[cflab, left=2mm of \n3] {\token{describe}};
+        \node[cflab, left=2mm of \n4] (\n l) {\token{isLargerThan}};
+        \node[memframe, fit=(\n l)(\n0)(\n4)] (\n) {};
+      }
+      \node[memtitle] at ([xshift=2mm]ctab.north west) {table of Circle};
+      \node[memtitle] at ([xshift=2mm]rtab.north west) {table of Rectangle};
+
+      \draw[mempoint, rounded corners=3pt] (s0.center) -- (0.7, -0.6) node[stepno] {1}
+        -- (circle.west |- s0);
+      \draw[mempoint, rounded corners=3pt] (s1.center) -| (1.1, -3) |- (rect.west |- rt);
+      \draw[mempoint] (ct.center) -- node[stepno, pos=0.6] {2} (ctab.west |- ct);
+      \draw[mempoint] (rt.center) -- (rtab.west |- rt);
+      \node[stepno] at (ctab2.east) {3};
+
+      \node[memregion] (heap) at (1.8, 0.95) {heap};
+      \node[memregion] at (10.7, 0.95) {the program, written by the compiler};
+      \draw[memsep] (6.1, 1.2) -- (6.1, -6.9);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:tables} The slice \token{shapes} of
+    Listing~\ref{lst:classes:shapes_main}, its two objects, and the tables of
+    their classes. In green, the methods that the class overrides. The call
+    \token{s.area()} on the first shape follows the address of the object~(1),
+    then that of its table~(2), and runs the method found in the third
+    cell~(3).}
+\end{figure}

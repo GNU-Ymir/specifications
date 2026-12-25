@@ -1,0 +1,125 @@
+\ymirsectionbreak%
+\section{How an object is represented}
+\label{sec:classes:representation}
+
+The slice of Listing~\ref{lst:classes:shapes_main} holds a circle and a
+rectangle, and \token{s.area()} runs the right method for each, although the
+compiler does not know which is which. The object knows. This section opens the
+block of the heap, and shows what an object holds besides its fields. Nothing
+here is needed to write a class; it explains what a call costs, and why
+inheritance has the rules it has.
+
+\subsection{A header, then the fields}
+
+\token{T::size} is the number of bytes that a value of the type \token{T}
+takes. The next program asks for the size of a record, of a class with the same
+fields, and of a child of that class. An \token{f64} takes 8 bytes.
+
+\lstinputlisting[style=coloredverbatim, caption={The size of an object, \textit{examples/classes/boxes.yr}}, label=lst:classes:boxes]{examples/classes/boxes.yr}
+\vspace{-10pt}%
+\begin{lstlisting}[style=bashVerb]
+Size:      16
+Rectangle: 32
+Box:       40
+&Box:      8
+2 by 3, a boxes::Box
+\end{lstlisting}
+
+The record takes 16 bytes, those of its two fields. The object takes 16 more: it
+starts with a \textit{header} of two addresses, which
+Figure~\ref{fig:classes:layout} shows and the figures before it left out.
+
+\input{chapters/course/classes/figures/layout}
+
+\begin{itemize}
+\item \textit{The table.} The address of the \textit{method table} of the class,
+  also called its \textit{virtual table}, which the rest of this section
+  describes. It says what the object is.
+\item \textit{The lock.} An address that stays empty in most programs. It is
+  used when several threads share the object, by the block \token{atomic} of
+  Section~\ref{sec:concurrency:races}.
+\end{itemize}
+
+The last size, \token{(\&Box)::size}, is that of the variable, which holds an
+address: 8 bytes on a 64-bit machine, for a box as for any object.
+
+\subsection{The parent's fields come first}
+
+The fields of \token{Box} follow those of its parent, whether the child can
+name them or not: a field that the parent declares \token{prv} is in the object
+too. The first 32 bytes of a box are therefore laid out as a rectangle, and a
+box can be used as one without being changed. Line~38 gives the address of a box
+to a variable of type \token{\&Rectangle}, and line~39 reads
+\token{r.width} 16 bytes after that address, where the width is in both.
+
+Nothing is converted, copied or cut: \token{r} holds the address of a whole box.
+The type of the variable only limits what the program may ask of it:
+\token{r.depth} is refused, since not every rectangle has a depth. The object
+remembers its class, which \token{r.\_\_typeinfo\_\_.name} prints.
+
+This is also why a slice of mixed shapes is a slice of \token{\&Shape}. The
+elements of a slice must all have the same size
+(Section~\ref{sec:mutability:stack_heap}). A circle and a rectangle do not, but
+their addresses do.
+
+\subsection{One table per class}
+
+The compiler writes one method table for each class that is not abstract, in the
+program itself, and every object of the class holds its address. The table does
+not make the objects larger: a class with a hundred methods has the same header
+as a class with none. Figure~\ref{fig:classes:tables} shows the tables of
+\token{Circle} and \token{Rectangle}, with one cell for each method, which holds
+the address of the code to run.
+
+\input{chapters/course/classes/figures/tables}
+
+A child starts from the table of its parent. A method that it overrides replaces
+the address in the cell, a method that it inherits keeps it, and a method that
+it adds takes a new cell at the end. A given method is therefore in the same
+cell in every table: \token{area} is in the third one, for a circle, a
+rectangle, and any shape written later. An abstract class needs no table, since
+no object is of that class alone.
+
+\subsection{What a call does}
+
+The compiler does not know what \token{s} is in \token{s.area()}, but knows that
+\token{area} is in the third cell. It writes three steps, the same for every
+shape: read the address of the table in the object, read the third cell of the
+table, call the method found there, with the object as \token{self}. This is
+called a \textit{virtual call}, or a \textit{dynamic dispatch}. It costs two
+reads of the memory more than the call of a function, and as much with a
+hundred children as with two.
+
+The same three steps run for a call made by the parent: in
+\token{isLargerThan}, \token{self.area()} reads the table of the object, not
+that of \token{Shape}.
+
+Some calls skip the table, because the method is known while compiling:
+
+\begin{itemize}
+\item a call through \token{self.super}, which names the version of the parent
+  (Section~\ref{sec:classes:substitution});
+\item a call of a method marked \token{@final}, which no child can override:
+  trying is refused with \errmsg{E4183}{cannot override final method \errhole{}};
+\item a call on an object that the function has just created, when the compiler
+  optimises the program (\token{-O2}): its class is then known.
+\end{itemize}
+
+\subsection{How the class is tested}
+
+The first cell of a table holds the address of a \textit{description} of the
+class: its name, the size of its objects, and the address of the description of
+its parent. This is what \token{\_\_typeinfo\_\_} reads, and
+Section~\ref{sec:reflection:runtime} comes back to it. The second cell holds the
+\textit{destructor} of the class, none here, which
+Chapter~\ref{chap:entities} presents.
+
+\input{chapters/course/classes/figures/descriptions}
+
+\token{s of Rectangle}, and a pattern \token{r: \&Rectangle}, compare the
+description of the class of \token{s} with that of \token{Rectangle}, then its
+parent's, then the parent's parent's, until one is the same or there is no
+parent left. That is why \token{of} is true for a class declared over
+\token{Rectangle} as well, and why it costs more on a deep hierarchy, where a
+virtual call does not. \token{is} reads neither object: it compares two
+addresses.

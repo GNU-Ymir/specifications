@@ -1,0 +1,38 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[b/.style={minimum width=20mm, font=\ttfamily\footnotesize,
+        anchor=west}]
+      \foreach \o [count=\i from 0] in {0, 8, 16, 24, 32, 40} {
+        \node[memnote] at (\i * 2, 0.75) {\o};
+        \draw[memsep] (\i * 2, 0.55) -- (\i * 2, -3.0);
+      }
+      \node[memnote, anchor=east] at (-0.4, 0.75) {bytes};
+
+      \node[cflab, anchor=east] at (-0.4, 0) {\token{Size}, a record};
+      \node[memcell, b] at (0, 0) {width};
+      \node[memcell, b] at (2, 0) {height};
+
+      \node[cflab, anchor=east] at (-0.4, -1.2) {\token{Rectangle}};
+      \node[memaddr, b] at (0, -1.2) {\textrm{\textit{table}}};
+      \node[memaddr, b] at (2, -1.2) {\textrm{\textit{lock}}};
+      \node[memcell, b] at (4, -1.2) {width};
+      \node[memcell, b] at (6, -1.2) {height};
+
+      \node[cflab, anchor=east] at (-0.4, -2.4) {\token{Box}};
+      \node[memaddr, b] at (0, -2.4) {\textrm{\textit{table}}};
+      \node[memaddr, b] at (2, -2.4) {\textrm{\textit{lock}}};
+      \node[memcell, b] at (4, -2.4) {width};
+      \node[memcell, b] at (6, -2.4) {height};
+      \node[memhit, b] at (8, -2.4) {depth};
+
+      \draw[black!60] (0.1, -3.1) -- (0.1, -3.2) -- node[memnote, below] {header} (3.9, -3.2) -- (3.9, -3.1);
+      \draw[black!60] (4.1, -3.1) -- (4.1, -3.2) -- node[memnote, below] {fields of \texttt{Rectangle}} (7.9, -3.2) -- (7.9, -3.1);
+      \draw[black!60] (8.1, -3.1) -- (8.1, -3.2) -- node[memnote, below] {field of \texttt{Box}} (9.9, -3.2) -- (9.9, -3.1);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:layout} The bytes of a \token{Size}, a
+    \token{Rectangle} and a \token{Box} of Listing~\ref{lst:classes:boxes}. An
+    object starts with a header of two addresses, which a record does not have.
+    The first 32 bytes of a box are laid out as a rectangle.}
+\end{figure}

@@ -1,0 +1,46 @@
+\begin{figure}[h]
+  \centering
+  \begin{adjustbox}{max width=\linewidth}
+    \begin{tikzpicture}[
+      c/.style={minimum height=6mm, font=\ttfamily\footnotesize},
+      w/.style={c, minimum width=30mm}]
+      \node[memaddr, c] (ot) at (0, 0) {};
+      \node[cflab, left=2mm of ot] (otl) {\textit{table}};
+      \node[memcell, c, below=0mm of ot] (of) {...};
+      \node[memframe, fit=(otl)(ot)(of)] (obj) {};
+      \node[memtitle] at ([xshift=2mm]obj.north west) {a Circle};
+
+      \node[memaddr, c] (td) at (3.9, 0) {};
+      \node[cflab, left=2mm of td] (tdl) {\textit{description}};
+      \node[memcell, c, below=0mm of td] (tr) {...};
+      \node[memframe, fit=(tdl)(td)(tr)] (tab) {};
+      \node[memtitle] at ([xshift=2mm]tab.north west) {table of Circle};
+
+      \node[memcell, w] (cn) at (8.4, 0) {"shapes::Circle"};
+      \node[cflab, left=2mm of cn] {\textit{name}};
+      \node[memcell, w, below=0mm of cn] (cs) {24};
+      \node[cflab, left=2mm of cs] {\textit{size}};
+      \node[memaddr, w, below=0mm of cs] (cp) {};
+      \node[cflab, left=2mm of cp] (cpl) {\textit{parent}};
+      \node[memframe, fit=(cpl)(cn)(cp)] (cd) {};
+      \node[memtitle] at ([xshift=2mm]cd.north west) {description of Circle};
+
+      \node[memcell, w] (sn) at (13.8, 0) {"shapes::Shape"};
+      \node[cflab, left=2mm of sn] {\textit{name}};
+      \node[memcell, w, below=0mm of sn] (ss) {16};
+      \node[cflab, left=2mm of ss] {\textit{size}};
+      \node[memcell, w, below=0mm of ss] (sp) {\textrm{\textit{none}}};
+      \node[cflab, left=2mm of sp] (spl) {\textit{parent}};
+      \node[memframe, fit=(spl)(sn)(sp)] (sd) {};
+      \node[memtitle] at ([xshift=2mm]sd.north west) {description of Shape};
+
+      \draw[mempoint] (ot.center) -- (tab.west |- ot);
+      \draw[mempoint] (td.center) -- (cd.west |- td);
+      \draw[mempoint] (cp.center) -- (sd.west |- cp);
+    \end{tikzpicture}
+  \end{adjustbox}
+  \caption{\label{fig:classes:descriptions} From an object to the description of
+    its class, and from there to that of its parent. \token{s of Shape} follows
+    these addresses until it finds the description of \token{Shape}, or a class
+    without a parent.}
+\end{figure}

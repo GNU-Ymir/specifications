@@ -1,0 +1,40 @@
+use std::io;
+
+record Size {
+    pub let width: f64;
+    pub let height: f64;
+
+    pub self (width: f64, height: f64)
+        with width = width
+        , height = height
+    {}
+}
+
+class Rectangle {
+    pub let width: f64;
+    pub let height: f64;
+
+    pub self (width: f64, height: f64)
+        with width = width
+        , height = height
+    {}
+}
+
+class Box over Rectangle {
+    pub let depth: f64;
+
+    pub self (width: f64, height: f64, depth: f64)
+        with super(width, height)
+        , depth = depth
+    {}
+}
+
+fn main() {
+    println("Size:      ", Size::size);
+    println("Rectangle: ", Rectangle::size);
+    println("Box:       ", Box::size);
+    println("&Box:      ", (&Box)::size);
+
+    let r: &Rectangle = copy Box(2.0, 3.0, 4.0);
+    println(r.width, " by ", r.height, ", a ", r.__typeinfo__.name);
+}

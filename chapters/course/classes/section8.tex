@@ -75,6 +75,67 @@ Redesign the rectangle and the square of Section~\ref{sec:classes:substitution}
 so that both can be used as shapes, without breaking any promise: make them
 immutable, with methods that return a new shape instead of changing one.
 
+\exercise{7}
+Without running it, say what the following program prints. An \token{f64} and an
+\token{i64} take 8 bytes each. Then draw the method table of \token{Puppy},
+beside an object of that class, as in Figure~\ref{fig:classes:tables}.
+
+\begin{lstlisting}[style=coloredverbatim]
+use std::io;
+
+class Animal {
+    let _weight: f64;
+
+    pub self (weight: f64)
+        with _weight = weight
+    {}
+
+    pub fn name(self)-> [c8] { "animal" }
+
+    pub fn noise(self)-> [c8] { "..." }
+
+    pub fn speak(self) {
+        println(
+            "the ",
+            self.name(),
+            " of ",
+            self._weight,
+            " kg says ",
+            self.noise(),
+        );
+    }
+}
+
+class Dog over Animal {
+    let _age: i64;
+
+    pub self (weight: f64, age: i64)
+        with super(weight)
+        , _age = age
+    {}
+
+    pub over name(self)-> [c8] { "dog" }
+
+    pub over noise(self)-> [c8] { "woof" }
+
+    pub fn age(self)-> i64 { self._age }
+}
+
+class Puppy over Dog {
+    pub self (weight: f64)
+        with super(weight, 0i64)
+    {}
+
+    pub over noise(self)-> [c8] { "yip" }
+}
+
+fn main() {
+    println(Animal::size, " ", Dog::size, " ", Puppy::size);
+    let a: &Animal = copy Puppy(2.5);
+    a.speak();
+}
+\end{lstlisting}
+
 \vfill%
 \pagebreak
 
@@ -152,3 +213,32 @@ area.
 9
 \end{lstlisting}
 
+\exercise{7}
+
+\begin{lstlisting}[style=bashVerb]
+24 32 32
+the dog of 2.5 kg says yip
+\end{lstlisting}
+
+An animal is a header of 16 bytes and a weight. A dog adds an age. A puppy adds
+no field, so it is as large as a dog: a method takes no room in the object.
+
+The table of \token{Puppy} starts with its description and its destructor, none,
+then has the three methods of \token{Animal} and the one that \token{Dog} adds:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\ymirth{Cell} & \ymirth{Method} \\
+\midrule
+\token{name} & that of \token{Dog} \\
+\token{noise} & that of \token{Puppy} \\
+\token{speak} & that of \token{Animal} \\
+\token{age} & that of \token{Dog} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\token{a.speak()} finds the \token{speak} of \token{Animal}, whose calls of
+\token{name} and \token{noise} go through the same table. \token{noise} is
+overridden twice, and only the last version is in the table of \token{Puppy}.
